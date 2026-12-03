@@ -720,6 +720,7 @@ const BASE_POR_GENERO = {
 // slug: [largura, profundidade, altura, usos] — usos: s = pode sentar, d = pode deitar,
 // a = pode andar em cima, p = vai na parede. Altura 0 = não informada.
 const MEDIDAS_MOBIS = {
+  "bengala-doces-natalinos":[1,1,0,"a"],"tigela-de-nozes-festiva":[1,1,0.4],"vela-de-bengala-doce":[1,1,1],"coracao-de-bengala-doce":[0,0,0,"p"],"maquina-acerte-o-pinguim":[1,2,1],"frank-quebra-nozes":[1,1,4.5],"luminaria-de-dragao-bengala-doce":[1,1,1],"arvore-de-natal-bronze":[1,1,1],"arvore-de-natal-prata":[1,1,1],"arvore-de-natal-de-ouro":[1,1,1],"arvore-de-natal-trippy":[1,1,1],"balde-de-pipoca-natalino":[1,1,1],"barraquinha-de-festa":[2,1,1],"vitrine-de-parede-de-festa":[1,2,4.1],"mercadorias-natalinas":[1,1,0.3],
   "equipamento-de-sobrevivencia":[1,1,1],"abrigo-na-arvore":[2,2,4.7,"s"],
   "recanto-da-torre-do-mago":[1,1,1,"s"],
   "trincheira-de-sobrevivencia":[2,2,0.03,"a"],
@@ -1180,6 +1181,7 @@ const MEDIDAS_MOBIS = {
 // do Habbo, que cresce conforme os itens entram no jogo (balões: número do estilo do balão).
 // Itens sem número ficam no fim; itens cadastrados pelo painel de admin contam como os mais novos.
 const ORDEM_LANCAMENTO = {
+  "bengala-doces-natalinos":19580,"tigela-de-nozes-festiva":19477,"vela-de-bengala-doce":19476,"coracao-de-bengala-doce":4938,"maquina-acerte-o-pinguim":19420,"frank-quebra-nozes":19418,"luminaria-de-dragao-bengala-doce":19416,"arvore-de-natal-bronze":19421,"arvore-de-natal-prata":19423,"arvore-de-natal-de-ouro":19422,"arvore-de-natal-trippy":19424,"balde-de-pipoca-natalino":19479,"barraquinha-de-festa":19481,"vitrine-de-parede-de-festa":19482,"mercadorias-natalinas":19480,"rosto-de-quebra-nozes":19467,"cabelo-bengala-doce":19462,"gorro-de-urso-polar":19470,"bengala-doce":19461,"chapeu-de-quebra-nozes":19468,
   "equipamento-de-sobrevivencia":19216,"abrigo-na-arvore":19217,
   "recanto-da-torre-do-mago":19165,
   "trincheira-de-sobrevivencia":19215,
@@ -1690,6 +1692,7 @@ const ORDEM_LANCAMENTO = {
 // Dia em que o item chegou ao catálogo (AAAAMMDD). "Mais recentes" usa primeiro esta data e,
 // no mesmo dia (ou para os itens de antes de 28/09, que não têm data), a ORDEM_LANCAMENTO.
 const DATA_ENTRADA = {
+  "bengala-doces-natalinos":20261203,"tigela-de-nozes-festiva":20261203,"vela-de-bengala-doce":20261203,"coracao-de-bengala-doce":20261203,"maquina-acerte-o-pinguim":20261203,"frank-quebra-nozes":20261203,"luminaria-de-dragao-bengala-doce":20261203,"arvore-de-natal-bronze":20261203,"arvore-de-natal-prata":20261203,"arvore-de-natal-de-ouro":20261203,"arvore-de-natal-trippy":20261203,"balde-de-pipoca-natalino":20261203,"barraquinha-de-festa":20261203,"vitrine-de-parede-de-festa":20261203,"mercadorias-natalinas":20261203,"rosto-de-quebra-nozes":20261203,"cabelo-bengala-doce":20261203,"gorro-de-urso-polar":20261203,"bengala-doce":20261203,"chapeu-de-quebra-nozes":20261203,
   "equipamento-de-sobrevivencia":20261201,"abrigo-na-arvore":20261201,
   "recanto-da-torre-do-mago":20261122,
   "trincheira-de-sobrevivencia":20261119,
@@ -5466,6 +5469,36 @@ const CATALOGO = [
     img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_survivalgear.png", desc:"" },
   { slug:"abrigo-na-arvore", tipo:"furni", pt:"Abrigo na Árvore", en:"Treehouse Shelter",
     img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_treehouseshelter.png", desc:"" },
+  { slug:"bengala-doces-natalinos", tipo:"furni", pt:"Bengala Doces Natalinos", en:"Candy Cane",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_candycane.png", desc:"" },
+  { slug:"tigela-de-nozes-festiva", tipo:"furni", pt:"Tigela de Nozes Festiva", en:"Festive Nut Bowl",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_nutbowl.png", desc:"" },
+  { slug:"vela-de-bengala-doce", tipo:"furni", pt:"Vela de Bengala Doce", en:"Candy Cane Candle",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_candycanecandle.png", desc:"" },
+  { slug:"coracao-de-bengala-doce", tipo:"furni", pt:"Coração de Bengala Doce", en:"Candy Cane Heart",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_candycaneheart.png", desc:"" },
+  { slug:"maquina-acerte-o-pinguim", tipo:"furni", pt:"Máquina Acerte o Pinguim", en:"Whack-a-Penguin Machine",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_whackapenguin.png", desc:"" },
+  { slug:"frank-quebra-nozes", tipo:"furni", pt:"Frank Quebra-Nozes", en:"Nutcracker Frank",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_nutcrackerfrank.png", desc:"" },
+  { slug:"luminaria-de-dragao-bengala-doce", tipo:"furni", pt:"Luminária de Dragão Bengala Doce", en:"Candy Cane Dragon Lamp",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_candycanedragonlamp.png", desc:"" },
+  { slug:"arvore-de-natal-bronze", tipo:"furni", pt:"Árvore de Natal Bronze", en:"Bronze Xmas Tree",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_xmastree_bronze.png", desc:"" },
+  { slug:"arvore-de-natal-prata", tipo:"furni", pt:"Árvore de Natal Prata", en:"Silver Xmas Tree",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_xmastree_silver.png", desc:"" },
+  { slug:"arvore-de-natal-de-ouro", tipo:"furni", pt:"Árvore de Natal de Ouro", en:"Gold Xmas Tree",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_xmastree_gold.png", desc:"" },
+  { slug:"arvore-de-natal-trippy", tipo:"furni", pt:"Árvore de Natal Trippy", en:"Trippy Xmas Tree",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/nft_h26_xmastree_trippy.png", desc:"" },
+  { slug:"balde-de-pipoca-natalino", tipo:"furni", pt:"Balde de Pipoca Natalino", en:"Merry Popcorn Bucket",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/crafted/nft_sc26_popcornbucket.png", desc:"" },
+  { slug:"barraquinha-de-festa", tipo:"furni", pt:"Barraquinha de Festa", en:"Xmas Shop Stand",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/crafted/nft_sc26_xmasshopstand.png", desc:"" },
+  { slug:"vitrine-de-parede-de-festa", tipo:"furni", pt:"Vitrine de Parede de Festa", en:"Xmas Shop Wall Display",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/crafted/nft_sc26_xmaswalldisplay.gif", desc:"" },
+  { slug:"mercadorias-natalinas", tipo:"furni", pt:"Mercadorias Natalinas", en:"Xmas Merchandise",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/crafted/nft_sc26_xmasmerch.gif", desc:"" },
   { slug:"capa-chuva-translucida-amarela", tipo:"roupa", pt:"Moletom Translúcido Amarelo", ptAntigo:"Capa de Chuva Translúcida Amarela", en:"Yellow Translucent Anorak",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/raincoats/clothing_nftyellowraincoat.png", peca:"cc-5322-1408.ha-5325-1408", desc:"" },
   { slug:"barba-roqueira-grande", tipo:"roupa", pt:"Barba de Roqueiro Grande", ptAntigo:"Barba Roqueira Grande", en:"Big Rocker Beard",
@@ -5704,6 +5737,16 @@ const CATALOGO = [
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_camopaint.png", peca:"fa-6546-0", pecasIguais:["fa-6610-0"], desc:"" },
   { slug:"colete-tatico", tipo:"roupa", pt:"Colete Tático", en:"Tactical Vest",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_tacticalvest.png", peca:"cc-6602-1408-1408", desc:"" },
+  { slug:"rosto-de-quebra-nozes", tipo:"roupa", pt:"Rosto de Quebra-Nozes", en:"Nutcracker's Face",
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_nutcrackerface.png", peca:"hd-6657-14-14", pecasIguais:["hd-6658-14-14"], desc:"" },
+  { slug:"cabelo-bengala-doce", tipo:"roupa", pt:"Cabelo Bengala Doce", en:"Candy Cane Hair",
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_candycanehair.gif", peca:"hr-6647-45-1408", desc:"" },
+  { slug:"gorro-de-urso-polar", tipo:"roupa", pt:"Gorro de Urso Polar", en:"Floppy Polar Bear Hat",
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/crafted/clothing_nft26_polarbearhat.png", peca:"ha-6641-1408", desc:"" },
+  { slug:"bengala-doce", tipo:"roupa", pt:"Bengala Doce", en:"Candy Cane Cane",
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_candycanecane.png", peca:"mc-6656-0", desc:"" },
+  { slug:"chapeu-de-quebra-nozes", tipo:"roupa", pt:"Chapéu de Quebra-Nozes", en:"Nutcracker's Hat",
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_nutcrackerhat.png", peca:"ha-6640-1408", desc:"" },
 
   // --- Balões de chat (da aba "Add Ons" da TokenTrove) ---
   { slug:"dinheiro",         tipo:"balao", pt:"Dinheiro Vivo", ptAntigo:"Dinheiro", en:"Cash Money Speech Bubble",
@@ -5816,7 +5859,7 @@ function etiquetasMobiHTML(it){
 let tagsManuais = {};
 
 // Mobis que se mexem no "No quarto" (os mesmos de /mobis/anim/animados.json).
-const MOBIS_ANIMADOS = new Set(["alienigena","almofada-bliss","almofada-psicodelica","aquario","aquario-baiacu","aquario-de-tubarao","aquario-enguia-eletrica","aquario-xarroco","arcade-caca-ao-pato-de-borracha","arvore-de-ouro-puro","arvore-gato-personalizada","balao-2-aniversario","balao-ar-quente-2-aniversario","balao-carnaval-plural","balao-do-macaco","balao-pato","balao-pintinho","baleia-esconderijo","banheira-de-mosaico-luxuosa","banheira-hidromassagem-dourada-solida","banheira-japonesa-ofuro","banheira-romantica","barraquinha-da-pipoca","bau-cacau","bexiga-de-unicornio","biombo-oriental-psicodelico","bobina","bolo-15-aniversario-habbo","boneco-de-areia-boombox","bonnie-a-animadora","bot-cat-cafe","bruxa-assustadora","bryan-o-cavaleiro","buraco-negro","buraco-peixe-dourado-solido","cachimbo-bolhas-alhambra","cadeira-de-ouro-puro","cadeira-esferica-disco","cadeira-flutuante","cadeira-forge","cadeira-mvhq","caixa-de-mobis-comum","caixa-de-mobis-legendaria","caixa-musica-vitoriana","caixa-presente-de-natal-deluxe","caixote-movel-epico","caixote-movel-incomum","caixote-movel-lendario","caixote-movel-raro","caldeirao-dos-namorados","caldeirao-magico","caldeirao-verde","cama-disco","camaleao","cardeal-de-topete-vermelho","cavalete-natal-2023","cerca-cano-neve","chave-quarto-habbo-x-grande-1","chefe-do-pato-do-mal","chinchila","coala-australiano","coelhinho-do-trovao","coelhinho-do-trovao-deslumbrante","coelhinho-gigante","colhereiro-americano","conjunto-quimica-antigo","coruja-nevada","coruja-sabia","corvo-malefico","crocodilo-robotico","decoracao-de-estrelas","deus-hospitalidade","deusa-gata","dinossauro-robo","divisoria-dourada-solida","dragao-areia","dragao-de-jade","dragao-dourado","dragao-gelo","dragao-holo","elefante-gelo-nelly","elefante-psicodelico","escrivaninha-dos-navegadores","esfera-banzai-rara","espantalho-outono","espiramide","espreguicadeira-floresta-alpina","esquilo-listrado","estacao-de-trabalho-da-bruxa","estacao-uplink-diamante","estatua-astro-hoquei","estatua-campeao-snowboard","estatua-ovo-dragao","estatua-profi-da-patinacao-no-gelo","estatua-veterano-do-gelo","estatua-vintage","estufa-industrial","fanatico-academia","fogueira-dourada-solida","fonte-aquacristal","fonte-azul-celeste","fonte-azul-petroleo","fonte-da-eternidade","fonte-de-chiclete","fonte-de-concha","fonte-de-gelo-sagrada","fonte-do-sapo","fonte-esmeralda","fonte-inverno-iluminada","fonte-jardim-zen","fonte-maldita","fonte-peixe-dourado","fonte-psicodelica-1","forja-curador","frank","frank-demoniaco","frank-nevado","frank-pre-historico","frosty-de-aniversario","gaivota-curiosa","gangue-macacos","garca-real","garcon-gato","gato-maneki-neko","geiser-ouro-puro","geladeira-frosty-natalina","geladeira-suite-executiva-35","geladeira-suite-junior-28","geladeira-suite-presidencial-19","globo-de-neve-em-tamanho-real","globo-de-pascoa","globo-habbo-trippy","globo-lampada-do-dragao-de-gelo","globo-neve-elefante-gelo","globo-pato-de-gelo","gnomo-areia","gnomo-ceifador","gnomo-jardim","golem-forge","gramofone-steampunk","grande-lareira","guarda-roupa-magico","guarda-sol-trippy","guerreiro-goblin","habbocoptero","habbocoptero-de-luxo","heli-drone","holo-bobba","holo-coracao","holo-pato","holoboy","holograma-metakey","hotel-gelado","hotel-habboween","jovem-planta-monstro","koinobori","kraken-2","lagoa-desejos-outono","lampada-de-ambar-trippy","lampada-de-medusas","lampada-do-dogao-de-fogo","lampada-do-dragao-ouro-rosa","lampada-do-dragao-robotica","lanterna-ouro-puro","lareira-finlandesa","letras-douradas","loja-de-bananas","loros-apaixonados","luminaria-ambar-azul-celeste","luminaria-ambar-esmeralda","luminaria-de-dragao-azul-celeste","luminaria-de-dragao-azul-petroleo","luminaria-de-dragao-bronze","luminaria-de-dragao-da-floresta","luminaria-de-dragao-esmeralda","luminaria-de-dragao-marrom-avermelhada","luminaria-de-dragao-preta","luminaria-dragao-azul","luminaria-dragao-bliss","luminaria-dragao-ceu","luminaria-dragao-diamante","luminaria-dragao-esqueleto","luminaria-dragao-fogo","luminaria-dragao-marrom","luminaria-dragao-nevasca","luminaria-dragao-prata","luminaria-ouro-puro","lustre-dourado","luz-da-lua","maquina-adivinhacao","maquina-cacau-retro","maquina-dados","maquina-de-chocolate-quente-luxuosa","maquina-de-escrever-trippy","maquina-de-fumaca-ouro-rosa","maquina-de-lanche-vegano","maquina-fumaca-bliss","maquina-fumaca-psicodelica-97","maquina-sorvete-bliss","maquina-sorvete-natal","marquise-psicodelica","mascote-pato-universidade","mecanismo-de-batalha","mega-pato-trippy","mesa-de-laboratorio","mesa-laboratorio-papai-smurf","mestre-soneca","microchip-premium","mini-bote-de-ouro","mini-iate-dourado","mini-submarino-dourado","miniatura-caixa-plasto-dourada","morcego-frutivoro","neve-dourada-solida","octo-noel","ostra-amor-luminosa","ovelhetronica","ovo-dino-disco","ovo-dinossauro-psicodelico","papagaio-do-mar","passaros-exoticos","patinho-flutuante","pato-espacial","pickup-dj-trippy","pilar-psicodelico","pinguim-dourado-solido","pinguim-trippy","pinheiro-inverno-dourado","piton-reticulada","placa-luminosa-metakey","planta-aloe-vera-trippy","planta-monstro-domada","polo-norte","poltrona-banana","poltrona-hc-motorizada","poltrona-santini-oversize","porta-nave-bliss","porta-nave-psicodelica","porta-sci-fi-bliss","porta-sci-fi-trippy","porta-velas-dourado","poste-cool-cats","poste-de-luz-de-ouro","poster-neve-dourado-solido","presente-fofura-canina","presente-met-ams","ra-europeia","raposa-da-galaxia","recipiente-coracao","relogio-romantique","robo-box","roldana-selva","roller-industrial","rudolph-rena-nariz-vermelho","saco-de-dormir-trippy","saintini","salgueiro-chorao","sam-o-querubim","scooter-voador","sistema-solar","sofa-clube-gelo","sofa-romantico","sonda-a","sorteador-amor","sorveteira-azul-de-gelo","super-pato-trippy","tanque-caranguejo-rei","tanque-peixes-tropicais","tanque-piranha","tanque-tartaruga","tapete-dourado-solido","tartaruga-mundial","tela-satelite-global","teleporte-habbo-x","torre-relogio","trenzinho-miniatura","tribuna-do-orador-trippy","trofeu-copo-psicodelico","trofeu-dourado-smurfs","trofeu-materiais-natal-2022","trofeu-parceiros-habbo-2022","trofeu-pecas-cpu","trono-tubarao-noel","tubarao-branco-grande","tubo-gigante","tv-retrofuturista","urso-pelucia-2-aniversario","ventilador-azul-celeste","ventilador-azul-petroleo","ventilador-bliss","ventilador-esmeralda","ventilador-psicodelico","viveiro-de-peixes-koi","vulcao-florido","wando-o-pastor-alemao","wilson"]);
+const MOBIS_ANIMADOS = new Set(["alienigena","almofada-bliss","almofada-psicodelica","aquario","aquario-baiacu","aquario-de-tubarao","aquario-enguia-eletrica","aquario-xarroco","arcade-caca-ao-pato-de-borracha","arvore-de-ouro-puro","arvore-gato-personalizada","balao-2-aniversario","balao-ar-quente-2-aniversario","balao-carnaval-plural","balao-do-macaco","balao-pato","balao-pintinho","baleia-esconderijo","banheira-de-mosaico-luxuosa","banheira-hidromassagem-dourada-solida","banheira-japonesa-ofuro","banheira-romantica","barraquinha-da-pipoca","bau-cacau","bexiga-de-unicornio","biombo-oriental-psicodelico","bobina","bolo-15-aniversario-habbo","boneco-de-areia-boombox","bonnie-a-animadora","bot-cat-cafe","bruxa-assustadora","bryan-o-cavaleiro","buraco-negro","buraco-peixe-dourado-solido","cachimbo-bolhas-alhambra","cadeira-de-ouro-puro","cadeira-esferica-disco","cadeira-flutuante","cadeira-forge","cadeira-mvhq","caixa-de-mobis-comum","caixa-de-mobis-legendaria","caixa-musica-vitoriana","caixa-presente-de-natal-deluxe","caixote-movel-epico","caixote-movel-incomum","caixote-movel-lendario","caixote-movel-raro","caldeirao-dos-namorados","caldeirao-magico","caldeirao-verde","cama-disco","camaleao","cardeal-de-topete-vermelho","cavalete-natal-2023","cerca-cano-neve","chave-quarto-habbo-x-grande-1","chefe-do-pato-do-mal","chinchila","coala-australiano","coelhinho-do-trovao","coelhinho-do-trovao-deslumbrante","coelhinho-gigante","colhereiro-americano","conjunto-quimica-antigo","coruja-nevada","coruja-sabia","corvo-malefico","crocodilo-robotico","decoracao-de-estrelas","deus-hospitalidade","deusa-gata","dinossauro-robo","divisoria-dourada-solida","dragao-areia","dragao-de-jade","dragao-dourado","dragao-gelo","dragao-holo","elefante-gelo-nelly","elefante-psicodelico","escrivaninha-dos-navegadores","esfera-banzai-rara","espantalho-outono","espiramide","espreguicadeira-floresta-alpina","esquilo-listrado","estacao-de-trabalho-da-bruxa","estacao-uplink-diamante","estatua-astro-hoquei","estatua-campeao-snowboard","estatua-ovo-dragao","estatua-profi-da-patinacao-no-gelo","estatua-veterano-do-gelo","estatua-vintage","estufa-industrial","fanatico-academia","fogueira-dourada-solida","fonte-aquacristal","fonte-azul-celeste","fonte-azul-petroleo","fonte-da-eternidade","fonte-de-chiclete","fonte-de-concha","fonte-de-gelo-sagrada","fonte-do-sapo","fonte-esmeralda","fonte-inverno-iluminada","fonte-jardim-zen","fonte-maldita","fonte-peixe-dourado","fonte-psicodelica-1","forja-curador","frank","frank-demoniaco","frank-nevado","frank-pre-historico","frank-quebra-nozes","frosty-de-aniversario","gaivota-curiosa","gangue-macacos","garca-real","garcon-gato","gato-maneki-neko","geiser-ouro-puro","geladeira-frosty-natalina","geladeira-suite-executiva-35","geladeira-suite-junior-28","geladeira-suite-presidencial-19","globo-de-neve-em-tamanho-real","globo-de-pascoa","globo-habbo-trippy","globo-lampada-do-dragao-de-gelo","globo-neve-elefante-gelo","globo-pato-de-gelo","gnomo-areia","gnomo-ceifador","gnomo-jardim","golem-forge","gramofone-steampunk","grande-lareira","guarda-roupa-magico","guarda-sol-trippy","guerreiro-goblin","habbocoptero","habbocoptero-de-luxo","heli-drone","holo-bobba","holo-coracao","holo-pato","holoboy","holograma-metakey","hotel-gelado","hotel-habboween","jovem-planta-monstro","koinobori","kraken-2","lagoa-desejos-outono","lampada-de-ambar-trippy","lampada-de-medusas","lampada-do-dogao-de-fogo","lampada-do-dragao-ouro-rosa","lampada-do-dragao-robotica","lanterna-ouro-puro","lareira-finlandesa","letras-douradas","loja-de-bananas","loros-apaixonados","luminaria-ambar-azul-celeste","luminaria-ambar-esmeralda","luminaria-de-dragao-azul-celeste","luminaria-de-dragao-azul-petroleo","luminaria-de-dragao-bengala-doce","luminaria-de-dragao-bronze","luminaria-de-dragao-da-floresta","luminaria-de-dragao-esmeralda","luminaria-de-dragao-marrom-avermelhada","luminaria-de-dragao-preta","luminaria-dragao-azul","luminaria-dragao-bliss","luminaria-dragao-ceu","luminaria-dragao-diamante","luminaria-dragao-esqueleto","luminaria-dragao-fogo","luminaria-dragao-marrom","luminaria-dragao-nevasca","luminaria-dragao-prata","luminaria-ouro-puro","lustre-dourado","luz-da-lua","maquina-acerte-o-pinguim","maquina-adivinhacao","maquina-cacau-retro","maquina-dados","maquina-de-chocolate-quente-luxuosa","maquina-de-escrever-trippy","maquina-de-fumaca-ouro-rosa","maquina-de-lanche-vegano","maquina-fumaca-bliss","maquina-fumaca-psicodelica-97","maquina-sorvete-bliss","maquina-sorvete-natal","marquise-psicodelica","mascote-pato-universidade","mecanismo-de-batalha","mega-pato-trippy","mesa-de-laboratorio","mesa-laboratorio-papai-smurf","mestre-soneca","microchip-premium","mini-bote-de-ouro","mini-iate-dourado","mini-submarino-dourado","miniatura-caixa-plasto-dourada","morcego-frutivoro","neve-dourada-solida","octo-noel","ostra-amor-luminosa","ovelhetronica","ovo-dino-disco","ovo-dinossauro-psicodelico","papagaio-do-mar","passaros-exoticos","patinho-flutuante","pato-espacial","pickup-dj-trippy","pilar-psicodelico","pinguim-dourado-solido","pinguim-trippy","pinheiro-inverno-dourado","piton-reticulada","placa-luminosa-metakey","planta-aloe-vera-trippy","planta-monstro-domada","polo-norte","poltrona-banana","poltrona-hc-motorizada","poltrona-santini-oversize","porta-nave-bliss","porta-nave-psicodelica","porta-sci-fi-bliss","porta-sci-fi-trippy","porta-velas-dourado","poste-cool-cats","poste-de-luz-de-ouro","poster-neve-dourado-solido","presente-fofura-canina","presente-met-ams","ra-europeia","raposa-da-galaxia","recipiente-coracao","relogio-romantique","robo-box","roldana-selva","roller-industrial","rudolph-rena-nariz-vermelho","saco-de-dormir-trippy","saintini","salgueiro-chorao","sam-o-querubim","scooter-voador","sistema-solar","sofa-clube-gelo","sofa-romantico","sonda-a","sorteador-amor","sorveteira-azul-de-gelo","super-pato-trippy","tanque-caranguejo-rei","tanque-peixes-tropicais","tanque-piranha","tanque-tartaruga","tapete-dourado-solido","tartaruga-mundial","tela-satelite-global","teleporte-habbo-x","torre-relogio","trenzinho-miniatura","tribuna-do-orador-trippy","trofeu-copo-psicodelico","trofeu-dourado-smurfs","trofeu-materiais-natal-2022","trofeu-parceiros-habbo-2022","trofeu-pecas-cpu","trono-tubarao-noel","tubarao-branco-grande","tubo-gigante","tv-retrofuturista","urso-pelucia-2-aniversario","ventilador-azul-celeste","ventilador-azul-petroleo","ventilador-bliss","ventilador-esmeralda","ventilador-psicodelico","viveiro-de-peixes-koi","vulcao-florido","wando-o-pastor-alemao","wilson"]);
 
 // Tags do item: as colocadas pelo admin, mais "animado" nos mobis que se mexem.
 function tagsDoItem(it){
@@ -5837,7 +5880,7 @@ function textoDeBusca(it){
 // Peças que o gerador de imagens do Habbo (avatarimage) ainda não desenha, ou desenha pela metade,
 // embora apareçam dentro do jogo. Vão para o fim da lista no editor e ganham um aviso.
 // Quando o Habbo atualizar o gerador, é só tirar daqui.
-const SEM_IMAGEM_HABBO = { ca:[5984], ch:[5168,5202], pt:[6342], sh:[5928], wa:[5674,5676,5719,5775,5778,5780,5782,5784,5786,6392,6394] };
+const SEM_IMAGEM_HABBO = { ca:[5984], mc:[6656], ch:[5168,5202], pt:[6342], sh:[5928], wa:[5674,5676,5719,5775,5778,5780,5782,5784,5786,6392,6394] };
 const semImagemHabbo = (tipo, id) => !!(SEM_IMAGEM_HABBO[tipo] && SEM_IMAGEM_HABBO[tipo].includes(+id));
 const pecaSemImagem = peca => String(peca || "").split(".").some(p => { const [t, id] = p.split("-"); return semImagemHabbo(t, id); });
 const AVISO_SEM_IMAGEM = "Imagem temporariamente indisponível";
@@ -6665,8 +6708,8 @@ const INFO_ITENS_EDITOR = {
     { id:"6597", nome:"Rosto Esperançoso", origem:"nft" },
     { id:"6616", nome:"Pele de Esmeralda Pura", origem:"nft" },
     { id:"6617", nome:"Pele de Esmeralda Pura", origem:"nft" },
-    { id:"6657", nome:"clothing_nft26_nutcrackerface name", origem:"nft" },
-    { id:"6658", nome:"clothing_nft26_nutcrackerface name", origem:"nft" },
+    { id:"6657", nome:"Rosto de Quebra-Nozes", origem:"nft" },
+    { id:"6658", nome:"Rosto de Quebra-Nozes", origem:"nft" },
     { id:"3536", nome:"Cara de Gato Demoníaco", origem:"CR" },
     { id:"3537", nome:"Olho de Ciclope", origem:"CR" },
     { id:"3600", nome:"Olhos Mil e Uma Noites", origem:"CA" },
@@ -6746,7 +6789,7 @@ const INFO_ITENS_EDITOR = {
     { id:"6467", nome:"Cachos bem Cacheados", origem:"nft" },
     { id:"6495", nome:"Trança de Palmeira", origem:"nft" },
     { id:"6496", nome:"Cabelo Pronto pra Praia", origem:"nft" },
-    { id:"6647", nome:"clothing_nft26_candycanehair name", origem:"nft" },
+    { id:"6647", nome:"Cabelo Bengala Doce", origem:"nft" },
     { id:"6551", nome:"Penteado de Boneca", origem:"CA" },
     { id:"6566", nome:"Cachos de Feiticeiro", origem:"CA" },
     { id:"6570", nome:"Trança de Sobrevivente", origem:"CA" },
@@ -7998,8 +8041,8 @@ const INFO_ITENS_EDITOR = {
     { id:"6609", nome:"Capacete Banana", origem:"nft" },
     { id:"6622", nome:"Alta-Costura Lixeira", origem:"nft" },
     { id:"6637", nome:"clothing_nft26_penguinheadband name", origem:"nft" },
-    { id:"6640", nome:"clothing_nft26_nutcrackerhat name", origem:"nft" },
-    { id:"6641", nome:"clothing_nft26_polarbearhat name", origem:"nft" },
+    { id:"6640", nome:"Chapéu de Quebra-Nozes", origem:"nft" },
+    { id:"6641", nome:"Gorro de Urso Polar", origem:"nft" },
     { id:"6643", nome:"Colecionável Macacão de Pato", origem:"nft" },
     { id:"6652", nome:"clothing_nft26_starcrown name", origem:"nft" },
     { id:"3331", nome:"Fantasia Felina", origem:"CA" },
@@ -9200,7 +9243,7 @@ const INFO_ITENS_EDITOR = {
     { id:"6606", nome:"Espada Tática", origem:"CA" },
     { id:"6621", nome:"Alta-Costura Lixeira", origem:"nft" },
     { id:"6650", nome:"clothing_nft26_starkeyring name", origem:"nft" },
-    { id:"6656", nome:"clothing_nft26_candycanecane name", origem:"nft" },
+    { id:"6656", nome:"Bengala Doce", origem:"nft" },
     { id:"3360", nome:"Mocky Maus", origem:"CA" },
     { id:"3542", nome:"Cachecol Extra Grande", origem:"CRX" },
     { id:"3744", nome:"Luvas de Inverno Natal 2018", origem:"CA" },
