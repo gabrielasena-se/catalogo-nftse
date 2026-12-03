@@ -907,7 +907,13 @@ html,body{overflow-x:clip}
 .rank-qtd{font-weight:800;font-size:13px;color:#ff7ae8;flex:none}
 @media(max-width:900px){.novos-lado{margin-top:0;max-width:none}}
 /* novos: texto + pacote à esquerda, leque à direita */
-.novos{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:start}
+.novos{grid-template-areas:"txt txt" "leque lado";row-gap:0}
+.novos .novos-txt{grid-area:txt}
+.novos > .leque{grid-area:leque;align-self:start}
+/* o meio da coluna da direita fica na altura do meio do monte de cartas (cartas: 40px do topo + ~180px) */
+.novos .novos-lado{grid-area:lado;align-self:start;position:relative;top:215px;transform:translateY(-50%)}
+@media(max-width:900px){.novos{grid-template-areas:"txt" "leque" "lado"}.novos .novos-lado{top:0;transform:none}}
+.novos{display:grid;grid-template-columns:1.3fr 1fr;column-gap:40px;row-gap:0;align-items:start}
 .novos .pacote{display:block;margin:60px 0 0;max-width:440px;padding:28px 30px}
 .novos .pacote h3{font-size:24px}
 .novos .pacote p{margin:0 0 18px}
@@ -6473,8 +6479,8 @@ function telaGrade(){
           <span class="novos-pix">✦ acabou de chegar</span>
           <h2>${ABA_TEMA ? "Novos de " + esc(ABA_TEMA.rotulo) : "Novidades"}</h2>
           <p>Passe o mouse nas cartas. Clique para ver o item.</p>
-          <div class="leque">${lequeHTML()}</div>
         </div>
+        <div class="leque">${lequeHTML()}</div>
         <div class="novos-lado">
           <div class="pacote">
             <span class="novos-pix">★ sem saber o que procurar?</span><h3>Abra um pacote surpresa</h3>
