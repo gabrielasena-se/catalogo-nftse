@@ -854,8 +854,8 @@ body{background:#16122e}
 .carta-leque{--cor:#9aa3b5;position:absolute;left:50%;top:40px;width:200px;height:290px;margin-left:-100px;border-radius:16px;padding:7px;transform-origin:50% 130%;
   transform:var(--base);transition:transform .4s cubic-bezier(.3,1.3,.5,1);text-decoration:none;color:#fff;
   background:linear-gradient(145deg,color-mix(in srgb,var(--cor) 85%,#fff),color-mix(in srgb,var(--cor) 45%,#000));box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.carta-leque.ativa,.carta-leque:focus-visible{transform:translateY(-50px) scale(1.08);z-index:99!important;outline:none}
-@media(hover:none){.carta-leque:active{transform:translateY(-50px) scale(1.08);z-index:99!important}}
+.carta-leque{cursor:pointer}
+.carta-leque.ativa,.carta-leque:focus-visible{transform:translateY(-60px) rotate(0deg) scale(1.12);z-index:99!important;outline:none;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--cor) 50%,transparent)}
 .carta-leque.f2{--cor:#4fc3f7}.carta-leque.f3{--cor:#ff2ee0}.carta-leque.f4{--cor:#ffc93c}
 .carta-leque .dentro{position:relative;height:100%;border-radius:10px;background:#111a24;overflow:hidden;display:flex;flex-direction:column}
 .carta-leque .foto{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--cor) 38%,transparent),transparent 66%)}
@@ -6492,7 +6492,7 @@ function telaGrade(){
         <div class="novos-txt">
           <span class="novos-pix">✦ acabou de chegar</span>
           <h2>${ABA_TEMA ? "Novos de " + esc(ABA_TEMA.rotulo) : "Novidades"}</h2>
-          <p>Passe o mouse nas cartas. Clique para ver o item.</p>
+          <p>Clique numa carta para destacar. Clique de novo para ver o item.</p>
         </div>
         <div class="leque">${lequeHTML()}</div>
         <div class="novos-lado">
@@ -12569,37 +12569,31 @@ window.addEventListener("hashchange", render);
     if (!calmo && !document.hidden) requestAnimationFrame(quadro); else if (!calmo) setTimeout(() => requestAnimationFrame(quadro), 500);
   }
   requestAnimationFrame(quadro);
-  if (calmo || !matchMedia("(hover: hover)").matches) return;
-
-  /* Leque dos novos: uma carta sobe por vez, escolhida pela posição do mouse (não pelo :hover,
-     que fazia as cartas de baixo subirem também quando a de cima se mexia) */
-  let leque = null, angulos = [], ativa = -1;
-  const soltar = () => { if (leque && ativa >= 0 && leque.children[ativa]) leque.children[ativa].classList.remove("ativa"); ativa = -1; };
-  // ângulo de cada carta: o mesmo usado em lequeHTML (8° entre cartas, girando em volta do ponto 50% 130%)
-  const medirLeque = l => { leque = l; ativa = -1; const n = l.children.length; angulos = [...l.children].map((c, i) => { c.classList.remove("ativa"); return (i - (n - 1) / 2) * 8; }); };
-  document.addEventListener("pointermove", e => {
-    const l = e.target.closest && e.target.closest(".leque");
-    if (!l) { soltar(); leque = null; return; }
-    if (l !== leque || angulos.length !== l.children.length) medirLeque(l);
-    const c0 = l.children[0]; if (!c0) return;
-    const r = l.getBoundingClientRect();
-    const px = r.left + c0.offsetLeft + c0.offsetWidth / 2, py = r.top + c0.offsetTop + c0.offsetHeight * 1.3;   // ponto de onde o leque abre
-    const ang = Math.atan2(e.clientX - px, py - e.clientY) * 180 / Math.PI;
-    let melhor = 0;
-    angulos.forEach((a, i) => { if (Math.abs(a - ang) < Math.abs(angulos[melhor] - ang)) melhor = i; });
-    // folga: só troca quando o mouse passa claramente para a fatia da outra carta
-    if (ativa >= 0 && melhor !== ativa && Math.abs(angulos[ativa] - ang) - Math.abs(angulos[melhor] - ang) < 1.5) return;
-    if (melhor === ativa) return;
-    soltar(); ativa = melhor; l.children[ativa].classList.add("ativa");
-  }, { passive: true });
-  addEventListener("scroll", () => { if (leque) { soltar(); leque = null; } }, { passive: true });
-  addEventListener("resize", () => { leque = null; });
-  // o clique abre a carta que está levantada (e não a que por acaso estiver por baixo do mouse)
+  /* Leque dos novos: 1º clique destaca a carta (sai do leque, maior); clique nela de novo abre o item.
+     A carta é escolhida pelo ângulo do clique em relação ao ponto de onde o leque abre, porque as
+     cartas ficam umas por cima das outras. */
+  let lequeAtivo = null, ativa = -1;
+  const soltarCarta = () => { if (lequeAtivo && lequeAtivo.children[ativa]) lequeAtivo.children[ativa].classList.remove("ativa"); lequeAtivo = null; ativa = -1; };
   document.addEventListener("click", e => {
     const l = e.target.closest && e.target.closest(".leque");
-    if (!l || l !== leque || ativa < 0 || !l.children[ativa]) return;
-    e.preventDefault(); location.hash = l.children[ativa].getAttribute("href");
+    if (!l) { soltarCarta(); return; }
+    e.preventDefault();
+    const n = l.children.length, c0 = l.children[0]; if (!c0) return;
+    let idx;
+    const alvo = e.target.closest(".carta-leque.ativa");
+    if (alvo) idx = [...l.children].indexOf(alvo);   // clicou na carta destacada (ela fica por cima de tudo)
+    else {
+      const r = l.getBoundingClientRect();
+      const px = r.left + c0.offsetLeft + c0.offsetWidth / 2, py = r.top + c0.offsetTop + c0.offsetHeight * 1.3;
+      const ang = Math.atan2(e.clientX - px, py - e.clientY) * 180 / Math.PI;
+      idx = 0; for (let i = 1; i < n; i++) if (Math.abs((i - (n - 1) / 2) * 8 - ang) < Math.abs((idx - (n - 1) / 2) * 8 - ang)) idx = i;
+    }
+    if (lequeAtivo === l && idx === ativa) { const href = l.children[idx].getAttribute("href"); soltarCarta(); location.hash = href; return; }
+    soltarCarta(); lequeAtivo = l; ativa = idx; l.children[idx].classList.add("ativa");
   });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") soltarCarta(); });
+  if (calmo || !matchMedia("(hover: hover)").matches) return;
+
   let atual = null;
   document.addEventListener("pointermove", e => {
     const c = e.target.closest && e.target.closest(".card[data-slug]");
