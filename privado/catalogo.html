@@ -12569,25 +12569,17 @@ window.addEventListener("hashchange", render);
     if (!calmo && !document.hidden) requestAnimationFrame(quadro); else if (!calmo) setTimeout(() => requestAnimationFrame(quadro), 500);
   }
   requestAnimationFrame(quadro);
-  /* Leque dos novos: 1º clique destaca a carta (sai do leque, maior); clique nela de novo abre o item.
-     A carta é escolhida pelo ângulo do clique em relação ao ponto de onde o leque abre, porque as
-     cartas ficam umas por cima das outras. */
+  /* Leque dos novos: 1º clique destaca a carta (sai do leque, maior); clique nela de novo abre o item. */
   let lequeAtivo = null, ativa = -1;
   const soltarCarta = () => { if (lequeAtivo && lequeAtivo.children[ativa]) lequeAtivo.children[ativa].classList.remove("ativa"); lequeAtivo = null; ativa = -1; };
   document.addEventListener("click", e => {
     const l = e.target.closest && e.target.closest(".leque");
     if (!l) { soltarCarta(); return; }
     e.preventDefault();
-    const n = l.children.length, c0 = l.children[0]; if (!c0) return;
-    let idx;
-    const alvo = e.target.closest(".carta-leque.ativa");
-    if (alvo) idx = [...l.children].indexOf(alvo);   // clicou na carta destacada (ela fica por cima de tudo)
-    else {
-      const r = l.getBoundingClientRect();
-      const px = r.left + c0.offsetLeft + c0.offsetWidth / 2, py = r.top + c0.offsetTop + c0.offsetHeight * 1.3;
-      const ang = Math.atan2(e.clientX - px, py - e.clientY) * 180 / Math.PI;
-      idx = 0; for (let i = 1; i < n; i++) if (Math.abs((i - (n - 1) / 2) * 8 - ang) < Math.abs((idx - (n - 1) / 2) * 8 - ang)) idx = i;
-    }
+    // a carta clicada é a que aparece debaixo do mouse (inclusive só a pontinha das de trás)
+    const carta = e.target.closest(".carta-leque");
+    if (!carta) { soltarCarta(); return; }
+    const idx = [...l.children].indexOf(carta);
     if (lequeAtivo === l && idx === ativa) { const href = l.children[idx].getAttribute("href"); soltarCarta(); location.hash = href; return; }
     soltarCarta(); lequeAtivo = l; ativa = idx; l.children[idx].classList.add("ativa");
   });
