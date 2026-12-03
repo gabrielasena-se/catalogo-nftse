@@ -854,7 +854,8 @@ body{background:#16122e}
 .carta-leque{--cor:#9aa3b5;position:absolute;left:50%;top:40px;width:200px;height:290px;margin-left:-100px;border-radius:16px;padding:7px;transform-origin:50% 130%;
   transform:var(--base);transition:transform .4s cubic-bezier(.3,1.3,.5,1);text-decoration:none;color:#fff;
   background:linear-gradient(145deg,color-mix(in srgb,var(--cor) 85%,#fff),color-mix(in srgb,var(--cor) 45%,#000));box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.carta-leque:hover,.carta-leque:focus-visible{transform:translateY(-50px) scale(1.08);z-index:99!important;outline:none}
+.carta-leque.ativa,.carta-leque:focus-visible{transform:translateY(-50px) scale(1.08);z-index:99!important;outline:none}
+@media(hover:none){.carta-leque:active{transform:translateY(-50px) scale(1.08);z-index:99!important}}
 .carta-leque.f2{--cor:#4fc3f7}.carta-leque.f3{--cor:#ff2ee0}.carta-leque.f4{--cor:#ffc93c}
 .carta-leque .dentro{position:relative;height:100%;border-radius:10px;background:#111a24;overflow:hidden;display:flex;flex-direction:column}
 .carta-leque .foto{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--cor) 38%,transparent),transparent 66%)}
@@ -865,7 +866,7 @@ body{background:#16122e}
 .carta-leque .card-raro{top:9px;left:9px}
 .carta-leque .novo{position:absolute;top:9px;right:9px;z-index:3;font:9px var(--pixel);padding:3px 6px;border-radius:6px;background:#fff;color:#e0108a}
 .carta-leque .card-holo{border-radius:10px}
-.carta-leque:hover .card-holo{opacity:.5}
+.carta-leque.ativa .card-holo{opacity:.5}
 @media(max-width:640px){.leque{height:330px}.carta-leque{width:150px;height:220px;margin-left:-75px}}
 /* pacote surpresa */
 .pacote{display:flex;align-items:center;gap:30px;justify-content:space-between;flex-wrap:wrap;margin:40px auto 0;max-width:1084px;background:linear-gradient(120deg,rgba(255,201,60,.16),rgba(255,46,224,.14));border:1px solid rgba(255,255,255,.15);border-radius:26px;padding:30px 34px}
@@ -12569,6 +12570,32 @@ window.addEventListener("hashchange", render);
   }
   requestAnimationFrame(quadro);
   if (calmo || !matchMedia("(hover: hover)").matches) return;
+
+  /* Leque dos novos: uma carta sobe por vez, escolhida pela posição do mouse (não pelo :hover,
+     que fazia as cartas de baixo subirem também quando a de cima se mexia) */
+  let leque = null, centros = [], ativa = -1;
+  const medirLeque = l => { leque = l; [...l.children].forEach(c => c.classList.remove("ativa"));
+    centros = [...l.children].map(c => { const r = c.getBoundingClientRect(); return r.left + r.width / 2; }); ativa = -1; };
+  const soltar = () => { if (leque && ativa >= 0 && leque.children[ativa]) leque.children[ativa].classList.remove("ativa"); ativa = -1; };
+  document.addEventListener("pointermove", e => {
+    const l = e.target.closest && e.target.closest(".leque");
+    if (!l) { soltar(); leque = null; return; }
+    if (l !== leque || centros.length !== l.children.length) medirLeque(l);
+    const x = e.clientX; let melhor = 0;
+    centros.forEach((c, i) => { if (Math.abs(c - x) < Math.abs(centros[melhor] - x)) melhor = i; });
+    // folga: só troca se o mouse estiver claramente mais perto da outra carta
+    if (ativa >= 0 && melhor !== ativa && Math.abs(centros[ativa] - x) - Math.abs(centros[melhor] - x) < 14) return;
+    if (melhor === ativa) return;
+    soltar(); ativa = melhor; l.children[ativa].classList.add("ativa");
+  }, { passive: true });
+  addEventListener("scroll", () => { if (leque) { soltar(); leque = null; } }, { passive: true });
+  addEventListener("resize", () => { leque = null; });
+  // o clique abre a carta que está levantada (e não a que por acaso estiver por baixo do mouse)
+  document.addEventListener("click", e => {
+    const l = e.target.closest && e.target.closest(".leque");
+    if (!l || l !== leque || ativa < 0 || !l.children[ativa]) return;
+    e.preventDefault(); location.hash = l.children[ativa].getAttribute("href");
+  });
   let atual = null;
   document.addEventListener("pointermove", e => {
     const c = e.target.closest && e.target.closest(".card[data-slug]");
