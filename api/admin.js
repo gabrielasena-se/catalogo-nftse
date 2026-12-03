@@ -8,6 +8,7 @@
 //   POST /api/admin { acao:"estoque" }                   -> { registros, precos }  NFTs em estoque (só admin)
 //   POST /api/admin { acao:"estoque-salvar", registro }  -> grava (novo ou editado)
 //   POST /api/admin { acao:"estoque-apagar", id }        -> apaga um registro
+//   POST /api/admin { acao:"manutencao", ligar }         -> tranca (true) ou abre (false) o site (veja api/app.js)
 //
 // Admin = cargo "Administrador" no Discord (veja _admin.js).
 // Os números saem do que o site já guarda no Redis: acessos:log (páginas abertas),
@@ -180,6 +181,10 @@ export default async function handler(req, res) {
   if (corpo.acao === "painel") {
     const dias = [1, 7, 30].includes(Number(corpo.dias)) ? Number(corpo.dias) : 7;
     return res.status(200).json(await painel(dias));
+  }
+  if (corpo.acao === "manutencao") {
+    if (corpo.ligar) await redis("SET", "site:manutencao", "1"); else await redis("DEL", "site:manutencao");
+    return res.status(200).json({ ok: true, manutencao: !!corpo.ligar });
   }
   if (corpo.acao === "financas") return res.status(200).json({ registros: await listarFinancas() });
   if (corpo.acao === "financas-salvar") {
