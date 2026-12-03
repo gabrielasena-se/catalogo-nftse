@@ -12573,18 +12573,22 @@ window.addEventListener("hashchange", render);
 
   /* Leque dos novos: uma carta sobe por vez, escolhida pela posição do mouse (não pelo :hover,
      que fazia as cartas de baixo subirem também quando a de cima se mexia) */
-  let leque = null, centros = [], ativa = -1;
-  const medirLeque = l => { leque = l; [...l.children].forEach(c => c.classList.remove("ativa"));
-    centros = [...l.children].map(c => { const r = c.getBoundingClientRect(); return r.left + r.width / 2; }); ativa = -1; };
+  let leque = null, angulos = [], ativa = -1;
   const soltar = () => { if (leque && ativa >= 0 && leque.children[ativa]) leque.children[ativa].classList.remove("ativa"); ativa = -1; };
+  // ângulo de cada carta: o mesmo usado em lequeHTML (8° entre cartas, girando em volta do ponto 50% 130%)
+  const medirLeque = l => { leque = l; ativa = -1; const n = l.children.length; angulos = [...l.children].map((c, i) => { c.classList.remove("ativa"); return (i - (n - 1) / 2) * 8; }); };
   document.addEventListener("pointermove", e => {
     const l = e.target.closest && e.target.closest(".leque");
     if (!l) { soltar(); leque = null; return; }
-    if (l !== leque || centros.length !== l.children.length) medirLeque(l);
-    const x = e.clientX; let melhor = 0;
-    centros.forEach((c, i) => { if (Math.abs(c - x) < Math.abs(centros[melhor] - x)) melhor = i; });
-    // folga: só troca se o mouse estiver claramente mais perto da outra carta
-    if (ativa >= 0 && melhor !== ativa && Math.abs(centros[ativa] - x) - Math.abs(centros[melhor] - x) < 14) return;
+    if (l !== leque || angulos.length !== l.children.length) medirLeque(l);
+    const c0 = l.children[0]; if (!c0) return;
+    const r = l.getBoundingClientRect();
+    const px = r.left + c0.offsetLeft + c0.offsetWidth / 2, py = r.top + c0.offsetTop + c0.offsetHeight * 1.3;   // ponto de onde o leque abre
+    const ang = Math.atan2(e.clientX - px, py - e.clientY) * 180 / Math.PI;
+    let melhor = 0;
+    angulos.forEach((a, i) => { if (Math.abs(a - ang) < Math.abs(angulos[melhor] - ang)) melhor = i; });
+    // folga: só troca quando o mouse passa claramente para a fatia da outra carta
+    if (ativa >= 0 && melhor !== ativa && Math.abs(angulos[ativa] - ang) - Math.abs(angulos[melhor] - ang) < 1.5) return;
     if (melhor === ativa) return;
     soltar(); ativa = melhor; l.children[ativa].classList.add("ativa");
   }, { passive: true });
