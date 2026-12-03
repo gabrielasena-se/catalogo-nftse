@@ -890,8 +890,24 @@ body{background:#16122e}
 .legenda-cores i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .aba{font-family:var(--corpo)}
 html,body{overflow-x:clip}
+/* coluna da direita: pacote + mais curtidos */
+.novos-lado{display:flex;flex-direction:column;gap:18px;margin-top:0;max-width:440px;justify-self:end;width:100%}
+.novos .novos-lado .pacote{margin:0;max-width:none}
+.ranking-curtidos{background:rgba(12,20,40,.45);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:20px 18px 12px}
+.ranking-cab{padding:0 8px 8px}
+.ranking-cab .novos-pix{color:#ff7ae8}
+.ranking-cab h3{font:800 20px Sora,var(--corpo);margin:4px 0 0;letter-spacing:-.3px}
+.rank-linha{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;color:var(--texto);text-decoration:none;transition:background .2s,transform .2s}
+.rank-linha:hover{background:rgba(255,255,255,.08);transform:translateX(4px)}
+.rank-pos{width:26px;text-align:center;font-weight:800;font-size:20px;color:#a9b8d0;flex:none}
+.rank-mini{width:44px;height:44px;border-radius:10px;background:#111a2e;display:grid;place-items:center;overflow:hidden;flex:none}
+.rank-mini img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.rank-nome{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-nome small{display:block;font-weight:600;font-size:11px;color:var(--mudo)}
+.rank-qtd{font-weight:800;font-size:13px;color:#ff7ae8;flex:none}
+@media(max-width:900px){.novos-lado{margin-top:0;max-width:none}}
 /* novos: texto + pacote à esquerda, leque à direita */
-.novos{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.novos{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:start}
 .novos .pacote{display:block;margin:60px 0 0;max-width:440px;padding:28px 30px}
 .novos .pacote h3{font-size:24px}
 .novos .pacote p{margin:0 0 18px}
@@ -6459,10 +6475,22 @@ function telaGrade(){
           <p>Passe o mouse nas cartas. Clique para ver o item.</p>
           <div class="leque">${lequeHTML()}</div>
         </div>
-        <div class="pacote">
-          <span class="novos-pix">★ sem saber o que procurar?</span><h3>Abra um pacote surpresa</h3>
-          <p>Três cartas aleatórias do catálogo para te dar ideias. Gostou de alguma? Coloque na sacola.</p>
-          <button type="button" class="botao-pacote" data-pacote>✦ Abrir pacote</button>
+        <div class="novos-lado">
+          <div class="pacote">
+            <span class="novos-pix">★ sem saber o que procurar?</span><h3>Abra um pacote surpresa</h3>
+            <p>Três cartas aleatórias do catálogo para te dar ideias. Gostou de alguma? Coloque na sacola.</p>
+            <button type="button" class="botao-pacote" data-pacote>✦ Abrir pacote</button>
+          </div>
+          ${curtidos.length ? `<div class="ranking-curtidos">
+            <div class="ranking-cab"><span class="novos-pix">♥ a comunidade ama</span><h3>Mais curtidos</h3></div>
+            ${curtidos.slice(0, 3).map((it, i) => {
+              const mini = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
+              return `<a class="rank-linha" href="#item/${esc(it.slug)}">
+                <span class="rank-pos">${["🥇", "🥈", "🥉"][i] || i + 1}</span>
+                <span class="rank-mini">${mini ? `<img src="${esc(mini)}" alt="" loading="lazy">` : ""}</span>
+                <span class="rank-nome">${esc(it.pt)}<small>${esc(categoriaDoItem(it) || (ABAS.find(a => a.id === it.tipo) || {}).rotulo || "")}</small></span>
+                <span class="rank-qtd">♥ ${contagens[it.slug] || 0}</span></a>`; }).join("")}
+          </div>` : ""}
         </div>
       </section>
     </div>
