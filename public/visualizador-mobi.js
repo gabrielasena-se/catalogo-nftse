@@ -365,8 +365,8 @@
     }
     function chegou() {
       av.pose = "std"; av.caminho = [];
+      // ao chegar, continua olhando para onde estava andando (só senta/deita virado como o mobi)
       if (av.depois === "sit" || av.depois === "lay") { av.pose = av.depois; av.dir = d % 8; }
-      else virarParaMobi();
       av.depois = null;
     }
     // sai do mobi (sentado/deitado) para o quadradinho livre mais perto
@@ -382,7 +382,7 @@
     caixa.classList.add("quarto-vivo");
     const dicas = [comAvatar ? "clique no chão para andar" : "", comAvatar && (podeSentar || podeDeitar) ? `clique no mobi para ${podeDeitar ? "deitar" : "sentar"}` : "", parede ? "" : "arraste o mobi para mudar de lugar"].filter(Boolean);
     caixa.innerHTML = `<canvas role="img" aria-label="${nome.replace(/"/g, "&quot;")} no quarto"></canvas>
-      <div class="quarto-botoes">${dirs.length > 1 ? '<button type="button" data-girar>⟳ Girar</button>' : ""}${m.estados.length > 1 ? '<button type="button" data-acao>✦ Ação</button>' : ""}</div>
+      <div class="quarto-botoes">${dirs.length > 1 ? `<button type="button" data-girar>⟳ Girar${comAvatar ? " mobi" : ""}</button>` : ""}${comAvatar ? '<button type="button" data-girar-avatar>⟳ Girar avatar</button>' : ""}${m.estados.length > 1 ? '<button type="button" data-acao>✦ Ação</button>' : ""}</div>
       ${dicas.length ? `<span class="quarto-dica">${dicas.join(" · ")}</span>` : ""}`;
     const cv = caixa.querySelector("canvas");
     cv.width = W; cv.height = H;
@@ -397,6 +397,8 @@
 
     let pedirDesenho = () => {};
     const foto = comAvatar ? fotosAvatar(avatar, () => pedirDesenho()) : null;
+    // já pede as fotos do andar (4 passos em cada uma das 8 direções), para as pernas mexerem desde o primeiro passo
+    if (foto) for (let dd = 0; dd < 8; dd++) { foto(dd, "std", 0); for (let p = 0; p < 4; p++) foto(dd, "wlk", p); }
     let caixaMobi = null; // onde o mobi está desenhado (para saber se clicaram nele)
     let vez = 0;
     async function desenhar() {
@@ -447,10 +449,16 @@
         const v = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1]].map(([x, y]) => [Math.round(av.i) + x, Math.round(av.j) + y]).find(([i, j]) => livre(i, j));
         if (v) [av.i, av.j] = v;
       }
-      if (av && av.pose === "std") virarParaMobi();
       desenhar();
     };
     if (acao) acao.onclick = () => { e++; q = 0; desenhar(); };
+    // girar o avatar: em pé, 8 posições; sentado/deitado, ele levanta e vira
+    const girarAv = caixa.querySelector("[data-girar-avatar]");
+    if (girarAv) girarAv.onclick = () => {
+      if (av.pose === "wlk") return;
+      levantar();
+      av.dir = (av.dir + 1) % 8; desenhar();
+    };
 
     // ---- mouse/dedo: arrastar o mobi; clique no chão = andar; clique no mobi de sentar/deitar = ir até ele ----
     const ponto = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
