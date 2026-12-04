@@ -98,7 +98,9 @@
     const porNome = {};
     Object.assign(porNome, swf.nomes);
     const texto = suf => { const id = porNome[nome + "_" + nome + "_" + suf] ?? porNome[nome + "_" + suf]; return id != null && swf.binarios[id] ? xml(swf.binarios[id]) : null; };
-    const assetsX = texto("assets"), visX = texto("visualization"), logicX = texto("logic");
+    const assetsX = texto("assets"), visX = texto("visualization"), logicX = texto("logic"), indexX = texto("index");
+    // tipo de lógica do mobi (ex.: "furniture_change_state_when_step_on" = muda de estado quando alguém pisa)
+    const logica = (indexX && indexX.documentElement && indexX.documentElement.getAttribute("logic")) || "";
     // assets: nome -> {x, y, flipH, source}
     const assets = {};
     for (const a of assetsX.querySelectorAll("asset")) {
@@ -176,9 +178,12 @@
         const an = animacoes[estado] && animacoes[estado][i];
         const f = an ? an.seq[Math.floor(quadro / an.repete) % an.seq.length] : 0;
         const nomeA = `${nome}_64_${letra(i)}_${dir}_${f}`;
-        const a = assets[nomeA] || assets[`${nome}_64_${letra(i)}_${dir}_0`];
+        // quadro que não existe no arquivo: nos mobis que mudam ao pisar, a camada some (é assim que eles "abrem");
+        // nos outros, repete o quadro 0
+        const a0 = `${nome}_64_${letra(i)}_${dir}_0`;
+        const a = assets[nomeA] || (logica === "furniture_change_state_when_step_on" ? null : assets[a0]);
         if (!a) continue;
-        const im = await imagem(a.source || (assets[nomeA] ? nomeA : `${nome}_64_${letra(i)}_${dir}_0`));
+        const im = await imagem(a.source || (assets[nomeA] ? nomeA : a0));
         if (!im) continue;
         const c = camadas[i];
         const z = (direcoesZ[dir] && direcoesZ[dir][i] != null ? direcoesZ[dir][i] : c.z);
@@ -226,7 +231,7 @@
     }
 
     return {
-      classname, direcoes: [...new Set(direcoes)].sort((a, b) => a - b), estados, duracao, desenhar, pecas, caixa,
+      classname, logica, direcoes: [...new Set(direcoes)].sort((a, b) => a - b), estados, duracao, desenhar, pecas, caixa,
       dimensoes: dim ? [num(dim, "x", 1), num(dim, "y", 1), num(dim, "z", 0)] : [1, 1, 0]
     };
   }
@@ -404,7 +409,18 @@
     if (foto) for (let dd = 0; dd < 8; dd++) { foto(dd, "std", 0); for (let p = 0; p < 4; p++) foto(dd, "wlk", p); }
     let caixaMobi = null; // onde o mobi está desenhado (para saber se clicaram nele)
     let vez = 0;
+    // mobis que mudam quando alguém pisa (presente gigante, tendas...): com o avatar dentro, mostram o "cenário" (estado 1)
+    const mudaAoPisar = av && pisavel && m.logica === "furniture_change_state_when_step_on" && m.estados.includes(1);
+    let pisando = false;
+    if (mudaAoPisar) e = m.estados.indexOf(0); // começa fechado, como no Habbo
+    function conferirPisada() {
+      if (!mudaAoPisar) return;
+      const [a, b] = pegada(), i = Math.round(av.i), j = Math.round(av.j);
+      const agora = i >= ti && i < ti + a && j >= tj && j < tj + b;
+      if (agora !== pisando) { pisando = agora; e = m.estados.indexOf(agora ? 1 : 0); q = 0; }
+    }
     async function desenhar() {
+      conferirPisada();
       const minha = ++vez;
       const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
       const t = tmp.getContext("2d");
@@ -518,7 +534,9 @@
       if (!document.body.contains(cv)) { clearInterval(timer); return; }
       let mudou = false;
       const n = m.duracao(estado());
-      if (n > 1 && !calmo) { q = (q + 1) % n; mudou = true; }
+      // no mobi que muda ao pisar, a animação de abrir roda uma vez só e fica no último quadro
+      const segurar = mudaAoPisar && pisando && q >= n - 1;
+      if (n > 1 && !calmo && !segurar) { q = (q + 1) % n; mudou = true; }
       if (av && av.pose === "wlk") {
         av.t++;
         const [ni, nj] = av.caminho[0] || [av.i, av.j];
