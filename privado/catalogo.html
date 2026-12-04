@@ -911,23 +911,23 @@ html,body{overflow-x:clip}
   background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.16) 42%,transparent 54%)}
 .carta-leque .card-raro{top:13px;left:13px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .carta-leque .novo{top:13px;right:13px}
-/* cubo do logo em 3D: cada face usa a propria arte da logo (public/logo-cubo.png);
+/* cubo do logo em 3D: cada face usa a propria arte da logo (public/logo-cubo.png?v=2);
    gira de vez em quando (e ao passar o mouse); a face virada p/ esquerda ganha o lado rosado */
 @property --giro{syntax:'<angle>';inherits:true;initial-value:45deg}
 @property --pulo{syntax:'<length>';inherits:true;initial-value:0px}
 .cubo-logo{width:36px;height:36px;flex:none;display:grid;place-items:center;perspective:3000px;filter:drop-shadow(0 0 3px rgba(80,200,255,.45))}
 .cubo3d{--l:21px;--giro:45deg;width:var(--l);height:var(--l);position:relative;transform-style:preserve-3d;margin-top:1px;
-  transform:translateY(var(--pulo)) rotateX(-37.1deg) rotateY(var(--giro));animation:giroDeVez 7s cubic-bezier(.45,0,.2,1) infinite}
+  transform:translateY(var(--pulo)) rotateX(-38.87deg) rotateY(var(--giro));animation:giroDeVez 7s cubic-bezier(.45,0,.2,1) infinite}
 .cubo3d i{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden}
-.cubo3d i::before,.cubo3d i::after{content:"";position:absolute;left:0;top:0;width:256px;height:256px;transform-origin:0 0;background:url(/logo-cubo.png) 0 0/100% 100%}
-.cubo3d i::before{transform:matrix(0.2296,0.1258,0,0.2087,-29.3906,-44.9766)}
-.cubo3d i::after{transform:matrix(0.2296,-0.1258,0,0.2087,-8.3906,-12.784);opacity:clamp(0,calc(.5 - .9*sin(var(--giro) + var(--base))),1)}
+.cubo3d i::before,.cubo3d i::after{content:"";position:absolute;left:0;top:0;width:256px;height:256px;transform-origin:0 0;background:url(/logo-cubo.png?v=2) 0 0/100% 100%}
+.cubo3d i::before{transform:matrix(0.2281,0.1334,0,0.2125,-29.1486,-47.3286)}
+.cubo3d i::after{transform:matrix(0.2281,-0.1334,0,0.2125,-8.1486,-13.2416);opacity:clamp(0,calc(.5 - .9*sin(var(--giro) + var(--base))),1)}
 .cubo3d i:nth-child(1){--base:0deg;transform:translateZ(calc(var(--l)/2))}
 .cubo3d i:nth-child(2){--base:180deg;transform:rotateY(180deg) translateZ(calc(var(--l)/2))}
 .cubo3d i:nth-child(3){--base:90deg;transform:rotateY(90deg) translateZ(calc(var(--l)/2))}
 .cubo3d i:nth-child(4){--base:-90deg;transform:rotateY(-90deg) translateZ(calc(var(--l)/2))}
 .cubo3d i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--l)/2))}
-.cubo3d i:nth-child(5)::before{transform:matrix(0.1148,0.1148,-0.1905,0.1905,11.6714,-20.062)}
+.cubo3d i:nth-child(5)::before{transform:matrix(0.114,0.114,-0.1817,0.1817,11.3232,-19.4718)}
 .cubo3d i:nth-child(5)::after,.cubo3d i:nth-child(6)::after{display:none}
 .cubo3d i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--l)/2))}
 .marca:hover .cubo3d{animation:giroRapido .9s cubic-bezier(.45,0,.2,1)}
