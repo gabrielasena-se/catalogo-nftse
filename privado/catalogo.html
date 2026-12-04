@@ -135,7 +135,7 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#ff2ee0,#b80
 .quarto-botoes:empty{display:none}
 .quarto-botoes button{font:700 13px Sora,var(--corpo);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .15s}
 .quarto-botoes button:hover{background:rgba(255,255,255,.2)}
-.quarto-dica{position:absolute;top:10px;right:12px;font-size:11px;color:#a9b8d0;opacity:.8}
+.quarto-dica{position:absolute;top:10px;left:12px;right:12px;text-align:right;font-size:11px;color:#a9b8d0;opacity:.8;pointer-events:none}
 .cena-quarto{position:absolute;left:50%;top:50%;transform-origin:0 0}
 .cena-quarto svg,.cena-quarto img{position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated}
 .cena-quarto .mobi-animado{position:absolute;image-rendering:pixelated}
@@ -10523,7 +10523,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=2"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=3"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -10537,10 +10537,13 @@ async function carregarQuarto(it){
       await carregarVisualizador();
       // avatar da pessoa (pelo nome do Habbo cadastrado) ao lado do mobi; sem nome, um avatar padrão
       const nick = sessao && sessao.habboName ? sessao.habboName : "";
-      const avatar = (dir, reserva) => HOTEL + "/habbo-imaging/avatarimage?" +
+      // acao: std (em pé), wlk (andando, passos 0 a 3), sit (sentado), lay (deitado)
+      const avatar = (dir, reserva, acao = "std", passo = 0) => HOTEL + "/habbo-imaging/avatarimage?" +
         (nick && !reserva ? "user=" + encodeURIComponent(nick) : "figure=hd-180-1.hr-6647-45-1408.ch-3030-110.lg-275-110.ha-6641-1408") +
-        "&direction=" + dir + "&head_direction=" + dir + "&size=m&action=std";
-      await MobiHabbo.montarQuarto(caixa, { classname: swf[0], revision: swf[1], parede: !!swf[2], nome: it.pt, avatar });
+        "&direction=" + dir + "&head_direction=" + dir + "&size=m&action=" + acao + (acao === "wlk" ? "&frame=" + passo : "");
+      const med = MEDIDAS_MOBIS[it.slug] || [];
+      await MobiHabbo.montarQuarto(caixa, { classname: swf[0], revision: swf[1], parede: !!swf[2], nome: it.pt, avatar,
+        uso: med[3] || "", altura: +med[2] || 0 });
       return;
     } catch (e) { caixa.classList.remove("quarto-vivo"); caixa.innerHTML = ""; }
   }
