@@ -6435,7 +6435,7 @@ function animarSaquinho(fundo, aoTerminar){
   fundo.querySelectorAll(".voo").forEach((c, i) => {
     const t = 1950 + i * 320, fim = 3150 + i * 110, x = -(i - 1) * passo;
     const fora = `translate(${x + (i - 1) * 10}px,${-128 - i * 8}px) scale(.68) rotate(${(i - 1) * 4}deg)`;
-    c.animate([{ opacity: 0, transform: `translate(${x}px,30px) scale(.68)` }, { opacity: 1, transform: `translate(${x}px,30px) scale(.68)`, offset: k(t - 10), easing: SUAVE },
+    c.animate([{ opacity: 0, transform: `translate(${x}px,10px) scale(.68)` }, { opacity: 0, transform: `translate(${x}px,10px) scale(.68)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,10px) scale(.68)`, offset: k(t - 10), easing: SUAVE },
       { opacity: 1, transform: fora, offset: k(t + 700) }, { opacity: 1, transform: fora, offset: k(fim), easing: VAI },
       { opacity: 1, transform: `translate(0,-6px) scale(1.03) rotate(${(i - 1) * -1.5}deg)`, offset: k(fim + 700), easing: "ease-out" },
       { opacity: 1, transform: "none", offset: k(fim + 900) }, { opacity: 1, transform: "none" }], o);
@@ -6447,7 +6447,7 @@ function animarSaquinho(fundo, aoTerminar){
   let rasgado = false, arrastando = false, x0 = 0, maior = 0;
   const soltar = () => {
     if (rasgado) return; rasgado = true;
-    s.classList.remove("esperando", "rasgando"); s.style.cursor = "default";
+    s.classList.remove("esperando", "rasgando"); s.style.pointerEvents = "none"; // depois de rasgado, o saquinho não pode tampar os botões
     anims.forEach(a => a.play());
     Promise.all(anims.map(a => a.finished)).then(aoTerminar, () => {});
   };
