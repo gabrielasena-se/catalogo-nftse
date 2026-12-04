@@ -40,7 +40,8 @@
         for (let i = 0; i < n; i++) {
           const id = dv.getUint16(q, true); q += 2;
           let fim = q; while (b[fim]) fim++;
-          nomes[id] = new TextDecoder().decode(b.subarray(q, fim)); q = fim + 1;
+          // a mesma imagem pode ter vários nomes (quadros repetidos): guarda nome -> id para não perder nenhum
+          nomes[new TextDecoder().decode(b.subarray(q, fim))] = id; q = fim + 1;
         }
       }
       p = ini + tam;
@@ -95,7 +96,7 @@
     const swf = await lerSwf(await r.arrayBuffer());
     // textos e imagens por nome
     const porNome = {};
-    for (const [id, n] of Object.entries(swf.nomes)) porNome[n] = +id;
+    Object.assign(porNome, swf.nomes);
     const texto = suf => { const id = porNome[nome + "_" + nome + "_" + suf] ?? porNome[nome + "_" + suf]; return id != null && swf.binarios[id] ? xml(swf.binarios[id]) : null; };
     const assetsX = texto("assets"), visX = texto("visualization"), logicX = texto("logic");
     // assets: nome -> {x, y, flipH, source}
@@ -310,19 +311,16 @@
     const dentro = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
     const livre = (i, j) => dentro(i, j) && !ocupado(i, j);
     const av = comAvatar ? { i: 0, j: 0, caminho: [], pose: "std", dir: 2, passo: 0, t: 0 } : null;
+    // começa sempre no mesmo lugar: perto do canto da esquerda, de frente para a direita (direção 2);
+    // se o mobi estiver ali, vai para o quadradinho livre mais perto
     if (av) {
-      const [a, b] = pegada();
-      const opcoes = parede ? [[Math.floor(N / 2), Math.floor(N / 2)]]
-        : [[ti + a, tj + Math.floor((b - 1) / 2)], [ti + Math.floor((a - 1) / 2), tj + b], [ti - 1, tj], [ti, tj - 1]];
-      [av.i, av.j] = opcoes.find(([i, j]) => livre(i, j)) || [N - 1, N - 1];
+      const pi = 1, pj = N - 1; let melhor = null, md = 1e9;
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const dd = Math.hypot(i - pi, j - pj);
+        if (livre(i, j) && dd < md) { md = dd; melhor = [i, j]; }
+      }
+      [av.i, av.j] = melhor || [N - 1, N - 1];
     }
-    const centroMobi = () => { const [a, b] = pegada(); return [ti + (a - 1) / 2, tj + (b - 1) / 2]; };
-    const virarParaMobi = () => {
-      if (parede) { av.dir = d === 4 ? 0 : 6; return; }
-      const [ci, cj] = centroMobi();
-      if (ci !== av.i || cj !== av.j) av.dir = olhar(ci - av.i, cj - av.j);
-    };
-    if (av) virarParaMobi();
     // caminho mais curto até (fi, fj), andando também na diagonal (sem cortar quina de mobi)
     function caminho(fi, fj, aceitarDestinoOcupado) {
       const ini = [Math.round(av.i), Math.round(av.j)], chave = (i, j) => i * 100 + j;
