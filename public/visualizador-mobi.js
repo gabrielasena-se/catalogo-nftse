@@ -197,8 +197,10 @@
     const tingidas = new Map();
 
     // desenha com o ponto de apoio (centro do quadradinho de origem) em (ox, oy)
-    async function desenhar(ctx, ox, oy, { dir = direcoes[0], estado = estados[0], quadro = 0 } = {}) {
+    // filtro (opcional): desenha só as peças em que filtro(peça) for verdadeiro (usado para o avatar entrar no mobi)
+    async function desenhar(ctx, ox, oy, { dir = direcoes[0], estado = estados[0], quadro = 0, filtro = null } = {}) {
       for (const p of await pecas(dir, estado, quadro)) {
+        if (filtro && !filtro(p)) continue;
         let im = p.im;
         if (p.cor) { const k = im; if (!tingidas.has(k)) tingidas.set(k, new Map()); const m = tingidas.get(k); if (!m.has(p.cor)) m.set(p.cor, tint(k, p.cor)); im = m.get(p.cor); }
         ctx.save();
@@ -231,6 +233,9 @@
 
   /* ---------- O quarto: o mobi num quarto do Habbo, com Girar, Ação e arrastar ---------- */
   const TW = 32, TH = 16;
+  // camadas de mobi de entrar: z = 1000 × fileira + 500 (cada fileira na diagonal tem sua fatia);
+  // o avatar fica na frente das fatias das fileiras de trás dele e atrás da fatia da fileira dele em diante
+  const AJUSTE_ENTRAR = 0.4;
   const tela = (i, j) => [(i - j) * TW, (i + j) * TH];
 
   function desenharQuarto(ctx, ox, oy, N, PAREDE) {
@@ -431,7 +436,16 @@
       // quem está mais para a frente é desenhado por último (sentado/deitado: o avatar fica por cima)
       const [a, b] = pegada();
       const frenteMobi = parede ? -1 : ti + tj + (a - 1) / 2 + (b - 1) / 2;
-      if (av && (av.pose === "sit" || av.pose === "lay" || av.i + av.j > frenteMobi)) { await mobi(); boneco(); }
+      const dentroDoMobi = av && pisavel && av.i > ti - 1 && av.i < ti + a && av.j > tj - 1 && av.j < tj + b;
+      if (dentroDoMobi) {
+        // mobi de entrar (tenda, presente gigante...): cada camada tem uma profundidade (z, 1000 = um quadradinho);
+        // as camadas de trás vão antes do avatar e as da frente depois, então ele fica "dentro"
+        const fundo = av.i + av.j - ti - tj + AJUSTE_ENTRAR;
+        const atras = p => p.z === -1e9 || p.z / 1000 < fundo;
+        const opc = { dir: d, estado: estado(), quadro: q };
+        await m.desenhar(t, ax, ay, { ...opc, filtro: atras }); boneco();
+        await m.desenhar(t, ax, ay, { ...opc, filtro: p => !atras(p) });
+      } else if (av && (av.pose === "sit" || av.pose === "lay" || av.i + av.j > frenteMobi)) { await mobi(); boneco(); }
       else { boneco(); await mobi(); }
       if (minha !== vez) return; // já pediram outro desenho
       ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0);
