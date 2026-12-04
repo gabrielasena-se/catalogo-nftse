@@ -129,7 +129,7 @@ async function emManutencao() {
 
 const PAGINA_MANUTENCAO = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>NFT-SE · Em manutenção</title>
-<link rel="icon" href="/favicon.png">
+<link rel="icon" href="/favicon.png?v=3">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;
 background:radial-gradient(ellipse 60% 45% at 50% 38%,rgba(190,40,220,.28),transparent 70%),linear-gradient(180deg,#120720,#1d0b33 55%,#0d0518);text-align:center}
