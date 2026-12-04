@@ -254,8 +254,30 @@
     poly([P(N, 0), P(N, N), P(N, N, -6), P(N, 0, -6)], "#1c2250");
   }
 
+  // Avatar do Habbo (imagem do gerador oficial), uma por direção, carregada só quando precisa
+  function carregadorAvatar(url) {
+    const imgs = {};
+    return dir => {
+      if (!imgs[dir]) imgs[dir] = new Promise(ok => {
+        const im = new Image();
+        let reserva = false;
+        im.onload = () => ok(im);
+        // nome do Habbo não encontrado (ou perfil fechado): usa o avatar padrão
+        im.onerror = () => { if (reserva) return ok(null); reserva = true; im.src = url(dir, true); };
+        im.src = url(dir, false);
+      });
+      return imgs[dir];
+    };
+  }
+  // direção em que o avatar olha para (di, dj): 2 = para +i, 4 = para +j, 6 = para -i, 0 = para -j
+  const olhar = (di, dj) => {
+    const a = Math.atan2(dj, di) * 180 / Math.PI; // 0 = +i, 90 = +j
+    return ((Math.round(a / 45) * 1 + 2) % 8 + 8) % 8;
+  };
+
   // Monta o quarto dentro de "caixa". Lança erro se o mobi não puder ser lido (quem chama mostra outra coisa).
-  async function montarQuarto(caixa, { classname, revision, parede = false, nome = "" }) {
+  // avatar (opcional): função dir -> endereço da imagem do avatar naquela direção
+  async function montarQuarto(caixa, { classname, revision, parede = false, nome = "", avatar = null }) {
     const m = await carregar(classname, revision);
     const dirs = m.direcoes.length ? m.direcoes : [2];
     let d = dirs.includes(2) ? 2 : dirs[0], e = 0, q = 0;
@@ -272,18 +294,37 @@
     const topo = Math.min(...caixas.map(c => c.t)), larg = Math.max(...caixas.map(c => c.r - c.l)), alt = Math.max(...caixas.map(c => c.b - c.t));
     const [dx, dy] = m.dimensoes;
     const pegada = () => (d % 4 === 2 ? [dy, dx] : [dx, dy]); // nas direções 2/6 a largura corre no outro eixo
-    const N = parede ? Math.max(4, Math.ceil(larg / 32) + 2) : Math.max(4, dx + 2, dy + 2);
+    const extra = avatar ? 1 : 0; // um quadradinho a mais para o avatar ter onde ficar
+    const N = parede ? Math.max(4, Math.ceil(larg / 32) + 2) : Math.max(4, dx + 2 + extra, dy + 2 + extra);
     const PAREDE = parede ? Math.max(110, alt + 40) : 110;
     let ti = Math.floor((N - pegada()[0]) / 2), tj = Math.floor((N - pegada()[1]) / 2);
+    if (avatar && !parede) { ti = Math.max(0, ti - 1); }
     // espaço acima do canto do fundo: a parede ou o mobi alto (balões, dirigível), o que for maior
     const apoioY = tela(ti, tj)[1] + TH;
     const oy = Math.max(PAREDE + 12, parede ? 0 : -topo - apoioY + 8);
     const W = 2 * N * TW + 24, H = oy + 2 * N * TH + 14, ox = W / 2;
 
+    // avatar: começa ao lado do mobi (ou no meio do quarto, se o mobi for de parede)
+    const fotoAvatar = avatar ? carregadorAvatar(avatar) : null;
+    let vi = 0, vj = 0;
+    const ocupado = (i, j) => !parede && i >= ti && i < ti + pegada()[0] && j >= tj && j < tj + pegada()[1];
+    const livre = (i, j) => i >= 0 && j >= 0 && i < N && j < N && !ocupado(i, j);
+    if (avatar) {
+      const [a, b] = pegada();
+      const opcoes = parede ? [[Math.floor(N / 2), Math.floor(N / 2)]]
+        : [[ti + a, tj + Math.floor((b - 1) / 2)], [ti + Math.floor((a - 1) / 2), tj + b], [ti - 1, tj], [ti, tj - 1]];
+      [vi, vj] = opcoes.find(([i, j]) => livre(i, j)) || [N - 1, N - 1];
+    }
+    const dirAvatar = () => {
+      if (parede) return d === 4 ? 0 : 6; // olhando para a parede onde está o quadro
+      const [a, b] = pegada();
+      return olhar(ti + (a - 1) / 2 - vi, tj + (b - 1) / 2 - vj);
+    };
+
     caixa.classList.add("quarto-vivo");
     caixa.innerHTML = `<canvas role="img" aria-label="${nome.replace(/"/g, "&quot;")} no quarto"></canvas>
       <div class="quarto-botoes">${dirs.length > 1 ? '<button type="button" data-girar>⟳ Girar</button>' : ""}${m.estados.length > 1 ? '<button type="button" data-acao>✦ Ação</button>' : ""}</div>
-      ${parede ? "" : '<span class="quarto-dica">arraste para mudar de lugar</span>'}`;
+      ${parede && !avatar ? "" : '<span class="quarto-dica">arraste para mudar de lugar</span>'}`;
     const cv = caixa.querySelector("canvas");
     cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d");
@@ -295,11 +336,14 @@
     ajustar();
     if (window.ResizeObserver) new ResizeObserver(ajustar).observe(caixa);
 
+    // onde o avatar está desenhado (para saber se a pessoa clicou nele)
+    let caixaAvatar = null;
     let vez = 0;
     async function desenhar() {
       const minha = ++vez;
       const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
       const t = tmp.getContext("2d");
+      t.imageSmoothingEnabled = false;
       desenharQuarto(t, ox, oy, N, PAREDE);
       let ax, ay;
       if (parede) {
@@ -309,7 +353,22 @@
         const cx = ox + px, cy = oy + py - PAREDE / 2;
         ax = Math.round(cx - (c.l + c.r) / 2); ay = Math.round(cy - (c.t + c.b) / 2);
       } else { const [x, y] = tela(ti, tj); ax = ox + x; ay = oy + y + TH; }
-      await m.desenhar(t, ax, ay, { dir: d, estado: estado(), quadro: q });
+      const mobi = () => m.desenhar(t, ax, ay, { dir: d, estado: estado(), quadro: q });
+      let boneco = async () => {};
+      if (fotoAvatar) {
+        const im = await fotoAvatar(dirAvatar());
+        if (im) boneco = async () => {
+          const [x, y] = tela(vi, vj);
+          // o pé do avatar fica no centro do quadradinho
+          const bx = ox + x - Math.round(im.width / 2), by = oy + y + TH - im.height + 8;
+          t.drawImage(im, bx, by);
+          caixaAvatar = [bx + 12, by + 10, bx + im.width - 12, by + im.height - 4];
+        };
+      }
+      // quem está mais para a frente é desenhado por último
+      const [a, b] = pegada();
+      const frenteMobi = parede ? -1 : ti + tj + (a - 1) / 2 + (b - 1) / 2;
+      if (vi + vj > frenteMobi) { await mobi(); await boneco(); } else { await boneco(); await mobi(); }
       if (minha !== vez) return; // já pediram outro desenho
       ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0);
     }
@@ -317,25 +376,42 @@
     if (girar) girar.onclick = () => {
       d = dirs[(dirs.indexOf(d) + 1) % dirs.length];
       const [a, b] = pegada(); ti = Math.max(0, Math.min(ti, N - a)); tj = Math.max(0, Math.min(tj, N - b));
+      if (avatar && !livre(vi, vj)) { // o mobi girou para cima do avatar: o avatar dá um passo para o lado
+        const v = [[vi + 1, vj], [vi, vj + 1], [vi - 1, vj], [vi, vj - 1], [vi + 1, vj + 1]].find(([i, j]) => livre(i, j));
+        if (v) [vi, vj] = v;
+      }
       desenhar();
     };
     if (acao) acao.onclick = () => { e++; q = 0; desenhar(); };
-    if (!parede) {
-      let arrastando = false;
+    if (!parede || avatar) {
+      let arrastando = null;
+      const ponto = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
       const quadradinho = ev => {
-        const r = cv.getBoundingClientRect();
-        const x = (ev.clientX - r.left) * W / r.width - ox, y = (ev.clientY - r.top) * H / r.height - oy;
+        const [px, py] = ponto(ev), x = px - ox, y = py - oy;
         return [Math.floor((y / TH + x / TW) / 2), Math.floor((y / TH - x / TW) / 2)];
       };
       cv.style.cursor = "grab"; cv.style.touchAction = "none";
-      cv.addEventListener("pointerdown", ev => { arrastando = true; cv.setPointerCapture(ev.pointerId); cv.style.cursor = "grabbing"; });
+      cv.addEventListener("pointerdown", ev => {
+        const [px, py] = ponto(ev);
+        const noAvatar = caixaAvatar && px >= caixaAvatar[0] && px <= caixaAvatar[2] && py >= caixaAvatar[1] && py <= caixaAvatar[3];
+        arrastando = noAvatar ? "avatar" : parede ? null : "mobi";
+        if (!arrastando) return;
+        cv.setPointerCapture(ev.pointerId); cv.style.cursor = "grabbing";
+      });
       cv.addEventListener("pointermove", ev => {
         if (!arrastando) return;
-        const [i, j] = quadradinho(ev), [a, b] = pegada();
+        const [i, j] = quadradinho(ev);
+        if (arrastando === "avatar") {
+          const ni = Math.max(0, Math.min(N - 1, i)), nj = Math.max(0, Math.min(N - 1, j));
+          if ((ni !== vi || nj !== vj) && livre(ni, nj)) { vi = ni; vj = nj; desenhar(); }
+          return;
+        }
+        const [a, b] = pegada();
         const ni = Math.max(0, Math.min(N - a, i)), nj = Math.max(0, Math.min(N - b, j));
-        if (ni !== ti || nj !== tj) { ti = ni; tj = nj; desenhar(); }
+        const cobreAvatar = avatar && vi >= ni && vi < ni + a && vj >= nj && vj < nj + b;
+        if ((ni !== ti || nj !== tj) && !cobreAvatar) { ti = ni; tj = nj; desenhar(); }
       });
-      const soltar = () => { arrastando = false; cv.style.cursor = "grab"; };
+      const soltar = () => { arrastando = null; cv.style.cursor = "grab"; };
       cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
     }
     await desenhar();

@@ -10523,7 +10523,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=1"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=2"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -10535,7 +10535,12 @@ async function carregarQuarto(it){
   if (caixa && swf && window.DecompressionStream) {
     try {
       await carregarVisualizador();
-      await MobiHabbo.montarQuarto(caixa, { classname: swf[0], revision: swf[1], parede: !!swf[2], nome: it.pt });
+      // avatar da pessoa (pelo nome do Habbo cadastrado) ao lado do mobi; sem nome, um avatar padrão
+      const nick = sessao && sessao.habboName ? sessao.habboName : "";
+      const avatar = (dir, reserva) => HOTEL + "/habbo-imaging/avatarimage?" +
+        (nick && !reserva ? "user=" + encodeURIComponent(nick) : "figure=hd-180-1.hr-6647-45-1408.ch-3030-110.lg-275-110.ha-6641-1408") +
+        "&direction=" + dir + "&head_direction=" + dir + "&size=m&action=std";
+      await MobiHabbo.montarQuarto(caixa, { classname: swf[0], revision: swf[1], parede: !!swf[2], nome: it.pt, avatar });
       return;
     } catch (e) { caixa.classList.remove("quarto-vivo"); caixa.innerHTML = ""; }
   }
