@@ -899,7 +899,13 @@ body{background:#16122e}
 .costas .halo{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;background:radial-gradient(circle,rgba(120,200,255,.35),rgba(255,46,224,.12) 45%,transparent 70%)}
 .costas .cb{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;background:url(/logo-cubo.png?v=2) center/124% no-repeat;filter:drop-shadow(0 0 10px rgba(95,200,240,.55)) drop-shadow(0 0 22px rgba(255,46,224,.35))}
 /* saquinho dourado que rasga para o lado */
-.saquinho{z-index:2;position:absolute;left:50%;top:50%;width:200px;height:290px;margin:-145px 0 0 -100px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.5));pointer-events:none}
+.saquinho{z-index:2;position:absolute;left:50%;top:50%;width:200px;height:290px;margin:-145px 0 0 -100px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.5));touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.saquinho.rasgando{cursor:grabbing}
+.saquinho .dica{position:absolute;left:50%;bottom:100%;margin-bottom:18px;transform:translateX(-50%);white-space:nowrap;font:700 15px Sora,var(--corpo);color:#ffe08a;text-shadow:0 0 10px rgba(255,200,80,.6);opacity:0;transition:opacity .3s;pointer-events:none}
+.saquinho .guia{position:absolute;left:0;top:38px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff8c8;box-shadow:0 0 10px #fff,0 0 22px #ffd34d;opacity:0;pointer-events:none}
+.saquinho.esperando .dica{opacity:1}
+.saquinho.esperando .guia{animation:guiaRasgo 1.6s ease-in-out infinite}
+@keyframes guiaRasgo{0%{left:0;opacity:0}15%{opacity:1}75%{opacity:1}100%{left:100%;opacity:0}}
 .saquinho .corpo,.saquinho .topo{position:absolute;left:0;width:100%;
  background:
   repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px) top/100% 22px no-repeat,
@@ -6382,7 +6388,7 @@ function abrirPacote(){
   const fundo = document.createElement("div");
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
-    <div class="saquinho"><div class="corpo"></div><div class="moldura"></div><div class="cubo-s"></div><div class="estrelas">✦ ✦ ✦</div><div class="reflexo"></div><div class="linha"></div><div class="topo"></div><div class="rasgo"></div>${"<i class=faisca></i>".repeat(8)}</div></div>
+    <div class="saquinho"><div class="corpo"></div><div class="moldura"></div><div class="cubo-s"></div><div class="estrelas">✦ ✦ ✦</div><div class="reflexo"></div><div class="linha"></div><div class="topo"></div><div class="rasgo"></div><div class="guia"></div><div class="dica">✂ Arraste para rasgar ➜</div>${"<i class=faisca></i>".repeat(8)}</div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
   document.body.appendChild(fundo);
   const fechar = () => { fundo.remove(); removeEventListener("hashchange", fechar); };
@@ -6399,12 +6405,11 @@ function abrirPacote(){
   });
   const virar = (atraso) => [...fundo.querySelectorAll(".virar")].forEach((v, i) => setTimeout(() => v.classList.add("aberta"), atraso + i * 450));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { fundo.querySelector(".saquinho").remove(); virar(450); return; }
-  animarSaquinho(fundo);
-  virar(4500);
+  animarSaquinho(fundo, () => virar(150));
 }
 
 // Animação do saquinho: chega, balança, rasga para o lado, as cartas saem uma a uma e vão para o lugar
-function animarSaquinho(fundo){
+function animarSaquinho(fundo, aoTerminar){
   const mesa = fundo.querySelector(".mesa"), s = fundo.querySelector(".saquinho");
   const passo = 220 + (parseFloat(getComputedStyle(mesa).columnGap) || 26); // distância entre o centro das cartas
   const D = 4500, o = { duration: D, fill: "both" }, k = ms => Math.min(1, ms / D);
@@ -6427,6 +6432,35 @@ function animarSaquinho(fundo){
       { opacity: 1, transform: fora, offset: k(t + 700) }, { opacity: 1, transform: fora, offset: k(fim), easing: VAI },
       { opacity: 1, transform: `translate(0,-6px) scale(1.03) rotate(${(i - 1) * -1.5}deg)`, offset: k(fim + 700), easing: "ease-out" },
       { opacity: 1, transform: "none", offset: k(fim + 900) }, { opacity: 1, transform: "none" }], o);
+  });
+  // A pessoa rasga: a animação para antes do rasgo e o rasgo acompanha o dedo/mouse
+  const anims = [...s.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo")].flatMap(c => c.getAnimations())];
+  const INICIO = 1200, FIM_RASGO = 1750;
+  const irPara = t => anims.forEach(a => { a.currentTime = t; });
+  let rasgado = false, arrastando = false, x0 = 0, maior = 0;
+  const soltar = () => {
+    if (rasgado) return; rasgado = true;
+    s.classList.remove("esperando", "rasgando"); s.style.cursor = "default";
+    anims.forEach(a => a.play());
+    Promise.all(anims.map(a => a.finished)).then(aoTerminar, () => {});
+  };
+  setTimeout(() => { if (rasgado) return; anims.forEach(a => a.pause()); irPara(INICIO); s.classList.add("esperando"); }, INICIO);
+  const progresso = e => { const r = s.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  s.addEventListener("pointerdown", e => {
+    if (rasgado || !s.classList.contains("esperando")) return;
+    arrastando = true; x0 = e.clientX; s.setPointerCapture(e.pointerId); s.classList.add("rasgando");
+  });
+  s.addEventListener("pointermove", e => {
+    if (!arrastando || rasgado) return;
+    const p = progresso(e); if (p <= maior) return; maior = p;
+    s.classList.remove("esperando");
+    irPara(INICIO + maior * (FIM_RASGO - INICIO));
+    if (maior > .6) soltar();
+  });
+  s.addEventListener("pointerup", e => {
+    if (!arrastando || rasgado) return; arrastando = false; s.classList.remove("rasgando");
+    if (Math.abs(e.clientX - x0) < 6 || maior > .35) soltar(); // clique simples também rasga
+    else s.classList.add("esperando");
   });
 }
 
