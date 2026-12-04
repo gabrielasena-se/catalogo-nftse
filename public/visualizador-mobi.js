@@ -1,0 +1,353 @@
+// Visualizador de mobis: lê o arquivo oficial do mobi no Habbo (.swf) direto no navegador
+// e desenha o mobi em qualquer direção, estado e quadro de animação, igual ao jogo.
+// Uso: const m = await MobiHabbo.carregar(classname, revision); m.desenhar(ctx, x, y, {dir, estado, quadro});
+(function () {
+  const BASE = "https://images.habbo.com/dcr/hof_furni/";
+  const cache = new Map();
+
+  async function inflar(bytes) {
+    const ds = new DecompressionStream("deflate");
+    const s = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+
+  // Lê as "etiquetas" do SWF: imagens (DefineBitsLossless2), textos XML (DefineBinaryData) e nomes (SymbolClass)
+  async function lerSwf(buf) {
+    let b = new Uint8Array(buf);
+    const assinatura = String.fromCharCode(b[0], b[1], b[2]);
+    if (assinatura === "CWS") b = await inflar(b.subarray(8));
+    else if (assinatura === "FWS") b = b.subarray(8);
+    else throw new Error("SWF desconhecido");
+    const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    // cabeçalho: retângulo (bits), fps, quadros
+    const nbits = b[0] >> 3;
+    let p = Math.ceil((5 + nbits * 4) / 8) + 4;
+    const imagens = {}, binarios = {}, nomes = {};
+    while (p < b.length) {
+      const cab = dv.getUint16(p, true); p += 2;
+      const tipo = cab >> 6;
+      let tam = cab & 63;
+      if (tam === 63) { tam = dv.getUint32(p, true); p += 4; }
+      const ini = p;
+      if (tipo === 0) break;
+      if (tipo === 36 || tipo === 20) { // DefineBitsLossless(2)
+        const id = dv.getUint16(p, true), fmt = b[p + 2], w = dv.getUint16(p + 3, true), h = dv.getUint16(p + 5, true);
+        imagens[id] = { fmt, w, h, alfa: tipo === 36, dados: b.subarray(p + 7, ini + tam) };
+      } else if (tipo === 87) {
+        binarios[dv.getUint16(p, true)] = b.subarray(p + 6, ini + tam);
+      } else if (tipo === 76) {
+        let q = p; const n = dv.getUint16(q, true); q += 2;
+        for (let i = 0; i < n; i++) {
+          const id = dv.getUint16(q, true); q += 2;
+          let fim = q; while (b[fim]) fim++;
+          nomes[id] = new TextDecoder().decode(b.subarray(q, fim)); q = fim + 1;
+        }
+      }
+      p = ini + tam;
+    }
+    return { imagens, binarios, nomes };
+  }
+
+  async function paraCanvas(im) {
+    const px = await inflar(im.dados);
+    const c = document.createElement("canvas"); c.width = im.w; c.height = im.h;
+    const ctx = c.getContext("2d"), out = ctx.createImageData(im.w, im.h), o = out.data;
+    if (im.fmt === 5) {
+      for (let i = 0, j = 0; i < im.w * im.h; i++, j += 4) {
+        const a = im.alfa ? px[j] : 255;
+        const f = a ? 255 / a : 0;
+        o[i * 4] = im.alfa ? Math.min(255, px[j + 1] * f) : px[j + 1];
+        o[i * 4 + 1] = im.alfa ? Math.min(255, px[j + 2] * f) : px[j + 2];
+        o[i * 4 + 2] = im.alfa ? Math.min(255, px[j + 3] * f) : px[j + 3];
+        o[i * 4 + 3] = a;
+      }
+    } else if (im.fmt === 3) {
+      const nCores = im.dados[0] + 1; // o primeiro byte (tamanho da paleta) veio junto dos dados
+      const pal = await inflar(im.dados.subarray(1));
+      const passo = im.alfa ? 4 : 3, linha = (im.w + 3) & ~3, tab = nCores * passo;
+      for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) {
+        const k = pal[tab + y * linha + x] * passo, i = (y * im.w + x) * 4;
+        const a = im.alfa ? pal[k + 3] : 255, f = a ? 255 / a : 0;
+        o[i] = im.alfa ? Math.min(255, pal[k] * f) : pal[k];
+        o[i + 1] = im.alfa ? Math.min(255, pal[k + 1] * f) : pal[k + 1];
+        o[i + 2] = im.alfa ? Math.min(255, pal[k + 2] * f) : pal[k + 2];
+        o[i + 3] = a;
+      }
+      return (ctx.putImageData(out, 0, 0), c);
+    } else return null;
+    ctx.putImageData(out, 0, 0);
+    return c;
+  }
+
+  const xml = bytes => new DOMParser().parseFromString(new TextDecoder().decode(bytes), "text/xml");
+  const num = (el, a, d = 0) => (el && el.hasAttribute(a) ? +el.getAttribute(a) : d);
+
+  async function carregar(classname, revision) {
+    const chave = classname + "@" + revision;
+    if (!cache.has(chave)) cache.set(chave, montar(classname, revision));
+    return cache.get(chave);
+  }
+
+  async function montar(classname, revision) {
+    const [nome, corVar] = classname.split("*");
+    const r = await fetch(BASE + revision + "/" + nome + ".swf");
+    if (!r.ok) throw new Error("não achei o arquivo do mobi");
+    const swf = await lerSwf(await r.arrayBuffer());
+    // textos e imagens por nome
+    const porNome = {};
+    for (const [id, n] of Object.entries(swf.nomes)) porNome[n] = +id;
+    const texto = suf => { const id = porNome[nome + "_" + nome + "_" + suf] ?? porNome[nome + "_" + suf]; return id != null && swf.binarios[id] ? xml(swf.binarios[id]) : null; };
+    const assetsX = texto("assets"), visX = texto("visualization"), logicX = texto("logic");
+    // assets: nome -> {x, y, flipH, source}
+    const assets = {};
+    for (const a of assetsX.querySelectorAll("asset")) {
+      assets[a.getAttribute("name")] = { x: num(a, "x"), y: num(a, "y"), flipH: a.getAttribute("flipH") === "1", source: a.getAttribute("source") };
+    }
+    const vis = [...visX.querySelectorAll("visualization")].find(v => v.getAttribute("size") === "64");
+    const nCamadas = num(vis, "layerCount", 1);
+    const camadas = [];
+    for (let i = 0; i < nCamadas; i++) camadas.push({ z: 0, ink: "", alpha: 255, ignorar: false });
+    for (const l of vis.querySelectorAll(":scope > layers > layer")) {
+      const c = camadas[num(l, "id")]; if (!c) continue;
+      c.z = num(l, "z"); c.ink = l.getAttribute("ink") || ""; c.alpha = num(l, "alpha", 255);
+    }
+    const direcoesZ = {};
+    for (const d of vis.querySelectorAll(":scope > directions > direction")) {
+      const z = {};
+      for (const l of d.querySelectorAll("layer")) z[num(l, "id")] = num(l, "z");
+      direcoesZ[num(d, "id")] = z;
+    }
+    // direções que existem de verdade (logic, em graus)
+    let direcoes = [...(logicX ? logicX.querySelectorAll("direction") : [])].map(d => num(d, "id") / 45);
+    if (!direcoes.length) direcoes = Object.keys(direcoesZ).map(Number);
+    if (!direcoes.length) direcoes = [0];
+    // cores (variante *N)
+    const cores = {};
+    if (corVar) {
+      const c = [...vis.querySelectorAll(":scope > colors > color")].find(c => c.getAttribute("id") === corVar);
+      if (c) for (const l of c.querySelectorAll("colorLayer")) cores[num(l, "id")] = "#" + l.getAttribute("color");
+    }
+    // animações: estado -> por camada {seq:[ids], repete}
+    const animacoes = {};
+    for (const a of vis.querySelectorAll(":scope > animations > animation")) {
+      const id = num(a, "id"), camadasA = {};
+      for (const al of a.querySelectorAll("animationLayer")) {
+        const seq = [...al.querySelectorAll("frameSequence")[0]?.querySelectorAll("frame") || []].map(f => num(f, "id"));
+        camadasA[num(al, "id")] = { seq: seq.length ? seq : [0], repete: Math.max(1, num(al, "frameRepeat", 1)) };
+      }
+      animacoes[id] = camadasA;
+    }
+    const estados = Object.keys(animacoes).map(Number).filter(n => n < 1000).sort((a, b) => a - b);
+    if (!estados.length) estados.push(0);
+    const dim = logicX && logicX.querySelector("dimensions");
+
+    // imagens (carregadas sob demanda)
+    const imgs = {};
+    // guarda a promessa (e não o resultado) para dois desenhos ao mesmo tempo não pularem a imagem
+    function imagem(nomeAsset) {
+      if (!(nomeAsset in imgs)) {
+        const id = porNome[nome + "_" + nomeAsset];
+        imgs[nomeAsset] = id != null && swf.imagens[id] ? paraCanvas(swf.imagens[id]).catch(() => null) : Promise.resolve(null);
+      }
+      return imgs[nomeAsset];
+    }
+    const letra = i => String.fromCharCode(97 + i);
+
+    // quantos quadros tem o ciclo de um estado (mínimo múltiplo dos ciclos das camadas)
+    function duracao(estado) {
+      const a = animacoes[estado]; if (!a) return 1;
+      const mdc = (x, y) => (y ? mdc(y, x % y) : x);
+      let t = 1;
+      for (const c of Object.values(a)) { const n = c.seq.length * c.repete; t = t * n / mdc(t, n); if (t > 2000) break; }
+      return t;
+    }
+
+    // peças a desenhar para (dir, estado, quadro): [{img, x, y, flip, ink, alpha, cor, z}]
+    async function pecas(dir, estado, quadro) {
+      const lista = [];
+      const sombra = assets[`${nome}_64_sd_${dir}_0`];
+      if (sombra) {
+        const src = sombra.source || `${nome}_64_sd_${dir}_0`;
+        const im = await imagem(src);
+        if (im) lista.push({ im, x: sombra.x, y: sombra.y, flip: sombra.flipH, ink: "", alpha: 50, z: -1e9 });
+      }
+      for (let i = 0; i < nCamadas; i++) {
+        const an = animacoes[estado] && animacoes[estado][i];
+        const f = an ? an.seq[Math.floor(quadro / an.repete) % an.seq.length] : 0;
+        const nomeA = `${nome}_64_${letra(i)}_${dir}_${f}`;
+        const a = assets[nomeA] || assets[`${nome}_64_${letra(i)}_${dir}_0`];
+        if (!a) continue;
+        const im = await imagem(a.source || (assets[nomeA] ? nomeA : `${nome}_64_${letra(i)}_${dir}_0`));
+        if (!im) continue;
+        const c = camadas[i];
+        const z = (direcoesZ[dir] && direcoesZ[dir][i] != null ? direcoesZ[dir][i] : c.z);
+        lista.push({ im, x: a.x, y: a.y, flip: a.flipH, ink: c.ink, alpha: c.alpha, cor: cores[i], z, ordem: i });
+      }
+      return lista.sort((p, q) => p.z - q.z || (p.ordem || 0) - (q.ordem || 0));
+    }
+
+    const tint = (im, cor) => {
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+      const g = c.getContext("2d");
+      g.drawImage(im, 0, 0); g.globalCompositeOperation = "multiply"; g.fillStyle = cor; g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = "destination-in"; g.drawImage(im, 0, 0);
+      return c;
+    };
+    const tingidas = new Map();
+
+    // desenha com o ponto de apoio (centro do quadradinho de origem) em (ox, oy)
+    async function desenhar(ctx, ox, oy, { dir = direcoes[0], estado = estados[0], quadro = 0 } = {}) {
+      for (const p of await pecas(dir, estado, quadro)) {
+        let im = p.im;
+        if (p.cor) { const k = im; if (!tingidas.has(k)) tingidas.set(k, new Map()); const m = tingidas.get(k); if (!m.has(p.cor)) m.set(p.cor, tint(k, p.cor)); im = m.get(p.cor); }
+        ctx.save();
+        ctx.globalAlpha = p.alpha / 255;
+        ctx.globalCompositeOperation = p.ink === "ADD" ? "lighter" : "source-over";
+        if (p.flip) { ctx.translate(ox + p.x, oy - p.y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0); }
+        else ctx.drawImage(im, ox - p.x, oy - p.y);
+        ctx.restore();
+      }
+    }
+
+    // retângulo ocupado pelo desenho, em relação ao ponto de apoio
+    async function caixa(dir, estado, quadro = 0) {
+      let l = 0, t = 0, r = 0, b = 0, algum = false;
+      for (const p of await pecas(dir, estado, quadro)) {
+        if (p.z === -1e9) continue; // sombra não conta
+        const w = p.im.width, h = p.im.height;
+        const x0 = p.flip ? p.x - w : -p.x, y0 = -p.y;
+        if (!algum) { l = x0; t = y0; r = x0 + w; b = y0 + h; algum = true; }
+        else { l = Math.min(l, x0); t = Math.min(t, y0); r = Math.max(r, x0 + w); b = Math.max(b, y0 + h); }
+      }
+      return { l, t, r, b };
+    }
+
+    return {
+      classname, direcoes: [...new Set(direcoes)].sort((a, b) => a - b), estados, duracao, desenhar, pecas, caixa,
+      dimensoes: dim ? [num(dim, "x", 1), num(dim, "y", 1), num(dim, "z", 0)] : [1, 1, 0]
+    };
+  }
+
+  /* ---------- O quarto: o mobi num quarto do Habbo, com Girar, Ação e arrastar ---------- */
+  const TW = 32, TH = 16;
+  const tela = (i, j) => [(i - j) * TW, (i + j) * TH];
+
+  function desenharQuarto(ctx, ox, oy, N, PAREDE) {
+    const P = (i, j, z = 0) => { const [x, y] = tela(i, j); return [ox + x, oy + y - z]; };
+    const poly = (pts, fill, stroke) => {
+      ctx.beginPath(); pts.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+    };
+    // paredes nos tons do fundo do site (azul-marinho puxando para o roxo embaixo)
+    let g = ctx.createLinearGradient(0, oy - PAREDE, 0, oy + N * TH);
+    g.addColorStop(0, "#1d3563"); g.addColorStop(1, "#262150");
+    poly([P(0, N), P(0, 0), P(0, 0, PAREDE), P(0, N, PAREDE)], g);
+    g = ctx.createLinearGradient(0, oy - PAREDE, 0, oy + N * TH);
+    g.addColorStop(0, "#24407a"); g.addColorStop(1, "#2e2860");
+    poly([P(0, 0), P(N, 0), P(N, 0, PAREDE), P(0, 0, PAREDE)], g);
+    poly([P(0, N, PAREDE), P(0, 0, PAREDE), P(0, 0, PAREDE + 6), P(0, N, PAREDE + 6)], "#3a4f8c");
+    poly([P(0, 0, PAREDE), P(N, 0, PAREDE), P(N, 0, PAREDE + 6), P(0, 0, PAREDE + 6)], "#4560a0");
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++)
+      poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], (i + j) % 2 ? "#222a5a" : "#262f63", "rgba(255,255,255,.07)");
+    poly([P(0, N), P(N, N), P(N, N, -6), P(0, N, -6)], "#171c40");
+    poly([P(N, 0), P(N, N), P(N, N, -6), P(N, 0, -6)], "#1c2250");
+  }
+
+  // Monta o quarto dentro de "caixa". Lança erro se o mobi não puder ser lido (quem chama mostra outra coisa).
+  async function montarQuarto(caixa, { classname, revision, parede = false, nome = "" }) {
+    const m = await carregar(classname, revision);
+    const dirs = m.direcoes.length ? m.direcoes : [2];
+    let d = dirs.includes(2) ? 2 : dirs[0], e = 0, q = 0;
+    const estado = () => m.estados[e % m.estados.length];
+    // tamanho do maior desenho (todas as direções e alguns estados), para o quarto caber tudo
+    const caixas = [];
+    for (const dd of dirs) for (const ee of m.estados.slice(0, 6)) caixas.push(await m.caixa(dd, ee));
+    // começa no estado que mostra mais coisa (vitrine com vidro, luminária acesa...), entre os 4 primeiros
+    let maior = -1;
+    for (let k = 0; k < Math.min(4, m.estados.length); k++) {
+      const c = await m.caixa(d, m.estados[k]), area = (c.r - c.l) * (c.b - c.t);
+      if (area > maior * 1.05) { maior = area; e = k; }
+    }
+    const topo = Math.min(...caixas.map(c => c.t)), larg = Math.max(...caixas.map(c => c.r - c.l)), alt = Math.max(...caixas.map(c => c.b - c.t));
+    const [dx, dy] = m.dimensoes;
+    const pegada = () => (d % 4 === 2 ? [dy, dx] : [dx, dy]); // nas direções 2/6 a largura corre no outro eixo
+    const N = parede ? Math.max(4, Math.ceil(larg / 32) + 2) : Math.max(4, dx + 2, dy + 2);
+    const PAREDE = parede ? Math.max(110, alt + 40) : 110;
+    let ti = Math.floor((N - pegada()[0]) / 2), tj = Math.floor((N - pegada()[1]) / 2);
+    // espaço acima do canto do fundo: a parede ou o mobi alto (balões, dirigível), o que for maior
+    const apoioY = tela(ti, tj)[1] + TH;
+    const oy = Math.max(PAREDE + 12, parede ? 0 : -topo - apoioY + 8);
+    const W = 2 * N * TW + 24, H = oy + 2 * N * TH + 14, ox = W / 2;
+
+    caixa.classList.add("quarto-vivo");
+    caixa.innerHTML = `<canvas role="img" aria-label="${nome.replace(/"/g, "&quot;")} no quarto"></canvas>
+      <div class="quarto-botoes">${dirs.length > 1 ? '<button type="button" data-girar>⟳ Girar</button>' : ""}${m.estados.length > 1 ? '<button type="button" data-acao>✦ Ação</button>' : ""}</div>
+      ${parede ? "" : '<span class="quarto-dica">arraste para mudar de lugar</span>'}`;
+    const cv = caixa.querySelector("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const ajustar = () => {
+      const fator = Math.min(2, (caixa.clientWidth - 16) / W, (caixa.clientHeight - 56) / H);
+      cv.style.width = Math.round(W * fator) + "px"; cv.style.height = Math.round(H * fator) + "px";
+    };
+    ajustar();
+    if (window.ResizeObserver) new ResizeObserver(ajustar).observe(caixa);
+
+    let vez = 0;
+    async function desenhar() {
+      const minha = ++vez;
+      const tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
+      const t = tmp.getContext("2d");
+      desenharQuarto(t, ox, oy, N, PAREDE);
+      let ax, ay;
+      if (parede) {
+        // pendurado no meio da parede da esquerda (direção 2) ou da direita (direção 4)
+        const c = await m.caixa(d, estado(), q);
+        const [px, py] = d === 4 ? tela(N / 2, 0) : tela(0, N / 2);
+        const cx = ox + px, cy = oy + py - PAREDE / 2;
+        ax = Math.round(cx - (c.l + c.r) / 2); ay = Math.round(cy - (c.t + c.b) / 2);
+      } else { const [x, y] = tela(ti, tj); ax = ox + x; ay = oy + y + TH; }
+      await m.desenhar(t, ax, ay, { dir: d, estado: estado(), quadro: q });
+      if (minha !== vez) return; // já pediram outro desenho
+      ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0);
+    }
+    const girar = caixa.querySelector("[data-girar]"), acao = caixa.querySelector("[data-acao]");
+    if (girar) girar.onclick = () => {
+      d = dirs[(dirs.indexOf(d) + 1) % dirs.length];
+      const [a, b] = pegada(); ti = Math.max(0, Math.min(ti, N - a)); tj = Math.max(0, Math.min(tj, N - b));
+      desenhar();
+    };
+    if (acao) acao.onclick = () => { e++; q = 0; desenhar(); };
+    if (!parede) {
+      let arrastando = false;
+      const quadradinho = ev => {
+        const r = cv.getBoundingClientRect();
+        const x = (ev.clientX - r.left) * W / r.width - ox, y = (ev.clientY - r.top) * H / r.height - oy;
+        return [Math.floor((y / TH + x / TW) / 2), Math.floor((y / TH - x / TW) / 2)];
+      };
+      cv.style.cursor = "grab"; cv.style.touchAction = "none";
+      cv.addEventListener("pointerdown", ev => { arrastando = true; cv.setPointerCapture(ev.pointerId); cv.style.cursor = "grabbing"; });
+      cv.addEventListener("pointermove", ev => {
+        if (!arrastando) return;
+        const [i, j] = quadradinho(ev), [a, b] = pegada();
+        const ni = Math.max(0, Math.min(N - a, i)), nj = Math.max(0, Math.min(N - b, j));
+        if (ni !== ti || nj !== tj) { ti = ni; tj = nj; desenhar(); }
+      });
+      const soltar = () => { arrastando = false; cv.style.cursor = "grab"; };
+      cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
+    }
+    await desenhar();
+    // animação (chama, água, TV...): 12 quadros por segundo; quem pediu "menos movimento" vê parado
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      const timer = setInterval(() => {
+        if (!document.body.contains(cv)) { clearInterval(timer); return; }
+        const n = m.duracao(estado());
+        if (n > 1) { q = (q + 1) % n; desenhar(); }
+      }, 1000 / 12);
+    }
+  }
+
+  window.MobiHabbo = { carregar, montarQuarto };
+})();

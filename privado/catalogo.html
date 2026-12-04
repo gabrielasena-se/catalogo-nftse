@@ -127,6 +127,15 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#ff2ee0,#b80
   background:radial-gradient(ellipse at 50% 40%,#2b0f52 0%,#150128 75%);border:1px solid var(--linha);
 }
 .quarto-mobi .dica{padding:12px}
+/* Quarto interativo (o mobi montado do arquivo oficial do Habbo): Girar, Ação e arrastar */
+.quarto-mobi.quarto-vivo{height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 0 12px;
+  background:linear-gradient(180deg,#0e2a47,#1b2c5a 55%,#2c1d55);border-color:rgba(255,255,255,.14)}
+.quarto-vivo canvas{image-rendering:pixelated;display:block;flex:none}
+.quarto-botoes{display:flex;gap:10px;justify-content:center;flex:none}
+.quarto-botoes:empty{display:none}
+.quarto-botoes button{font:700 13px Sora,var(--corpo);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .15s}
+.quarto-botoes button:hover{background:rgba(255,255,255,.2)}
+.quarto-dica{position:absolute;top:10px;right:12px;font-size:11px;color:#a9b8d0;opacity:.8}
 .cena-quarto{position:absolute;left:50%;top:50%;transform-origin:0 0}
 .cena-quarto svg,.cena-quarto img{position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated}
 .cena-quarto .mobi-animado{position:absolute;image-rendering:pixelated}
@@ -10505,8 +10514,31 @@ function cenaQuarto(n, PAREDE = 116){
   return { svg, L, T, W, H, tela, TH };
 }
 
+// Mapa slug -> arquivo oficial do mobi (/mobis/swf.json = { slug: [classname, revision, parede?] })
+let mapaSwfMobis = null;
+async function carregarMapaSwf(){
+  if (!mapaSwfMobis) mapaSwfMobis = fetch("/mobis/swf.json").then(r => r.json()).catch(() => ({}));
+  return mapaSwfMobis;
+}
+let scriptVisualizador = null;
+function carregarVisualizador(){
+  if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=1"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+  });
+  return scriptVisualizador;
+}
+
 async function carregarQuarto(it){
   const caixa = document.getElementById("quartoMobi");
+  // Primeiro tenta o quarto interativo; se o navegador ou o arquivo do mobi falhar, mostra a imagem parada
+  const swf = (await carregarMapaSwf())[it.slug];
+  if (caixa && swf && window.DecompressionStream) {
+    try {
+      await carregarVisualizador();
+      await MobiHabbo.montarQuarto(caixa, { classname: swf[0], revision: swf[1], parede: !!swf[2], nome: it.pt });
+      return;
+    } catch (e) { caixa.classList.remove("quarto-vivo"); caixa.innerHTML = ""; }
+  }
   const m = MEDIDAS_MOBIS[it.slug];
   const orig = (await carregarOrigensMobis())[it.slug];
   if (!caixa || !m || !orig) { const sec = document.getElementById("secaoQuarto"); if (sec) sec.remove(); return; }
