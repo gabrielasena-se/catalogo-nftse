@@ -1038,6 +1038,31 @@ html,body{overflow-x:clip}
 @media(max-width:900px){.novos .leque{margin-inline:auto}}
 @media(max-width:900px){.novos{grid-template-columns:minmax(0,1fr)}.novos .pacote{max-width:none}}
 @media(max-width:820px){.heroi{grid-template-columns:1fr}.heroi-txt{padding:24px 6px 0}.heroi-arte{justify-content:center}.novos h2,.titulo-todos h2{font-size:30px}}
+/* Botões só com ícone no Editor: o nome aparece num balãozinho ao passar o mouse */
+.opt.opt-icone{position:relative;width:44px;height:44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.opt-genero{font-size:20px;font-weight:700}
+.opt-icone[data-dica]:hover::after,.opt-icone[data-dica]:focus-visible::after{content:attr(data-dica);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);
+  background:#0b1530;color:#fff;border:1px solid rgba(63,216,255,.5);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap;z-index:20;pointer-events:none}
+.categorias-fixas .opt-icone[data-dica]:hover::after{bottom:auto;top:calc(100% + 7px)}
+.provador-editor{grid-template-columns:270px minmax(0,1fr)}
+@media(max-width:700px){.provador-editor{grid-template-columns:minmax(0,1fr)}}
+.espelho-topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.espelho-titulo{font-weight:800;font-size:15px;color:#fff}
+.espelho-topo .opt-icone{width:38px;height:38px}
+.acoes-icones{gap:6px;justify-content:center}
+.acoes-icones .opt-icone{width:50px;height:62px;overflow:hidden}
+.provador-editor .espelho img.pose-mini{height:58px;margin-top:6px;width:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
+.espelho-nick{width:100%;border-top:1px solid rgba(120,180,255,.14);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.espelho-nick label{font-size:12px;font-weight:700;color:#8fa3c8}
+.espelho-nick .linha-nick .opt-icone{width:40px;height:auto;font-size:17px;flex:none}
+.espelho-nick .dica{margin:0}
+.linha-acao-busca .busca-editor{width:100%}
+.categorias-fixas .opcoes{gap:6px}.categorias-fixas .opt-icone{width:44px;height:44px;overflow:hidden}
+.opt-icone svg{color:#c9d4ef;transition:color .12s}
+.opt-icone:hover svg{color:#fff}
+.opt-icone[aria-pressed="true"] svg{color:#3fd8ff;filter:drop-shadow(0 0 4px rgba(63,216,255,.45))}
+.separador-icones{width:1px;align-self:stretch;margin:4px 4px;background:rgba(120,180,255,.2)}
+.grupo-icones{align-items:center}
 /* Editor de Visuais e Provador no azul-marinho do layout novo (sem o roxo antigo) */
 .provador{background:rgba(10,18,40,.82);border-color:rgba(120,180,255,.16);border-radius:16px;backdrop-filter:blur(6px)}
 .espelho{background:linear-gradient(180deg,#10203f,#0b1530);border-right-color:rgba(120,180,255,.14)}
@@ -1107,8 +1132,8 @@ const PROXY = "/api/habbo?nick=";
 // Avatar padrão de cada gênero, usado no provador dos itens e no Editor de Visuais
 // (o toggle Masculino/Feminino troca essas peças, não só a pose).
 const BASE_POR_GENERO = {
-  M: { hd: "hd-3091-11", hr: "hr-828-1347", ch: "ch-6353-1", lg: "lg-270-92" },
-  F: { hd: "hd-600-11", hr: "hr-6434-1347", ch: "ch-665-92", lg: "lg-700-92" }
+  M: { hd: "hd-5317-11-29", hr: "hr-5841-49", ch: "ch-6353-1", lg: "lg-275-92" },
+  F: { hd: "hd-5319-11-29", hr: "hr-5755-40", ch: "ch-665-1408", lg: "lg-700-92" }
 };
 
 // Tamanho e uso de cada mobi, tirados da furnidata oficial do Habbo BR:
@@ -6320,9 +6345,14 @@ function naPele(lista, pele){
 
 function figura(estado, peca){
   const base = BASE_POR_GENERO[estado.genero] || BASE_POR_GENERO.M;
-  const [tipoHd, idHd, corHd] = base.hd.split("-");
-  const partes = [`${tipoHd}-${idHd}-${estado.pele || corHd}`, base.hr, base.ch, base.lg];
-  return naPele(vestirPecas(partes, peca), estado.pele).join(".");
+  const [tipoHd, idHd, corHd, ...outrasCoresHd] = base.hd.split("-");
+  const hdBase = `${tipoHd}-${idHd}-${estado.pele || corHd}`;
+  const partes = [hdBase, base.hr, base.ch, base.lg];
+  const fim = naPele(vestirPecas(partes, peca), estado.pele);
+  // o rosto padrão tem uma segunda cor (detalhe do rosto): o tom de pele só troca a primeira
+  const iHd = fim.indexOf(hdBase);
+  if (iHd >= 0 && outrasCoresHd.length) fim[iHd] = hdBase + "-" + outrasCoresHd.join("-");
+  return fim.join(".");
 }
 
 function urlAvatar(fig, o = {}){
@@ -7109,6 +7139,29 @@ const ZONA_MINIATURA_EDITOR = {
   lg: "baixo", sh: "baixo",
   mc: "mao", pt: "mascote"
 };
+// Ícones das categorias e ações do Editor (desenhados aqui, em traço, na cor do texto)
+const ICONES_EDITOR = {
+  hd:'<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r=".9" fill="currentColor"/><circle cx="15" cy="10.5" r=".9" fill="currentColor"/><path d="M8.8 14.5c1.8 1.8 4.6 1.8 6.4 0"/>',
+  hr:'<path d="M4 20v-7c0-5 3.6-9 8-9s8 4 8 9v7h-3.5v-6.5c-2.6-.3-4.8-1.8-6-4-1 2-2.4 3.4-3 4V20Z"/>',
+  ch:'<path d="M8.5 3.5 4 6l-1.5 4.5 3 1L7 10v10.5h10V10l1.5 1.5 3-1L20 6l-4.5-2.5c-.5 1.5-1.8 2.5-3.5 2.5S9 5 8.5 3.5Z"/>',
+  cc:'<path d="M8 3 4 5.5 2.5 12l2.5 1V21h14v-8l2.5-1L20 5.5 16 3c-.6 1.8-2.2 3-4 3S8.6 4.8 8 3Z"/><path d="M12 6v15M8 15.5h2M14 15.5h2"/>',
+  lg:'<path d="M6.5 3h11l1.5 18h-4.5L12 10.5 9.5 21H5Z"/><path d="M6.5 6.5h11"/>',
+  sh:'<path d="M3 17.5V8h4l2 3c3 .8 7 1.6 10 3 1.3.6 2 1.6 2 2.7v.8Z"/><path d="M3 17.5V20h18v-2.5M10 11.5l1-1.5M13 12.5l1-1.5"/>',
+  ha:'<path d="M5 15.5c0-4.8 3.1-8.5 7-8.5s7 3.7 7 8.5"/><path d="M3 15.5h14.5c2 0 3.5.6 3.5 1.5s-1.5 1.5-3.5 1.5H3Z"/><path d="M12 7V5.5"/>',
+  he:'<path d="m3.5 17-1-10 5 4L12 4l4.5 7 5-4-1 10Z"/><path d="M3.5 20h17"/><circle cx="12" cy="13.5" r="1" fill="currentColor"/>',
+  ea:'<circle cx="7" cy="13.5" r="3.5"/><circle cx="17" cy="13.5" r="3.5"/><path d="M10.5 13.5c1-.8 2-.8 3 0M3.5 13 2 9M20.5 13 22 9"/>',
+  fa:'<path d="M3 8.5c3-1.5 6-2 9-2s6 .5 9 2c0 6-4 9.5-9 9.5S3 14.5 3 8.5Z"/><path d="M7 11c.8-.8 2.2-.8 3 0M14 11c.8-.8 2.2-.8 3 0"/>',
+  ca:'<path d="M5 4c.5 5 3.5 8.5 7 8.5S18.5 9 19 4"/><path d="m12 12.5-2.5 3.5L12 20l2.5-4Z"/>',
+  cp:'<path d="m12 4 2.3 4.7 5.2.8-3.8 3.6.9 5.2-4.6-2.4-4.6 2.4.9-5.2-3.8-3.6 5.2-.8Z"/>',
+  wa:'<rect x="2.5" y="9" width="19" height="6" rx="1.5"/><rect x="9.5" y="8" width="5" height="8" rx="1"/><path d="M12 11v2"/>',
+  mc:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18V6.5H3ZM12 6.5V20"/><path d="M12 6.5c-1.5-3-5-3.5-5-1.5 0 1.5 3 1.5 5 1.5Zm0 0c1.5-3 5-3.5 5-1.5 0 1.5-3 1.5-5 1.5Z"/>',
+  pt:'<ellipse cx="12" cy="16" rx="4.5" ry="3.8"/><circle cx="6" cy="11" r="1.8"/><circle cx="9.5" cy="6.8" r="1.8"/><circle cx="14.5" cy="6.8" r="1.8"/><circle cx="18" cy="11" r="1.8"/>',
+  std:'<circle cx="12" cy="4.5" r="2"/><path d="M12 7.5v7M8.5 10.5 12 8.5l3.5 2M10 21l2-6.5 2 6.5"/>',
+  wlk:'<circle cx="13" cy="4.5" r="2"/><path d="m12.5 8-1.5 6.5M7.5 12l2.5-3.5h3l2.5 3M7.5 21l3.5-6.5 3 2.5 1 4"/>',
+  wav:'<circle cx="11" cy="5.5" r="2"/><path d="M11 8.5v6.5M7.5 12 11 9.5l3-1.5 2-5M9 21l2-6 2 6"/>',
+  sit:'<circle cx="9" cy="4.5" r="2"/><path d="M9 7.5v6.5h6.5v6.5M9 10l4 1.5M4 13v8M4 17h14"/>'
+};
+const icone = (k, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_EDITOR[k] || ""}</svg>`;
 const ORDEM_CATEGORIAS_EDITOR = ["hd", "hr", "ch", "cc", "lg", "sh", "ha", "he", "ea", "fa", "ca", "cp", "wa", "mc", "pt"];
 
 async function carregarFiguredataCompleto(){
@@ -10076,6 +10129,8 @@ function botaoItemEditor(tipo, s){
   </button>`;
 }
 
+// Ícone de cada categoria: a primeira peça de verdade da categoria (a mesma que abre a grade),
+// vestida no avatar e recortada igual às miniaturas da grade, só que menor.
 function urlMiniaturaEditor(tipo, set){
   const fig = figuraComCandidatoEditor(tipo, set);
   const url = urlAvatar(fig, { dir: 2, size: "l", genero: ed.genero, acao: "std" });
@@ -10112,8 +10167,9 @@ function telaEditor(){
   if (FIGUREDATA_COMPLETO && !editorTipoAtivo) editorTipoAtivo = tiposOrdem[0];
 
   const abasCategoria = tiposOrdem.map(tipo => `
-    <button type="button" class="opt" data-cat="${tipo}" aria-pressed="${editorTipoAtivo === tipo}">
-      ${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}
+    <button type="button" class="opt opt-icone" data-cat="${tipo}" aria-pressed="${editorTipoAtivo === tipo}"
+      data-dica="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}" aria-label="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}">
+      ${ICONES_EDITOR[tipo] ? icone(tipo, 24) : esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}
     </button>`).join("");
 
   let grade = "";
@@ -10164,7 +10220,7 @@ function telaEditor(){
     const paleta = FIGUREDATA_COMPLETO.palettes[info.paletteid] || [];
 
     if (!termoBusca) grade = `
-      <p class="contador-itens" style="text-align:center;margin:0 0 8px">${esc(info.rotulo)}:${todos.length} ${todos.length === 1 ? "item" : "itens"}</p>
+      <p class="contador-itens" style="text-align:center;margin:0 0 8px"><b style="color:#fff">${esc(info.rotulo)}</b> · ${todos.length} ${todos.length === 1 ? "item" : "itens"}</p>
       <div class="opcoes-itens" id="gradeEditor">
         ${semNenhum ? "" : `
           <button type="button" class="item-mini" data-remover="${editorTipoAtivo}"
@@ -10203,7 +10259,7 @@ function telaEditor(){
   }
 
   const botoesAcoes = ACOES.map(o => `
-    <button class="opt" data-campo="acao" data-valor="${o.id}" aria-pressed="${ed.acao === o.id}">${o.rotulo}</button>`).join("");
+    <button class="opt opt-icone" data-campo="acao" data-valor="${o.id}" aria-pressed="${ed.acao === o.id}" data-dica="${o.rotulo}" aria-label="${o.rotulo}"><img class="pose-mini" data-pose="${o.id}" alt=""></button>`).join("");
 
   app.innerHTML = `
     <div class="envoltorio">
@@ -10217,6 +10273,13 @@ function telaEditor(){
       <section class="secao">
         <div class="provador provador-editor">
           <div class="espelho">
+            <div class="espelho-topo">
+              <span class="espelho-titulo">Seu avatar</span>
+              <span class="opcoes">
+                <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="M" aria-pressed="${ed.genero === "M"}" data-dica="Masculino" aria-label="Masculino">♂</button>
+                <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="F" aria-pressed="${ed.genero === "F"}" data-dica="Feminino" aria-label="Feminino">♀</button>
+              </span>
+            </div>
             <img id="espelhoEditorImg" src="" alt="Pré-visualização do avatar">
             <button type="button" class="avatar-flutuante" id="avatarFlutuante" hidden aria-label="Voltar para o avatar">
               <img id="avatarFlutuanteImg" src="" alt=""></button>
@@ -10224,6 +10287,7 @@ function telaEditor(){
               <button class="mini" id="girarEsqEditor" aria-label="Girar para a esquerda">&#8592;</button>
               <button class="mini" id="girarDirEditor" aria-label="Girar para a direita">&#8594;</button>
             </div>
+            <div class="opcoes acoes-icones">${botoesAcoes}</div>
             <div class="acoes-visual">
               <button type="button" class="opt" id="copiarCodigoEditor">Copiar código</button>
               <button type="button" class="opt" id="salvarVisualEditor">Salvar visual</button>
@@ -10238,46 +10302,33 @@ function telaEditor(){
               </label>
             </div>
             <p class="dica" id="copiarCodigoMsg" style="margin:0;min-height:14px;text-align:center"></p>
+            <div class="espelho-nick">
+              <label for="nickEditor">Seu nick no Habbo</label>
+              <div class="linha-nick">
+                <input class="figura" id="nickEditor" placeholder="Digite seu nick" value="${esc(ed.nick)}">
+                <button class="opt opt-icone" id="buscarNickEditor" aria-label="Carregar" data-dica="Carregar">→</button>
+              </div>
+              <p class="dica" id="avisoNickEditor">As peças escolhidas são aplicadas por cima do seu visual.</p>
+              <div id="pecasDoNick"></div>
+              <details>
+                <summary class="dica" style="cursor:pointer">Colar o visual manualmente</summary>
+                <input class="figura" id="figLivreEditor" style="margin-top:8px"
+                       placeholder="hd-180-1.hr-828-45.ch-210-66..." value="${esc(ed.figLivre)}">
+              </details>
+            </div>
             <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
             ${painelCores}
           </div>
           <div class="controles">
-            <div class="campo">
-              <label for="nickEditor">Insira seu nick do Habbo</label>
-              <div class="linha-nick">
-                <input class="figura" id="nickEditor" placeholder="Seu nick no Habbo" value="${esc(ed.nick)}">
-                <button class="opt" id="buscarNickEditor">Carregar</button>
-              </div>
-              <p class="dica" id="avisoNickEditor">As peças escolhidas abaixo são aplicadas por cima do seu visual.</p>
-              <div id="pecasDoNick"></div>
-            </div>
-            <details class="campo">
-              <summary class="dica" style="cursor:pointer">Colar o visual manualmente</summary>
-              <input class="figura" id="figLivreEditor" style="margin-top:8px"
-                     placeholder="hd-180-1.hr-828-45.ch-210-66..." value="${esc(ed.figLivre)}">
-            </details>
-            <div class="campo">
-              <label>Gênero</label>
-              <div class="opcoes">
-                <button class="opt" data-campo="genero" data-valor="M" aria-pressed="${ed.genero === "M"}">♂ Masculino</button>
-                <button class="opt" data-campo="genero" data-valor="F" aria-pressed="${ed.genero === "F"}">♀ Feminino</button>
-              </div>
-            </div>
             <div class="campo linha-acao-busca">
-              <div>
-                <label>Ação</label>
-                <div class="opcoes">${botoesAcoes}</div>
-              </div>
               <div class="busca-editor">
-                <label for="buscaEditor">Encontrar peça</label>
                 <span class="busca-editor-campo">
-                  <input type="search" class="figura" id="buscaEditor" placeholder="Digite o nome..." value="${esc(editorBusca)}" autocomplete="off">
+                  <input type="search" class="figura" id="buscaEditor" placeholder="🔍 Encontrar peça..." aria-label="Encontrar peça" value="${esc(editorBusca)}" autocomplete="off">
                   ${editorBusca ? `<button type="button" class="opt" id="limparBuscaEditor" title="Limpar busca" aria-label="Limpar busca">✕</button>` : ""}
                 </span>
               </div>
             </div>
             <div class="campo categorias-fixas" id="categoriasEditor">
-              <label>Categoria</label>
               <div class="opcoes">${abasCategoria || '<p class="dica">Carregando categorias...</p>'}</div>
             </div>
             ${grade}
@@ -10293,6 +10344,11 @@ function telaEditor(){
     const url = urlAvatar(figuraMultipla(), { dir: ed.dir, acao: ed.acao, size: "l", genero: ed.genero });
     document.getElementById("espelhoEditorImg").src = url;
     document.getElementById("avatarFlutuanteImg").src = url;
+    // Botões de pose mostram o próprio avatar em miniatura fazendo cada pose
+    document.querySelectorAll(".pose-mini").forEach(im => {
+      const u = urlAvatar(figuraMultipla(), { dir: 2, acao: im.dataset.pose, size: "m", genero: ed.genero });
+      if (im.src !== u) im.src = u;
+    });
     desenharPecasVisual();
   }
 
