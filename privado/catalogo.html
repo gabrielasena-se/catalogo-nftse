@@ -1117,10 +1117,10 @@ html,body{overflow-x:clip}
 .cores-rolagem::-webkit-scrollbar-thumb,.provador-editor .espelho::-webkit-scrollbar-thumb{background:rgba(120,180,255,.3)}
 /* Peças do editor numa caixa com barra de rolagem própria */
 .rolagem-itens{max-height:calc(100vh - var(--altura-topo,0px) - 210px);min-height:320px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 6px 4px 2px}
-.rolagem-itens::-webkit-scrollbar{width:4px;height:0}
+.rolagem-itens::-webkit-scrollbar{width:6px;height:0}
 .rolagem-itens::-webkit-scrollbar-track{background:transparent}
-.rolagem-itens::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
-.rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28)}
+.rolagem-itens::-webkit-scrollbar-thumb{background:rgba(120,180,255,.35);border-radius:6px}
+.rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(120,180,255,.55)}
 @supports not selector(::-webkit-scrollbar){.rolagem-itens{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}}
 @media(max-width:700px){.rolagem-itens{max-height:62vh;min-height:0}}
 /* Peças do visual (nick e NFTs) no alto da coluna do meio, lado a lado */
@@ -1142,6 +1142,12 @@ html,body{overflow-x:clip}
 .provador-editor > .espelho{background:linear-gradient(180deg,#10203f,#0b1530)}
 @media(max-width:1119px){.provador-editor > .coluna-cores{border:1px solid rgba(120,180,255,.16)}}
 @media(max-width:700px){.provador-editor > .espelho{border-radius:16px}}
+/* Lista de peças ao passar o mouse no avatar do editor */
+.provador-editor #espelhoEditorImg{cursor:help}
+.lista-avatar{position:fixed;z-index:60;width:240px;pointer-events:none;filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
+.lista-avatar[hidden]{display:none}
+.lista-avatar .pecas-nick{margin:0;background:#0b1530;border:1px solid rgba(63,216,255,.45);border-radius:12px}
+.lista-avatar .pecas-nick > b{color:#3fd8ff}
 </style>
 </head>
 <body>
@@ -10372,7 +10378,6 @@ function telaEditor(){
           </div>
           <div class="controles">
             <div class="info-visual">
-              <div id="pecasDoNick"></div>
               <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
             </div>
             <div class="campo linha-acao-busca">
@@ -10512,6 +10517,8 @@ function telaEditor(){
       telaEditor();
     };
     caixaPecas.onscroll = verSeCarrega;
+    // tela alta: se a caixa ainda não encheu (sem barra para rolar), já mostra mais peças
+    requestAnimationFrame(() => { if (caixaPecas.isConnected && caixaPecas.scrollHeight <= caixaPecas.clientHeight + 250) verSeCarrega(); });
   }
 
   app.querySelectorAll("[data-remover]").forEach(b => b.onclick = () => {
@@ -10595,16 +10602,41 @@ function telaEditor(){
 
   document.getElementById("figLivreEditor").oninput = e => { ed.figLivre = e.target.value; atualizarEditor(); desenharPecasDoNick(); };
 
-  // Nomes das peças que o avatar está usando agora (sempre aparece, até no avatar padrão),
-  // ao lado das Peças NFT. NFTs do catálogo viram link para a página do item.
+  // Caixinha "O que está usando": aparece ao passar o mouse no avatar (no celular, ao tocar nele).
+  // Fica solta no fim da página (position fixed) para não ser cortada pelo cartão do avatar.
   function desenharPecasDoNick(){
-    const caixa = document.getElementById("pecasDoNick");
-    if (!caixa) return;
-    caixa.innerHTML = `
-      <div class="pecas-nick">
-        <b>O que está usando</b>
-        ${itensDoVisualHTML(figuraMultipla())}
-      </div>`;
+    const caixa = document.getElementById("listaAvatar");
+    if (!caixa || caixa.hidden) return;
+    caixa.innerHTML = `<div class="pecas-nick"><b>O que está usando</b>${itensDoVisualHTML(figuraMultipla())}</div>`;
+  }
+  {
+    let lista = document.getElementById("listaAvatar");
+    if (!lista) {
+      lista = document.createElement("div");
+      lista.id = "listaAvatar"; lista.className = "lista-avatar"; lista.hidden = true;
+      document.body.appendChild(lista);
+      window.addEventListener("hashchange", () => { lista.hidden = true; });
+      window.addEventListener("scroll", () => { lista.hidden = true; }, { passive: true });
+    }
+    const img = document.getElementById("espelhoEditorImg");
+    const mostrar = () => {
+      lista.hidden = false;
+      desenharPecasDoNick();
+      const r = img.getBoundingClientRect(), cartao = img.closest(".espelho").getBoundingClientRect();
+      const larg = lista.offsetWidth, alt = lista.offsetHeight;
+      if (cartao.right + 12 + larg <= innerWidth - 8) {   // ao lado do cartão do avatar
+        lista.style.left = (cartao.right + 12) + "px";
+        lista.style.top = Math.max(8, Math.min(r.top + 10, innerHeight - alt - 8)) + "px";
+      } else {                                            // sem espaço (celular): embaixo do avatar
+        lista.style.left = Math.max(8, Math.min(r.left + r.width / 2 - larg / 2, innerWidth - larg - 8)) + "px";
+        lista.style.top = Math.min(r.bottom - 20, innerHeight - alt - 8) + "px";
+      }
+    };
+    const esconder = () => { lista.hidden = true; };
+    lista.hidden = true;
+    img.onmouseenter = mostrar;
+    img.onmouseleave = esconder;
+    img.onclick = () => { if (matchMedia("(hover: none)").matches) { lista.hidden ? mostrar() : esconder(); } };
   }
   desenharPecasDoNick();
 
