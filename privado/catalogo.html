@@ -1178,6 +1178,22 @@ html,body{overflow-x:clip}
 /* Colocar tudo na sacola: mais leve, letra maior */
 .provador-editor .pecas-visual .cta{margin-top:12px!important;padding:7px 10px;font:700 12px var(--corpo)!important;letter-spacing:.2px;background:rgba(63,216,255,.12);color:#3fd8ff;border:1px solid rgba(63,216,255,.5);border-radius:10px;box-shadow:none;text-shadow:none}
 .provador-editor .pecas-visual .cta:hover{background:rgba(63,216,255,.22);color:#fff}
+/* lupa da busca do editor (ícone de traço no lugar do emoji) */
+.busca-editor-campo{position:relative}
+.lupa-editor{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;color:#8fa3c8;pointer-events:none}
+.busca-editor-campo #buscaEditor{padding-left:36px}
+.busca-editor-campo:focus-within .lupa-editor{color:#3fd8ff}
+/* Categorias em grupos: 5 botões grandes (Rosto, Cabeça, Tronco, Pernas, Outros) e embaixo as do grupo */
+.linha-grupos-busca{display:flex;gap:10px;align-items:center}
+.linha-grupos-busca .busca-editor{flex:1;min-width:0}
+@media(max-width:600px){.linha-grupos-busca{flex-wrap:wrap}.separador-grupos{display:none}.grupos-editor{width:100%;justify-content:space-between}}
+.grupos-editor{display:flex;gap:6px;flex:none}
+.categorias-fixas .grupos-editor .opt-icone{width:52px;height:42px;border-radius:12px}
+.categorias-fixas .grupos-editor .opt-icone svg{width:24px;height:24px}
+.subcategorias-editor{margin:0;flex-wrap:wrap}
+.separador-grupos{width:1px;align-self:stretch;margin:4px 2px;background:rgba(120,180,255,.2)}
+.coluna-cores .busca-editor{margin-bottom:16px}
+.coluna-cores #buscaEditor{height:38px;box-sizing:border-box;border-radius:10px;width:100%}
 </style>
 </head>
 <body>
@@ -7231,6 +7247,8 @@ const ZONA_MINIATURA_EDITOR = {
 };
 // Ícones das categorias e ações do Editor (desenhados aqui, em traço, na cor do texto)
 const ICONES_EDITOR = {
+  mais:'<circle cx="5.5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor"/>',
+  lupa:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
   copiar:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/>',
   coracao:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/>',
   lixeira:'<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
@@ -7284,6 +7302,14 @@ const icone = (k, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam}" height="
   document.addEventListener("click", () => { dica.hidden = true; }, true);
   addEventListener("scroll", () => { dica.hidden = true; }, { passive: true, capture: true });
 })();
+// Categorias do editor separadas em grupos, como no guarda-roupa do jogo
+const GRUPOS_EDITOR = [
+  { id: "rosto",  rotulo: "Rosto",  icone: "hd",    tipos: ["hd"] },
+  { id: "cabeca", rotulo: "Cabeça", icone: "hr",    tipos: ["hr", "ha", "he", "ea", "fa"] },
+  { id: "tronco", rotulo: "Tronco", icone: "ch",    tipos: ["ch", "cc", "ca", "cp"] },
+  { id: "pernas", rotulo: "Pernas", icone: "lg",    tipos: ["lg", "sh", "wa"] },
+  { id: "outros", rotulo: "Outros", icone: "mais",  tipos: ["mc", "pt"] }
+];
 const ORDEM_CATEGORIAS_EDITOR = ["hd", "hr", "ch", "cc", "lg", "sh", "ha", "he", "ea", "fa", "ca", "cp", "wa", "mc", "pt"];
 
 async function carregarFiguredataCompleto(){
@@ -10291,7 +10317,15 @@ function telaEditor(){
     .concat(disponiveisEditor.filter(t => !ORDEM_CATEGORIAS_EDITOR.includes(t)));
   if (FIGUREDATA_COMPLETO && !editorTipoAtivo) editorTipoAtivo = tiposOrdem[0];
 
-  const abasCategoria = tiposOrdem.map(tipo => `
+  // grupos (Rosto, Cabeça, Tronco, Pernas, Outros); categoria que não está em nenhum grupo vai para Outros
+  const grupos = GRUPOS_EDITOR.map(g => ({ ...g, tipos: g.tipos.filter(t => tiposOrdem.includes(t)) }));
+  const outros = grupos.find(g => g.id === "outros");
+  tiposOrdem.filter(t => !grupos.some(g => g.tipos.includes(t))).forEach(t => outros.tipos.push(t));
+  const grupoAtivo = grupos.find(g => g.tipos.includes(editorTipoAtivo)) || grupos[0];
+  const abasGrupo = grupos.filter(g => g.tipos.length).map(g => `
+    <button type="button" class="opt opt-icone" data-grupo="${g.id}" aria-pressed="${g === grupoAtivo}"
+      data-dica="${g.rotulo}" aria-label="${g.rotulo}">${icone(g.icone, 24)}</button>`).join("");
+  const abasCategoria = grupoAtivo.tipos.map(tipo => `
     <button type="button" class="opt opt-icone" data-cat="${tipo}" aria-pressed="${editorTipoAtivo === tipo}"
       data-dica="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}" aria-label="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}">
       ${ICONES_EDITOR[tipo] ? icone(tipo, 24) : esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}
@@ -10434,20 +10468,22 @@ function telaEditor(){
             <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
           </div>
           <div class="controles">
-            <div class="campo linha-acao-busca">
-              <div class="busca-editor">
-                <span class="busca-editor-campo">
-                  <input type="search" class="figura" id="buscaEditor" placeholder="🔍 Encontrar peça..." aria-label="Encontrar peça" value="${esc(editorBusca)}" autocomplete="off">
-                  ${editorBusca ? `<button type="button" class="opt" id="limparBuscaEditor" title="Limpar busca" aria-label="Limpar busca">✕</button>` : ""}
-                </span>
-              </div>
-            </div>
             <div class="campo categorias-fixas" id="categoriasEditor">
-              <div class="opcoes">${abasCategoria || '<p class="dica">Carregando categorias...</p>'}</div>
+              ${FIGUREDATA_COMPLETO ? `<div class="linha-grupos-busca">
+                <div class="grupos-editor">${abasGrupo}</div>
+                ${grupoAtivo.tipos.length > 1 ? `<span class="separador-grupos"></span><div class="opcoes subcategorias-editor">${abasCategoria}</div>` : ""}
+              </div>` : '<p class="dica">Carregando categorias...</p>'}
             </div>
             ${grade}
           </div>
-          <aside class="coluna-cores" aria-label="Cores da peça">
+          <aside class="coluna-cores" aria-label="Busca e cores da peça">
+            <div class="busca-editor">
+              <span class="busca-editor-campo">
+                <span class="lupa-editor">${icone("lupa", 16)}</span>
+                <input type="search" class="figura" id="buscaEditor" placeholder="Encontrar peça..." aria-label="Encontrar peça" value="${esc(editorBusca)}" autocomplete="off">
+                ${editorBusca ? `<button type="button" class="opt" id="limparBuscaEditor" title="Limpar busca" aria-label="Limpar busca">✕</button>` : ""}
+              </span>
+            </div>
             <h3 class="coluna-cores-titulo">Cores</h3>
             ${painelCores || '<p class="dica">Escolha uma peça que tenha cor para trocar a cor dela aqui.</p>'}
           </aside>
@@ -10545,6 +10581,17 @@ function telaEditor(){
   const limparBusca = document.getElementById("limparBuscaEditor");
   if (limparBusca) limparBusca.onclick = () => { editorBusca = ""; telaEditor(); };
 
+  app.querySelectorAll("[data-grupo]").forEach(b => b.onclick = () => {
+    const g = GRUPOS_EDITOR.find(x => x.id === b.dataset.grupo);
+    const disponiveis = FIGUREDATA_COMPLETO ? Object.keys(FIGUREDATA_COMPLETO.settypes) : [];
+    const primeiro = g.id === "outros"
+      ? g.tipos.concat(disponiveis.filter(t => !GRUPOS_EDITOR.some(x => x.tipos.includes(t)))).find(t => disponiveis.includes(t))
+      : g.tipos.find(t => disponiveis.includes(t));
+    if (!primeiro) return;
+    editorTipoAtivo = primeiro;
+    editorBusca = "";
+    telaEditor();
+  });
   app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
     editorTipoAtivo = b.dataset.cat;
     editorBusca = "";   // escolher uma categoria sai da busca
