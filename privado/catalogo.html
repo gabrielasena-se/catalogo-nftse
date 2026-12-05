@@ -127,6 +127,23 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#ff2ee0,#b80
   background:radial-gradient(ellipse at 50% 40%,#2b0f52 0%,#150128 75%);border:1px solid var(--linha);
 }
 .quarto-mobi .dica{padding:12px}
+/* Página do item: foto que preenche a moldura */
+.envoltorio .item{grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+@media(max-width:760px){.envoltorio .item{grid-template-columns:minmax(0,1fr)}}
+.vitrine.vitrine-cheia{padding:0;min-height:0;overflow:hidden;aspect-ratio:1/1;border-radius:14px}
+.vitrine.vitrine-cheia img{width:100%;height:100%;max-height:none;object-fit:cover;display:block}
+/* "No quarto" com as sugestões ao lado */
+.quarto-e-sugestoes{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.quarto-e-sugestoes{grid-template-columns:minmax(0,1fr)}}
+/* os cards ocupam a mesma altura do quarto (400px): 2 fileiras */
+.sugestoes-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:195px;gap:10px}
+.sugestao{display:flex;flex-direction:column;gap:6px;min-height:0;text-decoration:none;color:var(--texto);background:var(--tile);border:1px solid var(--linha);border-radius:12px;padding:8px;transition:border-color .15s,transform .15s}
+.sugestao:hover{border-color:var(--ciano,#5fc8f0);transform:translateY(-2px)}
+.sugestao .foto{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.18)}
+.sugestao .foto img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.sugestao .foto img.recorte{object-fit:contain;width:86%;height:86%}
+.sugestao .nome{font-size:12px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sugestao .motivo{font-size:11px;color:var(--mudo)}
 /* Quarto interativo (o mobi montado do arquivo oficial do Habbo): Girar, Ação e arrastar */
 .quarto-mobi.quarto-vivo{height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 0 12px;
   background:linear-gradient(180deg,#0e2a47,#1b2c5a 55%,#2c1d55);border-color:rgba(255,255,255,.14)}
@@ -135,7 +152,13 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#ff2ee0,#b80
 .quarto-botoes:empty{display:none}
 .quarto-botoes button{font:700 13px Sora,var(--corpo);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .15s}
 .quarto-botoes button:hover{background:rgba(255,255,255,.2)}
-.quarto-dica{position:absolute;top:10px;left:12px;right:12px;text-align:right;font-size:11px;color:#a9b8d0;opacity:.8;pointer-events:none}
+.quarto-botoes button{white-space:nowrap}
+@media(max-width:520px){.quarto-botoes{gap:6px}.quarto-botoes button{font-size:12px;padding:7px 11px}}
+.quarto-zoom{position:absolute;top:10px;left:12px;display:flex;gap:6px;z-index:2}
+.quarto-zoom button{width:30px;height:30px;border-radius:50%;font:700 17px/1 Sora,var(--corpo);color:#fff;background:rgba(14,22,48,.85);border:1px solid rgba(255,255,255,.3);cursor:pointer;padding:0}
+.quarto-zoom button:hover:not(:disabled){background:rgba(40,56,100,.95)}
+.quarto-zoom button:disabled{opacity:.35;cursor:default}
+.quarto-dica{position:absolute;top:10px;left:90px;right:12px;z-index:2;text-shadow:0 1px 3px #0b1630,0 0 6px #0b1630;text-align:right;font-size:11px;color:#a9b8d0;opacity:.8;pointer-events:none}
 .cena-quarto{position:absolute;left:50%;top:50%;transform-origin:0 0}
 .cena-quarto svg,.cena-quarto img{position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated}
 .cena-quarto .mobi-animado{position:absolute;image-rendering:pixelated}
@@ -10523,9 +10546,63 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=7"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=8"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
+}
+
+// Sugestões ao lado do quarto: itens da mesma coleção (pelo nome do arquivo do Habbo, ex.: h23_xmas),
+// da mesma família (mesmo começo de nome, ex.: luminaria-de-dragao-...) ou com as mesmas tags
+function colecaoDoMobi(mapa, slug){
+  const s = mapa[slug]; if (!s) return "";
+  const partes = s[0].split("*")[0].replace(/^nft_/, "").split("_");
+  return partes.length > 1 ? partes.slice(0, -1).join("_") : "";
+}
+async function mostrarSugestoes(it){
+  const caixa = document.getElementById("sugestoesItem");
+  if (!caixa) return;
+  const mapa = await carregarMapaSwf();
+  const col = colecaoDoMobi(mapa, it.slug);
+  // coleção "larga" (só o ano, ex.: h25) vale menos que uma coleção com tema (ex.: h23_xmas, cland15)
+  const colForte = col && !/^(hdd|rare|diamond|sc|hc|eco|cdd)$/.test(col);
+  // família = as duas primeiras palavras do nome, sem "de", "do"... (ex.: luminaria-dragao)
+  const familiaDe = slug => slug.split("-").filter(p => !/^(de|do|da|dos|das|e|o|a)$/.test(p)).slice(0, 2).join("-");
+  const familia = familiaDe(it.slug);
+  const minhasTags = tagsDoItem(it).filter(t => t !== "animado");
+  const pontos = [];
+  for (const o of CATALOGO) {
+    if (o.slug === it.slug || o.tipo !== "furni" || SO_TEMA.has(o.slug) || !arteDoItem(o)) continue;
+    let p = 0, motivo = "";
+    const c = colecaoDoMobi(mapa, o.slug);
+    if (col && c === col) { p += colForte ? 5 : 1.5; if (colForte) motivo = "Mesma coleção"; }
+    const comuns = tagsDoItem(o).filter(t => minhasTags.includes(t));
+    if (comuns.length) { p += 3 * comuns.length; if (!motivo) motivo = "#" + comuns[0]; }
+    if (familia.includes("-") && familiaDe(o.slug) === familia) { p += 6; motivo = "Mesma família"; }
+    if (p > 0) pontos.push({ o, p, motivo: motivo || "Mesmo lançamento" });
+  }
+  pontos.sort((a, b) => b.p - a.p || chaveRecente(b.o) - chaveRecente(a.o));
+  // as fortes primeiro; as fracas (só o mesmo ano de lançamento) completam; sempre fileiras inteiras (3 ou 6)
+  const fortes = pontos.filter(x => x.p >= 3), fracas = pontos.filter(x => x.p < 3);
+  let escolhidos = [...fortes, ...fracas].slice(0, 6);
+  // faltando, completa com os mobis mais novos (para fechar as 2 fileiras)
+  if (escolhidos.length && escolhidos.length < 6) {
+    const ja = new Set([it.slug, ...escolhidos.map(x => x.o.slug)]);
+    const novos = CATALOGO.filter(o => o.tipo === "furni" && !ja.has(o.slug) && !SO_TEMA.has(o.slug) && arteDoItem(o))
+      .sort((a, b) => chaveRecente(b) - chaveRecente(a));
+    for (const o of novos) { if (escolhidos.length >= 6) break; escolhidos.push({ o, motivo: "Novidade" }); }
+  }
+  if (!escolhidos.length) return;
+  caixa.innerHTML = `<h2>Combina com este mobi</h2>
+    <p class="dica" style="margin:-4px 0 10px">Da mesma coleção, da mesma família ou com as mesmas tags.</p>
+    <div class="sugestoes-grade">${escolhidos.map(({ o, motivo }) => {
+      const recorte = MEDIDAS_MOBIS[o.slug];
+      const src = recorte ? "/mobis/" + o.slug + ".png" : arteDoItem(o);
+      return `<a class="sugestao" href="#item/${esc(o.slug)}">
+        <span class="foto"><img class="${recorte ? "recorte" : ""}" src="${esc(src)}" alt="" loading="lazy"
+          onerror="this.onerror=null;this.className='';this.src='${esc(arteDoItem(o))}'"></span>
+        <span class="nome">${esc(o.pt)}</span><span class="motivo">${esc(motivo)}</span></a>`;
+    }).join("")}</div>`;
+  caixa.hidden = false;
 }
 
 async function carregarQuarto(it){
@@ -10814,7 +10891,7 @@ function telaItem(it){
     <div class="envoltorio">
       <button class="voltar" id="voltar">&lt; Voltar ao catálogo</button>
       <div class="item">
-        <div class="vitrine">${cardArte(it)}</div>
+        <div class="vitrine${it.img ? " vitrine-cheia" : ""}">${cardArte(it)}</div>
         <div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <h1>${esc(it.pt)}</h1>
@@ -10845,14 +10922,17 @@ function telaItem(it){
       ${ehRoupa ? blocoProvador(it) : ""}
       ${it.tipo === "balao" && ESTILOS_BALAO[it.slug] ? blocoTesteBalao() : ""}
       ${it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? `
-      <section class="secao" id="secaoQuarto">
-        <h2>No quarto</h2>
-        <p class="dica" style="margin:-4px 0 10px">Para ter noção do tamanho: cada quadradinho do chão é um espaço do quarto no Habbo.</p>
-        <div class="quarto-mobi" id="quartoMobi"><p class="dica">Montando o quarto...</p></div>
+      <section class="secao quarto-e-sugestoes" id="secaoQuarto">
+        <div>
+          <h2>No quarto</h2>
+          <p class="dica" style="margin:-4px 0 10px">Cada quadradinho do chão é um espaço do quarto no Habbo.</p>
+          <div class="quarto-mobi" id="quartoMobi"><p class="dica">Montando o quarto...</p></div>
+        </div>
+        <aside class="sugestoes" id="sugestoesItem" hidden></aside>
       </section>` : ""}
     </div>`;
   if (ehRoupa) carregarCarrosselVisuais(it);
-  if (it.tipo === "furni") carregarQuarto(it);
+  if (it.tipo === "furni") { carregarQuarto(it); mostrarSugestoes(it); }
   if (it.tipo === "balao" && ESTILOS_BALAO[it.slug]) ligarTesteBalao(it);
 
   document.getElementById("voltar").onclick = () => { location.hash = ""; };

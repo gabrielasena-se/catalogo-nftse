@@ -389,17 +389,40 @@
 
     caixa.classList.add("quarto-vivo");
     const dicas = [comAvatar ? "clique no chão para andar" : "", comAvatar && (podeSentar || podeDeitar) ? `clique no mobi para ${podeDeitar ? "deitar" : "sentar"}` : "", parede ? "" : "arraste o mobi para mudar de lugar"].filter(Boolean);
-    caixa.innerHTML = `<canvas role="img" aria-label="${nome.replace(/"/g, "&quot;")} no quarto"></canvas>
+    caixa.innerHTML = `<div class="quarto-janela" style="position:relative;overflow:hidden;flex:none;width:100%">
+        <canvas role="img" aria-label="${nome.replace(/"/g, "&quot;")} no quarto" style="position:absolute"></canvas></div>
+      <div class="quarto-zoom"><button type="button" data-zoom="1" aria-label="Aproximar" title="Aproximar">+</button><button type="button" data-zoom="-1" aria-label="Afastar" title="Afastar">−</button></div>
       <div class="quarto-botoes">${dirs.length > 1 ? `<button type="button" data-girar>⟳ Girar${comAvatar ? " mobi" : ""}</button>` : ""}${comAvatar ? '<button type="button" data-girar-avatar>⟳ Girar avatar</button>' : ""}${m.estados.length > 1 ? '<button type="button" data-acao>✦ Ação</button>' : ""}</div>
       ${dicas.length ? `<span class="quarto-dica">${dicas.join(" · ")}</span>` : ""}`;
     const cv = caixa.querySelector("canvas");
     cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d");
     ctx.imageSmoothingEnabled = false;
+    // zoom: a janela tem sempre o mesmo tamanho; com zoom, o quarto fica maior e a vista centraliza no mobi
+    const janela = caixa.querySelector(".quarto-janela");
+    const ZOOMS = [1, 1.5, 2, 3];
+    let nivelZoom = 0, foco = null, escala = 1;
     const ajustar = () => {
-      const fator = Math.min(2, (caixa.clientWidth - 16) / W, (caixa.clientHeight - 56) / H);
-      cv.style.width = Math.round(W * fator) + "px"; cv.style.height = Math.round(H * fator) + "px";
+      const jw = caixa.clientWidth;
+      const base = Math.min(2, (jw - 16) / W, (caixa.clientHeight - 56) / H);
+      const jh = Math.round(H * base), f = base * ZOOMS[nivelZoom], cw = W * f, ch = H * f;
+      escala = f;
+      janela.style.height = jh + "px";
+      cv.style.width = Math.round(cw) + "px"; cv.style.height = Math.round(ch) + "px";
+      // o foco não passa da borda do quarto (senão arrastar para o outro lado "demora" a voltar)
+      if (foco) foco = [cw > jw ? Math.max(jw / 2 / f, Math.min(W - jw / 2 / f, foco[0])) : W / 2,
+                        ch > jh ? Math.max(jh / 2 / f, Math.min(H - jh / 2 / f, foco[1])) : H / 2];
+      const [fx, fy] = nivelZoom && foco ? foco : [W / 2, H / 2];
+      const pos = (tam, jan, p) => tam <= jan ? (jan - tam) / 2 : Math.max(jan - tam, Math.min(0, jan / 2 - p * f));
+      cv.style.left = Math.round(pos(cw, jw, fx)) + "px"; cv.style.top = Math.round(pos(ch, jh, fy)) + "px";
+      caixa.querySelectorAll("[data-zoom]").forEach(b => { b.disabled = +b.dataset.zoom > 0 ? nivelZoom === ZOOMS.length - 1 : nivelZoom === 0; });
     };
+    caixa.querySelectorAll("[data-zoom]").forEach(b => b.onclick = () => {
+      nivelZoom = Math.max(0, Math.min(ZOOMS.length - 1, nivelZoom + +b.dataset.zoom));
+      // centraliza no mobi, para ver os detalhes dele
+      if (caixaMobi) foco = [(caixaMobi[0] + caixaMobi[2]) / 2, (caixaMobi[1] + caixaMobi[3]) / 2];
+      ajustar();
+    });
     ajustar();
     if (window.ResizeObserver) new ResizeObserver(ajustar).observe(caixa);
 
@@ -497,10 +520,18 @@
     cv.style.cursor = comAvatar ? "pointer" : parede ? "default" : "grab";
     cv.addEventListener("pointerdown", ev => {
       const p = ponto(ev);
-      toque = { p, mobi: !parede && noMobi(p), mexeu: false };
+      toque = { p, mobi: !parede && noMobi(p), mexeu: false, cx: ev.clientX, cy: ev.clientY, foco0: foco };
       cv.setPointerCapture(ev.pointerId);
     });
     cv.addEventListener("pointermove", ev => {
+      // com zoom, arrastar o chão move a vista (para olhar outras partes do quarto)
+      if (toque && !toque.mobi && nivelZoom && toque.foco0) {
+        const dx = ev.clientX - toque.cx, dy = ev.clientY - toque.cy;
+        if (!toque.mexeu && Math.hypot(dx, dy) < 6) return;
+        toque.mexeu = true; cv.style.cursor = "grabbing";
+        foco = [toque.foco0[0] - dx / escala, toque.foco0[1] - dy / escala];
+        ajustar(); return;
+      }
       if (!toque || !toque.mobi) return;
       const p = ponto(ev);
       if (!toque.mexeu && Math.hypot(p[0] - toque.p[0], p[1] - toque.p[1]) < 6) return;
