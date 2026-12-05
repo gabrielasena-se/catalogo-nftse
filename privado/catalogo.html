@@ -613,7 +613,7 @@ tr[data-busca][hidden]{display:none}
 .admin-painel label{display:block;font-size:11px;color:var(--mudo);margin-top:8px}
 .admin-painel label input{width:100%;margin-top:4px}
 
-.opcoes-itens{display:grid;grid-template-columns:repeat(auto-fill,74px);gap:8px;justify-content:center}
+.opcoes-itens{display:grid;grid-template-columns:repeat(auto-fill,76px);gap:8px;justify-content:center}
 /* Categorias do editor presas logo abaixo do topo: dá para trocar de categoria sem subir a página */
 /* Ação à esquerda e busca de peças, menor, à direita */
 .linha-acao-busca{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 18px;flex-wrap:wrap}
@@ -640,7 +640,7 @@ tr[data-busca][hidden]{display:none}
   background:rgba(63,216,255,.08);color:var(--texto);font-size:12px;line-height:1.4;
 }
 .item-mini{
-  width:74px;height:74px;padding:4px;border-radius:8px;flex-shrink:0;position:relative;
+  width:76px;height:76px;padding:4px;border-radius:8px;flex-shrink:0;position:relative;
   border:2px solid var(--linha);cursor:pointer;
   background:repeating-conic-gradient(#200a3c 0% 25%,#280d48 0% 50%) 0 0/10px 10px;
   display:flex;align-items:center;justify-content:center;
@@ -1056,28 +1056,28 @@ html,body{overflow-x:clip}
 .espelho-nick label{font-size:12px;font-weight:700;color:#8fa3c8}
 .espelho-nick .linha-nick .opt-icone{width:40px;height:auto;font-size:17px;flex:none}
 .espelho-nick .dica{margin:0}
+#avisoNickEditor:empty{display:none}
 .linha-acao-busca .busca-editor{width:100%}
-.categorias-fixas .opcoes{gap:4px}.categorias-fixas .opt-icone{width:44px;height:44px;overflow:hidden}
+.categorias-fixas .opcoes{gap:4px}.categorias-fixas .opt-icone{width:36px;height:36px;border-radius:10px;overflow:hidden}.categorias-fixas .opt-icone svg{width:20px;height:20px}
 .opt-icone svg{color:#c9d4ef;transition:color .12s}
 .opt-icone:hover svg{color:#fff}
 .opt-icone[aria-pressed="true"] svg{color:#3fd8ff;filter:drop-shadow(0 0 4px rgba(63,216,255,.45))}
 /* Editor mais largo, com três colunas: avatar | peças | cores */
-.envoltorio-editor{max-width:1440px}
-.provador-editor{grid-template-columns:250px minmax(0,1fr) 224px}
-.coluna-cores{position:sticky;top:calc(var(--altura-topo,0px) + 12px);align-self:start;padding:16px;border-left:1px solid rgba(120,180,255,.14);
+.provador-editor{grid-template-columns:240px minmax(0,1fr) 200px}
+.coluna-cores{position:sticky;top:calc(var(--altura-topo,0px) + 12px);align-self:start;padding:14px 12px;border-left:1px solid rgba(120,180,255,.14);
   max-height:calc(100vh - var(--altura-topo,0px) - 24px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(120,180,255,.3) transparent}
 .coluna-cores-titulo{margin:0 0 10px;font-size:15px;font-weight:800;color:#fff}
 .coluna-cores .painel-cores{border-top:0;padding-top:0}
 .coluna-cores .cores-peca{margin:0 0 10px;font-size:13px;font-weight:700;color:#3fd8ff}
 .coluna-cores .painel-cores label{margin:12px 0 8px;font-size:12px}
 .coluna-cores .painel-cores label:first-of-type{margin-top:0}
-.coluna-cores .cores-rolagem{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:none;min-height:0;overflow:visible;padding:2px}
-.coluna-cores .cores-rolagem .cor{width:100%;height:auto;aspect-ratio:1;border-radius:7px;border:1px solid rgba(255,255,255,.12);position:relative}
+.coluna-cores .cores-rolagem{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:none;min-height:0;overflow:visible;padding:2px}
+.coluna-cores .cores-rolagem .cor{width:100%;height:auto;aspect-ratio:1;border-radius:5px;border:1px solid rgba(255,255,255,.12);position:relative}
 .coluna-cores .cores-rolagem .cor:hover{transform:scale(1.08);border-color:#fff}
 .coluna-cores .cores-rolagem .cor[aria-pressed="true"]{outline:2px solid #3fd8ff;outline-offset:2px;border-color:#fff;box-shadow:none}
-.coluna-cores .cores-rolagem .cor[aria-pressed="true"]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
-@media(max-width:1250px){
-  .provador-editor{grid-template-columns:250px minmax(0,1fr)}
+.coluna-cores .cores-rolagem .cor[aria-pressed="true"]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+@media(max-width:1119px){
+  .provador-editor{grid-template-columns:240px minmax(0,1fr)}
   .provador-editor .espelho{grid-row:1 / span 2}
   .coluna-cores{grid-column:2;grid-row:1;position:static;max-height:none;border-left:0;border-bottom:1px solid rgba(120,180,255,.14)}
   .provador-editor .controles{grid-column:2;grid-row:2}
@@ -10216,7 +10216,7 @@ function telaEditor(){
         .forEach(s => achados.push({ tipo, s }));
     }
     achados.sort((a, b) => (grupoEditor(a.tipo, a.s.id) - grupoEditor(b.tipo, b.s.id)) || (idNovidade(b.s.id) - idNovidade(a.s.id)));   // busca: mesma ordem
-    const qtd = editorQtdMostrada.__busca || 54;
+    const qtd = editorQtdMostrada.__busca || 55;
     grade = `
       <p class="contador-itens" style="text-align:center;margin:0 0 8px">Busca “${esc(editorBusca.trim())}”: ${achados.length} ${achados.length === 1 ? "item" : "itens"}</p>
       ${achados.length ? `<div class="opcoes-itens" id="gradeEditor">${achados.slice(0, qtd).map(a => botaoItemEditor(a.tipo, a.s)).join("")}</div>`
@@ -10239,7 +10239,7 @@ function telaEditor(){
       if (sa !== sb) return sa ? 1 : -1;
       return ordemEditor(editorTipoAtivo, a.id, b.id);   // NFT, pagas, grátis; mais novas primeiro em cada grupo
     });
-    const qtd = editorQtdMostrada[editorTipoAtivo] || 54;
+    const qtd = editorQtdMostrada[editorTipoAtivo] || 55;
     const visiveis = todos.slice(0, qtd);
     const selAtual = editorSelecionados[editorTipoAtivo];
     const semNenhum = TIPOS_MANDATORIOS_EDITOR.includes(editorTipoAtivo);
@@ -10331,12 +10331,11 @@ function telaEditor(){
             </div>
             <p class="dica" id="copiarCodigoMsg" style="margin:0;min-height:14px;text-align:center"></p>
             <div class="espelho-nick">
-              <label for="nickEditor">Seu nick no Habbo</label>
               <div class="linha-nick">
-                <input class="figura" id="nickEditor" placeholder="Digite seu nick" value="${esc(ed.nick)}">
+                <input class="figura" id="nickEditor" placeholder="Seu nick no Habbo" aria-label="Seu nick no Habbo" value="${esc(ed.nick)}">
                 <button class="opt opt-icone" id="buscarNickEditor" aria-label="Carregar" data-dica="Carregar">→</button>
               </div>
-              <p class="dica" id="avisoNickEditor">As peças escolhidas são aplicadas por cima do seu visual.</p>
+              <p class="dica" id="avisoNickEditor"></p>
               <div id="pecasDoNick"></div>
               <details>
                 <summary class="dica" style="cursor:pointer">Colar o visual manualmente</summary>
@@ -10474,7 +10473,7 @@ function telaEditor(){
   const btnMais = document.getElementById("carregarMaisEditor");
   if (btnMais) btnMais.onclick = () => {
     const chave = editorBusca.trim() ? "__busca" : editorTipoAtivo;
-    editorQtdMostrada[chave] = (editorQtdMostrada[chave] || 54) + 54;
+    editorQtdMostrada[chave] = (editorQtdMostrada[chave] || 55) + 56;
     telaEditor();
   };
 
