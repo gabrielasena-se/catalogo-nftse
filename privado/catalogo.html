@@ -10616,12 +10616,25 @@ function telaEditor(){
     if (!VISITANTE) {
       try {
         botao.disabled = true;
-        let visual = null;
-        for (let tentativa = 0; tentativa < 3; tentativa++) {   // evita repetir o mesmo visual seguido
-          const r = await apiFetch(API_BASE + "/api/visuais?aleatorio=" + ed.genero);
-          visual = r.ok ? (await r.json()).visual : null;
-          if (!visual || visual.figura !== ultimoAleatorioEditor) break;
-        }
+        // Gênero pelas peças (o guardado nem sempre bate): nenhuma peça pode ser só do outro gênero.
+        // Se todas forem de ambos (rosto e cabelo inclusive), vale o gênero com que o visual foi salvo.
+        const doGenero = v => {
+          if (!FIGUREDATA_COMPLETO) return v.genero === ed.genero;
+          let temDoGenero = false;
+          for (const p of String(v.figura).split(".")) {
+            const [tipo, id] = p.split("-");
+            const set = ((FIGUREDATA_COMPLETO.settypes[tipo] || {}).sets || []).find(s => s.id === id);
+            if (!set || set.gender === "U") continue;
+            if (set.gender !== ed.genero) return false;
+            temDoGenero = true;
+          }
+          return temDoGenero || v.genero === ed.genero;
+        };
+        const r = await apiFetch(API_BASE + "/api/visuais?aleatorio=1");
+        const lista = r.ok ? ((await r.json()).visuais || []).filter(doGenero) : [];
+        const novos = lista.filter(v => v.figura !== ultimoAleatorioEditor);   // evita repetir o mesmo seguido
+        const opcoes = novos.length ? novos : lista;
+        const visual = opcoes.length ? opcoes[Math.floor(Math.random() * opcoes.length)] : null;
         if (visual) {
           ultimoAleatorioEditor = visual.figura;
           editorSelecionados = {};
