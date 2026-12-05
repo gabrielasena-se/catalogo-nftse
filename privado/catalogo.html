@@ -1156,6 +1156,11 @@ html,body{overflow-x:clip}
 .provador-editor .espelho .pecas-visual .cta{padding:8px 6px}
 .rolagem-itens .item-mini::after,.rolagem-itens .selo-origem::after{content:none}
 .provador-editor .controles .contador-itens{margin:14px 0 10px!important}
+/* Editor na mesma largura da barra do topo (o título acompanha) */
+.envoltorio.envoltorio-editor{max-width:1180px;width:calc(100% - 24px);padding-left:0;padding-right:0}
+/* Cores: sem barra de rolagem de lado; nome comprido quebra a linha */
+.coluna-cores{overflow-x:hidden}
+.coluna-cores .cores-peca{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
