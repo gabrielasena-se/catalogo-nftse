@@ -1148,6 +1148,14 @@ html,body{overflow-x:clip}
 .lista-avatar[hidden]{display:none}
 .lista-avatar .pecas-nick{margin:0;background:#0b1530;border:1px solid rgba(63,216,255,.45);border-radius:12px}
 .lista-avatar .pecas-nick > b{color:#3fd8ff}
+/* nome dos ícones: balão desenhado pelo script (o antigo, feito só com CSS, era cortado pelas caixas) */
+.opt-icone[data-dica]:hover::after,.opt-icone[data-dica]:focus-visible::after{content:none}
+.dica-flutuante{position:fixed;z-index:80;pointer-events:none;background:#0b1530;color:#fff;border:1px solid rgba(63,216,255,.5);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.dica-flutuante[hidden]{display:none}
+.provador-editor .espelho .pecas-visual{border-radius:12px;padding:8px 10px}
+.provador-editor .espelho .pecas-visual .cta{padding:8px 6px}
+.rolagem-itens .item-mini::after,.rolagem-itens .selo-origem::after{content:none}
+.provador-editor .controles .contador-itens{margin:14px 0 10px!important}
 </style>
 </head>
 <body>
@@ -7223,6 +7231,31 @@ const ICONES_EDITOR = {
   sit:'<circle cx="9" cy="4.5" r="2"/><path d="M9 7.5v6.5h6.5v6.5M9 10l4 1.5M4 13v8M4 17h14"/>'
 };
 const icone = (k, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_EDITOR[k] || ""}</svg>`;
+// Balãozinho com o nome dos botões de ícone (data-dica). Fica solto na página (position fixed),
+// para não ser cortado pelos cartões que têm rolagem.
+(() => {
+  const dica = document.createElement("div");
+  dica.className = "dica-flutuante"; dica.hidden = true;
+  document.addEventListener("DOMContentLoaded", () => document.body.appendChild(dica));
+  if (document.body) document.body.appendChild(dica);
+  // também o nome das peças e a explicação dos selos dentro da caixa de peças do editor
+  const ALVOS = "[data-dica], .rolagem-itens .selo-origem, .rolagem-itens .item-mini";
+  const mostrar = alvo => {
+    dica.textContent = alvo.dataset.dica || alvo.dataset.explica || alvo.dataset.codigo || ""; dica.hidden = false;
+    const r = alvo.getBoundingClientRect(), w = dica.offsetWidth, h = dica.offsetHeight;
+    const emCima = alvo.classList.contains("item-mini") ? r.top - 7 - h >= 6 : r.bottom + 7 + h > innerHeight;
+    dica.style.left = Math.max(6, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 6)) + "px";
+    dica.style.top = (emCima ? r.top - 7 - h : r.bottom + 7) + "px";
+  };
+  document.addEventListener("mouseover", e => {
+    const alvo = e.target.closest && e.target.closest(ALVOS);
+    if (alvo) mostrar(alvo); else dica.hidden = true;
+  });
+  document.addEventListener("focusin", e => { const alvo = e.target.closest && e.target.closest("[data-dica]"); if (alvo && alvo.matches(":focus-visible")) mostrar(alvo); });
+  document.addEventListener("focusout", () => { dica.hidden = true; });
+  document.addEventListener("click", () => { dica.hidden = true; }, true);
+  addEventListener("scroll", () => { dica.hidden = true; }, { passive: true, capture: true });
+})();
 const ORDEM_CATEGORIAS_EDITOR = ["hd", "hr", "ch", "cc", "lg", "sh", "ha", "he", "ea", "fa", "ca", "cp", "wa", "mc", "pt"];
 
 async function carregarFiguredataCompleto(){
@@ -10363,6 +10396,7 @@ function telaEditor(){
               </label>
             </div>
             <p class="dica" id="copiarCodigoMsg" style="margin:0;min-height:14px;text-align:center"></p>
+            <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
             <div class="espelho-nick">
               <div class="linha-nick">
                 <input class="figura" id="nickEditor" placeholder="Seu nick no Habbo" aria-label="Seu nick no Habbo" value="${esc(ed.nick)}">
@@ -10377,9 +10411,6 @@ function telaEditor(){
             </div>
           </div>
           <div class="controles">
-            <div class="info-visual">
-              <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
-            </div>
             <div class="campo linha-acao-busca">
               <div class="busca-editor">
                 <span class="busca-editor-campo">
