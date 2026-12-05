@@ -10428,13 +10428,6 @@ function telaEditor(){
             </div>
             <p class="dica" id="copiarCodigoMsg" style="margin:0;min-height:14px;text-align:center"></p>
             <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
-            <div class="espelho-nick">
-              <details>
-                <summary class="dica" style="cursor:pointer">Colar o visual manualmente</summary>
-                <input class="figura" id="figLivreEditor" style="margin-top:8px"
-                       placeholder="hd-180-1.hr-828-45.ch-210-66..." value="${esc(ed.figLivre)}">
-              </details>
-            </div>
           </div>
           <div class="controles">
             <div class="campo linha-acao-busca">
@@ -10449,7 +10442,6 @@ function telaEditor(){
               <div class="opcoes">${abasCategoria || '<p class="dica">Carregando categorias...</p>'}</div>
             </div>
             ${grade}
-            <button type="button" class="opt" id="limparEditor" style="margin-top:10px">Limpar tudo</button>
           </div>
           <aside class="coluna-cores" aria-label="Cores da peça">
             <h3 class="coluna-cores-titulo">Cores</h3>
@@ -10668,13 +10660,6 @@ function telaEditor(){
       msg.textContent = codigo;
     }
   };
-  document.getElementById("limparEditor").onclick = () => {
-    editorSelecionados = {};
-    editorItemExperimentado = null;
-    for (const tipo in editorUltimaCor) delete editorUltimaCor[tipo];
-    ed.figLivre = ""; ed.nick = "";   // tira também o visual do nick: volta ao avatar padrão
-    telaEditor();
-  };
 
   const formSalvar = document.getElementById("salvarVisualForm");
   const campoNomeVisual = document.getElementById("nomeVisualEditor");
@@ -10701,7 +10686,6 @@ function telaEditor(){
     if (e.key === "Escape") formSalvar.hidden = true;
   };
 
-  document.getElementById("figLivreEditor").oninput = e => { ed.figLivre = e.target.value; atualizarEditor(); desenharPecasDoNick(); };
 
   // Caixinha "O que está usando": aparece ao passar o mouse no avatar (no celular, ao tocar nele).
   // Fica solta no fim da página (position fixed) para não ser cortada pelo cartão do avatar.
@@ -10746,7 +10730,10 @@ function telaEditor(){
 
   async function buscarNickEditor(){
     const nick = campoNickEditor.value.trim();
-    if (!nick) return;
+    if (!nick) {   // apagou o nick: volta ao avatar padrão
+      if (ed.nick || ed.figLivre) { ed.figLivre = ""; ed.nick = ""; telaEditor(); }
+      return;
+    }
     avisoEditor.textContent = "Procurando " + nick + "...";
     try {
       const url = PROXY
@@ -10769,8 +10756,6 @@ function telaEditor(){
         .forEach(p => { editorSelecionados[p.tipo] = { id: p.id, colors: p.colors }; });
       editorItemExperimentado = null;
       telaEditor();
-      const avisoNovo = document.getElementById("avisoNickEditor");
-      if (avisoNovo) avisoNovo.textContent = "Visual de " + nick + " carregado.";
     } catch (e) {
       avisoEditor.textContent = "Não achei esse nick. Confira se está escrito igualzinho e se o perfil está público.";
     }
