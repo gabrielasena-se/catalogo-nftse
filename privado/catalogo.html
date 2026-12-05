@@ -613,7 +613,7 @@ tr[data-busca][hidden]{display:none}
 .admin-painel label{display:block;font-size:11px;color:var(--mudo);margin-top:8px}
 .admin-painel label input{width:100%;margin-top:4px}
 
-.opcoes-itens{display:grid;grid-template-columns:repeat(auto-fill,78px);gap:8px;justify-content:center}
+.opcoes-itens{display:grid;grid-template-columns:repeat(auto-fill,74px);gap:8px;justify-content:center}
 /* Categorias do editor presas logo abaixo do topo: dá para trocar de categoria sem subir a página */
 /* Ação à esquerda e busca de peças, menor, à direita */
 .linha-acao-busca{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 18px;flex-wrap:wrap}
@@ -640,7 +640,7 @@ tr[data-busca][hidden]{display:none}
   background:rgba(63,216,255,.08);color:var(--texto);font-size:12px;line-height:1.4;
 }
 .item-mini{
-  width:78px;height:78px;padding:4px;border-radius:8px;flex-shrink:0;position:relative;
+  width:74px;height:74px;padding:4px;border-radius:8px;flex-shrink:0;position:relative;
   border:2px solid var(--linha);cursor:pointer;
   background:repeating-conic-gradient(#200a3c 0% 25%,#280d48 0% 50%) 0 0/10px 10px;
   display:flex;align-items:center;justify-content:center;
@@ -1049,18 +1049,44 @@ html,body{overflow-x:clip}
 .espelho-topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .espelho-titulo{font-weight:800;font-size:15px;color:#fff}
 .espelho-topo .opt-icone{width:38px;height:38px}
-.acoes-icones{gap:6px;justify-content:center}
-.acoes-icones .opt-icone{width:50px;height:62px;overflow:hidden}
+.acoes-icones{gap:4px;justify-content:center;flex-wrap:nowrap}
+.acoes-icones .opt-icone{width:48px;height:62px;overflow:hidden;flex:none}
 .provador-editor .espelho img.pose-mini{height:66px;margin-top:-6px;width:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
 .espelho-nick{width:100%;border-top:1px solid rgba(120,180,255,.14);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .espelho-nick label{font-size:12px;font-weight:700;color:#8fa3c8}
 .espelho-nick .linha-nick .opt-icone{width:40px;height:auto;font-size:17px;flex:none}
 .espelho-nick .dica{margin:0}
 .linha-acao-busca .busca-editor{width:100%}
-.categorias-fixas .opcoes{gap:6px}.categorias-fixas .opt-icone{width:44px;height:44px;overflow:hidden}
+.categorias-fixas .opcoes{gap:4px}.categorias-fixas .opt-icone{width:44px;height:44px;overflow:hidden}
 .opt-icone svg{color:#c9d4ef;transition:color .12s}
 .opt-icone:hover svg{color:#fff}
 .opt-icone[aria-pressed="true"] svg{color:#3fd8ff;filter:drop-shadow(0 0 4px rgba(63,216,255,.45))}
+/* Editor mais largo, com três colunas: avatar | peças | cores */
+.envoltorio-editor{max-width:1440px}
+.provador-editor{grid-template-columns:250px minmax(0,1fr) 224px}
+.coluna-cores{position:sticky;top:calc(var(--altura-topo,0px) + 12px);align-self:start;padding:16px;border-left:1px solid rgba(120,180,255,.14);
+  max-height:calc(100vh - var(--altura-topo,0px) - 24px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(120,180,255,.3) transparent}
+.coluna-cores-titulo{margin:0 0 10px;font-size:15px;font-weight:800;color:#fff}
+.coluna-cores .painel-cores{border-top:0;padding-top:0}
+.coluna-cores .cores-peca{margin:0 0 10px;font-size:13px;font-weight:700;color:#3fd8ff}
+.coluna-cores .painel-cores label{margin:12px 0 8px;font-size:12px}
+.coluna-cores .painel-cores label:first-of-type{margin-top:0}
+.coluna-cores .cores-rolagem{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:none;min-height:0;overflow:visible;padding:2px}
+.coluna-cores .cores-rolagem .cor{width:100%;height:auto;aspect-ratio:1;border-radius:7px;border:1px solid rgba(255,255,255,.12);position:relative}
+.coluna-cores .cores-rolagem .cor:hover{transform:scale(1.08);border-color:#fff}
+.coluna-cores .cores-rolagem .cor[aria-pressed="true"]{outline:2px solid #3fd8ff;outline-offset:2px;border-color:#fff;box-shadow:none}
+.coluna-cores .cores-rolagem .cor[aria-pressed="true"]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+@media(max-width:1250px){
+  .provador-editor{grid-template-columns:250px minmax(0,1fr)}
+  .provador-editor .espelho{grid-row:1 / span 2}
+  .coluna-cores{grid-column:2;grid-row:1;position:static;max-height:none;border-left:0;border-bottom:1px solid rgba(120,180,255,.14)}
+  .provador-editor .controles{grid-column:2;grid-row:2}
+  .coluna-cores .cores-rolagem{grid-template-columns:repeat(auto-fill,26px)}
+}
+@media(max-width:700px){
+  .provador-editor{grid-template-columns:minmax(0,1fr)}
+  .provador-editor .espelho,.coluna-cores,.provador-editor .controles{grid-column:1;grid-row:auto}
+}
 .separador-icones{width:1px;align-self:stretch;margin:4px 4px;background:rgba(120,180,255,.2)}
 .grupo-icones{align-items:center}
 /* Editor de Visuais e Provador no azul-marinho do layout novo (sem o roxo antigo) */
@@ -10235,9 +10261,11 @@ function telaEditor(){
 
     // Fica na coluna da esquerda, embaixo do avatar, e acompanha a rolagem junto com ele.
     if (selAtual && selAtual.colors.length) {
+      const nomeSel = ((INDICE_ITENS_EDITOR[editorTipoAtivo] || {})[selAtual.id] || {}).nome;
       painelCores = `
         <div class="painel-cores">
-          <label>Cor · ${esc(info.rotulo)}</label>
+          <p class="cores-peca">${esc(nomeSel || info.rotulo)}</p>
+          <label>${selAtual.colors.length > 1 ? "Cor principal" : "Cor"}</label>
           <div class="opcoes cores-rolagem">
             ${paleta.map(c => `
               <button type="button" class="opt cor" data-corslot="0" data-corval="${c.id}"
@@ -10262,7 +10290,7 @@ function telaEditor(){
     <button class="opt opt-icone" data-campo="acao" data-valor="${o.id}" aria-pressed="${ed.acao === o.id}" data-dica="${o.rotulo}" aria-label="${o.rotulo}"><img class="pose-mini" data-pose="${o.id}" alt=""></button>`).join("");
 
   app.innerHTML = `
-    <div class="envoltorio">
+    <div class="envoltorio envoltorio-editor">
       <button class="voltar" id="voltarEditor">&lt; Voltar ao catálogo</button>
       <h1 style="margin:0 0 6px">Editor de Visuais</h1>
       <p class="dica" style="margin:0 0 16px">
@@ -10317,7 +10345,6 @@ function telaEditor(){
               </details>
             </div>
             <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
-            ${painelCores}
           </div>
           <div class="controles">
             <div class="campo linha-acao-busca">
@@ -10334,6 +10361,10 @@ function telaEditor(){
             ${grade}
             <button type="button" class="opt" id="limparEditor" style="margin-top:10px">Limpar tudo</button>
           </div>
+          <aside class="coluna-cores" aria-label="Cores da peça">
+            <h3 class="coluna-cores-titulo">Cores</h3>
+            ${painelCores || '<p class="dica">Escolha uma peça que tenha cor para trocar a cor dela aqui.</p>'}
+          </aside>
         </div>
       </section>
     </div>`;
