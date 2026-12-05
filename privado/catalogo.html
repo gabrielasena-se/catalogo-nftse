@@ -1210,6 +1210,7 @@ html,body{overflow-x:clip}
 .aviso-ocultou[hidden]{display:none}
 .aviso-ocultou button{background:none;border:0;color:#3fd8ff;font:800 13px var(--corpo);cursor:pointer;padding:0}
 #espelhoEditorImg{transition:transform .18s ease}
+.categorias-fixas .ver-ocultas-topo{margin-left:auto;flex:none}
 </style>
 </head>
 <body>
@@ -7250,7 +7251,7 @@ let editorTipoAtivo = null;        // categoria (tipo de duas letras) selecionad
 const MEIO_AVATAR_EDITOR = new Map();   // url do avatar -> altura do meio do desenho (para centralizar)
 let editorOcultas = null;           // Set de "tp-123" que a pessoa ocultou no editor (null = ainda não carregou)
 let editorOcultasCarregando = false;
-let editorVerOcultas = {};          // tipo -> true quando a pessoa pediu "Mostrar ocultas" naquela categoria
+let editorVerOcultas = false;       // true quando a pessoa clicou no olho lá em cima para ver as peças ocultas
 let editorQtdMostrada = {};        // tipo -> quantos itens já exibidos (carregar mais)
 let editorBusca = "", editorBuscaTimer = null, editorBuscaComFoco = false;   // busca de peças pelo nome
 
@@ -10360,6 +10361,13 @@ function telaEditor(){
   const abasGrupo = grupos.filter(g => g.tipos.length).map(g => `
     <button type="button" class="opt opt-icone" data-grupo="${g.id}" aria-pressed="${g === grupoAtivo}"
       data-dica="${g.rotulo}" aria-label="${g.rotulo}">${icone(g.icone, 24)}</button>`).join("");
+  // olho lá em cima: mostra/esconde as peças que a pessoa ocultou (só aparece se ela já ocultou alguma)
+  const qtdOcultasCat = (editorOcultas && editorTipoAtivo) ? [...editorOcultas].filter(k => k.startsWith(editorTipoAtivo + "-")).length : 0;
+  const dicaOcultas = editorVerOcultas ? "Esconder as peças ocultas" : "Ver peças ocultas (" + qtdOcultasCat + ")";
+  const botaoVerOcultas = (!VISITANTE && editorOcultas && editorOcultas.size)
+    ? `<button type="button" class="opt opt-icone ver-ocultas-topo" id="verOcultasEditor" aria-pressed="${editorVerOcultas}"
+        data-dica="${dicaOcultas}" aria-label="${dicaOcultas}">${icone(editorVerOcultas ? "olho" : "olhoRiscado", 20)}</button>`
+    : "";
   const abasCategoria = grupoAtivo.tipos.map(tipo => `
     <button type="button" class="opt opt-icone" data-cat="${tipo}" aria-pressed="${editorTipoAtivo === tipo}"
       data-dica="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}" aria-label="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}">
@@ -10399,7 +10407,7 @@ function telaEditor(){
       !(excluidos && excluidos.has(s.id))
     );
     const qtdOcultas = editorOcultas ? daCategoria.filter(s => editorOcultas.has(editorTipoAtivo + "-" + s.id)).length : 0;
-    const verOcultas = !!editorVerOcultas[editorTipoAtivo];
+    const verOcultas = editorVerOcultas;
     const todos = (qtdOcultas && !verOcultas) ? daCategoria.filter(s => !editorOcultas.has(editorTipoAtivo + "-" + s.id)) : daCategoria;
     todos.sort((a, b) => {
       // peças que o gerador do Habbo ainda não desenha ficam no fim
@@ -10422,8 +10430,6 @@ function telaEditor(){
             aria-pressed="${!selAtual}" title="Nenhum">Nenhum</button>`}
         ${visiveis.map(s => botaoItemEditor(editorTipoAtivo, s)).join("")}
       </div>
-      ${qtdOcultas && todos.length <= qtd ? `<button type="button" class="ver-ocultas" id="verOcultasEditor">
-        ${icone(verOcultas ? "olhoRiscado" : "olho", 15)} ${verOcultas ? "Esconder as ocultas" : `Mostrar ocultas (${qtdOcultas})`}</button>` : ""}
       </div>
     `;
 
@@ -10512,6 +10518,7 @@ function telaEditor(){
               ${FIGUREDATA_COMPLETO ? `<div class="linha-grupos-busca">
                 <div class="grupos-editor">${abasGrupo}</div>
                 ${grupoAtivo.tipos.length > 1 ? `<span class="separador-grupos"></span><div class="opcoes subcategorias-editor">${abasCategoria}</div>` : ""}
+                ${botaoVerOcultas}
               </div>` : '<p class="dica">Carregando categorias...</p>'}
             </div>
             ${grade}
@@ -10740,7 +10747,7 @@ function telaEditor(){
     b.addEventListener("contextmenu", e => { if (matchMedia("(hover: none)").matches) e.preventDefault(); });
   });
   const btnVerOcultas = document.getElementById("verOcultasEditor");
-  if (btnVerOcultas) btnVerOcultas.onclick = () => { editorVerOcultas[editorTipoAtivo] = !editorVerOcultas[editorTipoAtivo]; telaEditor(); };
+  if (btnVerOcultas) btnVerOcultas.onclick = () => { editorVerOcultas = !editorVerOcultas; telaEditor(); };
 
   app.querySelectorAll("[data-remover]").forEach(b => b.onclick = () => {
     editorSelecionados[b.dataset.remover] = null;
