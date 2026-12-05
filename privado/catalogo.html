@@ -10721,12 +10721,13 @@ function telaEditor(){
     }
     telaEditor();
   };
-  // Restaurar: tira as peças escolhidas e volta o avatar de frente, parado (mantém o visual do nick carregado)
+  // Restaurar: volta ao avatar padrão limpo (tira as peças, o nick carregado e deixa de frente, parado)
   document.getElementById("restaurarEditor").onclick = () => {
     editorSelecionados = {};
     editorItemExperimentado = null;
     for (const tipo in editorUltimaCor) delete editorUltimaCor[tipo];
     ed.dir = 2; ed.dirCabeca = null; ed.acao = "std";
+    ed.figLivre = ""; ed.nick = "";
     telaEditor();
   };
   // Baixar PNG: a imagem grande do avatar como está agora
