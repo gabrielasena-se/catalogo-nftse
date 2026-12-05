@@ -1124,11 +1124,13 @@ html,body{overflow-x:clip}
 @supports not selector(::-webkit-scrollbar){.rolagem-itens{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}}
 @media(max-width:700px){.rolagem-itens{max-height:62vh;min-height:0}}
 /* Peças do visual (nick e NFTs) no alto da coluna do meio, lado a lado */
-.info-visual{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.info-visual{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 .info-visual > *{flex:1 1 260px;min-width:0}
 .info-visual > #pecasDoNick:empty,.info-visual > [hidden]{display:none}
 .info-visual:has(> #pecasDoNick:not(:empty)),.info-visual:has(> .pecas-visual:not([hidden])){margin-bottom:12px}
-.info-visual .pecas-nick{margin-top:0}
+.info-visual .pecas-nick{margin-top:0;height:100%;box-sizing:border-box;border-radius:12px}
+.info-visual .pecas-nick > b{color:#3fd8ff}
+.info-visual .pecas-visual{border-radius:12px}
 /* Editor em três cartões separados (avatar | peças | cores), sem a moldura grande em volta */
 .provador.provador-editor{background:none;border:0;border-radius:0;backdrop-filter:none;gap:12px;overflow:visible}
 @media(min-width:1120px){.provador.provador-editor{grid-template-columns:232px minmax(0,1fr) 196px}}
@@ -10408,6 +10410,7 @@ function telaEditor(){
       if (im.src !== u) im.src = u;
     });
     desenharPecasVisual();
+    if (document.getElementById("pecasDoNick")) desenharPecasDoNick();
   }
 
   // Quadrinho embaixo do avatar: as peças NFT do catálogo que o visual usa, com a faixa de
@@ -10592,17 +10595,16 @@ function telaEditor(){
 
   document.getElementById("figLivreEditor").oninput = e => { ed.figLivre = e.target.value; atualizarEditor(); desenharPecasDoNick(); };
 
-  // Nomes das peças do visual carregado (pelo nick ou colado): ajuda a descobrir o nome
-  // de um item que a pessoa viu em alguém. NFTs do catálogo viram link para a página do item.
+  // Nomes das peças que o avatar está usando agora (sempre aparece, até no avatar padrão),
+  // ao lado das Peças NFT. NFTs do catálogo viram link para a página do item.
   function desenharPecasDoNick(){
     const caixa = document.getElementById("pecasDoNick");
     if (!caixa) return;
-    const fig = ed.figLivre.trim();
-    caixa.innerHTML = fig ? `
+    caixa.innerHTML = `
       <div class="pecas-nick">
-        <b>Peças que ${ed.nick ? esc(ed.nick) + " está" : "este visual está"} usando</b>
-        ${itensDoVisualHTML(fig)}
-      </div>` : "";
+        <b>O que está usando</b>
+        ${itensDoVisualHTML(figuraMultipla())}
+      </div>`;
   }
   desenharPecasDoNick();
 
