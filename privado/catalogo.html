@@ -1115,6 +1115,13 @@ html,body{overflow-x:clip}
 .caixa-marcar input{border-color:rgba(120,180,255,.45);background:#0b1530}
 .cores-rolagem,.provador-editor .espelho{scrollbar-color:rgba(120,180,255,.3) transparent}
 .cores-rolagem::-webkit-scrollbar-thumb,.provador-editor .espelho::-webkit-scrollbar-thumb{background:rgba(120,180,255,.3)}
+/* Peças do editor numa caixa com barra de rolagem própria */
+.rolagem-itens{max-height:calc(100vh - var(--altura-topo,0px) - 210px);min-height:320px;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 4px 2px;
+  scrollbar-width:thin;scrollbar-color:#3fd8ff rgba(255,255,255,.06)}
+.rolagem-itens::-webkit-scrollbar{width:8px}
+.rolagem-itens::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:8px}
+.rolagem-itens::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3fd8ff,#1b8fd0);border-radius:8px}
+@media(max-width:700px){.rolagem-itens{max-height:62vh;min-height:0}}
 </style>
 </head>
 <body>
@@ -10185,6 +10192,9 @@ addEventListener("scroll", marcarBarrasPresas, { passive: true });
 
 function telaEditor(){
   if (estadoSessao !== "ATIVA" && !VISITANTE) return;
+  // a caixa das peças tem rolagem própria: guarda a posição para não voltar ao topo quando a tela é redesenhada
+  const caixaAntes = document.getElementById("rolagemEditor");
+  const rolagemAntes = caixaAntes ? { chave: caixaAntes.dataset.chave, topo: caixaAntes.scrollTop } : null;
   if (!FIGUREDATA_COMPLETO && !editorCarregando && !editorErroCarregar) carregarFiguredataCompleto();
 
   const disponiveisEditor = FIGUREDATA_COMPLETO ? Object.keys(FIGUREDATA_COMPLETO.settypes) : [];
@@ -10219,12 +10229,9 @@ function telaEditor(){
     const qtd = editorQtdMostrada.__busca || 55;
     grade = `
       <p class="contador-itens" style="text-align:center;margin:0 0 8px">Busca “${esc(editorBusca.trim())}”: ${achados.length} ${achados.length === 1 ? "item" : "itens"}</p>
-      ${achados.length ? `<div class="opcoes-itens" id="gradeEditor">${achados.slice(0, qtd).map(a => botaoItemEditor(a.tipo, a.s)).join("")}</div>`
-        : `<p class="dica" style="text-align:center">Nenhuma peça com esse nome. Confira a escrita ou tente só uma parte do nome.</p>`}
-      ${achados.length > qtd ? `
-        <button type="button" class="opt" id="carregarMaisEditor" style="margin-top:8px">
-          Carregar mais (${achados.length - qtd} restantes)
-        </button>` : ""}`;
+      ${achados.length ? `<div class="rolagem-itens" id="rolagemEditor" data-chave="__busca:${esc(termoBusca)}" data-restam="${Math.max(0, achados.length - qtd)}">
+          <div class="opcoes-itens" id="gradeEditor">${achados.slice(0, qtd).map(a => botaoItemEditor(a.tipo, a.s)).join("")}</div></div>`
+        : `<p class="dica" style="text-align:center">Nenhuma peça com esse nome. Confira a escrita ou tente só uma parte do nome.</p>`}`;
   }
   if (FIGUREDATA_COMPLETO && editorTipoAtivo) {
     const info = FIGUREDATA_COMPLETO.settypes[editorTipoAtivo];
@@ -10247,16 +10254,14 @@ function telaEditor(){
 
     if (!termoBusca) grade = `
       <p class="contador-itens" style="text-align:center;margin:0 0 8px"><b style="color:#fff">${esc(info.rotulo)}</b> · ${todos.length} ${todos.length === 1 ? "item" : "itens"}</p>
+      <div class="rolagem-itens" id="rolagemEditor" data-chave="${editorTipoAtivo}:${ed.genero}" data-restam="${Math.max(0, todos.length - qtd)}">
       <div class="opcoes-itens" id="gradeEditor">
         ${semNenhum ? "" : `
           <button type="button" class="item-mini" data-remover="${editorTipoAtivo}"
             aria-pressed="${!selAtual}" title="Nenhum">Nenhum</button>`}
         ${visiveis.map(s => botaoItemEditor(editorTipoAtivo, s)).join("")}
       </div>
-      ${todos.length > qtd ? `
-        <button type="button" class="opt" id="carregarMaisEditor" style="margin-top:8px">
-          Carregar mais (${todos.length - qtd} restantes)
-        </button>` : ""}
+      </div>
     `;
 
     // Fica na coluna da esquerda, embaixo do avatar, e acompanha a rolagem junto com ele.
@@ -10447,7 +10452,7 @@ function telaEditor(){
       clearTimeout(editorBuscaTimer);
       editorBuscaTimer = setTimeout(() => {
         editorBusca = campoBuscaEditor.value;
-        editorQtdMostrada.__busca = 48;
+        editorQtdMostrada.__busca = 55;
         editorBuscaComFoco = true;
         telaEditor();
         editorBuscaComFoco = false;
@@ -10470,12 +10475,19 @@ function telaEditor(){
     }
   });
 
-  const btnMais = document.getElementById("carregarMaisEditor");
-  if (btnMais) btnMais.onclick = () => {
-    const chave = editorBusca.trim() ? "__busca" : editorTipoAtivo;
-    editorQtdMostrada[chave] = (editorQtdMostrada[chave] || 55) + 56;
-    telaEditor();
-  };
+  // Caixa das peças com barra de rolagem: perto do fim, mostra mais peças sozinha (sem botão "Carregar mais")
+  const caixaPecas = document.getElementById("rolagemEditor");
+  if (caixaPecas) {
+    if (rolagemAntes && rolagemAntes.chave === caixaPecas.dataset.chave) caixaPecas.scrollTop = rolagemAntes.topo;
+    const verSeCarrega = () => {
+      if (+caixaPecas.dataset.restam <= 0) return;
+      if (caixaPecas.scrollTop + caixaPecas.clientHeight < caixaPecas.scrollHeight - 250) return;
+      const chave = editorBusca.trim() ? "__busca" : editorTipoAtivo;
+      editorQtdMostrada[chave] = (editorQtdMostrada[chave] || 55) + 56;
+      telaEditor();
+    };
+    caixaPecas.onscroll = verSeCarrega;
+  }
 
   app.querySelectorAll("[data-remover]").forEach(b => b.onclick = () => {
     editorSelecionados[b.dataset.remover] = null;
