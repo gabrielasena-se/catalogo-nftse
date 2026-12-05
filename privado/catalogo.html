@@ -1051,7 +1051,7 @@ html,body{overflow-x:clip}
 .espelho-topo .opt-icone{width:38px;height:38px}
 .acoes-icones{gap:6px;justify-content:center}
 .acoes-icones .opt-icone{width:50px;height:62px;overflow:hidden}
-.provador-editor .espelho img.pose-mini{height:58px;margin-top:6px;width:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
+.provador-editor .espelho img.pose-mini{height:66px;margin-top:-6px;width:auto;max-width:none;image-rendering:pixelated;pointer-events:none}
 .espelho-nick{width:100%;border-top:1px solid rgba(120,180,255,.14);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .espelho-nick label{font-size:12px;font-weight:700;color:#8fa3c8}
 .espelho-nick .linha-nick .opt-icone{width:40px;height:auto;font-size:17px;flex:none}
@@ -10344,9 +10344,10 @@ function telaEditor(){
     const url = urlAvatar(figuraMultipla(), { dir: ed.dir, acao: ed.acao, size: "l", genero: ed.genero });
     document.getElementById("espelhoEditorImg").src = url;
     document.getElementById("avatarFlutuanteImg").src = url;
-    // Botões de pose mostram o próprio avatar em miniatura fazendo cada pose
+    // Botões de pose: sempre o avatar padrão do gênero (sem chapéu), em miniatura fazendo cada pose
+    const basePose = BASE_POR_GENERO[ed.genero] || BASE_POR_GENERO.M;
     document.querySelectorAll(".pose-mini").forEach(im => {
-      const u = urlAvatar(figuraMultipla(), { dir: 2, acao: im.dataset.pose, size: "m", genero: ed.genero });
+      const u = urlAvatar([basePose.hd, basePose.hr, basePose.ch, basePose.lg].join("."), { dir: 2, acao: im.dataset.pose, size: "m", genero: ed.genero });
       if (im.src !== u) im.src = u;
     });
     desenharPecasVisual();
