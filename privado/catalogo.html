@@ -6461,6 +6461,7 @@ let aba = "roupa";
 let termo = "";
 const prov = { pele:"11", dir:2, acao:"std", figLivre:"", nick:"", genero:"M" };
 // O Editor de Visuais tem o próprio avatar: carregar um nick ou visual lá não muda os provadores dos itens.
+let ultimoAleatorioEditor = null;   // último visual salvo sorteado (para não repetir seguido)
 const ed = { pele:"11", dir:2, dirCabeca:null, acao:"std", figLivre:"", nick:"", genero:"M" };
 
 const app = document.getElementById("app");
@@ -10608,8 +10609,35 @@ function telaEditor(){
   document.getElementById("girarEsqEditor").onclick = () => { ed.dir = (ed.dir + 1) % 8; ed.dirCabeca = null; atualizarEditor(); };
   document.getElementById("girarDirEditor").onclick = () => { ed.dir = (ed.dir + 7) % 8; ed.dirCabeca = null; atualizarEditor(); };
   // Aleatório: sorteia peças do jogo (cabelo, blusa, calça e sapato sempre; acessórios às vezes) com cores sorteadas
-  document.getElementById("aleatorioEditor").onclick = () => {
+  // Aleatório: primeiro tenta um visual salvo por alguém (público, do mesmo gênero, sem nome de ninguém);
+  // se não houver (ou for visitante), sorteia peças do jogo. Em qualquer caso, sai o nick lá de cima.
+  document.getElementById("aleatorioEditor").onclick = async () => {
+    const botao = document.getElementById("aleatorioEditor");
+    if (!VISITANTE) {
+      try {
+        botao.disabled = true;
+        let visual = null;
+        for (let tentativa = 0; tentativa < 3; tentativa++) {   // evita repetir o mesmo visual seguido
+          const r = await apiFetch(API_BASE + "/api/visuais?aleatorio=" + ed.genero);
+          visual = r.ok ? (await r.json()).visual : null;
+          if (!visual || visual.figura !== ultimoAleatorioEditor) break;
+        }
+        if (visual) {
+          ultimoAleatorioEditor = visual.figura;
+          editorSelecionados = {};
+          editorItemExperimentado = null;
+          ed.figLivre = visual.figura; ed.nick = "";
+          telaEditor();
+          return;
+        }
+      } catch (e) { /* sem internet ou erro: sorteia peças */ }
+      finally { botao.disabled = false; }
+    }
+    sortearPecasEditor();
+  };
+  function sortearPecasEditor(){
     if (!FIGUREDATA_COMPLETO) return;
+    ed.figLivre = ""; ed.nick = "";
     const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
     const chances = { hr: 1, ch: 1, lg: 1, sh: 1, cc: .35, ha: .3, ea: .3, fa: .15, wa: .2, ca: .25 };
     editorSelecionados = {};

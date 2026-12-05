@@ -17,6 +17,8 @@
 //   GET    ?item=ch-6525.lg-6526|…   visuais públicos que usam o item (qualquer versão e
 //                                    qualquer parte dele: no editor as partes são escolhidas
 //                                    separadas, ex. só a argola dos Piercings de Roqueiro)
+//   GET    ?aleatorio=M|F            um visual público sorteado do gênero (só figura e gênero,
+//                                    nunca o nome nem quem criou): botão Aleatório do editor
 //   POST   { nome, figura, genero, publico }   salva um visual novo
 //   PATCH  { id, publico }                     mostra/esconde o visual na página dos itens
 //   DELETE { id }                              apaga um visual
@@ -95,6 +97,18 @@ export default async function handler(req, res) {
       .sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0))
       .slice(0, LIMITE_CARROSSEL);
     return res.status(200).json({ visuais });
+  }
+
+  if (req.method === "GET" && req.query && req.query.aleatorio) {
+    const genero = req.query.aleatorio === "F" ? "F" : "M";
+    const brutos = await redis("HRANDFIELD", CHAVE_PUBLICOS, "40", "WITHVALUES");
+    const doGenero = [];
+    for (let i = 1; Array.isArray(brutos) && i < brutos.length; i += 2) {
+      try { const v = JSON.parse(brutos[i]); if (v.genero === genero && FORMATO_FIGURA.test(v.figura)) doGenero.push(v.figura); } catch { /* ignora */ }
+    }
+    if (!doGenero.length) return res.status(200).json({ visual: null });
+    const figura = doGenero[Math.floor(Math.random() * doGenero.length)];
+    return res.status(200).json({ visual: { figura, genero } });
   }
 
   if (req.method === "GET") {
