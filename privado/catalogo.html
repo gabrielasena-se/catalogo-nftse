@@ -1194,6 +1194,22 @@ html,body{overflow-x:clip}
 .separador-grupos{width:1px;align-self:stretch;margin:4px 2px;background:rgba(120,180,255,.2)}
 .coluna-cores .busca-editor{margin-bottom:16px}
 .coluna-cores #buscaEditor{height:38px;box-sizing:border-box;border-radius:10px;width:100%}
+/* Ocultar peças no editor: olhinho no canto da peça (aparece ao passar o mouse) */
+.item-mini .ocultar-peca{position:absolute;top:3px;right:3px;z-index:3;width:22px;height:22px;display:flex;align-items:center;justify-content:center;
+  border-radius:7px;background:rgba(10,18,40,.85);border:1px solid rgba(120,180,255,.25);color:#c9d4ef;opacity:0;transition:opacity .12s;cursor:pointer}
+.item-mini:hover .ocultar-peca,.item-mini:focus-visible .ocultar-peca{opacity:1}
+.item-mini .ocultar-peca:hover{color:#3fd8ff;border-color:rgba(63,216,255,.6)}
+.item-mini.peca-oculta{opacity:.45}
+.item-mini.peca-oculta .ocultar-peca{opacity:1}
+@media(hover:none){.item-mini .ocultar-peca{display:none}}
+.ver-ocultas{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 4px;padding:7px 14px;border-radius:10px;
+  background:none;border:1px dashed rgba(120,180,255,.3);color:#8fa3c8;font:700 12px var(--corpo);cursor:pointer}
+.ver-ocultas:hover{color:#3fd8ff;border-color:rgba(63,216,255,.6)}
+.aviso-ocultou{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;display:flex;gap:12px;align-items:center;
+  padding:9px 14px;border-radius:12px;background:#0b1530;border:1px solid rgba(63,216,255,.45);color:#fff;font:600 13px var(--corpo);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.aviso-ocultou[hidden]{display:none}
+.aviso-ocultou button{background:none;border:0;color:#3fd8ff;font:800 13px var(--corpo);cursor:pointer;padding:0}
+#espelhoEditorImg{transition:transform .18s ease}
 </style>
 </head>
 <body>
@@ -7231,6 +7247,10 @@ let FIGUREDATA_COMPLETO = null;    // cache do resultado de /api/figuredata
 let editorCarregando = false;
 let editorErroCarregar = "";
 let editorTipoAtivo = null;        // categoria (tipo de duas letras) selecionada nas abas
+const MEIO_AVATAR_EDITOR = new Map();   // url do avatar -> altura do meio do desenho (para centralizar)
+let editorOcultas = null;           // Set de "tp-123" que a pessoa ocultou no editor (null = ainda não carregou)
+let editorOcultasCarregando = false;
+let editorVerOcultas = {};          // tipo -> true quando a pessoa pediu "Mostrar ocultas" naquela categoria
 let editorQtdMostrada = {};        // tipo -> quantos itens já exibidos (carregar mais)
 let editorBusca = "", editorBuscaTimer = null, editorBuscaComFoco = false;   // busca de peças pelo nome
 
@@ -7247,6 +7267,8 @@ const ZONA_MINIATURA_EDITOR = {
 };
 // Ícones das categorias e ações do Editor (desenhados aqui, em traço, na cor do texto)
 const ICONES_EDITOR = {
+  olhoRiscado:'<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4 9.5 6a12.6 12.6 0 0 1-2.6 3.4M6.2 7.4C4.4 8.6 3.1 10.4 2.5 12c1 2 4.5 6 9.5 6 1.6 0 3-.4 4.3-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  olho:'<path d="M2.5 12C3.5 10 7 6 12 6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6Z"/><circle cx="12" cy="12" r="3"/>',
   mais:'<circle cx="5.5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor"/>',
   lupa:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
   copiar:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/>',
@@ -10268,9 +10290,14 @@ function botaoItemEditor(tipo, s){
   const imgMiniatura = `<img src="${esc(urlMiniaturaEditor(tipo, s))}" alt="${esc(rotuloBotao)}" loading="lazy"
       class="${classeImg}"
       onerror="this.closest('button').style.display='none'">`;
+  const ehNft = !!(infoItem && (infoItem.origem === "nft" || infoItem.origem === "parceria"));
+  const oculta = !!(editorOcultas && editorOcultas.has(tipo + "-" + s.id));
+  const olho = (!ehNft && editorOcultas && !VISITANTE)
+    ? `<span class="ocultar-peca" data-ocultar="${tipo}-${s.id}" data-dica="${oculta ? "Mostrar de novo" : "Ocultar peça"}" role="button" aria-label="${oculta ? "Mostrar de novo" : "Ocultar peça"}">${icone(oculta ? "olho" : "olhoRiscado", 14)}</span>`
+    : "";
   return `
-  <button type="button" class="item-mini" data-tipo="${tipo}" data-id="${s.id}" data-cor="${s.maxCor}"
-    data-codigo="${esc(rotuloBotao)}" aria-pressed="${!!(sel && sel.id === s.id)}">
+  <button type="button" class="item-mini${oculta ? " peca-oculta" : ""}${olho ? " pode-ocultar" : ""}" data-tipo="${tipo}" data-id="${s.id}" data-cor="${s.maxCor}"
+    data-codigo="${esc(rotuloBotao)}" aria-pressed="${!!(sel && sel.id === s.id)}">${olho}
     ${seloEditorHTML(ehDoJogo ? "H" : (infoItem && infoItem.origem), infoItem && infoItem.parceria)}
     ${zona === "corpo" ? `<span class="recorte-corpo">${imgMiniatura}</span>` : (zona ? `<span class="recorte">${imgMiniatura}</span>` : imgMiniatura)}
     ${semImagemHabbo(tipo, s.id) ? `<span class="sem-imagem">${AVISO_SEM_IMAGEM}</span>` : ""}
@@ -10308,6 +10335,14 @@ addEventListener("scroll", marcarBarrasPresas, { passive: true });
 function telaEditor(){
   if (estadoSessao !== "ATIVA" && !VISITANTE) return;
   // a caixa das peças tem rolagem própria: guarda a posição para não voltar ao topo quando a tela é redesenhada
+  if (!VISITANTE && editorOcultas === null && !editorOcultasCarregando) {
+    editorOcultasCarregando = true;
+    apiFetch(API_BASE + "/api/favoritos?ocultas=1")
+      .then(r => r.ok ? r.json() : { ocultas: [] })
+      .then(d => { editorOcultas = new Set(d.ocultas || []); })
+      .catch(() => { editorOcultas = new Set(); })
+      .finally(() => { editorOcultasCarregando = false; if (document.getElementById("gradeEditor")) telaEditor(); });
+  }
   const caixaAntes = document.getElementById("rolagemEditor");
   const rolagemAntes = caixaAntes ? { chave: caixaAntes.dataset.chave, topo: caixaAntes.scrollTop } : null;
   if (!FIGUREDATA_COMPLETO && !editorCarregando && !editorErroCarregar) carregarFiguredataCompleto();
@@ -10359,10 +10394,13 @@ function telaEditor(){
   if (FIGUREDATA_COMPLETO && editorTipoAtivo) {
     const info = FIGUREDATA_COMPLETO.settypes[editorTipoAtivo];
     const excluidos = EXCLUIR_ITENS_EDITOR[editorTipoAtivo];
-    const todos = info.sets.filter(s =>
+    const daCategoria = info.sets.filter(s =>
       (s.gender === "U" || s.gender === ed.genero) &&
       !(excluidos && excluidos.has(s.id))
     );
+    const qtdOcultas = editorOcultas ? daCategoria.filter(s => editorOcultas.has(editorTipoAtivo + "-" + s.id)).length : 0;
+    const verOcultas = !!editorVerOcultas[editorTipoAtivo];
+    const todos = (qtdOcultas && !verOcultas) ? daCategoria.filter(s => !editorOcultas.has(editorTipoAtivo + "-" + s.id)) : daCategoria;
     todos.sort((a, b) => {
       // peças que o gerador do Habbo ainda não desenha ficam no fim
       const sa = semImagemHabbo(editorTipoAtivo, a.id), sb = semImagemHabbo(editorTipoAtivo, b.id);
@@ -10384,6 +10422,8 @@ function telaEditor(){
             aria-pressed="${!selAtual}" title="Nenhum">Nenhum</button>`}
         ${visiveis.map(s => botaoItemEditor(editorTipoAtivo, s)).join("")}
       </div>
+      ${qtdOcultas && todos.length <= qtd ? `<button type="button" class="ver-ocultas" id="verOcultasEditor">
+        ${icone(verOcultas ? "olhoRiscado" : "olho", 15)} ${verOcultas ? "Esconder as ocultas" : `Mostrar ocultas (${qtdOcultas})`}</button>` : ""}
       </div>
     `;
 
@@ -10493,9 +10533,43 @@ function telaEditor(){
 
   medirAlturaTopo();
 
+  // O desenho do Habbo deixa espaço em cima para chapéus e cabelos altos; mede onde o avatar
+  // realmente está na imagem e desloca para ele ficar sempre no meio do espaço.
+  function centralizarAvatarEditor(url){
+    const img = document.getElementById("espelhoEditorImg");
+    if (!img) return;
+    img.dataset.url = url;
+    const aplicar = meio => {
+      if (img.dataset.url !== url || meio == null) return;
+      const escala = (img.clientHeight || 250) / 220;
+      img.style.transform = "translateY(" + Math.round((110 - meio) * escala) + "px)";
+    };
+    if (MEIO_AVATAR_EDITOR.has(url)) return aplicar(MEIO_AVATAR_EDITOR.get(url));
+    const m = new Image();
+    m.crossOrigin = "anonymous";
+    m.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = m.naturalWidth; c.height = m.naturalHeight;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(m, 0, 0);
+        const dados = ctx.getImageData(0, 0, c.width, c.height).data;
+        let topo = -1, base = -1;
+        for (let y = 0; y < c.height && topo < 0; y++) for (let x = 0; x < c.width; x++) if (dados[(y * c.width + x) * 4 + 3] > 10) { topo = y; break; }
+        for (let y = c.height - 1; y >= 0 && base < 0; y--) for (let x = 0; x < c.width; x++) if (dados[(y * c.width + x) * 4 + 3] > 10) { base = y; break; }
+        const meio = topo < 0 ? null : ((topo + base + 1) / 2) * (220 / c.height);
+        MEIO_AVATAR_EDITOR.set(url, meio);
+        aplicar(meio);
+      } catch (e) { /* sem permissão para ler a imagem: fica como está */ }
+    };
+    // endereço um pouco diferente: a cópia que o navegador já guardou veio sem a permissão de leitura
+    m.src = url + "&medir=1";
+  }
+
   function atualizarEditor(){
     const url = urlAvatar(figuraMultipla(), { dir: ed.dir, dirCabeca: ed.dirCabeca ?? ed.dir, acao: ed.acao, size: "l", genero: ed.genero });
     document.getElementById("espelhoEditorImg").src = url;
+    centralizarAvatarEditor(url);
     document.getElementById("avatarFlutuanteImg").src = url;
     // Botões de pose: sempre o avatar padrão do gênero (sem chapéu), em miniatura fazendo cada pose
     const basePose = BASE_POR_GENERO[ed.genero] || BASE_POR_GENERO.M;
@@ -10621,12 +10695,60 @@ function telaEditor(){
     requestAnimationFrame(() => { if (caixaPecas.isConnected && caixaPecas.scrollHeight <= caixaPecas.clientHeight + 250) verSeCarrega(); });
   }
 
+  // Ocultar / mostrar de novo uma peça (fica guardado na conta do Discord)
+  async function ocultarPecaEditor(chave, mostrar){
+    if (!editorOcultas) return;
+    if (mostrar) editorOcultas.delete(chave); else editorOcultas.add(chave);
+    telaEditor();
+    if (!mostrar) avisoOcultouEditor(chave);
+    try {
+      await apiFetch(API_BASE + "/api/favoritos", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ocultar: chave, mostrar: !!mostrar }) });
+    } catch (e) { /* sem conexão: vale só nesta visita */ }
+  }
+  function avisoOcultouEditor(chave){
+    let aviso = document.getElementById("avisoOcultou");
+    if (!aviso) {
+      aviso = document.createElement("div");
+      aviso.id = "avisoOcultou"; aviso.className = "aviso-ocultou"; aviso.hidden = true;
+      document.body.appendChild(aviso);
+      window.addEventListener("hashchange", () => { aviso.hidden = true; });
+    }
+    aviso.innerHTML = 'Peça ocultada <button type="button">Desfazer</button>';
+    aviso.hidden = false;
+    aviso.querySelector("button").onclick = () => { aviso.hidden = true; ocultarPecaEditor(chave, true); };
+    clearTimeout(aviso._t);
+    aviso._t = setTimeout(() => { aviso.hidden = true; }, 5000);
+  }
+  app.querySelectorAll("[data-ocultar]").forEach(s => s.onclick = e => {
+    e.stopPropagation(); e.preventDefault();
+    const chave = s.dataset.ocultar;
+    ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
+  });
+  // no celular: segurar o dedo na peça oculta/mostra
+  app.querySelectorAll(".item-mini.pode-ocultar").forEach(b => {
+    let timer = null;
+    b.addEventListener("touchstart", () => {
+      timer = setTimeout(() => {
+        timer = null; b.dataset.segurou = "1";
+        const chave = b.dataset.tipo + "-" + b.dataset.id;
+        ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
+      }, 550);
+    }, { passive: true });
+    const cancelar = () => { if (timer) clearTimeout(timer); timer = null; };
+    b.addEventListener("touchend", cancelar); b.addEventListener("touchmove", cancelar, { passive: true });
+    b.addEventListener("contextmenu", e => { if (matchMedia("(hover: none)").matches) e.preventDefault(); });
+  });
+  const btnVerOcultas = document.getElementById("verOcultasEditor");
+  if (btnVerOcultas) btnVerOcultas.onclick = () => { editorVerOcultas[editorTipoAtivo] = !editorVerOcultas[editorTipoAtivo]; telaEditor(); };
+
   app.querySelectorAll("[data-remover]").forEach(b => b.onclick = () => {
     editorSelecionados[b.dataset.remover] = null;
     telaEditor();
   });
 
   app.querySelectorAll("[data-tipo][data-id]").forEach(b => b.onclick = () => {
+    if (b.dataset.segurou) { delete b.dataset.segurou; return; }   // foi um "segurar" (ocultar), não um clique
     const tipo = b.dataset.tipo, id = b.dataset.id, maxCor = parseInt(b.dataset.cor, 10) || 0;
     editorTipoAtivo = tipo;   // na busca, a peça pode ser de outra categoria (as cores seguem ela)
     const paleta = FIGUREDATA_COMPLETO.palettes[FIGUREDATA_COMPLETO.settypes[tipo].paletteid] || [];

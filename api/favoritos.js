@@ -6,6 +6,11 @@
 //
 // Os favoritos de cada pessoa ficam guardados pelo ID do Discord dela
 // (favoritos:discord:<id>), que não muda mesmo se o nick do Habbo mudar.
+//
+// Aqui também ficam as peças que a pessoa ocultou no Editor de Visuais
+// (ocultas:discord:<id>, conjunto de "tp-123"):
+//   GET  ?ocultas=1                      lista as peças ocultas
+//   POST { ocultar: "hr-123", mostrar }  oculta (ou volta a mostrar, com mostrar: true)
 
 import { redis } from "../lib/redis.js";
 import { exigirSessao } from "./_sessao.js";
@@ -14,6 +19,22 @@ export default async function handler(req, res) {
   const sessao = await exigirSessao(req, res);
   if (!sessao) return;
   const chaveFavoritos = `favoritos:discord:${sessao.discordUserId}`;
+
+  const chaveOcultas = `ocultas:discord:${sessao.discordUserId}`;
+  if (req.method === "GET" && req.query && req.query.ocultas) {
+    const lista = await redis("SMEMBERS", chaveOcultas);
+    return res.status(200).json({ ocultas: Array.isArray(lista) ? lista : [] });
+  }
+  if (req.method === "POST" && req.body && req.body.ocultar !== undefined) {
+    const peca = String(req.body.ocultar);
+    if (!/^[a-z]{2}-d{1,6}$/.test(peca)) return res.status(400).json({ erro: "Peça inválida." });
+    if (req.body.mostrar) await redis("SREM", chaveOcultas, peca);
+    else {
+      if ((await redis("SCARD", chaveOcultas)) >= 5000) return res.status(400).json({ erro: "Limite de peças ocultas." });
+      await redis("SADD", chaveOcultas, peca);
+    }
+    return res.status(200).json({ ok: true });
+  }
 
   // Contagens de todo mundo + os favoritos de quem está pedindo
   if (req.method === "GET") {
