@@ -1161,6 +1161,20 @@ html,body{overflow-x:clip}
 /* Cores: sem barra de rolagem de lado; nome comprido quebra a linha */
 .coluna-cores{overflow-x:hidden}
 .coluna-cores .cores-peca{overflow-wrap:anywhere}
+/* Nick no lugar do título "Seu avatar": cursor piscando com "nick" apagado */
+.nick-titulo{position:relative;flex:1;min-width:0;display:block;cursor:text}
+.nick-titulo input{width:100%;box-sizing:border-box;background:none;border:0;outline:0;padding:2px 0 2px 4px;font:800 17px var(--corpo);color:#fff;caret-color:#3fd8ff}
+.nick-titulo input::placeholder{color:rgba(201,212,239,.35);font-weight:700}
+.nick-titulo:has(input:placeholder-shown:not(:focus))::before{content:"";position:absolute;left:1px;top:50%;width:2px;height:18px;margin-top:-9px;background:#3fd8ff;animation:piscarCursor 1.05s steps(1) infinite}
+.nick-titulo::after{content:"";position:absolute;left:4px;right:6px;bottom:-2px;height:1px;background:rgba(63,216,255,.0);transition:background .15s}
+.nick-titulo:hover::after,.nick-titulo:focus-within::after{background:rgba(63,216,255,.45)}
+@keyframes piscarCursor{50%{opacity:0}}
+.provador-editor #avisoNickEditor{margin:-4px 0 0;font-size:11px;text-align:center}
+.provador-editor #avisoNickEditor:empty{display:none}
+.acoes-avatar{width:100%;display:flex;justify-content:center;align-items:center;gap:6px}
+.acoes-avatar .opt-icone{width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;font-size:16px;border-radius:10px;flex:none}
+.acoes-avatar .opt-icone svg{color:#c9d4ef}
+.acoes-avatar .opt-icone:hover svg{color:#3fd8ff}
 </style>
 </head>
 <body>
@@ -6431,7 +6445,7 @@ function urlAvatar(fig, o = {}){
   const q = new URLSearchParams({
     figure: fig,
     direction: o.dir ?? 2,
-    head_direction: o.dir ?? 2,
+    head_direction: o.dirCabeca ?? o.dir ?? 2,
     action: o.acao ?? "std",
     gesture: o.gesto ?? "std",
     size: o.size ?? "l",
@@ -6447,7 +6461,7 @@ let aba = "roupa";
 let termo = "";
 const prov = { pele:"11", dir:2, acao:"std", figLivre:"", nick:"", genero:"M" };
 // O Editor de Visuais tem o próprio avatar: carregar um nick ou visual lá não muda os provadores dos itens.
-const ed = { pele:"11", dir:2, acao:"std", figLivre:"", nick:"", genero:"M" };
+const ed = { pele:"11", dir:2, dirCabeca:null, acao:"std", figLivre:"", nick:"", genero:"M" };
 
 const app = document.getElementById("app");
 
@@ -7213,6 +7227,11 @@ const ZONA_MINIATURA_EDITOR = {
 };
 // Ícones das categorias e ações do Editor (desenhados aqui, em traço, na cor do texto)
 const ICONES_EDITOR = {
+  copiar:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/>',
+  coracao:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/>',
+  lixeira:'<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+  aleatorio:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>',
+  baixar:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
   M:'<circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/>',
   F:'<circle cx="12" cy="9" r="5.5"/><path d="M12 14.5v7M8.5 18h7"/>',
   hd:'<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r=".9" fill="currentColor"/><circle cx="15" cy="10.5" r=".9" fill="currentColor"/><path d="M8.8 14.5c1.8 1.8 4.6 1.8 6.4 0"/>',
@@ -10373,12 +10392,16 @@ function telaEditor(){
         <div class="provador provador-editor">
           <div class="espelho">
             <div class="espelho-topo">
-              <span class="espelho-titulo">Seu avatar</span>
+              <label class="nick-titulo" title="Digite o nick e aperte Enter">
+                <input id="nickEditor" placeholder="nick" aria-label="Nick no Habbo (aperte Enter para carregar)" value="${esc(ed.nick)}"
+                  autocomplete="off" spellcheck="false" maxlength="30">
+              </label>
               <span class="opcoes">
                 <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="M" aria-pressed="${ed.genero === "M"}" data-dica="Masculino" aria-label="Masculino">${icone("M", 20)}</button>
                 <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="F" aria-pressed="${ed.genero === "F"}" data-dica="Feminino" aria-label="Feminino">${icone("F", 20)}</button>
               </span>
             </div>
+            <p class="dica" id="avisoNickEditor"></p>
             <img id="espelhoEditorImg" src="" alt="Pré-visualização do avatar">
             <button type="button" class="avatar-flutuante" id="avatarFlutuante" hidden aria-label="Voltar para o avatar">
               <img id="avatarFlutuanteImg" src="" alt=""></button>
@@ -10387,9 +10410,12 @@ function telaEditor(){
               <button class="mini" id="girarDirEditor" aria-label="Girar para a direita">&#8594;</button>
             </div>
             <div class="opcoes acoes-icones">${botoesAcoes}</div>
-            <div class="acoes-visual">
-              <button type="button" class="opt" id="copiarCodigoEditor">Copiar código</button>
-              <button type="button" class="opt" id="salvarVisualEditor">Salvar visual</button>
+            <div class="acoes-avatar">
+              <button type="button" class="opt opt-icone" id="aleatorioEditor" data-dica="Aleatório" aria-label="Visual aleatório">${icone("aleatorio", 18)}</button>
+              <button type="button" class="opt opt-icone" id="baixarPngEditor" data-dica="Baixar PNG" aria-label="Baixar PNG">${icone("baixar", 18)}</button>
+              <button type="button" class="opt opt-icone" id="copiarCodigoEditor" data-dica="Copiar código" aria-label="Copiar código">${icone("copiar", 18)}</button>
+              <button type="button" class="opt opt-icone" id="salvarVisualEditor" data-dica="Salvar visual" aria-label="Salvar visual">${icone("coracao", 18)}</button>
+              <button type="button" class="opt opt-icone" id="restaurarEditor" data-dica="Restaurar" aria-label="Restaurar">${icone("lixeira", 18)}</button>
             </div>
             <div class="salvar-visual" id="salvarVisualForm" hidden>
               <div class="salvar-visual-linha">
@@ -10403,11 +10429,6 @@ function telaEditor(){
             <p class="dica" id="copiarCodigoMsg" style="margin:0;min-height:14px;text-align:center"></p>
             <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
             <div class="espelho-nick">
-              <div class="linha-nick">
-                <input class="figura" id="nickEditor" placeholder="Seu nick no Habbo" aria-label="Seu nick no Habbo" value="${esc(ed.nick)}">
-                <button class="opt opt-icone" id="buscarNickEditor" aria-label="Carregar" data-dica="Carregar">→</button>
-              </div>
-              <p class="dica" id="avisoNickEditor"></p>
               <details>
                 <summary class="dica" style="cursor:pointer">Colar o visual manualmente</summary>
                 <input class="figura" id="figLivreEditor" style="margin-top:8px"
@@ -10441,7 +10462,7 @@ function telaEditor(){
   medirAlturaTopo();
 
   function atualizarEditor(){
-    const url = urlAvatar(figuraMultipla(), { dir: ed.dir, acao: ed.acao, size: "l", genero: ed.genero });
+    const url = urlAvatar(figuraMultipla(), { dir: ed.dir, dirCabeca: ed.dirCabeca ?? ed.dir, acao: ed.acao, size: "l", genero: ed.genero });
     document.getElementById("espelhoEditorImg").src = url;
     document.getElementById("avatarFlutuanteImg").src = url;
     // Botões de pose: sempre o avatar padrão do gênero (sem chapéu), em miniatura fazendo cada pose
@@ -10591,8 +10612,52 @@ function telaEditor(){
     app.querySelectorAll(".cores-rolagem").forEach((c, i) => { c.scrollTop = rolagens[i] || 0; });
   });
 
-  document.getElementById("girarEsqEditor").onclick = () => { ed.dir = (ed.dir + 1) % 8; atualizarEditor(); };
-  document.getElementById("girarDirEditor").onclick = () => { ed.dir = (ed.dir + 7) % 8; atualizarEditor(); };
+  // setas de baixo: viram o corpo inteiro (a cabeça acompanha); de cima: só a cabeça
+  document.getElementById("girarEsqEditor").onclick = () => { ed.dir = (ed.dir + 1) % 8; ed.dirCabeca = null; atualizarEditor(); };
+  document.getElementById("girarDirEditor").onclick = () => { ed.dir = (ed.dir + 7) % 8; ed.dirCabeca = null; atualizarEditor(); };
+  // Aleatório: sorteia peças do jogo (cabelo, blusa, calça e sapato sempre; acessórios às vezes) com cores sorteadas
+  document.getElementById("aleatorioEditor").onclick = () => {
+    if (!FIGUREDATA_COMPLETO) return;
+    const sortear = lista => lista[Math.floor(Math.random() * lista.length)];
+    const chances = { hr: 1, ch: 1, lg: 1, sh: 1, cc: .35, ha: .3, ea: .3, fa: .15, wa: .2, ca: .25 };
+    editorSelecionados = {};
+    editorItemExperimentado = null;
+    for (const [tipo, chance] of Object.entries(chances)) {
+      const info = FIGUREDATA_COMPLETO.settypes[tipo];
+      if (!info || Math.random() > chance) continue;
+      const excluidos = EXCLUIR_ITENS_EDITOR[tipo];
+      const opcoes = info.sets.filter(s => (s.gender === "U" || s.gender === ed.genero) &&
+        !(excluidos && excluidos.has(s.id)) && !semImagemHabbo(tipo, s.id));
+      if (!opcoes.length) continue;
+      const s = sortear(opcoes);
+      const paleta = (FIGUREDATA_COMPLETO.palettes[info.paletteid] || []).map(c => c.id);
+      const colors = [];
+      for (let i = 0; i < Math.min(2, s.maxCor || 0); i++) colors.push(paleta.length ? sortear(paleta) : "1");
+      editorSelecionados[tipo] = { id: s.id, colors };
+      partesDoTrajeEditor(tipo, s.id).forEach(p => { editorSelecionados[p.tipo] = { id: p.id, colors: [] }; });
+    }
+    telaEditor();
+  };
+  // Restaurar: tira as peças escolhidas e volta o avatar de frente, parado (mantém o visual do nick carregado)
+  document.getElementById("restaurarEditor").onclick = () => {
+    editorSelecionados = {};
+    editorItemExperimentado = null;
+    for (const tipo in editorUltimaCor) delete editorUltimaCor[tipo];
+    ed.dir = 2; ed.dirCabeca = null; ed.acao = "std";
+    telaEditor();
+  };
+  // Baixar PNG: a imagem grande do avatar como está agora
+  document.getElementById("baixarPngEditor").onclick = async () => {
+    const url = urlAvatar(figuraMultipla(), { dir: ed.dir, dirCabeca: ed.dirCabeca ?? ed.dir, acao: ed.acao, size: "l", genero: ed.genero });
+    try {
+      const blob = await (await fetch(url)).blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (ed.nick || "visual-nft-se").replace(/[^\w.-]+/g, "_") + ".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (e) { window.open(url, "_blank"); }
+  };
   document.getElementById("copiarCodigoEditor").onclick = async () => {
     const codigo = figuraMultipla();
     const msg = document.getElementById("copiarCodigoMsg");
@@ -10711,8 +10776,7 @@ function telaEditor(){
     }
   }
 
-  document.getElementById("buscarNickEditor").onclick = buscarNickEditor;
-  campoNickEditor.onkeydown = e => { if (e.key === "Enter") buscarNickEditor(); };
+  campoNickEditor.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); buscarNickEditor(); campoNickEditor.blur(); } };
 
   atualizarEditor();
 }
