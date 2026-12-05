@@ -1116,11 +1116,12 @@ html,body{overflow-x:clip}
 .cores-rolagem,.provador-editor .espelho{scrollbar-color:rgba(120,180,255,.3) transparent}
 .cores-rolagem::-webkit-scrollbar-thumb,.provador-editor .espelho::-webkit-scrollbar-thumb{background:rgba(120,180,255,.3)}
 /* Peças do editor numa caixa com barra de rolagem própria */
-.rolagem-itens{max-height:calc(100vh - var(--altura-topo,0px) - 210px);min-height:320px;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 4px 2px;
-  scrollbar-width:thin;scrollbar-color:#3fd8ff rgba(255,255,255,.06)}
-.rolagem-itens::-webkit-scrollbar{width:8px}
-.rolagem-itens::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:8px}
-.rolagem-itens::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3fd8ff,#1b8fd0);border-radius:8px}
+.rolagem-itens{max-height:calc(100vh - var(--altura-topo,0px) - 210px);min-height:320px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 6px 4px 2px}
+.rolagem-itens::-webkit-scrollbar{width:4px;height:0}
+.rolagem-itens::-webkit-scrollbar-track{background:transparent}
+.rolagem-itens::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:4px}
+.rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28)}
+@supports not selector(::-webkit-scrollbar){.rolagem-itens{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}}
 @media(max-width:700px){.rolagem-itens{max-height:62vh;min-height:0}}
 /* Peças do visual (nick e NFTs) no alto da coluna do meio, lado a lado */
 .info-visual{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
@@ -1128,6 +1129,17 @@ html,body{overflow-x:clip}
 .info-visual > #pecasDoNick:empty,.info-visual > [hidden]{display:none}
 .info-visual:has(> #pecasDoNick:not(:empty)),.info-visual:has(> .pecas-visual:not([hidden])){margin-bottom:12px}
 .info-visual .pecas-nick{margin-top:0}
+/* Editor em três cartões separados (avatar | peças | cores), sem a moldura grande em volta */
+.provador.provador-editor{background:none;border:0;border-radius:0;backdrop-filter:none;gap:12px;overflow:visible}
+@media(min-width:1120px){.provador.provador-editor{grid-template-columns:232px minmax(0,1fr) 196px}}
+.provador-editor > .controles{padding:14px}
+.provador-editor .categorias-fixas{margin:0 -14px;padding:10px 14px}
+.provador-editor > .espelho{overflow-x:hidden}
+.provador-editor > .espelho,.provador-editor > .controles,.provador-editor > .coluna-cores{
+  background:rgba(10,18,40,.82);border:1px solid rgba(120,180,255,.16);border-radius:16px;backdrop-filter:blur(6px)}
+.provador-editor > .espelho{background:linear-gradient(180deg,#10203f,#0b1530)}
+@media(max-width:1119px){.provador-editor > .coluna-cores{border:1px solid rgba(120,180,255,.16)}}
+@media(max-width:700px){.provador-editor > .espelho{border-radius:16px}}
 </style>
 </head>
 <body>
