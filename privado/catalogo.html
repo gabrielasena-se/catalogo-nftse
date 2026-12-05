@@ -423,7 +423,7 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .pecas-visual ul{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:3px}
 .pecas-visual li{display:flex;align-items:flex-start;gap:5px;line-height:1.35}
 .pecas-visual li a{flex:1;min-width:0}
-.provador-editor .espelho .pecas-visual img{width:13px;height:13px;margin-top:2px}
+.provador-editor .pecas-visual img{width:13px;height:13px;margin-top:2px}
 .pecas-visual .card-faixa{position:static;margin-left:auto}
 .pecas-visual .cta{display:block;width:100%;margin-top:0;padding:10px 8px;font-size:10px;background:linear-gradient(180deg,#7a3ad0,#4d1f8c);border-bottom-color:#2a0f52}
 .pecas-visual .ver-sacola{display:block;text-align:center;font-size:12px}
@@ -1043,7 +1043,7 @@ html,body{overflow-x:clip}
 .opt-genero{font-size:20px;font-weight:700}
 .opt-icone[data-dica]:hover::after,.opt-icone[data-dica]:focus-visible::after{content:attr(data-dica);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);
   background:#0b1530;color:#fff;border:1px solid rgba(63,216,255,.5);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:700;white-space:nowrap;z-index:20;pointer-events:none}
-.categorias-fixas .opt-icone[data-dica]:hover::after{bottom:auto;top:calc(100% + 7px)}
+.categorias-fixas .opt-icone[data-dica]:hover::after,.opt-genero[data-dica]:hover::after,.opt-genero[data-dica]:focus-visible::after{bottom:auto;top:calc(100% + 7px)}
 .provador-editor{grid-template-columns:270px minmax(0,1fr)}
 @media(max-width:700px){.provador-editor{grid-template-columns:minmax(0,1fr)}}
 .espelho-topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1122,6 +1122,12 @@ html,body{overflow-x:clip}
 .rolagem-itens::-webkit-scrollbar-track{background:rgba(255,255,255,.06);border-radius:8px}
 .rolagem-itens::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3fd8ff,#1b8fd0);border-radius:8px}
 @media(max-width:700px){.rolagem-itens{max-height:62vh;min-height:0}}
+/* Peças do visual (nick e NFTs) no alto da coluna do meio, lado a lado */
+.info-visual{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.info-visual > *{flex:1 1 260px;min-width:0}
+.info-visual > #pecasDoNick:empty,.info-visual > [hidden]{display:none}
+.info-visual:has(> #pecasDoNick:not(:empty)),.info-visual:has(> .pecas-visual:not([hidden])){margin-bottom:12px}
+.info-visual .pecas-nick{margin-top:0}
 </style>
 </head>
 <body>
@@ -7174,6 +7180,8 @@ const ZONA_MINIATURA_EDITOR = {
 };
 // Ícones das categorias e ações do Editor (desenhados aqui, em traço, na cor do texto)
 const ICONES_EDITOR = {
+  M:'<circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/>',
+  F:'<circle cx="12" cy="9" r="5.5"/><path d="M12 14.5v7M8.5 18h7"/>',
   hd:'<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r=".9" fill="currentColor"/><circle cx="15" cy="10.5" r=".9" fill="currentColor"/><path d="M8.8 14.5c1.8 1.8 4.6 1.8 6.4 0"/>',
   hr:'<path d="M4 20v-7c0-5 3.6-9 8-9s8 4 8 9v7h-3.5v-6.5c-2.6-.3-4.8-1.8-6-4-1 2-2.4 3.4-3 4V20Z"/>',
   ch:'<path d="M8.5 3.5 4 6l-1.5 4.5 3 1L7 10v10.5h10V10l1.5 1.5 3-1L20 6l-4.5-2.5c-.5 1.5-1.8 2.5-3.5 2.5S9 5 8.5 3.5Z"/>',
@@ -10309,8 +10317,8 @@ function telaEditor(){
             <div class="espelho-topo">
               <span class="espelho-titulo">Seu avatar</span>
               <span class="opcoes">
-                <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="M" aria-pressed="${ed.genero === "M"}" data-dica="Masculino" aria-label="Masculino">♂</button>
-                <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="F" aria-pressed="${ed.genero === "F"}" data-dica="Feminino" aria-label="Feminino">♀</button>
+                <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="M" aria-pressed="${ed.genero === "M"}" data-dica="Masculino" aria-label="Masculino">${icone("M", 20)}</button>
+                <button class="opt opt-icone opt-genero" data-campo="genero" data-valor="F" aria-pressed="${ed.genero === "F"}" data-dica="Feminino" aria-label="Feminino">${icone("F", 20)}</button>
               </span>
             </div>
             <img id="espelhoEditorImg" src="" alt="Pré-visualização do avatar">
@@ -10341,16 +10349,18 @@ function telaEditor(){
                 <button class="opt opt-icone" id="buscarNickEditor" aria-label="Carregar" data-dica="Carregar">→</button>
               </div>
               <p class="dica" id="avisoNickEditor"></p>
-              <div id="pecasDoNick"></div>
               <details>
                 <summary class="dica" style="cursor:pointer">Colar o visual manualmente</summary>
                 <input class="figura" id="figLivreEditor" style="margin-top:8px"
                        placeholder="hd-180-1.hr-828-45.ch-210-66..." value="${esc(ed.figLivre)}">
               </details>
             </div>
-            <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
           </div>
           <div class="controles">
+            <div class="info-visual">
+              <div id="pecasDoNick"></div>
+              <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
+            </div>
             <div class="campo linha-acao-busca">
               <div class="busca-editor">
                 <span class="busca-editor-campo">
