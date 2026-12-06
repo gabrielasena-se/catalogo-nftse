@@ -1139,7 +1139,7 @@ body{background:#16122e}
 .inicio{max-width:1240px}
 .heroi{grid-template-columns:.75fr 1.25fr;min-height:600px;align-items:center}
 .heroi-txt{padding:40px 10px 40px 8px}
-.heroi-pix{display:block;font:12px var(--pixel);color:#5fc8f0;letter-spacing:.06em;margin:0 0 12px}
+.heroi-pix{display:block;font:12px var(--pixel);color:#7aaef2;letter-spacing:.06em;margin:0 0 12px}
 .heroi h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:0 0 14px}
 .heroi p{color:#c9d6ee;max-width:390px}.heroi p strong{color:#fff;font-weight:700}
 .heroi-numeros{display:flex;gap:0;margin-top:26px;max-width:470px}
@@ -14870,7 +14870,7 @@ window.addEventListener("hashchange", render);
   const cx = cv.getContext("2d"), calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, est = [], mx = 0, my = 0;
   function tam(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    est = Array.from({ length: Math.round(W * H / 7500) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 2 + .4, f: Math.random() * 6, c: Math.random() < .12 })); }
+    est = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 2 + .4, f: Math.random() * 6, c: Math.random() < .12 })); }
   tam(); addEventListener("resize", tam);
   addEventListener("pointermove", e => { mx = e.clientX / W - .5; my = e.clientY / H - .5; }, { passive: true });
   function quadro(t){
