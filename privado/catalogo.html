@@ -6859,11 +6859,41 @@ async function pintarBalaoSala(raiz, texto){
   const slug = el.dataset.balaoItem, pedido = (el._pedido = (el._pedido || 0) + 1);
   if (!slug || typeof ESTILOS_BALAO === "undefined" || !ESTILOS_BALAO[slug]) { el.textContent = el.dataset.fala; posBalaoSala(el); return; }
   try {
-    const c = await desenharBalao(slug, el.dataset.nome || "NFT-SE", el.dataset.fala, await cabecaSala(), "normal", 2);
+    // "grito" = mensagem em negrito, como no jogo; desenhado em 3x e mostrado em 1,5x (letras nítidas)
+    const c = await desenharBalao(slug, el.dataset.nome || "NFT-SE", el.dataset.fala, await cabecaSala(), "grito", 3);
     if (pedido !== el._pedido) return;
-    c.style.width = parseFloat(c.style.width) * 2 + "px"; c.style.height = parseFloat(c.style.height) * 2 + "px";
+    c.style.width = parseFloat(c.style.width) * 1.5 + "px"; c.style.height = parseFloat(c.style.height) * 1.5 + "px";
     el.replaceChildren(c); posBalaoSala(el);
   } catch (e) { el.textContent = el.dataset.fala; posBalaoSala(el); }
+}
+// Dancinha do personagem na página inicial, de vez em quando. O Habbo não desenha as danças do jogo
+// pela imagem do avatar, então ela é montada com o que ele desenha quadro a quadro: passos (4 quadros),
+// aceno (2), os dois juntos e o sorriso. Passinhos sorrindo, um giro pisando e mais passinhos; depois
+// volta ao aceno de sempre. Quem pede menos movimento no sistema não vê a dança.
+let timerDancaSala = null;
+function iniciarDancaSala(img, dirBase = 4){
+  clearTimeout(timerDancaSala);
+  if (!img || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  const base = FIGURA_SALA.replace("&action=wav", ""), original = img.src;
+  const url = (d, acao, q, sorri) => `${base}&direction=${d}&head_direction=${d}&action=${acao}&frame=${q}${sorri ? "&gesture=sml" : ""}`;
+  const passos = [];
+  for (let k = 0; k < 12; k++) passos.push([url(dirBase, "wlk,wav", k % 4, true), 150]);
+  for (let i = 1; i <= 8; i++) passos.push([url((dirBase + i) % 8, "wlk", i % 4, true), 130]);
+  for (let k = 0; k < 8; k++) passos.push([url(dirBase, "wlk", k % 4, true), 150]);
+  let pronto = null;   // baixa todas as imagens antes da primeira dança, para não piscar
+  const carregar = () => pronto || (pronto = Promise.all([...new Set(passos.map(p => p[0]))].map(u => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = u; }))));
+  const dancar = async () => {
+    if (!document.body.contains(img)) return;
+    await carregar();
+    let i = 0;
+    const passo = () => {
+      if (!document.body.contains(img)) return;
+      if (i >= passos.length) { img.src = original; timerDancaSala = setTimeout(dancar, 12000); return; }
+      img.src = passos[i][0]; timerDancaSala = setTimeout(passo, passos[i++][1]);
+    };
+    passo();
+  };
+  timerDancaSala = setTimeout(dancar, 4000);
 }
 const zAvatarSala = a => Math.round((a.tx + a.ty) * 10) + 15;
 function htmlSala(sala, { editar = false, nick = "" } = {}){
@@ -6882,7 +6912,7 @@ function htmlSala(sala, { editar = false, nick = "" } = {}){
       <img class="sala-avatar" alt="" draggable="false" data-avatar style="left:${avX - 64}px;top:${avY - 210}px;z-index:${zAvatarSala(sala.avatar)}" src="${figuraSala(sala.avatar.dir)}">
       ${(() => {
         const b = sala.balao && typeof ESTILOS_BALAO !== "undefined" && ESTILOS_BALAO[sala.balao] ? sala.balao : "";
-        const fala = nick ? "Oi, " + nick + "! 👋" : "Oi! Procurando algum NFT? 👋";
+        const fala = nick ? "E aí, " + nick + "!" : "E aí!";
         return `<div class="sala-balao${b ? " jogo" : ""}" id="salaBalao" data-x="${avX}" data-y="${avY}" data-fala="${esc(fala)}"
           ${b ? `data-balao-item="${b}" data-nome="${esc(sala.nome || "NFT-SE")}" title="Ver o balão ${esc(nomeDoSlug(b))}"` : ""}
           style="left:${avX - 10}px;top:${avY - 262}px">${b ? "" : esc(fala)}</div>`;
@@ -7012,8 +7042,10 @@ function telaGrade(){
     aba = b.dataset.verAba; ordem = "recentes"; render();
     const todos = document.getElementById("todos"); if (todos) todos.scrollIntoView();
   });
-  const FALAS_SALA = { balao: "Bora conversar! 💬", roupa: "Bora ver as roupas! 👕", furni: "Mobis pra decorar! 🛋", editor: "Monte seu visual! 🪞", novos: "Chegou coisa nova! ✨", tema: "Clima de festa! 🎄", sacola: "Vamos às compras! 🛍" };
+  // sem emoji: no Habbo não tem esses emojis
+  const FALAS_SALA = { balao: "Bora conversar!", roupa: "Bora ver as roupas!", furni: "Mobis pra decorar!", editor: "Monte seu visual!", novos: "Chegou coisa nova!", tema: "Clima de festa!", sacola: "Vamos às compras!" };
   pintarBalaoSala(app);
+  iniciarDancaSala(app.querySelector(".heroi-arte .sala-avatar"), (salaAtual().avatar || {}).dir ?? 4);
   const balaoJogo = app.querySelector("#salaBalao[data-balao-item]");
   if (balaoJogo) balaoJogo.onclick = () => { location.hash = "#item/" + balaoJogo.dataset.balaoItem; };
   app.querySelectorAll("[data-sala]").forEach(b => b.onclick = () => {
