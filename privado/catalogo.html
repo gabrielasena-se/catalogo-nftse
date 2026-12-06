@@ -1057,6 +1057,12 @@ body{background:#16122e}
 .sino-apagar:hover{color:#ff4fd8}
 .sino-vazio{font-size:13px;color:var(--mudo);padding:6px 6px 10px;margin:0;line-height:1.45}
 .aviso-icone{flex:none;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#3fd8ff;background:rgba(63,216,255,.12);border:1px solid rgba(63,216,255,.4)}
+/* favorito que baixou de preço: borda fina em degradê da marca e etiqueta com quanto baixou */
+.aviso-venda.aviso-destaque{border:1.5px solid transparent;background:linear-gradient(rgba(20,28,58,.97),rgba(20,28,58,.97)) padding-box,linear-gradient(120deg,#3fd8ff,#b56cff,#ff4fd8) border-box;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(255,79,216,.28),0 0 12px rgba(63,216,255,.22)}
+.aviso-pct{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(120deg,#3fd8ff,#ff4fd8);vertical-align:1px}
+.preco-antigo{color:var(--mudo,#a9b8d0);white-space:nowrap}
+.preco-novo{color:#3fd8ff;white-space:nowrap}
+.sino-lista li.sino-destaque{border:1px solid transparent;background:linear-gradient(#18214a,#18214a) padding-box,linear-gradient(120deg,#3fd8ff,#b56cff,#ff4fd8) border-box}
 .avisos-pilha{position:fixed;right:16px;top:16px;transition:top .2s;z-index:90;display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px))}
 .aviso-venda{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,28,58,.96);border:1px solid rgba(181,108,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 14px rgba(181,108,255,.25);cursor:pointer;animation:avisoEntra .35s ease-out}
 .aviso-venda img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
@@ -12932,12 +12938,14 @@ const itemPorSlug = slug => CATALOGO.find(i => i.slug === slug);
 function textoNotif(n){
   const it = itemPorSlug(n.slug), nome = `<b>${esc(it ? it.pt : n.slug)}</b>`;
   if (n.tipo === "venda") return `${nome} foi vendido${n.vezes > 1 ? ` ${n.vezes} vezes` : ""}. ${n.restam ? `Restam ${n.restam} ${n.restam === 1 ? "oferta" : "ofertas"}!` : "Não restam ofertas à venda."}`;
-  if (n.tipo === "baixou") return `O preço de ${nome} baixou: de ${fmtPreco(n.de)} para ${fmtPreco(n.para)}.`;
+  if (n.tipo === "baixou") return `O preço de ${nome} baixou: <s class="preco-antigo">${fmtPreco(n.de)}</s> → <b class="preco-novo">${fmtPreco(n.para)}</b>`;
   if (n.tipo === "voltou") return `${nome} voltou a ter ofertas à venda.`;
   if (n.tipo === "precos") return `Nova atualização de preços! Valores atualizados às <b>${esc(n.hora)}</b>.`;
   if (n.tipo === "acabando") return `${nome} está acabando: ${n.restam === 1 ? "só resta 1 oferta" : `só restam ${n.restam} ofertas`}.`;
   return nome;
 }
+// quanto o favorito baixou, numa etiqueta (ex.: −12%)
+const pctBaixou = n => n.tipo === "baixou" && n.de > 0 ? `<span class="aviso-pct">−${Math.round((1 - n.para / n.de) * 100)}%</span>` : "";
 const ROTULO_NOTIF = { precos: "Preços atualizados", venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando" };
 
 function adicionarNotif(lista, avisar){
@@ -12950,6 +12958,9 @@ function adicionarNotif(lista, avisar){
 
 function mostrarAviso(n){
   let pilha = document.getElementById("avisosPilha");
+  // com a lista do sininho aberta, o aviso não aparece por cima (ele já está na lista)
+  const painelSino = document.getElementById("sinoPainel");
+  if (painelSino && !painelSino.hidden) return;
   if (!pilha) { pilha = document.createElement("div"); pilha.id = "avisosPilha"; pilha.className = "avisos-pilha"; document.body.appendChild(pilha); }
   // no canto de cima, à direita: logo abaixo do topo do site (se ele estiver na tela), para não cobrir o sininho e a conta
   const topo = document.querySelector("header.topo");
@@ -12958,8 +12969,8 @@ function mostrarAviso(n){
   if (pilha.children.length >= (innerWidth < 600 ? 2 : 3)) return;
   const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
   const el = document.createElement("div");
-  el.className = "aviso-venda";
-  el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}</span><p>${textoNotif(n)}</p></div>
+  el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : "");
+  el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
   el.querySelector(".aviso-fechar").onclick = e => { e.stopPropagation(); sair(); };
@@ -12984,9 +12995,9 @@ function desenharSino(){
   painel.innerHTML = `<div class="sino-topo"><b>Notificações</b>${notificacoes.length ? `<button type="button" class="sino-limpar" id="sinoLimpar">Limpar todas</button>` : ""}</div>
     ${notificacoes.length ? `<ul class="sino-lista">${notificacoes.map(n => {
       const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
-      return `<li class="${n.lida ? "" : "nao-lida"}" data-notif="${esc(n.id)}">
+      return `<li class="${n.lida ? "" : "nao-lida"}${n.tipo === "baixou" ? " sino-destaque" : ""}" data-notif="${esc(n.id)}">
         ${arte ? `<img src="${esc(arte)}" alt="" loading="lazy">` : `<span class="sino-sem-img"></span>`}
-        <div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""} · ${quandoNotif(n.quando)}</span><p>${textoNotif(n)}</p></div>
+        <div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""} · ${quandoNotif(n.quando)}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
         <button type="button" class="sino-apagar" data-apagar="${esc(n.id)}" aria-label="Apagar notificação">✕</button></li>`;
     }).join("")}</ul>` : `<p class="sino-vazio">Nenhuma notificação por aqui. Quando um item for vendido no mercado ou um favorito mudar de preço, avisamos aqui.</p>`}`;
   const limpar = document.getElementById("sinoLimpar");
@@ -13010,6 +13021,7 @@ function ligarSino(){
     const abrir = painel.hidden;
     painel.hidden = !abrir; btn.setAttribute("aria-expanded", String(abrir));
     if (abrir) {   // abriu: desenha com as não lidas marcadas e depois marca tudo como lido
+      document.getElementById("avisosPilha")?.replaceChildren();   // os avisos da tela já estão na lista
       desenharSino();
       if (notificacoes.some(n => !n.lida)) { notificacoes.forEach(n => n.lida = true); gravarLocal(CHAVE_NOTIF, notificacoes); const q = document.getElementById("sinoQtd"); if (q) q.hidden = true; }
     }
