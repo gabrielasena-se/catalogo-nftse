@@ -197,7 +197,10 @@ function limparSala(s) {
   }
   const a = s.avatar || {};
   const balao = /^[a-z0-9-]{1,40}$/.test(s.balao || "") ? s.balao : "";   // balão de fala do personagem (item da aba Balões)
-  return { v: Date.now(), avatar: { tx: numero(a.tx, -1, 9), ty: numero(a.ty, -1, 9), dir: numero(a.dir, 0, 7, 0, 4) }, balao, nome: texto(s.nome, 20), mobis };
+  // visual do personagem (um dos visuais salvos da admin) e onde ele senta no passeio ("-" = não passeia)
+  const figura = typeof s.figura === "string" && /^[a-z]{2}-d{1,6}(-d{1,6}){0,2}(.[a-z]{2}-d{1,6}(-d{1,6}){0,2}){0,29}$/.test(s.figura) ? s.figura : "";
+  const sentar = typeof s.sentar === "string" && /^(-|[a-z0-9-]{1,80})$/.test(s.sentar) ? s.sentar : "";
+  return { v: Date.now(), avatar: { tx: numero(a.tx, -1, 9), ty: numero(a.ty, -1, 9), dir: numero(a.dir, 0, 7, 0, 4) }, balao, nome: texto(s.nome, 20), figura, sentar, mobis };
 }
 
 async function salvarSala(corpo) {

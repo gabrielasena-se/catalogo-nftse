@@ -6804,7 +6804,7 @@ function ordenarLista(lista){
    As imagens dos mobis salvos saem de /api/app?salaimg=slug.dir.estado (desenhadas na hora de montar). */
 const SALA_SALVA = /*SALA*/null;   // preenchido por /api/app — não mexa nesta linha
 let salaSalvaAtual = SALA_SALVA;
-const SALA_DESTINOS = { roupa: "Visuais", furni: "Mobis", balao: "Balões", editor: "Editor", novos: "Novidades", sacola: "Sacola", tema: "Tema da época" };
+const SALA_DESTINOS = { roupa: "Visuais", furni: "Mobis", balao: "Balões", editor: "Provador", novos: "Novidades", sacola: "Sacola", tema: "Tema da época" };
 const SALA_PADRAO = { avatar: { tx: 3.4, ty: 2.8 }, mobis: [
   ["guarda-roupa-magico", .6, 1.6, 59, 101, 97, "roupa"],
   ["estante-do-frank", .7, 4.6, 35, 132, 102, "furni"],
@@ -6816,11 +6816,17 @@ const SALA_PADRAO = { avatar: { tx: 3.4, ty: 2.8 }, mobis: [
   ["planta-monstro-domada", 7.2, 4, 20, 88, 46, ""],
   ["luminaria-de-dragao-bengala-doce", 1, 7, 35, 114, 63, ""],
 ].map(([slug, tx, ty, ox, oy, w, destino]) => ({ slug, tx, ty, ox, oy, w, k: 2, destino, src: "/mobis/" + slug + ".png" })) };
-// o personagem que recebe as pessoas no quarto (sempre o mesmo, não é o avatar de quem entra)
-const FIGURA_SALA = HOTEL + "/habbo-imaging/avatarimage?figure=hd-6219-11-1365.hr-5755-37.ch-6661-1408-1423.lg-5584-1.ha-5512-1.cc-3901-1.sh-5868-1.he-4969-1.ea-5641-1.fa-6396-1.cp-5883-1334&size=l&action=wav";
-// direção do personagem (0 a 7, como no Habbo); de frente (4) a cabeça vira um pouquinho para o lado
-const figuraSala = (d = 4) => FIGURA_SALA + `&direction=${d}&head_direction=${d === 4 ? 3 : d}`;
+// o personagem que recebe as pessoas no quarto (sempre o mesmo, não é o avatar de quem entra).
+// A admin pode trocar o visual dele na aba 🏠 Quarto (sala.figura, escolhido entre os visuais salvos dela).
+const FIGURA_PADRAO_SALA = "hd-6219-11-1365.hr-5755-37.ch-6661-1408-1423.lg-5584-1.ha-5512-1.cc-3901-1.sh-5868-1.he-4969-1.ea-5641-1.fa-6396-1.cp-5883-1334";
+const FORMATO_FIGURA_SALA = /^[a-z]{2}-\d{1,6}(-\d{1,6}){0,2}(\.[a-z]{2}-\d{1,6}(-\d{1,6}){0,2}){0,29}$/;
 const salaAtual = () => (salaSalvaAtual && Array.isArray(salaSalvaAtual.mobis) ? salaSalvaAtual : SALA_PADRAO);
+const figuraNpc = (sala = salaAtual()) => (sala && FORMATO_FIGURA_SALA.test(sala.figura || "") ? sala.figura : FIGURA_PADRAO_SALA);
+// imagem do personagem: acao = wav (acenando), std (em pé), wlk (andando, passo 0 a 3), sit (sentado)
+const npcSala = (d, acao = "wav", passo = 0, sala) => HOTEL + "/habbo-imaging/avatarimage?figure=" + figuraNpc(sala) + "&size=l&action=" + acao +
+  (acao === "wlk" ? "&frame=" + passo : "") + `&direction=${d}&head_direction=${d === 4 && acao === "wav" ? 3 : d}`;
+// direção do personagem (0 a 7, como no Habbo); de frente (4) a cabeça vira um pouquinho para o lado
+const figuraSala = (d = 4, sala) => npcSala(d, "wav", 0, sala);
 const telaSala = (tx, ty) => [452 + (tx - ty) * 48, 258 + (tx + ty) * 24];
 const srcMobiSala = (m, v) => m.src || `/api/app?salaimg=${m.slug}.${m.dir}.${m.estado}&v=${v || 0}`;
 const placaSala = d => d === "tema" ? (ABA_TEMA ? ABA_TEMA.rotulo : "") : (SALA_DESTINOS[d] || "");
@@ -6837,10 +6843,9 @@ function posMobiSala(m){
 // com desenharBalao, como no "Teste o balão") ou, sem ele, o balão branco simples.
 // cabecinha do balão: no tamanho pequeno o Habbo não desenha as peças novas (sai careca), então
 // pega a do tamanho médio e reduz pela metade
-const CABECA_SALA = FIGURA_SALA.replace("&size=l&action=wav", "") + "&size=m&headonly=1&direction=2&head_direction=2&medir=1";
-let cabecaSalaPequena = null;
-function cabecaSala(){
-  if (!cabecaSalaPequena) cabecaSalaPequena = new Promise(ok => {
+const cabecasSala = {};
+function cabecaSala(fig = figuraNpc()){
+  if (!cabecasSala[fig]) cabecasSala[fig] = new Promise(ok => {
     const im = new Image(); im.crossOrigin = "anonymous";
     im.onload = () => {
       try {
@@ -6848,9 +6853,9 @@ function cabecaSala(){
         c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/png"));
       } catch (e) { ok(""); }
     };
-    im.onerror = () => ok(""); im.src = CABECA_SALA;
+    im.onerror = () => ok(""); im.src = HOTEL + "/habbo-imaging/avatarimage?figure=" + fig + "&size=m&headonly=1&direction=2&head_direction=2&medir=1";
   });
-  return cabecaSalaPequena;
+  return cabecasSala[fig];
 }
 function posBalaoSala(el){
   const x = +el.dataset.x, y = +el.dataset.y;
@@ -6864,40 +6869,121 @@ async function pintarBalaoSala(raiz, texto){
   if (!slug || typeof ESTILOS_BALAO === "undefined" || !ESTILOS_BALAO[slug]) { el.textContent = el.dataset.fala; posBalaoSala(el); return; }
   try {
     // "grito" = mensagem em negrito, como no jogo; desenhado em 3x e mostrado em 1,5x (letras nítidas)
-    const c = await desenharBalao(slug, el.dataset.nome || "NFT-SE", el.dataset.fala, await cabecaSala(), "grito", 3);
+    const c = await desenharBalao(slug, el.dataset.nome || "NFT-SE", el.dataset.fala, await cabecaSala(el.dataset.figura || undefined), "grito", 3);
     if (pedido !== el._pedido) return;
     c.style.width = parseFloat(c.style.width) * 1.5 + "px"; c.style.height = parseFloat(c.style.height) * 1.5 + "px";
     el.replaceChildren(c); posBalaoSala(el);
   } catch (e) { el.textContent = el.dataset.fala; posBalaoSala(el); }
 }
-// Dancinha do personagem na página inicial, de vez em quando. O Habbo não desenha as danças do jogo
-// pela imagem do avatar, então ela é montada com o que ele desenha quadro a quadro: passos (4 quadros),
-// aceno (2), os dois juntos e o sorriso. Passinhos sorrindo, um giro pisando e mais passinhos; depois
-// volta ao aceno de sempre. Quem pede menos movimento no sistema não vê a dança.
-let timerDancaSala = null;
-function iniciarDancaSala(img, dirBase = 4){
-  clearTimeout(timerDancaSala);
+// Passeio do personagem na página inicial: acena, abaixa o braço, anda até o sofá (ou cadeira) do quarto,
+// senta um pouco, levanta e volta para o lugar dele. O caminho desvia dos mobis, quadradinho por quadradinho,
+// como no jogo. O tamanho e se dá para sentar vêm de MEDIDAS_MOBIS (furnidata). sala.sentar: "" = o primeiro
+// mobi de sentar do quarto, "-" = não passeia, ou o slug do mobi. Quem pede menos movimento no sistema não vê.
+let timerPasseioSala = null;
+// tamanho do mobi no chão do quarto, em quadradinhos da grade (n = em quadradinhos do Habbo). O mobi no
+// tamanho 2 é desenhado maior que a grade (1 quadradinho do Habbo = 1,33 da grade), por isso o fator f.
+function pegadaSala(m){
+  const med = MEDIDAS_MOBIS[m.slug] || [1, 1, 0, ""], f = (m.k || 2) / 1.5;
+  const a = Math.max(1, med[0] || 1), b = Math.max(1, med[1] || 1), na = m.dir % 4 === 2 ? b : a, nb = m.dir % 4 === 2 ? a : b;
+  return { na, nb, f, a: na * f, b: nb * f, alt: +med[2] || 0, uso: med[3] || "" };
+}
+function assentoSala(sala){
+  if (sala.sentar === "-") return null;
+  const chao = sala.mobis.filter(m => !m.parede);
+  return chao.find(m => sala.sentar ? m.slug === sala.sentar : /s/.test(pegadaSala(m).uso)) || null;
+}
+// caminho de (ox, oy) até um quadradinho do assento; devolve a lista de pontos [tx, ty] ou null
+function caminhoSala(sala, assento, ox, oy){
+  const pa = pegadaSala(assento), dentro = (x, y) => x >= -0.3 && x <= 7.8 && y >= -0.3 && y <= 7.8;
+  const ocupado = (x, y) => sala.mobis.some(m => {
+    if (m.parede) return false;
+    const p = pegadaSala(m); if (m !== assento && /a/.test(p.uso)) return false;   // tapete, piso: dá para pisar
+    return x > m.tx - p.f / 2 - .2 && x < m.tx + p.a - p.f / 2 + .2 && y > m.ty - p.f / 2 - .2 && y < m.ty + p.b - p.f / 2 + .2;
+  });
+  // os lugares do assento; senta no mais perto de quem está andando
+  const lugares = [];
+  // (no sofá comprido, um pouquinho para dentro do assento, senão fica na pontinha)
+  const dx = pa.na > 1 ? .27 * pa.f : 0, dy = pa.nb > 1 ? .27 * pa.f : 0;
+  for (let i = 0; i < pa.na; i++) for (let j = 0; j < pa.nb; j++) lugares.push([assento.tx + i * pa.f + dx, assento.ty + j * pa.f + dy]);
+  lugares.sort((p, q) => Math.hypot(p[0] - ox, p[1] - oy) - Math.hypot(q[0] - ox, q[1] - oy));
+  const k = (x, y) => x.toFixed(2) + "," + y.toFixed(2);
+  for (const [fx, fy] of lugares) {
+    // a grade segue o lugar de sentar (os mobis podem estar em posições quebradas, tipo 1,7)
+    const bx = fx - Math.floor(fx), by = fy - Math.floor(fy), sx = Math.round(ox - bx) + bx, sy = Math.round(oy - by) + by;
+    const veio = new Map([[k(sx, sy), null]]), fila = [[sx, sy]];
+    while (fila.length) {
+      const [x, y] = fila.shift();
+      if (Math.abs(x - fx) < .01 && Math.abs(y - fy) < .01) {
+        const c = []; let p = k(x, y);
+        while (p) { c.unshift(p.split(",").map(Number)); p = veio.get(p); }
+        return [[ox, oy], ...c];
+      }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const nx = x + dx, ny = y + dy, nk = k(nx, ny);
+        if (veio.has(nk) || !dentro(nx, ny)) continue;
+        const destino = Math.abs(nx - fx) < .01 && Math.abs(ny - fy) < .01;
+        if (!destino && ocupado(nx, ny)) continue;
+        if (dx && dy && (ocupado(x + dx, y) || ocupado(x, y + dy))) continue;   // não corta quina de mobi
+        veio.set(nk, k(x, y)); fila.push([nx, ny]);
+      }
+    }
+  }
+  return null;
+}
+// direção em que o personagem olha para andar (dx, dy): 2 = +x, 4 = +y, 6 = -x, 0 = -y
+const olharSala = (dx, dy) => (Math.round(Math.atan2(dy, dx) * 4 / Math.PI) + 2 + 8) % 8;
+function iniciarPasseioSala(raiz, sala = salaAtual()){
+  clearTimeout(timerPasseioSala);
+  const img = raiz.querySelector(".heroi-arte .sala-avatar"), balao = raiz.querySelector("#salaBalao");
   if (!img || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-  const base = FIGURA_SALA.replace("&action=wav", ""), original = img.src;
-  const url = (d, acao, q, sorri) => `${base}&direction=${d}&head_direction=${d}&action=${acao}&frame=${q}${sorri ? "&gesture=sml" : ""}`;
-  const passos = [];
-  for (let k = 0; k < 12; k++) passos.push([url(dirBase, "wlk,wav", k % 4, true), 150]);
-  for (let i = 1; i <= 8; i++) passos.push([url((dirBase + i) % 8, "wlk", i % 4, true), 130]);
-  for (let k = 0; k < 8; k++) passos.push([url(dirBase, "wlk", k % 4, true), 150]);
-  let pronto = null;   // baixa todas as imagens antes da primeira dança, para não piscar
-  const carregar = () => pronto || (pronto = Promise.all([...new Set(passos.map(p => p[0]))].map(u => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = u; }))));
-  const dancar = async () => {
-    if (!document.body.contains(img)) return;
-    await carregar();
-    let i = 0;
-    const passo = () => {
-      if (!document.body.contains(img)) return;
-      if (i >= passos.length) { img.src = original; timerDancaSala = setTimeout(dancar, 12000); return; }
-      img.src = passos[i][0]; timerDancaSala = setTimeout(passo, passos[i++][1]);
-    };
-    passo();
+  const assento = assentoSala(sala), a0 = sala.avatar, d0 = a0.dir ?? 4;
+  const ida = assento && caminhoSala(sala, assento, a0.tx, a0.ty);
+  if (!ida) return;
+  const volta = ida.slice().reverse();
+  const pa = pegadaSala(assento), sobe = Math.max(0, Math.round((pa.alt - 1.5) * 32 * pa.f * 1.5));   // altura do assento (no tamanho do mobi)
+  const urls = new Set([npcSala(d0, "std"), npcSala(assento.dir, "sit")]);
+  for (const c of [ida, volta]) for (let i = 1; i < c.length; i++) {
+    const d = olharSala(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
+    for (let q = 0; q < 4; q++) urls.add(npcSala(d, "wlk", q));
+  }
+  let pronto = null;   // baixa todas as imagens antes do primeiro passeio, para não piscar
+  const carregar = () => pronto || (pronto = Promise.all([...urls].map(u => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = u; }))));
+  const vivo = () => document.body.contains(img);
+  const espera = ms => new Promise(ok => { timerPasseioSala = setTimeout(ok, ms); });
+  const por = (tx, ty, y = 0) => {
+    const [x, yy] = telaSala(tx, ty);
+    Object.assign(img.style, { left: x - 64 + "px", top: yy - 210 - y + "px", zIndex: zAvatarSala({ tx, ty }) + (y ? 2 : 0) });
+    if (balao) { balao.dataset.x = x; balao.dataset.y = yy; }   // a próxima fala sai de onde ele está
   };
-  timerDancaSala = setTimeout(dancar, 4000);
+  // anda pelos pontos do caminho, uns 2 quadradinhos por segundo, trocando o passo a cada 110 ms
+  const andar = async c => {
+    let passo = 0;
+    for (let i = 1; i < c.length; i++) {
+      const [x0, y0] = c[i - 1], [x1, y1] = c[i], d = olharSala(x1 - x0, y1 - y0);
+      const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) * 500 / 110));
+      for (let s = 1; s <= n; s++) {
+        if (!vivo()) return false;
+        img.src = npcSala(d, "wlk", passo++ % 4); por(x0 + (x1 - x0) * s / n, y0 + (y1 - y0) * s / n);
+        await espera(110);
+      }
+    }
+    return true;
+  };
+  const passear = async () => {
+    if (!vivo()) return;
+    await carregar();
+    img.src = npcSala(d0, "std"); await espera(700);              // abaixa o braço
+    if (!vivo() || !(await andar(ida))) return;
+    const [sx, sy] = ida[ida.length - 1];
+    img.src = npcSala(assento.dir, "sit"); por(sx, sy, sobe);     // senta
+    await espera(6000);
+    if (!vivo() || !(await andar(volta))) return;
+    img.src = npcSala(d0, "std"); por(a0.tx, a0.ty); await espera(500);
+    if (!vivo()) return;
+    img.src = figuraSala(d0, sala);                               // volta a acenar
+    timerPasseioSala = setTimeout(passear, 15000);
+  };
+  timerPasseioSala = setTimeout(passear, 5000);
 }
 // Na página inicial o balão aparece como no jogo, como se o personagem tivesse acabado de digitar, e vai
 // subindo aos pulinhos até sumir. Fala quando o quarto aparece na tela e quando clicam numa plaquinha.
@@ -6920,11 +7006,11 @@ function htmlSala(sala, { editar = false, nick = "" } = {}){
           : `<img class="sala-mobi${ativo ? " ativo" : ""}" src="${esc(srcMobiSala(m, sala.v))}" alt="" draggable="false" ${comum} style="width:${p.W}px;${lugar}">`) +
           (placa ? `<button type="button" class="sala-placa" ${editar ? `data-placa-i="${i}" tabindex="-1"` : `data-sala="${m.destino}"`} style="left:${p.x}px;top:${p.top - 6}px"><span>${esc(placa)}</span></button>` : "");
       }).join("")}
-      <img class="sala-avatar" alt="" draggable="false" data-avatar style="left:${avX - 64}px;top:${avY - 210}px;z-index:${zAvatarSala(sala.avatar)}" src="${figuraSala(sala.avatar.dir)}">
+      <img class="sala-avatar" alt="" draggable="false" data-avatar style="left:${avX - 64}px;top:${avY - 210}px;z-index:${zAvatarSala(sala.avatar)}" src="${figuraSala(sala.avatar.dir ?? 4, sala)}">
       ${(() => {
         const b = sala.balao && typeof ESTILOS_BALAO !== "undefined" && ESTILOS_BALAO[sala.balao] ? sala.balao : "";
         const fala = nick ? "E aí, " + nick + "!" : "E aí!";
-        return `<div class="sala-balao${b ? " jogo" : ""}" id="salaBalao" data-x="${avX}" data-y="${avY}" data-fala="${esc(fala)}"
+        return `<div class="sala-balao${b ? " jogo" : ""}" id="salaBalao" data-x="${avX}" data-y="${avY}" data-fala="${esc(fala)}" data-figura="${figuraNpc(sala)}"
           ${b ? `data-balao-item="${b}" data-nome="${esc(sala.nome || "NFT-SE")}" title="Ver o balão ${esc(nomeDoSlug(b))}"` : ""}
           style="left:${avX - 10}px;top:${avY - 262}px">${b ? "" : esc(fala)}</div>`;
       })()}
@@ -7060,7 +7146,7 @@ function telaGrade(){
   if (salaNaTela && "IntersectionObserver" in window) {
     new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) falarSala(app); }), { threshold: .5 }).observe(salaNaTela);
   } else if (salaNaTela) falarSala(app);
-  iniciarDancaSala(app.querySelector(".heroi-arte .sala-avatar"), (salaAtual().avatar || {}).dir ?? 4);
+  iniciarPasseioSala(app);
   const balaoJogo = app.querySelector("#salaBalao[data-balao-item]");
   if (balaoJogo) balaoJogo.onclick = () => { location.hash = "#item/" + balaoJogo.dataset.balaoItem; };
   app.querySelectorAll("[data-sala]").forEach(b => b.onclick = () => {
@@ -11189,7 +11275,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=10"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=11"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -12252,7 +12338,7 @@ async function redesenharMobiSala(m){
 async function adminQuarto(alvo){
   if (!salaEd) {
     const base = salaAtual();
-    salaEd = JSON.parse(JSON.stringify({ v: base.v || 0, avatar: base.avatar, balao: base.balao || "", nome: base.nome || "", mobis: base.mobis }));
+    salaEd = JSON.parse(JSON.stringify({ v: base.v || 0, avatar: base.avatar, balao: base.balao || "", nome: base.nome || "", figura: base.figura || "", sentar: base.sentar || "", mobis: base.mobis }));
     salaEdImgs = {}; salaEdSel = -1;
   }
   alvo.innerHTML = `
@@ -12312,7 +12398,25 @@ async function adminQuarto(alvo){
         <label class="sala-ed-campo">Nome no balão
           <input id="salaEdNome" class="figura" style="margin-top:0" maxlength="20" placeholder="NFT-SE" value="${esc(salaEd.nome || "")}">
         </label>
-        <p class="dica" style="margin:0">Com um balão do jogo, quem clicar nele vai para a página do balão.</p>`;
+        <p class="dica" style="margin:0">Com um balão do jogo, quem clicar nele vai para a página do balão.</p>
+        <label class="sala-ed-campo">Visual
+          <select id="salaEdVisual">
+            <option value="">Visual padrão da NFT-SE</option>
+            ${(meusVisuais || []).filter(v => FORMATO_FIGURA_SALA.test(v.figura)).map(v => `<option value="${esc(v.figura)}" ${salaEd.figura === v.figura ? "selected" : ""}>${esc(v.nome || "Sem nome")}</option>`).join("")}
+            ${salaEd.figura && !(meusVisuais || []).some(v => v.figura === salaEd.figura) ? `<option value="${esc(salaEd.figura)}" selected>Visual escolhido antes</option>` : ""}
+          </select>
+        </label>
+        <p class="dica" style="margin:0">A lista vem dos seus visuais salvos (Meus visuais). Para mudar o visual, monte no Editor, salve e escolha aqui.</p>
+        <label class="sala-ed-campo">Passeio
+          <select id="salaEdSentar">
+            <option value="">Sentar no primeiro sofá ou cadeira do quarto</option>
+            <option value="-" ${salaEd.sentar === "-" ? "selected" : ""}>Não passear (fica acenando)</option>
+            ${[...new Set(salaEd.mobis.filter(m => !m.parede && /s/.test(pegadaSala(m).uso)).map(m => m.slug))].map(s => `<option value="${s}" ${salaEd.sentar === s ? "selected" : ""}>Sentar em: ${esc(nomeDoSlug(s))}</option>`).join("")}
+          </select>
+        </label>`;
+      if (meusVisuais === null) carregarVisuais().then(() => { if (salaEdSel === -2) desenharPainel(); }).catch(() => {});
+      document.getElementById("salaEdVisual").onchange = e => { salaEd.figura = e.target.value; desenharPalco(); };
+      document.getElementById("salaEdSentar").onchange = e => { salaEd.sentar = e.target.value; };
       document.getElementById("salaEdBalao").onchange = e => { salaEd.balao = e.target.value; desenharPalco(); };
       document.getElementById("salaEdNome").oninput = e => { salaEd.nome = e.target.value.trim(); const b = palco.querySelector("#salaBalao"); if (b) { b.dataset.nome = salaEd.nome || "NFT-SE"; pintarBalaoSala(palco); } };
       document.getElementById("salaEdGirarAv").onclick = () => { const a = salaEd.avatar; a.dir = ((a.dir == null ? 4 : a.dir) + 1) % 8; desenharPalco(); };
@@ -12465,7 +12569,7 @@ async function adminQuarto(alvo){
       msg("Salvando…");
       const imagens = {};
       for (const m of salaEd.mobis) { const c = chaveImgSala(m); if (salaEdImgs[c]) imagens[c] = salaEdImgs[c].split(",")[1]; }
-      const r = await postAdmin("/api/admin", { acao: "sala-salvar", sala: { avatar: salaEd.avatar, balao: salaEd.balao, nome: salaEd.nome, mobis: salaEd.mobis.map(({ src, ...m }) => m) }, imagens });
+      const r = await postAdmin("/api/admin", { acao: "sala-salvar", sala: { avatar: salaEd.avatar, balao: salaEd.balao, nome: salaEd.nome, figura: salaEd.figura || "", sentar: salaEd.sentar || "", mobis: salaEd.mobis.map(({ src, ...m }) => m) }, imagens });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.erro || "erro");
       salaSalvaAtual = d.sala; salaEd = null; await adminQuarto(alvo);
