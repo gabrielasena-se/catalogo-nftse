@@ -72,9 +72,11 @@ a{color:var(--ouro)}
 /* "x" de limpar a busca, nas cores do site */
 .busca::-webkit-search-cancel-button{
   -webkit-appearance:none;appearance:none;width:16px;height:16px;cursor:pointer;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%23ff2ee0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%23b56cff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-.busca::-webkit-search-cancel-button:hover{filter:drop-shadow(0 0 3px #3fd8ff)}
+.busca::-webkit-search-cancel-button:hover{filter:drop-shadow(0 0 3px #b56cff)}
+/* o navegador não pinta a busca de claro quando completa um termo antigo */
+.topo .busca:-webkit-autofill,.topo .busca:-webkit-autofill:hover,.topo .busca:-webkit-autofill:focus{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40px #1f2a4d inset;caret-color:#fff}
 
 /* ---------- abas ---------- */
 .abas{max-width:1120px;margin:0 auto;padding:22px 18px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -899,7 +901,7 @@ body{background:#16122e}
 /* sacola sem moldura: só o ícone, com o numerozinho magenta */
 .auth-entrar.botao-sacola{background:transparent!important;color:#fff!important;margin:0 2px;padding:8px 9px!important}
 .auth-entrar.botao-sacola:hover{background:rgba(255,255,255,.1)!important}
-.botao-sacola .sacola-qtd{background:#ff4fd8;top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;box-shadow:0 0 8px rgba(255,79,216,.7)}
+.botao-sacola .sacola-qtd{background:#b56cff;top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;box-shadow:0 0 8px rgba(181,108,255,.7)}
 /* Editor de Visuais em destaque: contorno degradê ciano → magenta */
 .topo .link-editor{position:relative;display:inline-flex;align-items:center;gap:8px}
 .link-editor svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -915,8 +917,8 @@ body{background:#16122e}
   background:radial-gradient(circle at 50% 35%,#2b3a78,#141c3a 70%) padding-box,linear-gradient(135deg,#3fd8ff,#ff4fd8) border-box;border:1.5px solid transparent;color:#fff}
 .conta-btn:hover,.conta-btn[aria-expanded="true"]{box-shadow:0 0 14px rgba(63,216,255,.45)}
 .conta-foto{width:39px;height:39px;border-radius:50%;overflow:hidden;position:relative;display:block}
-/* cabeça de frente, grande, preenchendo o círculo */
-.conta-cabeca{position:absolute;width:50px;height:57px;left:-6px;top:-11px;image-rendering:pixelated}
+/* cabeça de frente, no tamanho original (nítida) */
+.conta-cabeca{display:block;width:39px;height:39px;object-fit:none;object-position:50% 30%;image-rendering:pixelated}
 .conta-foto .conta-inicial{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 .conta-inicial{font:800 16px var(--corpo)}
 .conta-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;min-width:190px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
@@ -1312,7 +1314,7 @@ html,body{overflow-x:clip}
       <span class="cat-menu" id="catMenu" hidden></span>
     </span>
     <a href="#editor" class="auth-entrar link-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/></svg><span class="editor-txt">Editor de Visuais</span></a>
-    <input class="busca" id="busca" type="search" placeholder="Buscar por nome, tipo...">
+    <input class="busca" id="busca" type="search" autocomplete="off" placeholder="Buscar por nome, tipo...">
     <span id="authArea" class="auth-area"></span>
   </div>
 </header>
@@ -12332,7 +12334,7 @@ function renderAuthArea(){
       ${qtdSacola ? `<span class="sacola-qtd">${qtdSacola}</span>` : ""}</a>
     <span class="menu-conta">
       <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
-        <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=l&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
+        <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=m&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
         <span class="dica-topo">${esc(sessao.habboName)}</span>
       </button>
       <span class="conta-menu" id="contaMenu" hidden>
