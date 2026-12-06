@@ -1139,7 +1139,7 @@ body{background:#16122e}
 .inicio{max-width:1240px}
 .heroi{grid-template-columns:.75fr 1.25fr;min-height:600px;align-items:center}
 .heroi-txt{padding:40px 10px 40px 8px}
-.heroi-pix{display:block;font:12px var(--pixel);color:#7aaef2;letter-spacing:.06em;margin:0 0 12px}
+.heroi-pix{display:block;font:12px var(--pixel);color:#c9d6ee;letter-spacing:.06em;margin:0 0 12px 3px}
 .heroi h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:0 0 14px}
 .heroi p{color:#c9d6ee;max-width:390px}.heroi p strong{color:#fff;font-weight:700}
 .heroi-numeros{display:flex;gap:0;margin-top:26px;max-width:470px}
@@ -13146,7 +13146,7 @@ function numerosHeroiHTML(){
   return `<div class="heroi-numeros">
     <div><b>${f(n(["furni"]))}</b><span>mobis disponíveis</span></div>
     <div><b>${f(n(["roupa"]))}</b><span>visuais disponíveis</span></div>
-    ${extras ? `<div><b>${f(extras)}</b><span>balões, emblemas, efeitos e pets</span></div>` : ""}
+    ${extras ? `<div><b>${f(extras)}</b><span>efeitos, balões e diversos</span></div>` : ""}
     ${VISUAIS_SALVOS >= 100 ? `<div><b>${f(VISUAIS_SALVOS)}</b><span>visuais salvos no editor</span></div>` : ""}
   </div>`;
 }
