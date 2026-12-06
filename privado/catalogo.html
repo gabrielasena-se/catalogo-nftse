@@ -1138,12 +1138,12 @@ body{background:#16122e}
 .heroi-pix{display:block;font:12px var(--pixel);color:#5fc8f0;letter-spacing:.06em;margin:0 0 12px}
 .heroi h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:0 0 14px}
 .heroi p{color:#c9d6ee;max-width:390px}.heroi p strong{color:#fff;font-weight:700}
-.heroi-numeros{display:flex;gap:0;margin-top:26px;max-width:430px}
-.heroi-numeros>div{flex:1;padding:2px 16px;border-left:1px solid rgba(120,180,255,.22)}
+.heroi-numeros{display:flex;gap:0;margin-top:26px;max-width:470px}
+.heroi-numeros>div{flex:1;padding:2px 14px;border-left:1px solid rgba(120,180,255,.22)}
 .heroi-numeros>div:first-child{padding-left:0;border-left:0}
-.heroi-numeros b{display:block;font-size:26px;font-weight:800;line-height:1.1;background:linear-gradient(120deg,#3fd8ff,#b56cff 60%,#ff4fd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroi-numeros b{display:block;font-size:26px;font-weight:800;line-height:1.1;color:#7aaef2}
 .heroi-numeros span{display:block;margin-top:3px;font-size:12px;line-height:1.3;color:#9fb0d6}
-@media(max-width:520px){.heroi-numeros>div{padding:2px 10px}.heroi-numeros b{font-size:21px}}
+@media(max-width:520px){.heroi-numeros{display:grid;grid-template-columns:1fr 1fr;row-gap:14px}.heroi-numeros>div{padding:2px 12px}.heroi-numeros>div:nth-child(odd){padding-left:0;border-left:0}.heroi-numeros b{font-size:22px}}
 .heroi-dica{margin-top:6px;background:rgba(0,0,0,.25);border:0;color:#fff}
 .heroi-dica i{display:none}
 .sala-caixa{--esc:.78}
@@ -7360,6 +7360,7 @@ function ordenarLista(lista){
        plaquinha leva; "" = só enfeite), ox, oy (ponto de apoio dentro da imagem), w, h (tamanho da imagem),
        parede ("e" = parede da esquerda, "d" = da direita; aí alt = altura acima do chão) }
    As imagens dos mobis salvos saem de /api/app?salaimg=slug.dir.estado (desenhadas na hora de montar). */
+const VISUAIS_SALVOS = /*VISUAIS_SALVOS*/0;   // preenchido por /api/app — não mexa nesta linha
 const SALA_SALVA = /*SALA*/null;   // preenchido por /api/app — não mexa nesta linha
 let salaSalvaAtual = SALA_SALVA;
 const SALA_DESTINOS = { roupa: "Visuais", furni: "Mobis", balao: "Balões", editor: "Provador", novos: "Novidades", sacola: "Sacola", tema: "Tema da época" };
@@ -13109,9 +13110,10 @@ function numerosHeroiHTML(){
   const n = t => CATALOGO.filter(i => t.includes(i.tipo)).length, f = x => x.toLocaleString("pt-BR");
   const extras = n(["balao","emblema","efeito","pet"]);
   return `<div class="heroi-numeros">
-    <div><b>${f(n(["furni"]))}</b><span>mobis</span></div>
-    <div><b>${f(n(["roupa"]))}</b><span>visuais</span></div>
+    <div><b>${f(n(["furni"]))}</b><span>mobis disponíveis</span></div>
+    <div><b>${f(n(["roupa"]))}</b><span>visuais disponíveis</span></div>
     ${extras ? `<div><b>${f(extras)}</b><span>balões, emblemas, efeitos e pets</span></div>` : ""}
+    ${VISUAIS_SALVOS >= 100 ? `<div><b>${f(VISUAIS_SALVOS)}</b><span>visuais salvos no editor</span></div>` : ""}
   </div>`;
 }
 

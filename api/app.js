@@ -17,7 +17,26 @@ import { redis } from "../lib/redis.js";
 const MARCA_SESSAO = "/*SESSAO*/null";
 // Marca que recebe o quarto da página inicial montado pela admin (site:sala, veja api/admin.js).
 const MARCA_SALA = "/*SALA*/null";
+// Quantos visuais as pessoas salvaram no editor (soma de todas as contas). Guardado 10 min na memória.
+const MARCA_VISUAIS = "/*VISUAIS_SALVOS*/0";
+let visuaisSalvos = { n: 0, em: 0 };
+async function contarVisuaisSalvos() {
+  if (visuaisSalvos.em && Date.now() - visuaisSalvos.em < 10 * 60e3) return visuaisSalvos.n;
+  try {
+    let cursor = "0", total = 0;
+    do {
+      const [proximo, chaves] = await redis("SCAN", cursor, "MATCH", "visuais:discord:*", "COUNT", "500");
+      cursor = String(proximo);
+      for (const chave of chaves || []) total += Number(await redis("HLEN", chave)) || 0;
+    } while (cursor !== "0");
+    visuaisSalvos = { n: total, em: Date.now() };
+  } catch (erro) { console.error("[api/app] contando visuais:", erro); }
+  return visuaisSalvos.n;
+}
+
 async function comSala(html) {
+  await contarVisuaisSalvos();
+  html = html.replace(MARCA_VISUAIS, () => String(visuaisSalvos.n));
   let sala = null;
   try { sala = await redis("GET", "site:sala"); } catch (erro) { console.error("[api/app] quarto:", erro); }
   return html.replace(MARCA_SALA, () => (sala || "null").replace(/</g, "\\u003c"));
