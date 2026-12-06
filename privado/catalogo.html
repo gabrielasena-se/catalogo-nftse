@@ -984,6 +984,36 @@ body{background:#16122e}
 /* sacola sem moldura: só o ícone, com o numerozinho magenta */
 .auth-entrar.botao-sacola{background:transparent!important;color:#fff!important;margin:0 2px;padding:8px 9px!important}
 .auth-entrar.botao-sacola:hover{background:rgba(255,255,255,.1)!important}
+/* sininho */
+.menu-sino{position:relative;display:inline-flex}
+.sino-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;background:none;border:0;color:#fff;padding:8px 9px;border-radius:10px;cursor:pointer}
+.sino-btn:hover,.sino-btn[aria-expanded="true"]{background:rgba(255,255,255,.1)}
+.sino-btn svg{width:22px;height:22px;display:block}
+.sino-btn:hover svg{filter:drop-shadow(0 0 4px #3fd8ff)}
+.sino-btn .sino-qtd{top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;background:#b56cff;box-shadow:0 0 8px rgba(181,108,255,.7)}
+.sino-qtd[hidden]{display:none}
+.sino-painel{position:absolute;right:-60px;top:calc(100% + 10px);z-index:60;width:min(360px,92vw);max-height:min(460px,70vh);overflow-y:auto;padding:8px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.sino-painel[hidden]{display:none}
+.sino-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-size:14px;color:#fff}
+.sino-limpar{background:none;border:0;color:#b56cff;font:700 12px var(--corpo);cursor:pointer;padding:4px}
+.sino-limpar:hover{color:#ff4fd8}
+.sino-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.sino-lista li{display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:10px;cursor:pointer;position:relative}
+.sino-lista li:hover{background:rgba(255,255,255,.06)}
+.sino-lista li.nao-lida{background:rgba(181,108,255,.1)}
+.sino-lista img,.sino-sem-img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:rgba(255,255,255,.06)}
+.sino-lista p,.aviso-venda p{margin:2px 0 0;font-size:13px;line-height:1.35;color:#dfe7ff}
+.sino-lista b,.aviso-venda b{color:#fff}
+.aviso-rot{font-size:10.5px;color:var(--mudo);text-transform:none}
+.sino-apagar{margin-left:auto;background:none;border:0;color:var(--mudo);cursor:pointer;font-size:12px;padding:2px 4px;flex:none}
+.sino-apagar:hover{color:#ff4fd8}
+.sino-vazio{font-size:13px;color:var(--mudo);padding:6px 6px 10px;margin:0;line-height:1.45}
+.avisos-pilha{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px))}
+.aviso-venda{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,28,58,.96);border:1px solid rgba(181,108,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 14px rgba(181,108,255,.25);cursor:pointer;animation:avisoEntra .35s ease-out}
+.aviso-venda img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.aviso-venda.saindo{opacity:0;transform:translateX(-20px);transition:opacity .3s,transform .3s}
+.aviso-fechar{background:none;border:0;color:var(--mudo);cursor:pointer;font-size:12px;align-self:flex-start;padding:0 2px}
+@keyframes avisoEntra{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .botao-sacola .sacola-qtd{background:#b56cff;top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;box-shadow:0 0 8px rgba(181,108,255,.7)}
 /* Editor de Visuais em destaque: contorno degradê ciano → magenta */
 .topo .link-editor{position:relative;display:inline-flex;align-items:center;gap:8px}
@@ -12678,7 +12708,14 @@ function renderAuthArea(){
   const qtdSacola = minhaSacola.size;
   // sacola ao lado do nick, como nas lojas online
   // no topo ficam só a sacola e a cabecinha; o resto (meus visuais, favoritos, admin, sair) abre ao clicar na cabecinha
-  el.innerHTML = `<a href="#sacola" class="auth-entrar botao-sacola" title="Sacola${qtdSacola ? ` (${qtdSacola})` : ""}" aria-label="Sacola, ${qtdSacola} ${qtdSacola === 1 ? "item" : "itens"}">
+  el.innerHTML = `<span class="menu-sino">
+      <button type="button" class="sino-btn" id="sinoBtn" aria-haspopup="true" aria-expanded="false" aria-label="Notificações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>
+        <span class="sacola-qtd sino-qtd" id="sinoQtd" hidden></span>
+      </button>
+      <span class="sino-painel" id="sinoPainel" hidden></span>
+    </span>
+    <a href="#sacola" class="auth-entrar botao-sacola" title="Sacola${qtdSacola ? ` (${qtdSacola})` : ""}" aria-label="Sacola, ${qtdSacola} ${qtdSacola === 1 ? "item" : "itens"}">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         <path fill="currentColor" fill-rule="evenodd" d="M5.2 7h13.6c.6 0 1 .4 1.1 1l1 12.3c.1.9-.6 1.7-1.5 1.7H4.6c-.9 0-1.6-.8-1.5-1.7l1-12.3c.1-.6.5-1 1.1-1zM8.5 10.3a1 1 0 1 0 0 .01zm7 0a1 1 0 1 0 0 .01z"/></svg>
@@ -12701,12 +12738,150 @@ function renderAuthArea(){
   // o "sair" fica escondido: aparece ao clicar no nick (e some ao clicar fora ou com Esc)
   const contaBtn = document.getElementById("contaBtn"), contaMenu = document.getElementById("contaMenu");
   contaBtn.onclick = e => { e.stopPropagation(); const abrir = contaMenu.hidden; contaMenu.hidden = !abrir; contaBtn.setAttribute("aria-expanded", String(abrir)); };
+  ligarSino();
   if (!window.__contaFora) {
     window.__contaFora = true;
     const fechar = () => { const m = document.getElementById("contaMenu"); if (m && !m.hidden) { m.hidden = true; document.getElementById("contaBtn")?.setAttribute("aria-expanded", "false"); } };
     document.addEventListener("click", e => { if (!e.target.closest(".menu-conta")) fechar(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
   }
+}
+
+/* ---------- Sininho de notificações ----------
+   Fica guardado neste navegador (localStorage). Tipos:
+   - venda: um item foi vendido no mercado (robô dos preços, a cada ~15 min); aparece também um aviso na tela
+   - baixou / voltou / acabando: alertas dos favoritos, comparando com o que a pessoa viu da última vez */
+const CHAVE_NOTIF = "nftse_notif_v1", CHAVE_VENDAS_VISTAS = "nftse_notif_vendas_ate", CHAVE_FAV_ESTADO = "nftse_fav_estado_v1";
+const NOTIF_MAX = 40, AVISOS_POR_VEZ = 3, VERIFICAR_VENDAS_MS = 2 * 60e3;
+const lerLocal = (k, vazio) => { try { return JSON.parse(localStorage.getItem(k)) ?? vazio; } catch (e) { return vazio; } };
+const gravarLocal = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let notificacoes = lerLocal(CHAVE_NOTIF, []);
+const itemPorSlug = slug => CATALOGO.find(i => i.slug === slug);
+
+function textoNotif(n){
+  const it = itemPorSlug(n.slug), nome = `<b>${esc(it ? it.pt : n.slug)}</b>`;
+  if (n.tipo === "venda") return `${nome} foi vendido${n.vezes > 1 ? ` ${n.vezes} vezes` : ""}. ${n.restam ? `Restam ${n.restam} ${n.restam === 1 ? "oferta" : "ofertas"}!` : "Não restam ofertas à venda."}`;
+  if (n.tipo === "baixou") return `O preço de ${nome} baixou: de ${fmtPreco(n.de)} para ${fmtPreco(n.para)}.`;
+  if (n.tipo === "voltou") return `${nome} voltou a ter ofertas à venda.`;
+  if (n.tipo === "acabando") return `${nome} está acabando: ${n.restam === 1 ? "só resta 1 oferta" : `só restam ${n.restam} ofertas`}.`;
+  return nome;
+}
+const ROTULO_NOTIF = { venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando" };
+
+function adicionarNotif(lista, avisar){
+  if (!lista.length) return;
+  notificacoes = [...lista, ...notificacoes].slice(0, NOTIF_MAX);
+  gravarLocal(CHAVE_NOTIF, notificacoes);
+  desenharSino();
+  if (avisar) lista.slice(0, AVISOS_POR_VEZ).forEach((n, i) => setTimeout(() => mostrarAviso(n), i * 1800));
+}
+
+function mostrarAviso(n){
+  let pilha = document.getElementById("avisosPilha");
+  if (!pilha) { pilha = document.createElement("div"); pilha.id = "avisosPilha"; pilha.className = "avisos-pilha"; document.body.appendChild(pilha); }
+  // no máximo 3 avisos na tela (2 no celular); os outros ficam só no sininho
+  if (pilha.children.length >= (innerWidth < 600 ? 2 : 3)) return;
+  const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
+  const el = document.createElement("div");
+  el.className = "aviso-venda";
+  el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}</span><p>${textoNotif(n)}</p></div>
+    <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
+  const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
+  el.querySelector(".aviso-fechar").onclick = e => { e.stopPropagation(); sair(); };
+  el.onclick = () => { if (it) location.hash = "#item/" + it.slug; sair(); };
+  pilha.appendChild(el);
+  setTimeout(sair, 7000);
+}
+
+function quandoNotif(ms){
+  const min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (min < 1) return "agora";
+  if (min < 60) return "há " + min + " min";
+  if (min < 1440) return "há " + Math.round(min / 60) + " h";
+  return quandoVenda(ms);
+}
+
+function desenharSino(){
+  const qtd = document.getElementById("sinoQtd"), painel = document.getElementById("sinoPainel");
+  if (!qtd || !painel) return;
+  const naoLidas = notificacoes.filter(n => !n.lida).length;
+  qtd.hidden = !naoLidas; qtd.textContent = naoLidas > 9 ? "9+" : naoLidas;
+  painel.innerHTML = `<div class="sino-topo"><b>Notificações</b>${notificacoes.length ? `<button type="button" class="sino-limpar" id="sinoLimpar">Limpar todas</button>` : ""}</div>
+    ${notificacoes.length ? `<ul class="sino-lista">${notificacoes.map(n => {
+      const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
+      return `<li class="${n.lida ? "" : "nao-lida"}" data-notif="${esc(n.id)}">
+        ${arte ? `<img src="${esc(arte)}" alt="" loading="lazy">` : `<span class="sino-sem-img"></span>`}
+        <div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""} · ${quandoNotif(n.quando)}</span><p>${textoNotif(n)}</p></div>
+        <button type="button" class="sino-apagar" data-apagar="${esc(n.id)}" aria-label="Apagar notificação">✕</button></li>`;
+    }).join("")}</ul>` : `<p class="sino-vazio">Nenhuma notificação por aqui. Quando um item for vendido no mercado ou um favorito mudar de preço, avisamos aqui.</p>`}`;
+  const limpar = document.getElementById("sinoLimpar");
+  if (limpar) limpar.onclick = e => { e.stopPropagation(); notificacoes = []; gravarLocal(CHAVE_NOTIF, notificacoes); desenharSino(); };
+  painel.querySelectorAll("[data-apagar]").forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    notificacoes = notificacoes.filter(n => n.id !== b.dataset.apagar); gravarLocal(CHAVE_NOTIF, notificacoes); desenharSino();
+  });
+  painel.querySelectorAll("[data-notif]").forEach(li => li.onclick = () => {
+    const n = notificacoes.find(x => x.id === li.dataset.notif);
+    if (n) { painel.hidden = true; document.getElementById("sinoBtn")?.setAttribute("aria-expanded", "false"); location.hash = "#item/" + n.slug; }
+  });
+}
+
+function ligarSino(){
+  const btn = document.getElementById("sinoBtn"), painel = document.getElementById("sinoPainel");
+  if (!btn || !painel) return;
+  desenharSino();
+  btn.onclick = e => {
+    e.stopPropagation();
+    const abrir = painel.hidden;
+    painel.hidden = !abrir; btn.setAttribute("aria-expanded", String(abrir));
+    if (abrir) {   // abriu: desenha com as não lidas marcadas e depois marca tudo como lido
+      desenharSino();
+      if (notificacoes.some(n => !n.lida)) { notificacoes.forEach(n => n.lida = true); gravarLocal(CHAVE_NOTIF, notificacoes); const q = document.getElementById("sinoQtd"); if (q) q.hidden = true; }
+    }
+  };
+  if (!window.__sinoFora) {
+    window.__sinoFora = true;
+    const fechar = () => { const p = document.getElementById("sinoPainel"); if (p && !p.hidden) { p.hidden = true; document.getElementById("sinoBtn")?.setAttribute("aria-expanded", "false"); desenharSino(); } };
+    document.addEventListener("click", e => { if (!e.target.closest(".menu-sino")) fechar(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  }
+}
+
+// Vendas novas no mercado desde a última vez (na primeira visita só marca o ponto de partida)
+async function checarVendas(){
+  if (VISITANTE || estadoSessao !== "ATIVA" || document.hidden) return;
+  let dados;
+  try { const r = await apiFetch(API_BASE + "/api/catalogo?ultimas=1"); if (!r.ok) return; dados = await r.json(); } catch (e) { return; }
+  const ultimas = (dados.ultimas || []).filter(v => itemPorSlug(v.slug));
+  if (!ultimas.length) return;
+  const visto = Number(lerLocal(CHAVE_VENDAS_VISTAS, 0)) || 0;
+  gravarLocal(CHAVE_VENDAS_VISTAS, Math.max(visto, ...ultimas.map(v => v.quando)));
+  if (!visto) return;
+  // o mesmo item vendido várias vezes no intervalo vira uma notificação só ("vendido 3 vezes")
+  const porItem = new Map();
+  for (const v of ultimas.filter(v => v.quando > visto).sort((a, b) => b.quando - a.quando)) {
+    const g = porItem.get(v.slug);
+    if (g) g.vezes++; else porItem.set(v.slug, { id: "v" + v.slug + v.quando, tipo: "venda", slug: v.slug, restam: v.restam, quando: v.quando, vezes: 1 });
+  }
+  const novas = [...porItem.values()];
+  adicionarNotif(novas.filter(n => !notificacoes.some(x => x.id === n.id)), true);
+}
+
+// Favoritos: compara preço e ofertas de agora com os da última visita
+function checarFavoritos(){
+  if (VISITANTE || estadoSessao !== "ATIVA" || !PRECOS_ATUALIZADO) return;
+  const antes = lerLocal(CHAVE_FAV_ESTADO, {}), agora = {}, novas = [], quando = Date.now();
+  for (const slug of meusFavoritos) {
+    const it = itemPorSlug(slug); if (!it) continue;
+    const atual = { p: it.preco || null, o: it.ofertas || 0 };
+    agora[slug] = atual;
+    const a = antes[slug]; if (!a) continue;
+    if (a.p && atual.p && atual.p <= a.p * 0.95) novas.push({ id: "b" + slug + quando, tipo: "baixou", slug, de: a.p, para: atual.p, quando });
+    if (!a.o && atual.o) novas.push({ id: "r" + slug + quando, tipo: "voltou", slug, quando });
+    else if (atual.o && atual.o <= 3 && a.o > 3) novas.push({ id: "a" + slug + quando, tipo: "acabando", slug, restam: atual.o, quando });
+  }
+  gravarLocal(CHAVE_FAV_ESTADO, agora);
+  adicionarNotif(novas, true);
 }
 
 async function fazerLogout(){
@@ -14400,6 +14575,9 @@ window.addEventListener("hashchange", render);
   await Promise.all([carregarCatalogoExtra(), carregarFavoritos(), carregarSacola(), verificarAdmin()]);
   if (estadoSessao !== "ATIVA") return;
   render();
+  checarFavoritos();
+  checarVendas();
+  setInterval(checarVendas, VERIFICAR_VENDAS_MS);
 })();
 </script>
 <script>

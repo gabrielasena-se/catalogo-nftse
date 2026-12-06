@@ -117,6 +117,14 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     // GET /api/catalogo?vendas=<slug>: vendas do item nos últimos 7 dias (gravadas pelo robô dos preços),
     // em reais pela nossa regra, com o dólar do dia de cada venda
+    // GET /api/catalogo?ultimas=1: as vendas mais recentes da rede (para o sininho), com quantas ofertas restam
+    if (req.query && req.query.ultimas) {
+      let u = {}, p = {};
+      try { u = JSON.parse((await redis("GET", "catalogo:vendas-ultimas")) || "{}") || {}; } catch { u = {}; }
+      try { p = JSON.parse((await redis("GET", CHAVE_PRECOS)) || "{}") || {}; } catch { p = {}; }
+      const ultimas = (u.ultimas || []).map(([slug, quando]) => ({ slug, quando, restam: (p.anuncios || {})[slug] || 0 }));
+      return res.status(200).json({ atualizado: u.atualizado || null, ultimas });
+    }
     if (req.query && req.query.vendas) {
       let lista = [];
       try { lista = JSON.parse((await redis("HGET", "catalogo:vendas", String(req.query.vendas).slice(0, 80))) || "[]"); } catch { lista = []; }
