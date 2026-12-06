@@ -117,19 +117,46 @@ a{color:var(--ouro)}
 .perfil-nick{display:flex;gap:8px;margin-top:10px}
 .perfil-nick input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;padding:8px 10px;font:13px var(--corpo)}
 .perfil-aviso:empty{display:none}
-.secao-vendas{max-width:560px}
+.secao-vendas{max-width:640px}
 .secao-vendas[hidden]{display:none}
-.vendas-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
-.vendas-resumo div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 8px;text-align:center}
-.vendas-resumo b{display:block;font-size:15px;color:var(--texto);white-space:nowrap}
-.vendas-resumo span{font-size:11.5px;color:var(--mudo)}
-.vendas-lista{list-style:none;margin:0;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden}
-.vendas-lista li{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;font-size:13.5px}
+.vendas-painel{background:linear-gradient(180deg,rgba(27,37,80,.85),rgba(20,28,58,.9));border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 16px 10px}
+.vendas-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 6px}
+.vendas-tile{padding:2px 12px;border-left:1px solid rgba(255,255,255,.1)}
+.vendas-tile:first-child{border-left:0;padding-left:2px}
+.vendas-tile span{display:block;font-size:11.5px;color:var(--mudo);margin-bottom:2px}
+.vendas-tile b{display:block;font-size:17px;font-weight:800;color:#fff;white-space:nowrap}
+.vendas-grafico{position:relative;margin-top:8px}
+.vendas-grafico svg{display:block;max-width:100%;height:auto;overflow:visible}
+.vg-grade{stroke:rgba(255,255,255,.09);stroke-width:1}
+.vg-eixo{fill:var(--mudo);font:11px var(--corpo)}
+.vg-valor{fill:#dfe7ff;font:700 11px var(--corpo)}
+.vg-rotulo{fill:#dfe7ff;font:600 11px var(--corpo)}
+.vg-hoje{stroke:#ff4fd8;stroke-width:1.5;stroke-opacity:.7}
+.vg-ponto{fill:#3fd8ff;stroke:#18204a;stroke-width:2;cursor:pointer}
+.vg-ponto-denso{fill-opacity:.55;stroke-width:1}
+.vg-ponto.vg-ativo{fill:#fff;fill-opacity:1;r:6}
+.vg-barra{fill:#b56cff;cursor:pointer}
+.vg-barra.vg-ativo{fill:#c995ff}
+.vg-dica{position:absolute;pointer-events:none;background:#0d1330;border:1px solid rgba(63,216,255,.5);border-radius:8px;padding:5px 9px;font-size:12px;color:#fff;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.vg-dica[hidden]{display:none}
+.vendas-detalhes{margin-top:6px}
+.vendas-detalhes summary{cursor:pointer;font-size:12.5px;color:#b56cff;font-weight:700;padding:6px 0;list-style:none}
+.vendas-detalhes summary::-webkit-details-marker{display:none}
+.vendas-detalhes summary::before{content:"▸ "}
+.vendas-detalhes[open] summary::before{content:"▾ "}
+.vendas-lista{list-style:none;margin:4px 0 6px;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden auto;max-height:260px}
+.vendas-lista li{display:flex;justify-content:space-between;gap:12px;padding:7px 14px;font-size:13px}
 .vendas-lista li:nth-child(odd){background:rgba(255,255,255,.04)}
 .venda-quando{color:var(--mudo)}
-.venda-valor{font-weight:700;color:var(--texto)}
-.vendas-lista-toda{max-height:340px;overflow-y:auto}
-.vendas-todas{margin-top:10px}
+.venda-valor{font-weight:700;color:var(--texto);font-variant-numeric:tabular-nums}
+@media (max-width:520px){.vendas-resumo{grid-template-columns:repeat(2,1fr);row-gap:10px}.vendas-tile:nth-child(3){border-left:0;padding-left:2px}}
+/* barras de rolagem no estilo do site: fininhas, roxas, sem fundo */
+*{scrollbar-width:thin;scrollbar-color:rgba(181,108,255,.55) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3fd8ff,#b56cff);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7fe6ff,#ff4fd8);background-clip:padding-box;border:2px solid transparent}
+::-webkit-scrollbar-corner{background:transparent}
 .vendas-nota{font-size:11.5px;color:var(--mudo);margin:10px 0 0;line-height:1.45}
 @media (max-width:520px){.vendas-resumo{grid-template-columns:repeat(2,1fr)}}
 .item-ofertas{margin:10px 0 0;font-size:13px;color:var(--mudo)}
@@ -360,11 +387,12 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .cta[data-sacola]:not(.cta-na-sacola):hover{background:linear-gradient(180deg,#b56cff,#7a3ad0);border-bottom-color:#4d1f8c;box-shadow:0 0 14px rgba(181,108,255,.55)}
 /* "Experimentar no Editor de Visuais": link simples (sem moldura), com um cabide */
 .botao-experimentar{
-  margin-top:14px;background:none;border:none;padding:0;color:#b77cf5;cursor:pointer;   /* roxo dos botões, mais claro para ler no fundo escuro */
+  margin-top:14px;background:none;border:none;padding:0;color:#fff;cursor:pointer;   /* igual ao "Editor de Visuais" do topo: texto branco, cabide ciano */
   font-family:var(--corpo);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;
 }
-.botao-experimentar svg{width:20px;height:20px;flex:none}
-.botao-experimentar:hover{text-decoration:underline}
+.botao-experimentar svg{width:20px;height:20px;flex:none;color:#3fd8ff}
+.botao-experimentar:hover{color:#3fd8ff}
+.botao-experimentar:hover svg{filter:drop-shadow(0 0 4px #3fd8ff)}
 .ver-sacola{display:inline-block;margin:18px 0 0 12px;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
 .ver-sacola:hover{text-decoration:underline}
 
@@ -1042,9 +1070,9 @@ body{background:#16122e}
 .conta-item svg{width:18px;height:18px;flex:none;fill:none;stroke:#3fd8ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
 .conta-item:hover svg{stroke:#ff8ce6}
 .conta-item>span{width:18px;text-align:center}
-.conta-sair svg{width:18px;height:18px;fill:none;stroke:#ff8cc6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.conta-sair{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ff8cc6;font:700 13px var(--corpo);cursor:pointer}
-.conta-sair:hover{background:rgba(255,95,174,.14)}
+.conta-sair svg{width:18px;height:18px;fill:none;stroke:#ffc93c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.conta-sair{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ffc93c;font:700 13px var(--corpo);cursor:pointer}
+.conta-sair:hover{background:rgba(255,201,60,.12)}
 .topo .busca{flex:0 1 270px;min-width:150px;margin-left:auto;border-radius:10px;padding:9px 14px 9px 36px;font-size:13.5px;
   background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fb4d8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 12px 50%/16px}
 .topo .busca:focus{flex-basis:340px}
@@ -6854,7 +6882,7 @@ function ofertasHTML(it){
     if (g && g.v === v) g.n++; else grupos.push({ v, n: 1 });
   }
   return qtd + `<div class="item-proximos">
-      <span class="item-proximos-rot">Menores ofertas:</span>
+      <span class="item-proximos-rot">Preços das próximas ofertas:</span>
       ${grupos.map(g => `<span class="item-proximo" title="${g.n === 1 ? "1 unidade" : g.n + " unidades"} por ${fmtPreco(g.v)}">${fmtPreco(g.v)}${g.n > 1 ? `<small> × ${g.n}</small>` : ""}</span>`).join("")}
     </div>`;
 }
@@ -6920,7 +6948,6 @@ function ligarPerfilEmblema(it){
 
 // Página do item: vendas dos últimos 7 dias em todos os marketplaces, em reais pela nossa regra
 // (o robô guarda o valor em dólar e o dólar do dia de cada venda; a conversão é feita no servidor).
-const VENDAS_MOSTRAR = 8;
 function quandoVenda(ms){
   const fuso = { timeZone: "America/Sao_Paulo" };
   const dia = d => new Date(d).toLocaleDateString("pt-BR", fuso);
@@ -6955,24 +6982,102 @@ async function carregarVendas(it){
   const valores = vendas.map(v => v.rs);
   const media = valores.reduce((a, b) => a + b, 0) / valores.length;
   const linha = v => `<li><span class="venda-quando">${quandoVenda(v.quando)}</span><span class="venda-valor">${fmtPreco(v.rs)}</span></li>`;
+  const tile = (rot, val) => `<div class="vendas-tile"><span>${rot}</span><b>${val}</b></div>`;
   caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2>
-    <div class="vendas-resumo">
-      <div><b>${vendas.length}</b><span>${vendas.length === 1 ? "venda" : "vendas"}</span></div>
-      <div><b>${fmtPreco(Math.min(...valores))}</b><span>menor</span></div>
-      <div><b>${fmtPreco(media)}</b><span>média</span></div>
-      <div><b>${fmtPreco(Math.max(...valores))}</b><span>maior</span></div>
+    <div class="vendas-painel">
+      <div class="vendas-resumo">
+        ${tile("Vendas", vendas.length)}${tile("Preço médio", fmtPreco(media))}${tile("Menor", fmtPreco(Math.min(...valores)))}${tile("Maior", fmtPreco(Math.max(...valores)))}
+      </div>
+      <div class="vendas-grafico" id="vendasGrafico"></div>
+      <details class="vendas-detalhes">
+        <summary>Ver a lista das ${vendas.length} ${vendas.length === 1 ? "venda" : "vendas"}</summary>
+        <ul class="vendas-lista">${vendas.map(linha).join("")}</ul>
+      </details>
     </div>
-    <ul class="vendas-lista" id="vendasLista">${vendas.slice(0, VENDAS_MOSTRAR).map(linha).join("")}</ul>
-    ${vendas.length > VENDAS_MOSTRAR ? `<button type="button" class="opt opt-mini vendas-todas" id="vendasTodas">Ver todas as ${vendas.length} vendas</button>` : ""}
     ${nota}`;
   caixa.hidden = false;
-  const todas = document.getElementById("vendasTodas");
-  if (todas) todas.onclick = () => {
-    const lista = document.getElementById("vendasLista");
-    lista.innerHTML = vendas.map(linha).join("");
-    lista.classList.add("vendas-lista-toda");
-    todas.remove();
+  const area = document.getElementById("vendasGrafico");
+  const desenhar = () => { if (document.body.contains(area)) area.innerHTML = graficoVendasSVG(vendas, it.preco, area.clientWidth); ligarDicasGrafico(area); };
+  desenhar();
+  if (window.__redesenharVendas) removeEventListener("resize", window.__redesenharVendas);
+  window.__redesenharVendas = desenhar;
+  addEventListener("resize", desenhar);
+}
+
+// Gráfico das vendas: em cima, o preço de cada venda (pontos) ao longo dos 7 dias, com a linha do
+// preço de hoje; embaixo, quantas vendas houve em cada dia (colunas). O mesmo eixo de dias nos dois.
+function graficoVendasSVG(vendas, precoHoje, largura){
+  const W = Math.max(280, largura || 520), esq = 58, dir = 14, topo = precoHoje ? 30 : 12, hP = 150, vao = 26, hB = 54, base = 22;
+  const H = topo + hP + vao + hB + base;
+  const fuso = { timeZone: "America/Sao_Paulo" };
+  const diaDe = ms => new Date(ms).toLocaleDateString("sv-SE", fuso);
+  // os 7 dias (hoje e os 6 anteriores), em colunas iguais
+  const dias = []; for (let i = 6; i >= 0; i--) dias.push(diaDe(Date.now() - i * 864e5));
+  const larg = (W - esq - dir) / 7;
+  const inicioDia = d => { const [a, m, dd] = d.split("-").map(Number); return Date.UTC(a, m - 1, dd, 3); };   // meia-noite em Brasília
+  const xDe = ms => { const d = diaDe(ms), i = dias.indexOf(d); if (i < 0) return null; return esq + i * larg + Math.min(1, Math.max(0, (ms - inicioDia(d)) / 864e5)) * larg; };
+  // escala do preço (números redondos)
+  const vals = vendas.map(v => v.rs).concat(precoHoje ? [precoHoje] : []);
+  let min = Math.min(...vals), max = Math.max(...vals);
+  if (max - min < max * 0.1) { const c = (max + min) / 2; min = c * 0.9; max = c * 1.1; }
+  const passo = (() => { const bruto = (max - min) / 3, p = 10 ** Math.floor(Math.log10(bruto)), f = bruto / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; })();
+  const y0 = Math.floor(min / passo) * passo, y1 = Math.ceil(max / passo) * passo;
+  const yDe = v => topo + hP - (v - y0) / (y1 - y0 || 1) * hP;
+  const curto = v => v >= 1000 ? "R$ " + (v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil" : "R$ " + v.toLocaleString("pt-BR", passo < 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
+  let g = "";
+  for (let v = y0; v <= y1 + 1e-9; v += passo) {
+    const y = yDe(v).toFixed(1);
+    g += `<line x1="${esq}" x2="${W - dir}" y1="${y}" y2="${y}" class="vg-grade"/><text x="${esq - 8}" y="${+y + 4}" class="vg-eixo" text-anchor="end">${curto(v)}</text>`;
+  }
+  // preço de hoje
+  if (precoHoje) {
+    const y = yDe(precoHoje).toFixed(1);
+    g += `<line x1="${esq}" x2="${W - dir}" y1="${y}" y2="${y}" class="vg-hoje"/>`;
+    // legenda em cima, fora da área dos pontos: traço magenta + texto
+    g += `<line x1="${W - dir - 150}" x2="${W - dir - 134}" y1="8" y2="8" class="vg-hoje" style="stroke-opacity:1"/><text x="${W - dir - 128}" y="12" class="vg-rotulo">preço de hoje ${fmtPreco(precoHoje)}</text>`;
+    g += `<circle cx="${esq + 5}" cy="8" r="4.5" class="vg-ponto" style="pointer-events:none"/><text x="${esq + 14}" y="12" class="vg-rotulo">cada ponto é uma venda</text>`;
+  }
+  // pontos (as mais antigas primeiro, para as recentes ficarem por cima)
+  const muitos = vendas.length > 150;
+  const pts = vendas.slice().reverse().map(v => ({ x: xDe(v.quando), y: yDe(v.rs), v })).filter(p => p.x != null);
+  g += pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${muitos ? 3 : 4.5}" class="vg-ponto${muitos ? " vg-ponto-denso" : ""}" data-dica="${esc(quandoVenda(p.v.quando) + " · " + fmtPreco(p.v.rs))}"/>`).join("");
+  // vendas por dia
+  const porDia = dias.map(d => vendas.filter(v => diaDe(v.quando) === d).length);
+  const maxDia = Math.max(1, ...porDia), yb = topo + hP + vao, bw = Math.min(24, larg * 0.55);
+  g += `<line x1="${esq}" x2="${W - dir}" y1="${yb + hB}" y2="${yb + hB}" class="vg-grade"/>`;
+  g += `<text x="${esq - 8}" y="${yb + hB - 2}" class="vg-eixo" text-anchor="end">por dia</text>`;
+  porDia.forEach((n, i) => {
+    const cx = esq + i * larg + larg / 2, h = n ? Math.max(4, n / maxDia * (hB - 14)) : 0, x = cx - bw / 2, yt = yb + hB - h;
+    const nome = new Date(inicioDia(dias[i]) + 6e5).toLocaleDateString("pt-BR", { ...fuso, weekday: "short" }).replace(".", "");
+    if (n) g += `<path d="M${x},${yb + hB} V${yt + 4} Q${x},${yt} ${x + 4},${yt} H${x + bw - 4} Q${x + bw},${yt} ${x + bw},${yt + 4} V${yb + hB} Z" class="vg-barra" data-dica="${esc(nome + ": " + n + (n === 1 ? " venda" : " vendas"))}"/>
+      <text x="${cx}" y="${yt - 4}" class="vg-valor" text-anchor="middle">${n}</text>`;
+    g += `<text x="${cx}" y="${H - 6}" class="vg-eixo" text-anchor="middle">${i === 6 ? "hoje" : nome}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gráfico das vendas dos últimos 7 dias">${g}</svg><div class="vg-dica" hidden></div>`;
+}
+
+// Dica ao passar o mouse (ou tocar) num ponto ou numa coluna; o alvo é maior que o ponto
+function ligarDicasGrafico(area){
+  const svg = area.querySelector("svg"), dica = area.querySelector(".vg-dica");
+  if (!svg || !dica) return;
+  const alvos = [...svg.querySelectorAll("[data-dica]")];
+  const mover = e => {
+    const r = svg.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    let melhor = null, d0 = 18 * 18;
+    for (const a of alvos) {
+      if (a.tagName === "path") { const b = a.getBBox(); if (mx >= b.x - 4 && mx <= b.x + b.width + 4 && my >= b.y - 10 && my <= b.y + b.height) { melhor = a; break; } continue; }
+      const dx = a.cx.baseVal.value - mx, dy = a.cy.baseVal.value - my, d = dx * dx + dy * dy;
+      if (d < d0) { d0 = d; melhor = a; }
+    }
+    alvos.forEach(a => a.classList.toggle("vg-ativo", a === melhor));
+    if (!melhor) { dica.hidden = true; return; }
+    dica.textContent = melhor.dataset.dica; dica.hidden = false;
+    const x = Math.min(r.width - dica.offsetWidth - 4, Math.max(4, mx - dica.offsetWidth / 2));
+    dica.style.left = x + "px"; dica.style.top = Math.max(0, my - 40) + "px";
   };
+  svg.onmousemove = mover;
+  svg.onclick = mover;
+  svg.onmouseleave = () => { dica.hidden = true; alvos.forEach(a => a.classList.remove("vg-ativo")); };
 }
 
 function haQuantoTempo(iso){
