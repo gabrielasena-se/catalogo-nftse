@@ -1310,6 +1310,8 @@ html,body{overflow-x:clip}
   background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.16) 42%,transparent 54%)}
 .carta-leque .card-raro{top:13px;left:13px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .carta-leque .novo{top:13px;right:13px}
+/* celular: carta pequena -> moldura mais fina e nome menor */
+@media(max-width:640px){.carta-leque{padding:5px;border-radius:14px}.carta-leque .foto{margin:5px 5px 0}.carta-leque .nome{margin:5px;padding:6px 7px;font-size:10px}.carta-leque .nome small{font-size:8.5px;margin-top:2px}.carta-leque .card-raro{top:9px;left:9px}.carta-leque .novo{top:9px;right:9px}}
 /* cubo do logo em 3D: cada face usa a propria arte da logo (public/logo-cubo.png?v=2);
    gira de vez em quando (e ao passar o mouse); a face virada p/ esquerda ganha o lado rosado */
 @property --giro{syntax:'<angle>';inherits:true;initial-value:45deg}
@@ -6757,12 +6759,14 @@ function explosaoTema(botao){
   const natal = ABA_TEMA.cor === "natal";
   const formas = natal ? ["❄", "❄", "✦", "•"] : ["✦", "•", "✦"];
   const cores = natal ? ["#ffffff", "#dff6ff", "#9fe0fa", "#ffe9a8"] : ["#ffa94d", "#ffd27a", "#ff7a00"];
-  for (let i = 0; i < 28; i++) {
-    const p = document.createElement("span"), forma = formas[i % formas.length];
-    const ang = Math.random() * Math.PI * 2, dist = 36 + Math.random() * 60, tam = forma === "•" ? 8 + Math.random() * 6 : 10 + Math.random() * 10;
+  // Natal: só 3 flocos; o resto são pontinhos brancos de neve, de tamanhos diferentes
+  const total = natal ? 40 : 28;
+  for (let i = 0; i < total; i++) {
+    const p = document.createElement("span"), forma = natal ? (i < 3 ? "❄" : "•") : formas[i % formas.length];
+    const ang = Math.random() * Math.PI * 2, dist = 30 + Math.random() * 70, tam = forma === "•" ? (natal ? 6 + Math.random() * 9 : 8 + Math.random() * 6) : 11 + Math.random() * 7;
     p.textContent = forma;
     p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;z-index:9999;pointer-events:none;font-size:${tam}px;line-height:1;
-      color:${cores[i % cores.length]};text-shadow:0 0 6px rgba(159,224,250,.9);transform:translate(-50%,-50%)`;
+      color:${natal && forma === "•" ? (i % 3 ? "#ffffff" : "#dff6ff") : cores[i % cores.length]};text-shadow:0 0 ${natal && forma === "•" ? 4 : 6}px rgba(159,224,250,.8);transform:translate(-50%,-50%)`;
     document.body.appendChild(p);
     // 1) explode rápido pra fora; 2) cai devagar balançando de um lado pro outro, como neve
     const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * .8, gira = (Math.random() - .5) * 240;
