@@ -1275,7 +1275,7 @@ body{background:#16122e}
 .mesa-botoes{margin-top:26px;display:flex;gap:12px;justify-content:center}
 @media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
 /* toda a coleção */
-.titulo-todos{max-width:1120px;margin:70px auto 0}
+.titulo-todos{max-width:1120px;margin:10px auto 0}@media(max-width:900px){.titulo-todos{margin-top:48px}}
 .legenda-cores{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#a9b8d0;margin-top:12px}
 .legenda-cores i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media(max-width:520px){.legenda-cores{gap:6px 12px;font-size:11px;white-space:nowrap}.legenda-cores i{width:9px;height:9px;margin-right:4px;vertical-align:0}}
@@ -1327,11 +1327,11 @@ html,body{overflow-x:clip}
 .rank-linha{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;color:var(--texto);text-decoration:none;transition:background .2s,transform .2s}
 .rank-linha:hover{background:rgba(255,255,255,.08);transform:translateX(4px)}
 .rank-pos sup{font:700 9px var(--corpo);margin-left:1px;vertical-align:4px}
-.rank-pos{width:32px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:13px var(--pixel);color:#fff;flex:none;border:1.5px solid rgba(169,184,208,.45);background:rgba(0,0,0,.25)}
+.rank-pos{width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:none;color:#a9b8d0}
 /* 1º ouro, 2º prata, 3º bronze (no mesmo estilo neon dos selos) */
-.rank-pos-1{border-color:#ffc93c;color:#ffe08a;background:rgba(255,201,60,.12);box-shadow:0 0 12px rgba(255,201,60,.35)}
-.rank-pos-2{border-color:#c9d6ee;color:#eef3ff;background:rgba(201,214,238,.1);box-shadow:0 0 10px rgba(201,214,238,.25)}
-.rank-pos-3{border-color:#e0894f;color:#ffc59c;background:rgba(224,137,79,.12);box-shadow:0 0 10px rgba(224,137,79,.3)}
+.rank-pos-1{color:#ffc93c;filter:drop-shadow(0 0 6px rgba(255,201,60,.45))}
+.rank-pos-2{color:#c9d6ee;filter:drop-shadow(0 0 6px rgba(201,214,238,.35))}
+.rank-pos-3{color:#e0894f;filter:drop-shadow(0 0 6px rgba(224,137,79,.4))}
 .rank-mini{width:44px;height:44px;border-radius:10px;background:#111a2e;display:grid;place-items:center;overflow:hidden;flex:none}
 .rank-mini img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .rank-nome{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7679,7 +7679,7 @@ function telaGrade(){
             ${curtidos.slice(0, 3).map((it, i) => {
               const mini = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
               return `<a class="rank-linha" href="#item/${esc(it.slug)}">
-                <span class="rank-pos rank-pos-${i + 1}">${i + 1}<sup>º</sup></span>
+                <span class="rank-pos rank-pos-${i + 1}" role="img" aria-label="${i + 1}º lugar" title="${i + 1}º lugar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z" fill="currentColor"/><rect x="7" y="19" width="10" height="2.5" rx="1" fill="currentColor"/><path d="M9.5 5.5v3.2a2.5 2.5 0 0 0 1.2 2.1" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></span>
                 <span class="rank-mini">${mini ? `<img src="${esc(mini)}" alt="" loading="lazy">` : ""}</span>
                 <span class="rank-nome">${esc(it.pt)}<small>${esc(categoriaDoItem(it) || (ABAS.find(a => a.id === it.tipo) || {}).rotulo || "")}</small></span>
                 ${MOSTRAR_CURTIDAS ? `<span class="rank-qtd">♥ ${contagens[it.slug] || 0}</span>` : ""}</a>`; }).join("")}
