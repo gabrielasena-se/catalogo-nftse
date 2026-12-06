@@ -6398,12 +6398,18 @@ function explosaoTema(botao){
     p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;z-index:9999;pointer-events:none;font-size:${tam}px;line-height:1;
       color:${cores[i % cores.length]};text-shadow:0 0 6px rgba(159,224,250,.9);transform:translate(-50%,-50%)`;
     document.body.appendChild(p);
-    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * .8, gira = (Math.random() - .5) * 360;
-    p.animate([
-      { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${gira / 2}deg) scale(1)`, opacity: 1, offset: .45 },
-      { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 34}px)) rotate(${gira}deg) scale(.8)`, opacity: 0 }   // cai devagar, como neve
-    ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => p.remove();
+    // 1) explode rápido pra fora; 2) cai devagar balançando de um lado pro outro, como neve
+    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * .8, gira = (Math.random() - .5) * 240;
+    const queda = 110 + Math.random() * 90, bal = 8 + Math.random() * 10, lado = Math.random() < .5 ? -1 : 1;
+    const ponto = (fx, fy, rot, esc, op, offset, easing) => ({
+      transform: `translate(calc(-50% + ${fx}px), calc(-50% + ${fy}px)) rotate(${rot}deg) scale(${esc})`, opacity: op, offset, easing });
+    const dur = 3200 + Math.random() * 1600, fim = 380 / dur;   // a explosão dura ~0,38 s
+    const passos = [ponto(0, 0, 0, .4, 1, 0, "cubic-bezier(.15,.8,.3,1)"), ponto(dx, dy, gira * .2, 1, 1, fim, "ease-in-out")];
+    for (let k = 1; k <= 4; k++) {
+      const t = fim + (1 - fim) * k / 4;
+      passos.push(ponto(dx + lado * bal * (k % 2 ? 1 : -1), dy + queda * k / 4, gira * (.2 + .8 * k / 4), 1 - .15 * k / 4, k < 3 ? 1 : k === 3 ? .7 : 0, t, "ease-in-out"));
+    }
+    p.animate(passos, { duration: dur }).onfinish = () => p.remove();
   }
 }
 const ABA_TEMA = TEMAS_DO_ANO.find(t => (!t.desde || HOJE_BRASILIA >= t.desde) && (!t.ate || HOJE_BRASILIA <= t.ate)) || null;
