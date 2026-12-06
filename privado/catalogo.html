@@ -11818,7 +11818,7 @@ function cenaQuarto(n, PAREDE = 116){
   const TW = 32, TH = 16;
   const tela = (i, j) => [(i - j) * TW, (i + j) * TH];
   const [ax, ay] = tela(0, 0), [bx, by] = tela(0, n), [cx, cy] = tela(n, 0), [dx, dy] = tela(n, n);
-  const L = bx - 10, T = ay - PAREDE - 10, W = cx + 10 - L, H = dy + 20 - T;
+  const L = bx - 10, T = ay - PAREDE - 10, W = cx + 10 - L, H = dy + 14 - T;
   const P = (x, y) => `${x - L},${y - T}`;
   let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <defs>
@@ -11829,18 +11829,16 @@ function cenaQuarto(n, PAREDE = 116){
     <polygon points="${P(ax, ay)} ${P(cx, cy)} ${P(cx, cy - PAREDE)} ${P(ax, ay - PAREDE)}" fill="url(#quartoPd)"/>
     <polygon points="${P(bx, by)} ${P(ax, ay)} ${P(ax, ay - 6)} ${P(bx, by - 6)}" fill="#1a2550"/>
     <polygon points="${P(ax, ay)} ${P(cx, cy)} ${P(cx, cy - 6)} ${P(ax, ay - 6)}" fill="#1e2a5c"/>
-    <polygon points="${P(bx - 8, by + 4)} ${P(bx, by)} ${P(bx, by - PAREDE)} ${P(bx - 8, by - PAREDE - 4)}" fill="#16204a"/>
-    <polygon points="${P(cx, cy)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy - PAREDE - 4)} ${P(cx, cy - PAREDE)}" fill="#1a2550"/>
+    <polygon points="${P(bx - 8, by + 12)} ${P(bx, by + 8)} ${P(bx, by - PAREDE)} ${P(bx - 8, by - PAREDE - 4)}" fill="#16204a"/>
+    <polygon points="${P(cx, cy + 8)} ${P(cx + 8, cy + 12)} ${P(cx + 8, cy - PAREDE - 4)} ${P(cx, cy - PAREDE)}" fill="#1a2550"/>
     <polygon points="${P(bx - 8, by - PAREDE - 4)} ${P(ax, ay - PAREDE - 8)} ${P(cx + 8, cy - PAREDE - 4)} ${P(cx, cy - PAREDE)} ${P(ax, ay - PAREDE)} ${P(bx, by - PAREDE)}" fill="#4560a0"/>`;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const [x, y] = tela(i, j);
     svg += `<polygon points="${P(x, y)} ${P(x + TW, y + TH)} ${P(x, y + 2 * TH)} ${P(x - TW, y + TH)}" fill="${(i + j) % 2 ? "#222a5a" : "#262f63"}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`;
   }
-  // borda do chão (em cima) e a espessura do piso (dos lados), do mesmo tamanho das colunas das paredes
-  svg += `<polygon points="${P(bx, by)} ${P(dx, dy)} ${P(dx, dy + 8)} ${P(bx - 8, by + 4)}" fill="#2a3570"/>
-    <polygon points="${P(dx, dy)} ${P(cx, cy)} ${P(cx + 8, cy + 4)} ${P(dx, dy + 8)}" fill="#2f3b7a"/>
-    <polygon points="${P(bx - 8, by + 4)} ${P(dx, dy + 8)} ${P(dx, dy + 16)} ${P(bx - 8, by + 12)}" fill="#151b3e"/>
-    <polygon points="${P(dx, dy + 8)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy + 12)} ${P(dx, dy + 16)}" fill="#1a2150"/></svg>`;
+  // espessura do piso nas duas bordas da frente (as colunas das paredes descem junto)
+  svg += `<polygon points="${P(bx, by)} ${P(dx, dy)} ${P(dx, dy + 8)} ${P(bx, by + 8)}" fill="#151b3e"/>
+    <polygon points="${P(dx, dy)} ${P(cx, cy)} ${P(cx, cy + 8)} ${P(dx, dy + 8)}" fill="#1a2150"/></svg>`;
   return { svg, L, T, W, H, tela, TH };
 }
 

@@ -24,7 +24,9 @@ html,body{margin:0;padding:0;background:#16122e}
 .carregando-tela p{margin:0;max-width:380px}
 .carregando-cubo{width:76px;height:76px;background:url(/logo-cubo.png?v=2) center/contain no-repeat;
   filter:drop-shadow(0 0 10px rgba(95,200,240,.55)) drop-shadow(0 0 22px rgba(63,216,255,.3));animation:cuboFlutua 1.8s ease-in-out infinite}
+/* os pontinhos ocupam um espaço à direita; o mesmo espaço vazio à esquerda deixa o texto centralizado */
 .carregando-pontos::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:pontosCarregando 1.2s steps(4) infinite}
+.carregando-tela p:has(.carregando-pontos)::before{content:"";display:inline-block;width:1.2em}
 .carregando-botao{margin-top:4px;border:0;border-radius:999px;padding:11px 22px;font:800 14px "Nunito Sans",sans-serif;color:#0b1530;cursor:pointer;background:linear-gradient(90deg,#3fd8ff,#7aaef2)}
 @keyframes cuboFlutua{50%{transform:translateY(-8px)}}
 @keyframes pontosCarregando{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
