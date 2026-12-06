@@ -6877,8 +6877,8 @@ async function pintarBalaoSala(raiz, texto){
 }
 // Passeio do personagem na página inicial: acena, abaixa o braço, anda até o sofá (ou cadeira) do quarto,
 // senta um pouco, levanta e volta para o lugar dele. O caminho desvia dos mobis, quadradinho por quadradinho,
-// como no jogo. O tamanho e se dá para sentar vêm de MEDIDAS_MOBIS (furnidata). sala.sentar: "" = o primeiro
-// mobi de sentar do quarto, "-" = não passeia, ou o slug do mobi. Quem pede menos movimento no sistema não vê.
+// como no jogo. O tamanho e se dá para sentar vêm de MEDIDAS_MOBIS (furnidata). sala.sentar: "" (ou "-") = não
+// passeia, fica acenando parado (o que a admin escolheu por enquanto); ou o slug do mobi onde senta. Quem pede menos movimento no sistema não vê.
 let timerPasseioSala = null;
 // tamanho do mobi no chão do quarto, em quadradinhos da grade (n = em quadradinhos do Habbo). O mobi no
 // tamanho 2 é desenhado maior que a grade (1 quadradinho do Habbo = 1,33 da grade), por isso o fator f.
@@ -6888,9 +6888,8 @@ function pegadaSala(m){
   return { na, nb, f, a: na * f, b: nb * f, alt: +med[2] || 0, uso: med[3] || "" };
 }
 function assentoSala(sala){
-  if (sala.sentar === "-") return null;
-  const chao = sala.mobis.filter(m => !m.parede);
-  return chao.find(m => sala.sentar ? m.slug === sala.sentar : /s/.test(pegadaSala(m).uso)) || null;
+  if (!sala.sentar || sala.sentar === "-") return null;   // padrão: fica parado acenando
+  return sala.mobis.find(m => !m.parede && m.slug === sala.sentar) || null;
 }
 // caminho de (ox, oy) até um quadradinho do assento; devolve a lista de pontos [tx, ty] ou null
 function caminhoSala(sala, assento, ox, oy){
@@ -11275,7 +11274,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=11"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=12"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -12409,8 +12408,7 @@ async function adminQuarto(alvo){
         <p class="dica" style="margin:0">A lista vem dos seus visuais salvos (Meus visuais). Para mudar o visual, monte no Editor, salve e escolha aqui.</p>
         <label class="sala-ed-campo">Passeio
           <select id="salaEdSentar">
-            <option value="">Sentar no primeiro sofá ou cadeira do quarto</option>
-            <option value="-" ${salaEd.sentar === "-" ? "selected" : ""}>Não passear (fica acenando)</option>
+            <option value="">Não passear (fica acenando parado)</option>
             ${[...new Set(salaEd.mobis.filter(m => !m.parede && /s/.test(pegadaSala(m).uso)).map(m => m.slug))].map(s => `<option value="${s}" ${salaEd.sentar === s ? "selected" : ""}>Sentar em: ${esc(nomeDoSlug(s))}</option>`).join("")}
           </select>
         </label>`;

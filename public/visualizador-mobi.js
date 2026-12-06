@@ -507,7 +507,15 @@
         const opc = { dir: d, estado: estado(), quadro: q };
         await m.desenhar(t, ax, ay, { ...opc, filtro: atras }); boneco();
         await m.desenhar(t, ax, ay, { ...opc, filtro: p => !atras(p) });
-      } else if (av && (av.pose === "sit" || av.pose === "lay" || av.i + av.j > frenteMobi)) { await mobi(); boneco(); }
+      } else if (av && (av.pose === "sit" || av.pose === "lay")) {
+        // sentado/deitado: as camadas do mobi que ficam mais para a frente que o lugar dele (braço do sofá,
+        // apoio da frente...) são desenhadas por cima do avatar, como no jogo (z da camada, 1000 = um quadradinho)
+        const lugar = av.i - ti + av.j - tj + .5;
+        const atras = p => p.z === -1e9 || p.z / 1000 < lugar;
+        const opc = { dir: d, estado: estado(), quadro: q };
+        await m.desenhar(t, ax, ay, { ...opc, filtro: atras }); boneco();
+        await m.desenhar(t, ax, ay, { ...opc, filtro: p => !atras(p) });
+      } else if (av && av.i + av.j > frenteMobi) { await mobi(); boneco(); }
       else { boneco(); await mobi(); }
       if (minha !== vez) return; // já pediram outro desenho
       ctx.clearRect(0, 0, W, H); ctx.drawImage(tmp, 0, 0);
