@@ -28,22 +28,24 @@ html,body{margin:0;padding:0;background:#16122e}
 .carregando-pontos::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:pontosCarregando 1.2s steps(4) infinite}
 .carregando-tela p:has(.carregando-pontos)::before{content:"";display:inline-block;width:1.2em}
 .carregando-botao{margin-top:4px;border:0;border-radius:999px;padding:11px 22px;font:800 14px "Nunito Sans",sans-serif;color:#0b1530;cursor:pointer;background:linear-gradient(90deg,#3fd8ff,#7aaef2)}
-/* palco do cubo: brilho atrás que pulsa + sombra no chão que encolhe quando o cubo sobe */
-.carregando-palco{position:relative;display:flex;align-items:center;justify-content:center;width:140px;height:120px}
-.carregando-palco::before{content:"";position:absolute;left:50%;top:44%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;
-  background:radial-gradient(circle,rgba(122,174,242,.28) 0%,rgba(181,108,255,.12) 45%,transparent 70%);animation:haloPulsa 1.8s ease-in-out infinite}
-.carregando-palco::after{content:"";position:absolute;left:50%;bottom:16px;width:66px;height:12px;margin-left:-33px;border-radius:50%;
-  background:radial-gradient(ellipse,rgba(5,8,24,.85) 0%,rgba(63,160,240,.22) 55%,transparent 75%);animation:sombraCubo 1.8s ease-in-out infinite}
-.carregando-palco .carregando-cubo{position:relative;margin-top:-14px}
-@keyframes cuboFlutua{50%{transform:translateY(-10px)}}
-@keyframes sombraCubo{50%{transform:scaleX(.7);opacity:.55}}
-@keyframes haloPulsa{50%{transform:scale(1.12);opacity:.7}}
+/* palco do cubo: três cubinhos girando numa órbita inclinada (passam na frente e atrás do cubo) */
+.carregando-palco{position:relative;display:flex;align-items:center;justify-content:center;width:170px;height:130px;transform-style:preserve-3d;perspective:600px}
+.carregando-orbita{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(64deg);animation:orbitaGira 3s linear infinite}
+.carregando-orbita i{position:absolute;width:22px;height:22px;left:-11px;top:-11px;background:url(/logo-cubo.png?v=2) center/contain no-repeat;filter:drop-shadow(0 0 5px #7aaef2);animation:orbitaEncara 3s linear infinite}
+.carregando-orbita i:nth-child(2){--a:120deg;width:17px;height:17px;left:-8.5px;top:-8.5px;filter:hue-rotate(60deg) drop-shadow(0 0 5px #ff4fd8)}
+.carregando-orbita i:nth-child(3){--a:240deg;width:14px;height:14px;left:-7px;top:-7px;filter:hue-rotate(-40deg) drop-shadow(0 0 5px #3fd8ff)}
+@keyframes cuboFlutua{50%{transform:translateY(-8px)}}
+@keyframes orbitaGira{from{transform:rotateX(64deg) rotateZ(0deg)}to{transform:rotateX(64deg) rotateZ(360deg)}}
+/* cada cubinho fica sempre de frente */
+@keyframes orbitaEncara{
+  from{transform:rotateZ(var(--a,0deg)) translateY(-78px) rotateZ(calc(var(--a,0deg) * -1)) rotateZ(0deg) rotateX(-64deg)}
+  to{transform:rotateZ(var(--a,0deg)) translateY(-78px) rotateZ(calc(var(--a,0deg) * -1)) rotateZ(-360deg) rotateX(-64deg)}}
 @keyframes pontosCarregando{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media(prefers-reduced-motion:reduce){.carregando-cubo,.carregando-palco::before,.carregando-palco::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.carregando-cubo,.carregando-orbita,.carregando-orbita i{animation:none}.carregando-orbita{display:none}}
 </style>
 </head>
 <body>
-<main id="entrada"><div class="carregando-tela" role="status"><span class="carregando-palco" aria-hidden="true"><span class="carregando-cubo"></span></span><p>Verificando seu acesso<span class="carregando-pontos" aria-hidden="true"></span></p></div></main>
+<main id="entrada"><div class="carregando-tela" role="status"><span class="carregando-palco" aria-hidden="true"><span class="carregando-cubo"></span><span class="carregando-orbita"><i></i><i></i><i></i></span></span><p>Verificando seu acesso<span class="carregando-pontos" aria-hidden="true"></span></p></div></main>
 <script>
 /* Entrada do site.
    - Quem entrou com o Discord (token guardado neste navegador) recebe o catálogo completo de /api/app.
@@ -104,7 +106,7 @@ html,body{margin:0;padding:0;background:#16122e}
 
   function telaIndisponivel(){
     entrada.innerHTML =
-      '<div class="carregando-tela"><span class="carregando-palco" aria-hidden="true"><span class="carregando-cubo"></span></span>' +
+      '<div class="carregando-tela"><span class="carregando-palco" aria-hidden="true"><span class="carregando-cubo"></span><span class="carregando-orbita"><i></i><i></i><i></i></span></span>' +
         '<h1>Não deu para abrir o site agora</h1>' +
         '<p>O servidor não respondeu. Tente de novo em alguns minutos.</p>' +
         '<button type="button" class="carregando-botao" id="recarregarBtn">Tentar de novo</button>' +
