@@ -351,6 +351,21 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
   padding:14px 18px;min-width:120px;text-align:center;
 }
 .gifs img{image-rendering:pixelated;margin:0 auto}
+.cores-anim{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:12px;max-width:340px}
+.cor-anim-bolinhas{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cor-anim-todas{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cor-anim-slot{display:inline-flex;align-items:center;gap:6px}
+.cor-anim-rot{font-size:11.5px;color:var(--mudo)}
+.cor-anim-todas .paleta-cor{width:18px;height:18px}
+.cor-anim-todas .paleta > summary{padding:3px 8px 3px 4px}
+.cor-anim-todas .paleta-caixa{top:auto;bottom:calc(100% + 8px)}   /* abre para cima, por cima dos avatares */
+.cores-anim[hidden]{display:none}
+.cor-anim{width:18px;height:18px;border-radius:50%;padding:0;cursor:pointer;background:var(--cor);border:2px solid rgba(255,255,255,.25);transition:transform .15s}
+.cor-anim:hover{transform:scale(1.15)}
+.cor-anim[aria-pressed="true"]{border-color:#b56cff;box-shadow:0 0 0 2px rgba(181,108,255,.35)}
+.cor-anim-orig{position:relative}
+.cor-anim-orig::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.7)}
+.cor-anim-nome{font-size:11.5px;color:var(--mudo);margin-left:4px}
 .gifs figcaption{font-size:11px;color:var(--mudo);margin-top:8px}
 
 /* "Em movimento" à esquerda e o carrossel de visuais dos usuários à direita */
@@ -360,6 +375,27 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 /* Ocupa o espaço que sobra ao lado de "Em movimento" (e encolhe para 2 caixas se preciso,
    em vez de ir para baixo); só desce quando não cabe nem uma caixa. */
 .linha-movimento > .secao-comunidade{flex:1 1 0;min-width:260px;max-width:100%;text-align:right}
+/* Provador ao lado de "Em movimento", ocupando o resto da linha; visuais dos usuários descem */
+.linha-movimento > .secao-provador{flex:1 1 520px;min-width:0}
+.secao-comunidade-baixo .carrossel{justify-content:flex-start}
+.secao-provador .provador{grid-template-columns:190px minmax(0,1fr)}
+.secao-provador .espelho img{height:200px}
+.secao-provador .controles{padding:14px 16px}
+.secao-provador .campo{margin-bottom:11px}
+.linha-paletas{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.linha-paletas > .campo{margin-bottom:11px}
+.cores-slots{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.opt-mini{padding:5px 10px;font-size:11px}
+/* paleta compacta: bolinha da cor + setinha; a grade abre por cima */
+.paleta{position:relative;display:inline-block}
+.paleta > summary{list-style:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.paleta > summary::-webkit-details-marker{display:none}
+.paleta > summary:hover,.paleta[open] > summary{border-color:#3fd8ff;background:rgba(63,216,255,.1)}
+.paleta-cor{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.paleta-seta{font-size:10px;color:var(--mudo)}
+.paleta-caixa{position:absolute;left:0;top:calc(100% + 8px);z-index:40;width:max-content;max-width:min(360px,80vw);max-height:220px;overflow-y:auto;
+  padding:10px;gap:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.paleta-caixa .cor{width:22px;height:22px}
 .secao-comunidade .carrossel{justify-content:flex-end;text-align:left}
 .carrossel{display:flex;align-items:center;gap:8px}
 .carrossel > .dica{margin:0;max-width:522px}
@@ -917,8 +953,8 @@ body{background:#16122e}
   background:radial-gradient(circle at 50% 35%,#2b3a78,#141c3a 70%) padding-box,linear-gradient(135deg,#3fd8ff,#ff4fd8) border-box;border:1.5px solid transparent;color:#fff}
 .conta-btn:hover,.conta-btn[aria-expanded="true"]{box-shadow:0 0 14px rgba(63,216,255,.45)}
 .conta-foto{width:39px;height:39px;border-radius:50%;overflow:hidden;position:relative;display:block}
-/* cabeça de frente, no tamanho original (nítida) */
-.conta-cabeca{display:block;width:39px;height:39px;object-fit:none;object-position:50% 30%;image-rendering:pixelated}
+/* cabeça de frente, inteira e centralizada no círculo */
+.conta-cabeca{position:absolute;width:40px;height:46px;left:-.5px;top:-4px;image-rendering:pixelated}
 .conta-foto .conta-inicial{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 .conta-inicial{font:800 16px var(--corpo)}
 .conta-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;min-width:190px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
@@ -926,9 +962,11 @@ body{background:#16122e}
 .conta-nome{padding:8px 12px 10px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;font:800 14px var(--corpo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .conta-item{display:flex;align-items:center;gap:10px;border-radius:8px;padding:9px 12px;color:#dfe7f5;font:700 13px var(--corpo);text-decoration:none}
 .conta-item:hover{background:rgba(255,255,255,.1);color:#fff}
-.conta-item svg{width:18px;height:18px;fill:none;stroke:#3fd8ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.conta-item svg{width:18px;height:18px;flex:none;fill:none;stroke:#3fd8ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
+.conta-item:hover svg{stroke:#ff8ce6}
 .conta-item>span{width:18px;text-align:center}
-.conta-sair{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ff8cc6;font:700 13px var(--corpo);cursor:pointer}
+.conta-sair svg{width:18px;height:18px;fill:none;stroke:#ff8cc6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.conta-sair{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ff8cc6;font:700 13px var(--corpo);cursor:pointer}
 .conta-sair:hover{background:rgba(255,95,174,.14)}
 .topo .busca{flex:0 1 270px;min-width:150px;margin-left:auto;border-radius:10px;padding:9px 14px 9px 36px;font-size:13.5px;
   background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fb4d8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 12px 50%/16px}
@@ -11763,7 +11801,9 @@ function telaItem(it){
           <figcaption>Andando</figcaption>
         </figure>
       </div>
-    </section>
+      <div class="cores-anim" id="coresAnim" hidden></div>
+    </section>` : "";
+  const comunidade = ehRoupa ? `
     <section class="secao secao-comunidade">
       <h2 id="tituloVisuaisUsuarios">Visuais criados pelos usuários</h2>
       <div class="carrossel" id="carrosselVisuais">
@@ -11806,8 +11846,7 @@ function telaItem(it){
             Experimentar no Editor de Visuais</button></div>` : ""}
         </div>
       </div>
-      ${gifs ? `<div class="linha-movimento">${gifs}</div>` : ""}
-      ${ehRoupa ? blocoProvador(it) : ""}
+      ${ehRoupa ? `<div class="linha-movimento">${gifs}${comunidade}</div>` : ""}
       ${it.tipo === "balao" && ESTILOS_BALAO[it.slug] ? blocoTesteBalao() : ""}
       ${it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? `
       <section class="secao quarto-e-sugestoes" id="secaoQuarto">
@@ -11923,6 +11962,14 @@ async function carregarCarrosselVisuais(it){
   });
 }
 
+// Paleta compacta: um botão com a cor escolhida; a grade de cores só abre ao clicar (fecha ao clicar fora)
+function paletaHTML(botoesCor, corAtual, classe = ""){
+  return `<details class="paleta">
+    <summary><span class="paleta-cor" style="background:${corAtual}"></span><span class="paleta-seta" aria-hidden="true">▾</span></summary>
+    <div class="paleta-caixa opcoes ${classe}">${botoesCor}</div>
+  </details>`;
+}
+
 function blocoProvador(it){
   const botoes = (arr, chave, atrib = "rotulo") => arr.map(o => `
     <button class="opt" data-campo="${chave}" data-valor="${o.id}"
@@ -11934,7 +11981,7 @@ function blocoProvador(it){
       title="Cor ${o.id}"><span class="sr" style="position:absolute;left:-9999px">${o.id}</span></button>`).join("");
 
   return `
-  <section class="secao">
+  <section class="secao secao-provador">
     <h2>Provador</h2>
     <div class="provador">
       <div class="espelho">
@@ -11953,11 +12000,13 @@ function blocoProvador(it){
             <button class="opt" data-campo="genero" data-valor="F" aria-pressed="${prov.genero === "F"}">♀ Feminino</button>
           </div>
         </div>
-        <div class="campo">
-          <label>Tom de pele</label>
-          <div class="opcoes opcoes-peles">${cores(PELES, "pele")}</div>
+        <div class="linha-paletas">
+          <div class="campo">
+            <label>Tom de pele</label>
+            ${paletaHTML(cores(PELES, "pele"), (PELES.find(p => p.id === prov.pele) || PELES[0]).cor, "opcoes-peles")}
+          </div>
+          <div class="campo" id="coresItem" hidden></div>
         </div>
-        <div class="campo" id="coresItem" hidden></div>
         <div class="campo">
           <label>Ação</label>
           <div class="opcoes">${botoes(ACOES, "acao")}</div>
@@ -11994,7 +12043,7 @@ function ligarProvador(it){
     const fig = proprio.length
       ? naPele(vestirPecas(proprio, peca), peleProprio).join(".")
       : figura(prov, peca);
-    img.src = urlAvatar(fig, { dir:prov.dir, acao:prov.acao, size:"l", genero:prov.genero });
+    if (img) img.src = urlAvatar(fig, { dir:prov.dir, acao:prov.acao, size:"l", genero:prov.genero });
     // Animações: avatar padrão feminino acenando e masculino andando, com o tom de pele
     // do provador. Item de um gênero só, ou visual próprio carregado: os dois mostram esse avatar.
     const doisGeneros = !it.genero && !prov.figLivre.trim();
@@ -12009,10 +12058,14 @@ function ligarProvador(it){
     if (andando) andando.src = urlAvatar(figDe(gAndando), { dir:4, acao:"wlk", formato:"gif", genero:gAndando });
   }
 
+  if (!img) { prov.figLivre = ""; provCores.cores = []; atualizar(); coresEmMovimento(it); return; }   // sem o Provador: só as animações
+
   app.querySelectorAll("[data-campo]").forEach(b => b.onclick = () => {
     prov[b.dataset.campo] = b.dataset.valor;
     app.querySelectorAll(`[data-campo="${b.dataset.campo}"]`)
        .forEach(o => o.setAttribute("aria-pressed", o === b));
+    const pal = b.closest(".paleta");
+    if (pal) { const bol = pal.querySelector(".paleta-cor"); if (bol) bol.style.background = b.style.background; pal.open = false; }
     atualizar();
   });
 
@@ -12071,26 +12124,104 @@ function ligarProvador(it){
     if (!paleta.length) return;
     const slots = Math.max(...partes.map(x => x.n));
     const atual = i => provCores.cores[i] || partes[0].cs[i];
-    const linha = i => `
-      <label${i ? ' style="margin-top:8px"' : ""}>${i ? "Segunda cor" : "Cor do item"}</label>
-      <div class="opcoes cores-rolagem">
-        ${paleta.map(c => `<button type="button" class="opt cor" data-corslot="${i}" data-corval="${c.id}"
-          style="background:${c.hex}" aria-pressed="${atual(i) === c.id}" title="Cor ${c.id}"></button>`).join("")}
+    const hexDe = id => (paleta.find(c => c.id === id) || paleta[0]).hex;
+    const linha = i => `<div class="cor-slot">
+      <label>${i ? "Segunda cor" : "Cor do item"}</label>
+      ${paletaHTML(paleta.map(c => `<button type="button" class="opt cor" data-corslot="${i}" data-corval="${c.id}"
+          style="background:${c.hex}" aria-pressed="${atual(i) === c.id}" title="Cor ${c.id}"></button>`).join(""), hexDe(atual(i)))}
       </div>`;
-    caixa.innerHTML = [0, 1].slice(0, slots).map(linha).join("") +
-      `<button type="button" class="opt" id="coresOriginais" style="margin-top:8px">Voltar às cores originais</button>`;
+    caixa.innerHTML = `<div class="cores-slots">${[0, 1].slice(0, slots).map(linha).join("")}
+      <button type="button" class="opt opt-mini" id="coresOriginais" title="Voltar às cores originais">↺ Original</button></div>`;
     caixa.hidden = false;
     caixa.querySelectorAll("[data-corslot]").forEach(b => b.onclick = () => {
       provCores.cores[Number(b.dataset.corslot)] = b.dataset.corval;
       caixa.querySelectorAll(`[data-corslot="${b.dataset.corslot}"]`).forEach(o => o.setAttribute("aria-pressed", o === b));
+      const bolinha = b.closest(".paleta").querySelector(".paleta-cor"); if (bolinha) bolinha.style.background = b.style.background;
+      b.closest(".paleta").open = false;
       atualizar();
     });
     document.getElementById("coresOriginais").onclick = () => {
       provCores.cores = [];
       caixa.querySelectorAll("[data-corslot]").forEach(o => o.setAttribute("aria-pressed", atual(Number(o.dataset.corslot)) === o.dataset.corval));
+      caixa.querySelectorAll(".cor-slot").forEach((sl, i) => { const bol = sl.querySelector(".paleta-cor"); if (bol) bol.style.background = hexDe(atual(i)); });
       atualizar();
     };
   }
+}
+
+// "Em movimento": os avatares vão trocando a cor do item (original, branco, preto, cinza, azul,
+// roxo, amarelo). Para cada nome, usa a cor mais parecida da paleta do Habbo. Clicar numa bolinha
+// mostra aquela cor e para a troca automática. A troca só acontece depois que os dois GIFs carregaram.
+const CORES_ANIM = [["Branco","#ffffff"],["Preto","#1b1b1b"],["Cinza","#8c8c8c"],["Azul","#2f6ee0"],["Roxo","#8a3fd0"],["Amarelo","#f4d21f"]];
+async function coresEmMovimento(it){
+  const caixa = document.getElementById("coresAnim");
+  if (!caixa) return;
+  const fd = await carregarFiguredataSilencioso();   // só com a lista oficial dá para saber se a peça muda de cor
+  if (!fd || !document.body.contains(caixa)) return;
+  const partes = partesColoriveis(pecaDoItem(it, prov.genero));
+  if (!partes.length) return;
+  const info = fd.settypes[partes[0].tipo];
+  const paleta = (info && fd.palettes[info.paletteid]) || [];
+  if (!paleta.length) return;
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const perto = alvo => { const a = rgb(alvo); let melhor = null, d0 = Infinity;
+    for (const c of paleta) { const b = rgb(c.hex), d = (a[0]-b[0])**2*.3 + (a[1]-b[1])**2*.59 + (a[2]-b[2])**2*.11; if (d < d0) { d0 = d; melhor = c; } }
+    return melhor; };
+  const original = partes[0].cs[0];
+  const hexOriginal = (paleta.find(c => c.id === original) || {}).hex || "#888";
+  const opcoes = [{ nome: "Original", id: null, hex: hexOriginal }];
+  for (const [nome, alvo] of CORES_ANIM) { const c = perto(alvo); if (c && c.id !== original && !opcoes.some(o => o.id === c.id)) opcoes.push({ nome, id: c.id, hex: c.hex }); }
+  if (opcoes.length < 2) return;
+
+  const slots = Math.min(2, Math.max(...partes.map(x => x.n)));
+  const hexDe = id => (paleta.find(c => c.id === id) || {}).hex || "#888";
+  const originais = [0, 1].map(i => partes[0].cs[i]);
+  let escolha = [];   // cores escolhidas pela pessoa nas paletas (Cor 1 / Cor 2)
+  const paletaSlot = i => `<span class="cor-anim-slot"><span class="cor-anim-rot">Cor ${i + 1}</span>${paletaHTML(
+      paleta.map(c => `<button type="button" class="opt cor" data-slotanim="${i}" data-corval="${c.id}" style="background:${c.hex}" title="Cor ${c.id}"></button>`).join(""),
+      hexDe(originais[i]))}</span>`;
+  caixa.innerHTML = `<span class="cor-anim-bolinhas">${opcoes.map((o, i) => `<button type="button" class="cor-anim${i ? "" : " cor-anim-orig"}" data-i="${i}" title="${o.nome}" aria-label="${o.nome}"
+    style="--cor:${o.hex}" aria-pressed="${!i}"></button>`).join("")}<span class="cor-anim-nome" id="corAnimNome">Original</span></span>
+    <span class="cor-anim-todas">${[0, 1].slice(0, slots).map(paletaSlot).join("")}</span>`;
+  caixa.hidden = false;
+
+  const doisGeneros = !it.genero;
+  const urls = cores => {
+    const fig = g => figura({ ...prov, genero: g }, pecaComCores(pecaDoItem(it, g), cores));
+    const gA = doisGeneros ? "F" : prov.genero, gB = doisGeneros ? "M" : prov.genero;
+    return [urlAvatar(fig(gA), { dir:2, acao:"wav", formato:"gif", genero:gA }), urlAvatar(fig(gB), { dir:4, acao:"wlk", formato:"gif", genero:gB })]; };
+  let atual = 0, pausado = false, pedido = 0;
+  // cores: lista para pecaComCores; marcar: bolinha a acender (-1 = nenhuma); nome: texto ao lado
+  function mostrar(cores, marcar, nome){
+    const meu = ++pedido, [ua, ub] = urls(cores);
+    let prontos = 0;
+    const trocar = () => {
+      if (++prontos < 2 || meu !== pedido) return;
+      const a = document.getElementById("gifAcenando"), b = document.getElementById("gifAndando");
+      if (!a || !b) return;
+      a.src = ua; b.src = ub;
+      caixa.querySelectorAll("[data-i]").forEach(x => x.setAttribute("aria-pressed", String(Number(x.dataset.i) === marcar)));
+      document.getElementById("corAnimNome").textContent = nome;
+      caixa.querySelectorAll(".cor-anim-slot .paleta-cor").forEach((bol, i) => bol.style.background = hexDe(cores[i] || originais[i]));
+    };
+    for (const u of [ua, ub]) { const im = new Image(); im.onload = im.onerror = trocar; im.src = u; }
+  }
+  const daBolinha = i => { atual = i; const o = opcoes[i]; return [o.id ? [o.id] : [], i, o.nome]; };
+  // escolha da pessoa: para a troca automática e vale também no "Experimentar no Editor de Visuais"
+  const fixar = cores => { pausado = true; provCores = { slug: it.slug, cores: cores.slice() }; };
+  caixa.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+    const [cores, i, nome] = daBolinha(Number(b.dataset.i)); escolha = cores.slice(); fixar(cores); mostrar(cores, i, nome);
+  });
+  caixa.querySelectorAll("[data-slotanim]").forEach(b => b.onclick = () => {
+    escolha[Number(b.dataset.slotanim)] = b.dataset.corval;
+    const cores = [0, 1].slice(0, slots).map(i => escolha[i] || originais[i]);
+    b.closest(".paleta").open = false;
+    fixar(cores); mostrar(cores, -1, "Personalizada");
+  });
+  const relogio = setInterval(() => {
+    if (!document.body.contains(caixa)) return clearInterval(relogio);
+    if (!pausado && !document.hidden) mostrar(...daBolinha((atual + 1) % opcoes.length));
+  }, 3500);
 }
 
 /* ------------------------- sessão do Discord ---------------------------
@@ -12339,10 +12470,10 @@ function renderAuthArea(){
       </button>
       <span class="conta-menu" id="contaMenu" hidden>
         <span class="conta-nome">${esc(sessao.habboName)}</span>
-        <a href="#visuais" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="17" rx="1.5"/><path d="M12 3v17M10 10v2.5M14 10v2.5M6.5 20v1.5M17.5 20v1.5"/></svg>Meus visuais</a>
-        <a href="#favoritos" class="conta-item"><span class="cor-coracao" aria-hidden="true">♥</span>Favoritos</a>
-        ${souAdmin ? `<a href="#admin" class="conta-item"><span aria-hidden="true">⚙</span>Admin</a>` : ""}
-        <button type="button" class="conta-sair" id="sairBtn">Sair da conta</button>
+        <a href="#visuais" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M7 19.5V21M17 19.5V21"/></svg>Meus visuais</a>
+        <a href="#favoritos" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>Favoritos</a>
+        ${souAdmin ? `<a href="#admin" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.3"/></svg>Admin</a>` : ""}
+        <button type="button" class="conta-sair" id="sairBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M10.5 12h9.5M16.5 8.5 20 12l-3.5 3.5"/></svg>Sair da conta</button>
       </span>
     </span>`;
   document.getElementById("sairBtn").onclick = fazerLogout;
