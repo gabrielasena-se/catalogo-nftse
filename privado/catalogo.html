@@ -12108,16 +12108,14 @@ function blocoTesteBalao(){
     <section class="secao" id="secaoTesteBalao">
       <h2>Teste o balão</h2>
       <p class="dica" style="margin:-4px 0 10px">Escreva uma mensagem e veja como ela aparece no quarto. Coloque o seu nick para ver o seu avatar falando.</p>
-      <div class="quarto-e-sugestoes"><div>
       <div class="teste-balao-campos">
-        <label>Mensagem<input id="balaoMsg" class="figura" maxlength="60" value="No que você está pensando?"></label>
-        <label>Seu nick (opcional)<span style="display:flex;gap:6px">
-          <input id="balaoNick" class="figura" maxlength="30" placeholder="Nick no Habbo BR">
+        <label><input id="balaoMsg" class="figura" maxlength="60" value="No que você está pensando?" placeholder="Escreva uma mensagem" aria-label="Mensagem"></label>
+        <label><span style="display:flex;gap:6px">
+          <input id="balaoNick" class="figura" maxlength="30" placeholder="Seu nick no Habbo (opcional)" aria-label="Seu nick no Habbo (opcional)">
           <button type="button" class="opt" id="balaoNickBtn">Buscar</button></span></label>
       </div>
       <p class="dica" id="balaoAviso"></p>
       <div class="quarto-mobi" id="quartoBalao" style="height:400px"></div>
-      </div><aside class="pet-sugestoes" id="balaoSugestoes"></aside></div>
     </section>`;
 }
 
