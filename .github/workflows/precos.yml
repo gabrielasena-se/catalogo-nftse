@@ -1,6 +1,11 @@
-# Robô dos preços (scripts/precos-robo.mjs): a cada ~15 minutos lê os anúncios na Immutable
+# Robô dos preços (scripts/precos-robo.mjs): a cada 15 minutos lê os anúncios na Immutable
 # e grava no Redis o menor preço de cada item do catálogo. O estado (anúncios e tokens já
 # identificados) fica guardado no cache do GitHub Actions entre uma execução e outra.
+#
+# Como o horário agendado do GitHub (schedule) atrasa ou nem roda, cada execução fica ligada
+# por ~5h30, rodando o robô a cada 15 min (nos minutos 00, 15, 30 e 45), e no fim chama a si
+# mesma de novo (workflow_dispatch). O schedule fica só de reserva, caso a corrente pare.
+# Para parar o robô: Actions > Precos dos NFTs > ... > Disable workflow.
 #
 # Precisa dos segredos do repositório (Settings > Secrets and variables > Actions):
 #   UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN (os mesmos da Vercel)
@@ -17,11 +22,12 @@ concurrency:
 
 permissions:
   contents: read
+  actions: write   # para a execução chamar a próxima
 
 jobs:
   precos:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,4 +43,16 @@ jobs:
         env:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
-        run: node scripts/precos-robo.mjs
+        run: |
+          fim=$(( $(date +%s) + 330 * 60 ))
+          while :; do
+            node scripts/precos-robo.mjs || echo "o robô falhou nesta volta; tenta de novo na próxima"
+            prox=$(( ( $(date +%s) / 900 + 1 ) * 900 ))
+            [ "$prox" -ge "$fim" ] && break
+            sleep $(( prox - $(date +%s) ))
+          done
+      - name: Chamar a próxima execução
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run precos.yml --ref main

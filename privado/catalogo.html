@@ -1056,6 +1056,7 @@ body{background:#16122e}
 .sino-apagar{margin-left:auto;background:none;border:0;color:var(--mudo);cursor:pointer;font-size:12px;padding:2px 4px;flex:none}
 .sino-apagar:hover{color:#ff4fd8}
 .sino-vazio{font-size:13px;color:var(--mudo);padding:6px 6px 10px;margin:0;line-height:1.45}
+.aviso-icone{flex:none;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#3fd8ff;background:rgba(63,216,255,.12);border:1px solid rgba(63,216,255,.4)}
 .avisos-pilha{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px))}
 .aviso-venda{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,28,58,.96);border:1px solid rgba(181,108,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 14px rgba(181,108,255,.25);cursor:pointer;animation:avisoEntra .35s ease-out}
 .aviso-venda img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
@@ -11770,7 +11771,7 @@ function cenaQuarto(n, PAREDE = 116){
   const TW = 32, TH = 16;
   const tela = (i, j) => [(i - j) * TW, (i + j) * TH];
   const [ax, ay] = tela(0, 0), [bx, by] = tela(0, n), [cx, cy] = tela(n, 0), [dx, dy] = tela(n, n);
-  const L = bx - 10, T = ay - PAREDE - 10, W = cx + 10 - L, H = dy + 2 * TH + 12 - T;
+  const L = bx - 10, T = ay - PAREDE - 10, W = cx + 10 - L, H = dy + 14 - T;
   const P = (x, y) => `${x - L},${y - T}`;
   let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <defs>
@@ -11788,8 +11789,8 @@ function cenaQuarto(n, PAREDE = 116){
     const [x, y] = tela(i, j);
     svg += `<polygon points="${P(x, y)} ${P(x + TW, y + TH)} ${P(x, y + 2 * TH)} ${P(x - TW, y + TH)}" fill="${(i + j) % 2 ? "#222a5a" : "#262f63"}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`;
   }
-  svg += `<polygon points="${P(bx, by)} ${P(dx, dy + TH)} ${P(dx, dy + TH + 8)} ${P(bx - 8, by + 4)}" fill="#171c40"/>
-    <polygon points="${P(dx, dy + TH)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy + 12)} ${P(dx, dy + TH + 8)}" fill="#1c2250"/></svg>`;
+  svg += `<polygon points="${P(bx, by)} ${P(dx, dy)} ${P(dx, dy + 8)} ${P(bx - 8, by + 4)}" fill="#171c40"/>
+    <polygon points="${P(dx, dy)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy + 12)} ${P(dx, dy + 8)}" fill="#1c2250"/></svg>`;
   return { svg, L, T, W, H, tela, TH };
 }
 
@@ -12933,10 +12934,11 @@ function textoNotif(n){
   if (n.tipo === "venda") return `${nome} foi vendido${n.vezes > 1 ? ` ${n.vezes} vezes` : ""}. ${n.restam ? `Restam ${n.restam} ${n.restam === 1 ? "oferta" : "ofertas"}!` : "Não restam ofertas à venda."}`;
   if (n.tipo === "baixou") return `O preço de ${nome} baixou: de ${fmtPreco(n.de)} para ${fmtPreco(n.para)}.`;
   if (n.tipo === "voltou") return `${nome} voltou a ter ofertas à venda.`;
+  if (n.tipo === "precos") return `Nova atualização de preços! Valores atualizados às <b>${esc(n.hora)}</b>.`;
   if (n.tipo === "acabando") return `${nome} está acabando: ${n.restam === 1 ? "só resta 1 oferta" : `só restam ${n.restam} ofertas`}.`;
   return nome;
 }
-const ROTULO_NOTIF = { venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando" };
+const ROTULO_NOTIF = { precos: "Preços atualizados", venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando" };
 
 function adicionarNotif(lista, avisar){
   if (!lista.length) return;
@@ -12954,7 +12956,7 @@ function mostrarAviso(n){
   const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
   const el = document.createElement("div");
   el.className = "aviso-venda";
-  el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}</span><p>${textoNotif(n)}</p></div>
+  el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
   el.querySelector(".aviso-fechar").onclick = e => { e.stopPropagation(); sair(); };
@@ -13022,6 +13024,7 @@ async function checarVendas(){
   if (VISITANTE || estadoSessao !== "ATIVA" || document.hidden) return;
   let dados;
   try { const r = await apiFetch(API_BASE + "/api/catalogo?ultimas=1"); if (!r.ok) return; dados = await r.json(); } catch (e) { return; }
+  checarPrecosNovos(dados.precos);
   const ultimas = (dados.ultimas || []).filter(v => itemPorSlug(v.slug));
   if (!ultimas.length) return;
   const visto = Number(lerLocal(CHAVE_VENDAS_VISTAS, 0)) || 0;
@@ -13035,6 +13038,19 @@ async function checarVendas(){
   }
   const novas = [...porItem.values()];
   adicionarNotif(novas.filter(n => !notificacoes.some(x => x.id === n.id)), true);
+}
+
+// Preços novos (o robô grava a cada 15 min): recarrega os preços, avisa "Preços atualizados às ..." e,
+// na lista de itens, já mostra os valores novos (nas outras telas, eles aparecem ao trocar de página)
+async function checarPrecosNovos(quando){
+  if (!quando || !PRECOS_ATUALIZADO || new Date(quando) <= new Date(PRECOS_ATUALIZADO)) return;
+  await carregarCatalogoExtra();
+  if (!PRECOS_ATUALIZADO || new Date(PRECOS_ATUALIZADO) < new Date(quando)) return;
+  const rota = location.hash.replace(/^#\/?/, "");
+  if (!rota || rota === "favoritos") render();
+  checarFavoritos();
+  const hora = new Date(PRECOS_ATUALIZADO).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+  mostrarAviso({ tipo: "precos", hora });
 }
 
 // Favoritos: compara preço e ofertas de agora com os da última visita
