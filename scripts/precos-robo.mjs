@@ -158,21 +158,31 @@ for (const [col, set] of Object.entries(faltam)) {
 }
 salvar();
 
-// 4) Cotações: ETH e IMX em dólar (CoinGecko) e o dólar em reais (AwesomeAPI)
-//    Se algum site não responder, usa a última cotação boa (guardada no estado) por até 12 horas.
+// 4) Cotações: ETH e IMX em dólar (CoinGecko) e o dólar em reais (AwesomeAPI; se não responder, open.er-api.com)
+//    Se algum site não responder, usa a última cotação boa (guardada no estado) por até 12 horas;
+//    sem nenhuma, o dólar da última gravação no Redis (a AwesomeAPI às vezes não responde para o GitHub).
 const lerJson = async url => { for (let t = 0; t < 3; t++) { try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (e) {} await dorme(3000 * (t + 1)); } return null; };
 const cg = await lerJson("https://api.coingecko.com/api/v3/simple/price?ids=ethereum,immutable-x&vs_currencies=usd");
 const aw = await lerJson("https://economia.awesomeapi.com.br/json/last/USD-BRL");
 const ant = estado.cotacao || {}, antValida = ant.quando && Date.now() - new Date(ant.quando).getTime() < 12 * 60 * 60e3;
 let eth = cg?.ethereum?.usd, imx = cg?.["immutable-x"]?.usd, dolar = Math.round(parseFloat(aw?.USDBRL?.ask) * 100) / 100;
+let dolarNovo = dolar > 3 && dolar < 9;
+if (!dolarNovo) {
+  const er = await lerJson("https://open.er-api.com/v6/latest/USD");
+  const d2 = Math.round(parseFloat(er?.rates?.BRL) * 100) / 100;
+  if (d2 > 3 && d2 < 9) { dolar = d2; dolarNovo = true; falhas.push("AwesomeAPI não respondeu: dólar do open.er-api.com"); }
+}
 if (!(eth > 0 && imx > 0) && antValida) { eth = ant.eth; imx = ant.imx; falhas.push("CoinGecko não respondeu: usei a cotação anterior"); }
-if (!(dolar > 3 && dolar < 9) && antValida) { dolar = ant.dolar; falhas.push("AwesomeAPI não respondeu: usei o dólar anterior"); }
+if (!(dolar > 3 && dolar < 9) && antValida) { dolar = ant.dolar; falhas.push("Sem cotação do dólar: usei o dólar anterior"); }
+if (!(dolar > 3 && dolar < 9) && !process.env.SO_TESTE) {
+  try { const v = JSON.parse(await redis("GET", "catalogo:precos-vivo") || "{}"); if (v.dolar > 3 && v.dolar < 9) { dolar = v.dolar; falhas.push("Sem cotação do dólar: usei o da última gravação"); } } catch (e) {}
+}
 if (!(eth > 0) || !(imx > 0) || !(dolar > 3 && dolar < 9)) {
   salvar();
   await anotarStatus(false, `sem cotação (eth ${eth} imx ${imx} dólar ${dolar}); leitura guardada, tenta de novo na próxima`);
   console.log("Sem cotação: não grava desta vez."); process.exit(0);
 }
-if (cg?.ethereum?.usd && aw?.USDBRL?.ask) { estado.cotacao = { quando: new Date().toISOString(), eth, imx, dolar }; }
+if (cg?.ethereum?.usd && dolarNovo) { estado.cotacao = { quando: new Date().toISOString(), eth, imx, dolar }; }
 const emDolar = (v, moeda) => moeda === WETH ? Number(v) / 1e18 * eth : moeda === USDC ? Number(v) / 1e6 : moeda === "IMX" ? Number(v) / 1e18 * imx : null;
 // venda nova: converte já, com a cotação de agora (o robô roda a cada 15 min, então é a cotação do dia da venda)
 for (const v of Object.values(estado.vendas)) if (v[6] == null) { const u = emDolar(v[3], v[2]); v[6] = u > 0 ? Math.round(u / v[4] * 100) / 100 : 0; v[7] = dolar; }
