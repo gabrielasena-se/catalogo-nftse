@@ -6804,7 +6804,7 @@ function telaGrade(){
   const telaSala = (tx, ty) => [452 + (tx - ty) * 48, 258 + (tx + ty) * 24];
   const [avX, avY] = telaSala(3.4, 2.8);
   const nickSala = sessao && sessao.habboName ? sessao.habboName : "";
-  const figuraPadrao = HOTEL + "/habbo-imaging/avatarimage?figure=hd-180-1.hr-6647-45-1408.ch-3030-110.lg-275-110.ha-6641-1408&direction=4&head_direction=3&size=l&action=wav";
+  const figuraPadrao = HOTEL + "/habbo-imaging/avatarimage?figure=hd-6219-11-1365.hr-5755-37.ch-6661-1408-1423.lg-5584-1.ha-5512-1.cc-3901-1.sh-5868-1.he-4969-1.ea-5641-1.fa-6396-1.cp-5883-1334.pt-6618-106&direction=4&head_direction=3&size=l&action=wav";
   const salaHTML = `<div class="sala-caixa"><div class="sala" id="sala">
       <div class="p-e"></div><div class="p-d"></div><div class="chao"></div>
       ${SALA.map(([slug, tx, ty, ox, oy, w, placa, destino]) => { const [x, y] = telaSala(tx, ty);
