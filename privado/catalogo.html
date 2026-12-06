@@ -1299,7 +1299,11 @@ html,body{overflow-x:clip}
 .ranking-cab h3{font:800 20px Sora,var(--corpo);margin:4px 0 0;letter-spacing:-.3px}
 .rank-linha{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;color:var(--texto);text-decoration:none;transition:background .2s,transform .2s}
 .rank-linha:hover{background:rgba(255,255,255,.08);transform:translateX(4px)}
-.rank-pos{width:26px;text-align:center;font-weight:800;font-size:20px;color:#a9b8d0;flex:none}
+.rank-pos{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;font:13px var(--pixel);color:#fff;flex:none;border:1.5px solid rgba(169,184,208,.45);background:rgba(0,0,0,.25)}
+/* 1º com o degradê da marca, 2º ciano, 3º lilás */
+.rank-pos-1{border:1.5px solid transparent;background:linear-gradient(#1a1d42,#1a1d42) padding-box,linear-gradient(135deg,#3fd8ff,#b56cff,#ff4fd8) border-box;box-shadow:0 0 12px rgba(255,79,216,.35)}
+.rank-pos-2{border-color:#3fd8ff;color:#bff3ff;box-shadow:0 0 10px rgba(63,216,255,.25)}
+.rank-pos-3{border-color:#b56cff;color:#e4ccff;box-shadow:0 0 10px rgba(181,108,255,.25)}
 .rank-mini{width:44px;height:44px;border-radius:10px;background:#111a2e;display:grid;place-items:center;overflow:hidden;flex:none}
 .rank-mini img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .rank-nome{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7367,6 +7371,8 @@ function ordenarLista(lista){
        plaquinha leva; "" = só enfeite), ox, oy (ponto de apoio dentro da imagem), w, h (tamanho da imagem),
        parede ("e" = parede da esquerda, "d" = da direita; aí alt = altura acima do chão) }
    As imagens dos mobis salvos saem de /api/app?salaimg=slug.dir.estado (desenhadas na hora de montar). */
+// Mostrar quantas curtidas cada item tem no "Mais curtidos" (ligar quando o site tiver bastante curtida)
+const MOSTRAR_CURTIDAS = false;
 const VISUAIS_SALVOS = /*VISUAIS_SALVOS*/0;   // preenchido por /api/app — não mexa nesta linha
 const SALA_SALVA = /*SALA*/null;   // preenchido por /api/app — não mexa nesta linha
 let salaSalvaAtual = SALA_SALVA;
@@ -7645,10 +7651,10 @@ function telaGrade(){
             ${curtidos.slice(0, 3).map((it, i) => {
               const mini = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
               return `<a class="rank-linha" href="#item/${esc(it.slug)}">
-                <span class="rank-pos">${["🥇", "🥈", "🥉"][i] || i + 1}</span>
+                <span class="rank-pos rank-pos-${i + 1}">${i + 1}</span>
                 <span class="rank-mini">${mini ? `<img src="${esc(mini)}" alt="" loading="lazy">` : ""}</span>
                 <span class="rank-nome">${esc(it.pt)}<small>${esc(categoriaDoItem(it) || (ABAS.find(a => a.id === it.tipo) || {}).rotulo || "")}</small></span>
-                <span class="rank-qtd">♥ ${contagens[it.slug] || 0}</span></a>`; }).join("")}
+                ${MOSTRAR_CURTIDAS ? `<span class="rank-qtd">♥ ${contagens[it.slug] || 0}</span>` : ""}</a>`; }).join("")}
           </div>` : ""}
         </div>
       </section>

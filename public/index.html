@@ -9,7 +9,7 @@
 <meta property="og:title" content="NFT-SE">
 <meta property="og:description" content="Todos os NFTs do Habbo em um só lugar. Exclusivo para a comunidade NFT-SE no Discord.">
 <meta property="og:image" content="https://nft-se.com/entrada/catalogo-mobis.jpg">
-<meta name="theme-color" content="#4a12a0">
+<meta name="theme-color" content="#16122e">
 <link rel="icon" type="image/png" href="/favicon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,6 +64,17 @@ a{color:var(--ouro)}
   background:rgba(255,255,255,.03);
 }
 .cta-secundario:hover{border-color:var(--ouro)}
+
+/* ---------- tela "Verificando seu acesso" (mesma cara do site novo: azul-noite, cubo da marca) ---------- */
+.carregando-tela{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:radial-gradient(120% 90% at 50% 0%,#1d3563 0%,#16122e 55%,#1a1238 100%);color:#c9d6ee;font-family:var(--corpo);font-size:15px}
+.carregando-tela p{margin:0;letter-spacing:.01em}
+.carregando-cubo{width:76px;height:76px;background:url(/logo-cubo.png?v=2) center/contain no-repeat;
+  filter:drop-shadow(0 0 10px rgba(95,200,240,.55)) drop-shadow(0 0 22px rgba(63,216,255,.3));animation:cuboFlutua 1.8s ease-in-out infinite}
+.carregando-pontos::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:pontosCarregando 1.2s steps(4) infinite}
+@keyframes cuboFlutua{50%{transform:translateY(-8px)}}
+@keyframes pontosCarregando{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+@media(prefers-reduced-motion:reduce){.carregando-cubo{animation:none}}
 
 /* ---------- topo ---------- */
 .topo{background:linear-gradient(180deg,var(--topo-fundo-1),var(--topo-fundo-2));border-bottom:2px solid var(--topo-linha)}
@@ -191,7 +202,7 @@ a{color:var(--ouro)}
 </head>
 <body>
 
-<main id="entrada"><div class="sessao-tela"><p>Verificando seu acesso...</p></div></main>
+<main id="entrada"><div class="carregando-tela" role="status"><span class="carregando-cubo" aria-hidden="true"></span><p>Verificando seu acesso<span class="carregando-pontos" aria-hidden="true"></span></p></div></main>
 
 <!-- Vitrine para quem ainda não tem acesso (ou cuja sessão acabou). Só aparece se /api/app recusar. -->
 <template id="vitrine">
