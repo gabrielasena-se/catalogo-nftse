@@ -109,8 +109,8 @@ a{color:var(--ouro)}
 .perfil-relacao2{padding-top:5px}
 .perfil-coracao{width:14px;height:13px;image-rendering:pixelated;flex:none}
 .perfil-meio{display:flex;align-items:stretch;justify-content:space-between;gap:10px;padding:10px 0}
-.perfil-avatar{width:136px;height:224px;flex:none;display:flex;align-items:flex-end;justify-content:center;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
-.perfil-avatar img{image-rendering:pixelated}
+.perfil-avatar{width:136px;height:224px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
+.perfil-avatar img{image-rendering:pixelated;transform:translateY(-15px)}/* a imagem do Habbo tem um espaço vazio em cima da cabeça: sobe um pouco para o boneco ficar no meio */
 .perfil-emblemas{display:grid;grid-template-columns:repeat(2,66px);grid-auto-rows:66px;gap:13px 8px;align-content:center}
 .perfil-espaco{width:66px;height:66px;border-radius:8px;border:1px dashed rgba(255,255,255,.16);background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .perfil-espaco:hover{border-color:#3fd8ff}
@@ -137,7 +137,7 @@ a{color:var(--ouro)}
 .pet-sug img{width:72px;height:72px;border-radius:8px}
 .pet-sug em{font-style:normal;font-size:11px;color:#c9a6ff}
 .perfil-sug a:hover{text-decoration:underline}
-@media (max-width:520px){.perfil-sugestoes{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:520px){.perfil-sugestoes{grid-template-columns:repeat(3,1fr)}.perfil-sugestoes .perfil-sug:nth-child(n+7){display:none}}/* no celular: 6 sugestões = 2 fileiras completas */
 .secao-vendas{max-width:640px}
 .secao-vendas[hidden]{display:none}
 .vendas-painel{background:linear-gradient(180deg,rgba(27,37,80,.85),rgba(20,28,58,.9));border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 16px 10px}
@@ -154,7 +154,7 @@ a{color:var(--ouro)}
 .vg-rotulo{fill:#dfe7ff;font:600 11px var(--corpo)}
 .vg-hoje{stroke:#ff4fd8;stroke-width:1.5;stroke-opacity:.7}
 .vg-ponto{fill:#3fd8ff;stroke:#18204a;stroke-width:2;cursor:pointer}
-.vg-ponto-denso{fill-opacity:.55;stroke-width:1}
+.vg-ponto-denso{fill-opacity:.6;stroke:none}
 .vg-ponto.vg-ativo{fill:#fff;fill-opacity:1;r:6}
 .vg-barra{fill:#b56cff;cursor:pointer}
 .vg-barra.vg-ativo{fill:#c995ff}
@@ -1275,6 +1275,8 @@ body{background:#16122e}
 .saquinho .faisca{position:absolute;top:43px;width:5px;height:5px;background:#fff6c4;box-shadow:0 0 6px #ffd34d;opacity:0}
 .mesa-botoes{margin-top:26px;display:flex;gap:12px;justify-content:center}
 @media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
+/* celular: as cartas do pacote ficam pequenas, então mostram só a foto, o nome e o + (sem o nome em inglês e sem o preço) */
+@media(max-width:700px){.mesa .card-en,.mesa .card-preco-bloco,.mesa .card-rodape>.card-preco,.mesa .card-rodape>.card-faixa{display:none}.mesa .card-rodape{justify-content:flex-end}}
 /* toda a coleção */
 .titulo-todos{max-width:1120px;margin:50px auto 0}@media(max-width:900px){.titulo-todos{margin-top:48px}}
 .legenda-cores{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#a9b8d0;margin-top:12px}
@@ -7013,7 +7015,7 @@ function ligarPerfilEmblema(it){
         <p class="dica">Assim o emblema aparece no quadro do perfil, dentro do quarto. Clique num espaço para mudar o emblema de lugar e no lápis para mudar a missão. Clique numa sugestão abaixo para ver como ela fica no quadro.</p>
         ${sugestoes.length ? `<div class="perfil-sug-tit">Experimente outros emblemas</div>
         <div class="perfil-sugestoes">${sugestoes.map(x => { const c = codigoEmblema(x); return `<div class="perfil-sug${espacos.some(b => b && b.code === c) ? " no-quadro" : ""}" role="button" tabindex="0" data-sug="${esc(c)}" title="Colocar no quadro">
-          <img src="${urlEmblema(c)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc(x.img)}'"><span>${esc(x.pt.replace(/^Emblema (de |do |da )?/, ""))}</span><a href="#item/${esc(x.slug)}">ver item</a></div>`; }).join("")}</div>` : ""}
+          <img src="${urlEmblema(c)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc(x.img)}'"><span>${esc(x.pt.replace(/^Emblema (de |do |da )?/, ""))}</span></div>`; }).join("")}</div>` : ""}
       </div>
     </div>`;
     caixa.querySelectorAll("[data-espaco]").forEach(b => b.onclick = () => { est.lugar = Math.min(Number(b.dataset.espaco), espacos.filter(x => x && !x.nft).length); desenhar(); });
@@ -7097,7 +7099,7 @@ async function carregarVendas(it){
 // Gráfico das vendas: em cima, o preço de cada venda (pontos) ao longo dos 7 dias, com a linha do
 // preço de hoje; embaixo, quantas vendas houve em cada dia (colunas). O mesmo eixo de dias nos dois.
 function graficoVendasSVG(vendas, precoHoje, largura){
-  const W = Math.max(280, largura || 520), esq = 58, dir = 14, topo = precoHoje ? 30 : 12, hP = 150, vao = 26, hB = 54, base = 22;
+  const W = Math.max(280, largura || 520), estreito = W < 460, esq = 58, dir = 14, topo = precoHoje ? (estreito ? 46 : 30) : 12, hP = 150, vao = 26, hB = 54, base = 22;
   const H = topo + hP + vao + hB + base;
   const fuso = { timeZone: "America/Sao_Paulo" };
   const diaDe = ms => new Date(ms).toLocaleDateString("sv-SE", fuso);
@@ -7124,7 +7126,9 @@ function graficoVendasSVG(vendas, precoHoje, largura){
     const y = yDe(precoHoje).toFixed(1);
     g += `<line x1="${esq}" x2="${W - dir}" y1="${y}" y2="${y}" class="vg-hoje"/>`;
     // legenda em cima, fora da área dos pontos: traço magenta + texto
-    g += `<line x1="${W - dir - 150}" x2="${W - dir - 134}" y1="8" y2="8" class="vg-hoje" style="stroke-opacity:1"/><text x="${W - dir - 128}" y="12" class="vg-rotulo">preço de hoje ${fmtPreco(precoHoje)}</text>`;
+    // no celular as duas legendas ficam uma embaixo da outra (lado a lado elas se sobrepõem)
+    const xHoje = estreito ? esq - 2 : W - dir - 150, yHoje = estreito ? 28 : 8;
+    g += `<line x1="${xHoje}" x2="${xHoje + 16}" y1="${yHoje}" y2="${yHoje}" class="vg-hoje" style="stroke-opacity:1"/><text x="${xHoje + 22}" y="${yHoje + 4}" class="vg-rotulo">preço de hoje ${fmtPreco(precoHoje)}</text>`;
     g += `<circle cx="${esq + 5}" cy="8" r="4.5" class="vg-ponto" style="pointer-events:none"/><text x="${esq + 14}" y="12" class="vg-rotulo">cada ponto é uma venda</text>`;
   }
   // pontos (as mais antigas primeiro, para as recentes ficarem por cima)
@@ -11977,7 +11981,7 @@ function ligarSugestoesPet(it){
       <div class="pet-sug-grade">${pets.map(p => `<button type="button" class="perfil-sug pet-sug${p.slug === noQuarto ? " no-quadro" : ""}" data-pet="${esc(p.slug)}">
           <img src="${esc(arteDoItem(p))}" alt="" loading="lazy">
           <span>${esc(p.pt)}</span>
-          ${p.slug === noQuarto ? `<em>no quarto</em>` : p.slug === it.slug ? `<em>esta página</em>` : `<a href="#item/${esc(p.slug)}">ver item</a>`}
+          ${p.slug === noQuarto ? `<em>no quarto</em>` : p.slug === it.slug ? `<em>esta página</em>` : ""}
         </button>`).join("")}</div>`;
   };
   desenhar();
