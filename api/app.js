@@ -26,7 +26,7 @@ async function comSala(html) {
 // GET /api/app?salaimg=slug.dir.estado — imagem de um mobi do quarto (pública; muda de endereço a cada salvamento)
 async function enviarImagemSala(req, res) {
   const chave = String(req.query.salaimg || "");
-  if (!/^[a-z0-9-]{1,80}\.[0-7]\.\d{1,2}$/.test(chave)) return res.status(400).end();
+  if (!/^[a-z0-9-]{1,80}\.[0-7]\.\d{1,3}$/.test(chave)) return res.status(400).end();
   let b64 = null;
   try { b64 = await redis("HGET", "sala:img", chave); } catch (erro) { console.error("[api/app] imagem do quarto:", erro); }
   if (!b64) return res.status(404).end();

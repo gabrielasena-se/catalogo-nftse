@@ -178,12 +178,13 @@ const DESTINOS_SALA = ["", "roupa", "furni", "balao", "editor", "novos", "sacola
 const numero = (v, min, max, casas = 2, padrao = 0) => { const n = v == null || v === "" ? padrao : Number(v), f = 10 ** casas; return Math.round(Math.max(min, Math.min(max, isFinite(n) ? n : padrao)) * f) / f; };
 
 function limparSala(s) {
-  if (!s || !Array.isArray(s.mobis) || s.mobis.length > 40) return null;
+  if (!s || !Array.isArray(s.mobis)) return { erro: "Quarto inválido." };
+  if (s.mobis.length > 60) return { erro: "Muitos mobis: o limite é 60." };
   const mobis = [];
   for (const m of s.mobis) {
-    if (!m || !/^[a-z0-9-]{1,80}$/.test(m.slug || "")) return null;
+    if (!m || !/^[a-z0-9-]{1,80}$/.test(m.slug || "")) return { erro: "Mobi inválido no quarto." };
     const dir = Number(m.dir), estado = Number(m.estado);
-    if (!Number.isInteger(dir) || dir < 0 || dir > 7 || !Number.isInteger(estado) || estado < 0 || estado > 99) return null;
+    if (!Number.isInteger(dir) || dir < 0 || dir > 7 || !Number.isInteger(estado) || estado < 0 || estado > 999) return { erro: "Não entendi a direção ou o estado de " + m.slug + "." };
     const parede = m.parede === "e" || m.parede === "d" ? m.parede : "";
     mobis.push({
       slug: m.slug, dir, estado,
@@ -199,7 +200,7 @@ function limparSala(s) {
 
 async function salvarSala(corpo) {
   const sala = limparSala(corpo.sala);
-  if (!sala) return { status: 400, json: { erro: "Quarto inválido." } };
+  if (sala.erro) return { status: 400, json: { erro: sala.erro } };
   const imagens = corpo.imagens && typeof corpo.imagens === "object" ? corpo.imagens : {};
   const usadas = [...new Set(sala.mobis.map(m => `${m.slug}.${m.dir}.${m.estado}`))];
   const novas = [];
