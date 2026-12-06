@@ -7,7 +7,7 @@
 // guardado entre uma execução e outra pelo cache do GitHub Actions.
 //
 // Grava no Redis:
-//   catalogo:precos-vivo  { atualizado, dolar, eth, imx, usd: { slug: US$ }, anuncios: { slug: qtd }, proximos: { slug: [5 menores US$] } }
+//   catalogo:precos-vivo  { atualizado, dolar, eth, imx, usd: { slug: US$ }, anuncios: { slug: qtd }, proximos: { slug: [6 menores US$] } }
 //   catalogo:precos       { data, usd: { slug: US$ } }   (o mesmo formato que o Estoque já usa)
 //
 // Variáveis: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, ESTADO (opcional), SO_TESTE=1 (não grava no Redis)
@@ -23,7 +23,7 @@ const COLECOES = {
 };
 // tipo do item no catálogo -> coleção onde ele é vendido
 const COLECAO_DO_TIPO = { furni: "furni", roupa: "roupa", balao: "balao", emblema: "balao", efeito: "balao", pet: "pet" };
-const PROXIMOS = 5;   // quantos dos menores preços guardar de cada item
+const PROXIMOS = 6;   // quantos dos menores preços guardar de cada item (o menor + os 5 seguintes)
 const WETH = "0x52a6c53869ce09a731cd772f245b97a4401d3348";
 const USDC = "0x6de8acc0d406837030ce4dd28e7c08c5a96a30d2";
 const ESTADO = process.env.ESTADO || ".estado/precos.json";

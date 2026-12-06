@@ -41,13 +41,18 @@ async function lerPrecos() {
   try {
     const p = JSON.parse((await redis("GET", CHAVE_PRECOS)) || "null");
     if (!p || !p.atualizado || Date.now() - new Date(p.atualizado).getTime() > PRECO_VALIDO_POR_MS) return null;
-    const rs = {}, consulte = [];
+    const rs = {}, consulte = [], ofertas = {}, proximos = {};
     for (const [slug, usd] of Object.entries(p.usd || {})) {
       if (!(usd > 0)) continue;
       const valor = precoEmReais(usd, p.dolar);
-      if (valor > CONSULTE_ACIMA_RS || (p.anuncios && p.anuncios[slug] === 1)) consulte.push(slug); else rs[slug] = valor;
+      if (p.anuncios && p.anuncios[slug] > 0) ofertas[slug] = p.anuncios[slug];
+      if (valor > CONSULTE_ACIMA_RS || (p.anuncios && p.anuncios[slug] === 1)) { consulte.push(slug); continue; }
+      rs[slug] = valor;
+      // os anúncios seguintes ao menor (para quem quer mais de uma unidade), só até o limite do "Consulte"
+      const seg = ((p.proximos && p.proximos[slug]) || []).slice(1).map(u => precoEmReais(u, p.dolar)).filter(v => v <= CONSULTE_ACIMA_RS);
+      if (seg.length) proximos[slug] = seg;
     }
-    return { atualizado: p.atualizado, dolar: p.dolar, rs, consulte };
+    return { atualizado: p.atualizado, dolar: p.dolar, rs, consulte, ofertas, proximos };
   } catch {
     return null;
   }
