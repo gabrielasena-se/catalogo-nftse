@@ -194,7 +194,7 @@ function limparSala(s) {
     });
   }
   const a = s.avatar || {};
-  return { v: Date.now(), avatar: { tx: numero(a.tx, -1, 9), ty: numero(a.ty, -1, 9) }, mobis };
+  return { v: Date.now(), avatar: { tx: numero(a.tx, -1, 9), ty: numero(a.ty, -1, 9), dir: numero(a.dir, 0, 7, 0, 4) }, mobis };
 }
 
 async function salvarSala(corpo) {
