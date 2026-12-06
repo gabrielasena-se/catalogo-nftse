@@ -192,6 +192,15 @@ a{color:var(--ouro)}
 .convite-fechar:hover{color:var(--texto)}
 .convite-botoes{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
 .convite-botoes .cta{margin-top:8px}
+.aviso-entrada{position:fixed;left:50%;transform:translateX(-50%);z-index:900;width:min(560px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 16px;border-radius:14px;color:#dfe7ff;
+  border:1.5px solid transparent;background:linear-gradient(rgba(20,28,58,.97),rgba(20,28,58,.97)) padding-box,linear-gradient(120deg,#3fd8ff,#7aaef2) border-box;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 16px rgba(63,216,255,.2);animation:avisoEntra .35s ease-out}
+.aviso-entrada p{margin:0 0 10px;font-size:14px;line-height:1.45}
+.aviso-entrada b{color:#fff}
+.aviso-entrada-ico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 14px var(--corpo);color:#0b1530;background:#7aaef2;margin-top:1px}
+.aviso-entrada-botoes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.aviso-entrada-btn{display:inline-block;padding:8px 16px;border-radius:999px;font-weight:800;font-size:13px;color:#0b1530;text-decoration:none;background:linear-gradient(90deg,#3fd8ff,#7aaef2)}
+.aviso-entrada-link{color:#7aaef2;font-weight:700;font-size:13px}
+@keyframes avisoEntra{from{opacity:0;transform:translate(-50%,-8px)}}
 .convite-secundario{color:#b77cf5;text-decoration:underline;text-underline-offset:3px;font-weight:700;font-size:14px;padding:4px}
 .convite-secundario:hover{color:var(--ouro)}
 a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#1593d6);border-color:#1593d6;color:#fff;font-weight:800}
@@ -1299,11 +1308,12 @@ html,body{overflow-x:clip}
 .ranking-cab h3{font:800 20px Sora,var(--corpo);margin:4px 0 0;letter-spacing:-.3px}
 .rank-linha{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;color:var(--texto);text-decoration:none;transition:background .2s,transform .2s}
 .rank-linha:hover{background:rgba(255,255,255,.08);transform:translateX(4px)}
-.rank-pos{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;font:13px var(--pixel);color:#fff;flex:none;border:1.5px solid rgba(169,184,208,.45);background:rgba(0,0,0,.25)}
-/* 1º com o degradê da marca, 2º ciano, 3º lilás */
-.rank-pos-1{border:1.5px solid transparent;background:linear-gradient(#1a1d42,#1a1d42) padding-box,linear-gradient(135deg,#3fd8ff,#b56cff,#ff4fd8) border-box;box-shadow:0 0 12px rgba(255,79,216,.35)}
-.rank-pos-2{border-color:#3fd8ff;color:#bff3ff;box-shadow:0 0 10px rgba(63,216,255,.25)}
-.rank-pos-3{border-color:#b56cff;color:#e4ccff;box-shadow:0 0 10px rgba(181,108,255,.25)}
+.rank-pos sup{font:700 9px var(--corpo);margin-left:1px;vertical-align:4px}
+.rank-pos{width:32px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px;font:13px var(--pixel);color:#fff;flex:none;border:1.5px solid rgba(169,184,208,.45);background:rgba(0,0,0,.25)}
+/* 1º ouro, 2º prata, 3º bronze (no mesmo estilo neon dos selos) */
+.rank-pos-1{border-color:#ffc93c;color:#ffe08a;background:rgba(255,201,60,.12);box-shadow:0 0 12px rgba(255,201,60,.35)}
+.rank-pos-2{border-color:#c9d6ee;color:#eef3ff;background:rgba(201,214,238,.1);box-shadow:0 0 10px rgba(201,214,238,.25)}
+.rank-pos-3{border-color:#e0894f;color:#ffc59c;background:rgba(224,137,79,.12);box-shadow:0 0 10px rgba(224,137,79,.3)}
 .rank-mini{width:44px;height:44px;border-radius:10px;background:#111a2e;display:grid;place-items:center;overflow:hidden;flex:none}
 .rank-mini img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .rank-nome{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -7651,7 +7661,7 @@ function telaGrade(){
             ${curtidos.slice(0, 3).map((it, i) => {
               const mini = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
               return `<a class="rank-linha" href="#item/${esc(it.slug)}">
-                <span class="rank-pos rank-pos-${i + 1}">${i + 1}</span>
+                <span class="rank-pos rank-pos-${i + 1}">${i + 1}<sup>º</sup></span>
                 <span class="rank-mini">${mini ? `<img src="${esc(mini)}" alt="" loading="lazy">` : ""}</span>
                 <span class="rank-nome">${esc(it.pt)}<small>${esc(categoriaDoItem(it) || (ABAS.find(a => a.id === it.tipo) || {}).rotulo || "")}</small></span>
                 ${MOSTRAR_CURTIDAS ? `<span class="rank-qtd">♥ ${contagens[it.slug] || 0}</span>` : ""}</a>`; }).join("")}
@@ -12935,7 +12945,30 @@ function agendarConvite(segundos){
   }, segundos * 1000);
 }
 
+// Quem voltou para o site aberto porque a sessão acabou (ou o "Entrar com Discord" não deu certo)
+// vê o motivo num aviso no topo. O texto vem da página de entrada (public/index.html).
+function mostrarAvisoEntrada(){
+  let a = null;
+  try { a = JSON.parse(sessionStorage.getItem("nftse_aviso") || "null"); sessionStorage.removeItem("nftse_aviso"); } catch (_) {}
+  if (!a || !a.t) return;
+  const el = document.createElement("div");
+  el.className = "aviso-entrada"; el.setAttribute("role", "status");
+  // o texto é fixo (escrito na página de entrada), só com <b>
+  const texto = esc(a.t).split("&lt;b&gt;").join("<b>").split("&lt;/b&gt;").join("</b>");
+  el.innerHTML = `<span class="aviso-entrada-ico" aria-hidden="true">i</span>
+    <div><p>${texto}</p><div class="aviso-entrada-botoes">
+      <a class="aviso-entrada-btn" href="/api/login-discord">Entrar com Discord</a>
+      ${a.servidor ? `<a class="aviso-entrada-link" href="${CONVITE_DISCORD}" target="_blank" rel="noopener">Entrar no servidor da NFT-SE</a>` : ""}
+    </div></div>
+    <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
+  el.querySelector(".aviso-fechar").onclick = () => el.remove();
+  document.body.appendChild(el);
+  const topo = document.querySelector("header.topo");
+  el.style.top = Math.max(16, topo ? Math.round(topo.getBoundingClientRect().bottom) + 12 : 16) + "px";
+}
+
 function ligarConviteVisitante(){
+  mostrarAvisoEntrada();
   agendarConvite(CONVITE_PRIMEIRO_S);
   document.addEventListener("click", e => {
     const c = e.target.closest("[data-convite]");

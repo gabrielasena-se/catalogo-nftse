@@ -7,7 +7,7 @@
 <title>NFT-SE</title>
 <meta name="description" content="Todos os NFTs do Habbo em um só lugar: visuais, mobis e balões de fala, com provador, editor de visuais e prévia no quarto. Exclusivo para a comunidade NFT-SE.">
 <meta property="og:title" content="NFT-SE">
-<meta property="og:description" content="Todos os NFTs do Habbo em um só lugar. Exclusivo para a comunidade NFT-SE no Discord.">
+<meta property="og:description" content="Todos os NFTs do Habbo em um só lugar. Catálogo da comunidade NFT-SE.">
 <meta property="og:image" content="https://nft-se.com/entrada/catalogo-mobis.jpg">
 <meta name="theme-color" content="#16122e">
 <link rel="icon" type="image/png" href="/favicon.png?v=3">
@@ -15,350 +15,35 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --fundo:#150128;
-  --painel:#200a3c;
-  --tile:#2b0f52;
-  --linha:#6a2fc0;
-  --topo-fundo-1:#4a12a0;
-  --topo-fundo-2:#1a0338;
-  --topo-linha:#b048f0;
-  --texto:#f3e9ff;
-  --mudo:#c090e8;
-  --ouro:#ff2ee0;
-  --azul:#5fc8f0;
-  --pixel:"Silkscreen","Courier New",monospace;
-  --corpo:"Nunito Sans",-apple-system,"Segoe UI",sans-serif;
-}
 *{box-sizing:border-box}
-[hidden]{display:none!important}
-html,body{margin:0;padding:0}
-html{scroll-behavior:smooth}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{
-  background:var(--fundo);color:var(--texto);font-family:var(--corpo);
-  font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
-}
-img{max-width:100%}
-a{color:var(--ouro)}
-
-/* ---------- telas simples (verificando / indisponível) ---------- */
-.sessao-tela{
-  max-width:520px;margin:56px auto;background:var(--painel);border:1px solid var(--linha);
-  border-radius:10px;padding:24px;
-}
-.sessao-tela h1{font-family:var(--pixel);font-size:18px;margin:0 0 10px}
-.sessao-tela p{margin:0 0 12px;line-height:1.5}
-.cta{
-  display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,#ff2ee0,#b800a0);border:none;
-  border-bottom:3px solid #8a0078;border-radius:8px;color:#fff;cursor:pointer;
-  font-family:var(--pixel);font-size:13px;padding:14px 22px;text-decoration:none;
-  box-shadow:0 8px 24px rgba(255,46,224,.28);transition:transform .15s,box-shadow .15s;
-}
-.cta:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,46,224,.4)}
-.cta:active{border-bottom-width:1px;transform:translateY(2px)}
-.cta svg{width:22px;height:22px;flex:none}
-.cta-secundario{
-  display:inline-flex;align-items:center;gap:8px;color:var(--texto);text-decoration:none;
-  border:1px solid var(--linha);border-radius:8px;padding:13px 18px;font-weight:800;font-size:15px;
-  background:rgba(255,255,255,.03);
-}
-.cta-secundario:hover{border-color:var(--ouro)}
-
-/* ---------- tela "Verificando seu acesso" (mesma cara do site novo: azul-noite, cubo da marca) ---------- */
-.carregando-tela{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  background:radial-gradient(120% 90% at 50% 0%,#1d3563 0%,#16122e 55%,#1a1238 100%);color:#c9d6ee;font-family:var(--corpo);font-size:15px}
-.carregando-tela p{margin:0;letter-spacing:.01em}
+html,body{margin:0;padding:0;background:#16122e}
+/* tela "Verificando seu acesso" (mesma cara do site: azul-noite, cubo da marca) */
+.carregando-tela{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;
+  background:radial-gradient(120% 90% at 50% 0%,#1d3563 0%,#16122e 55%,#1a1238 100%);color:#c9d6ee;font:15px/1.5 "Nunito Sans",-apple-system,"Segoe UI",sans-serif}
+.carregando-tela h1{margin:0;font:800 20px "Nunito Sans",-apple-system,"Segoe UI",sans-serif;color:#fff}
+.carregando-tela p{margin:0;max-width:380px}
 .carregando-cubo{width:76px;height:76px;background:url(/logo-cubo.png?v=2) center/contain no-repeat;
   filter:drop-shadow(0 0 10px rgba(95,200,240,.55)) drop-shadow(0 0 22px rgba(63,216,255,.3));animation:cuboFlutua 1.8s ease-in-out infinite}
 .carregando-pontos::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:pontosCarregando 1.2s steps(4) infinite}
+.carregando-botao{margin-top:4px;border:0;border-radius:999px;padding:11px 22px;font:800 14px "Nunito Sans",sans-serif;color:#0b1530;cursor:pointer;background:linear-gradient(90deg,#3fd8ff,#7aaef2)}
 @keyframes cuboFlutua{50%{transform:translateY(-8px)}}
 @keyframes pontosCarregando{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 @media(prefers-reduced-motion:reduce){.carregando-cubo{animation:none}}
-
-/* ---------- topo ---------- */
-.topo{background:linear-gradient(180deg,var(--topo-fundo-1),var(--topo-fundo-2));border-bottom:2px solid var(--topo-linha)}
-.topo-int{max-width:1120px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.marca{display:flex;align-items:center;gap:10px;font-family:var(--pixel);font-size:17px;letter-spacing:.5px;color:var(--ouro);text-decoration:none;line-height:1.2}
-.marca img{width:34px;height:34px;flex-shrink:0;image-rendering:pixelated}
-.marca-sub{display:block;font-size:9px;color:var(--mudo);letter-spacing:1px;margin-top:3px}
-.topo .cta{font-size:11px;padding:10px 16px;box-shadow:none}
-.topo .cta svg{width:18px;height:18px}
-@media(max-width:520px){.topo .cta{display:none}}
-
-/* ---------- aviso da sessão ---------- */
-.aviso-sessao{
-  max-width:1120px;margin:18px auto 0;padding:12px 16px;border:1px solid var(--ouro);border-radius:10px;
-  background:rgba(255,46,224,.08);color:var(--texto);font-size:14px;width:calc(100% - 36px);
-}
-.aviso-sessao b{color:var(--ouro)}
-.aviso-sessao{display:flex;align-items:flex-start;gap:10px}
-.ico-aviso{width:20px;height:20px;flex:none;color:#fff;margin-top:1px}
-
-/* ---------- hero ---------- */
-.hero{position:relative;text-align:center;padding:56px 18px 26px;overflow:hidden}
-.hero::before{
-  content:"";position:absolute;inset:-40% -10% auto;height:120%;z-index:-1;
-  background:radial-gradient(ellipse at center,rgba(176,72,240,.35),rgba(21,1,40,0) 60%);
-}
-.selo-exclusivo{
-  display:inline-block;font-family:var(--pixel);font-size:11px;letter-spacing:1px;color:var(--azul);
-  border:1px solid var(--azul);border-radius:999px;padding:5px 14px;margin:0 0 18px;background:rgba(95,200,240,.08);
-}
-.hero h1{font-size:clamp(26px,4.2vw,44px);line-height:1.12;margin:0 auto 16px;max-width:900px;font-weight:800;letter-spacing:-.5px}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#ff2ee0,#b86bff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.sub{font-size:clamp(16px,2vw,19px);color:var(--mudo);max-width:700px;text-wrap:balance;margin:0 auto 26px}
-.hero-botoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.numeros{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:30px auto 0;max-width:760px}
-.numero{background:var(--painel);border:1px solid var(--linha);border-radius:10px;padding:10px 18px;min-width:140px}
-.numero b{display:block;font-family:var(--pixel);font-size:22px;color:var(--ouro)}
-.numero span{font-size:13px;color:var(--mudo)}
-
-/* ---------- faixa de NFTs passando ---------- */
-.esteira{overflow:hidden;padding:14px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.esteira-trilho{display:flex;gap:14px;width:max-content;animation:correr 70s linear infinite}
-.esteira-trilho.volta{animation-direction:reverse;animation-duration:80s}
-.esteira:hover .esteira-trilho{animation-play-state:paused}
-@keyframes correr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.esteira-trilho{animation:none}}
-.nft{width:150px;flex:none;border-radius:10px;overflow:hidden;border:1px solid var(--linha);background:var(--tile)}
-.nft img{display:block;width:150px;height:150px;image-rendering:pixelated}
-.nft span{display:block;font-size:12px;font-weight:800;padding:7px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:600px){.nft{width:112px}.nft img{width:112px;height:112px}}
-
-/* ---------- seções ---------- */
-.secao{max-width:1120px;margin:0 auto;padding:56px 18px 10px}
-.secao h2{font-family:var(--pixel);font-size:clamp(18px,2.6vw,24px);text-align:center;margin:0 0 8px;letter-spacing:.5px}
-.secao .intro{text-align:center;color:var(--mudo);max-width:620px;margin:0 auto 28px}
-
-/* ---------- carrossel de telas ---------- */
-.carrossel{position:relative;max-width:1000px;margin:0 auto}
-.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:14px;
-  border:1px solid var(--linha);background:var(--painel);scrollbar-width:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}
-.slides::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:start;margin:0}
-.slide img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
-/* Cama Disco se mexendo por cima do print do quarto (mesma tira de quadros do catálogo:
-   /mobis/anim/cama-disco.png, 32 quadros a 12 por segundo; posição medida no print de 1280x800) */
-.quadro{position:relative}
-.mobi-anim{position:absolute;left:21.944%;top:48.243%;width:14.835%;height:28.83%;
-  background:url("/mobis/anim/cama-disco.png") 0 0/3200% 100% no-repeat;image-rendering:pixelated;
-  animation:camaDisco 2.667s steps(32) infinite}
-@keyframes camaDisco{to{background-position:103.2258% 0}}
-@media (prefers-reduced-motion:reduce){.mobi-anim{animation:none}}
-/* Camada do tamanho do print (1280x800) por cima dele, encolhida junto com a imagem (--k, pelo script):
-   as posições abaixo são as mesmas do print. */
-.quadro{overflow:hidden}
-.camada{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;transform:scale(var(--k,1));pointer-events:none}
-.slide .camada img{position:absolute;display:block;width:auto;height:auto;aspect-ratio:auto;object-fit:fill}
-.slide .camada .anim-avatar{width:128px;height:220px}
-/* Balões como no "Teste o balão" do site: um a cada 1,5 s, empurrando os de antes para cima, e somem juntos */
-.balao{opacity:0;animation:6.3s ease-out infinite}
-.b1{animation-name:balao1}.b2{animation-name:balao2}.b3{animation-name:balao3}
-@keyframes balao1{0%{opacity:0;transform:translateY(79px)}5.56%{transform:translateY(66px)}7.94%{opacity:1}
-  23.81%{transform:translateY(66px)}29.37%{transform:translateY(33px)}47.62%{transform:translateY(33px)}53.18%{transform:translateY(0)}
-  71.43%{opacity:1}79.37%,100%{opacity:0;transform:translateY(0)}}
-@keyframes balao2{0%,23.81%{opacity:0;transform:translateY(46px)}29.37%{transform:translateY(33px)}31.75%{opacity:1}
-  47.62%{transform:translateY(33px)}53.18%{transform:translateY(0)}71.43%{opacity:1}79.37%,100%{opacity:0;transform:translateY(0)}}
-@keyframes balao3{0%,47.62%{opacity:0;transform:translateY(13px)}53.18%{transform:translateY(0)}55.56%{opacity:1}
-  71.43%{opacity:1}79.37%,100%{opacity:0;transform:translateY(0)}}
-@media (prefers-reduced-motion:reduce){.balao{animation:none;opacity:1}}
-.slide figcaption{padding:16px 22px 20px;border-top:1px solid var(--linha)}
-.slide figcaption b{display:block;font-family:var(--pixel);font-size:14px;color:var(--ouro);margin-bottom:4px}
-.slide figcaption span{color:var(--texto);font-size:15px}
-.seta{
-  position:absolute;top:calc(50% - 60px);width:44px;height:44px;border-radius:50%;border:1px solid var(--linha);
-  background:rgba(21,1,40,.85);color:var(--texto);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
-}
-.seta:hover{border-color:var(--ouro);color:var(--ouro)}
-.seta.esq{left:-22px}.seta.dir{right:-22px}
-@media(max-width:1060px){.seta.esq{left:8px}.seta.dir{right:8px}}
-.pontos{display:flex;justify-content:center;gap:8px;margin-top:14px}
-.pontos button{width:10px;height:10px;border-radius:50%;border:none;background:var(--linha);cursor:pointer;padding:0}
-.pontos button[aria-current="true"]{background:var(--ouro);width:26px;border-radius:5px}
-
-/* ---------- vantagens ---------- */
-.vantagens{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.vantagem{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:18px}
-.vantagem .ico{font-size:26px;line-height:1;margin-bottom:10px}
-.vantagem b{display:block;font-size:16px;margin-bottom:4px}
-.vantagem span{color:var(--mudo);font-size:14px}
-
-/* ---------- como acessar ---------- */
-.passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:passo}
-.passo{position:relative;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:22px 18px 18px}
-.passo::before{
-  counter-increment:passo;content:counter(passo);position:absolute;top:-14px;left:18px;width:30px;height:30px;border-radius:50%;
-  background:linear-gradient(180deg,#ff2ee0,#b800a0);color:#fff;font-family:var(--pixel);font-size:14px;display:flex;align-items:center;justify-content:center;
-}
-.passo b{display:block;font-size:16px;margin:4px 0}
-.passo span{color:var(--mudo);font-size:14px}
-.nota{text-align:center;color:var(--mudo);font-size:13px;margin:18px auto 0;max-width:640px}
-.final{text-align:center;padding:40px 18px 20px}
-.final p{color:var(--texto);font-weight:800;font-size:19px;margin:0 0 18px}
-
-.rodape{max-width:1120px;margin:40px auto 0;padding:22px 18px 30px;border-top:1px solid var(--linha);color:var(--mudo);font-size:12px;line-height:1.6;opacity:.85}
 </style>
 </head>
 <body>
-
 <main id="entrada"><div class="carregando-tela" role="status"><span class="carregando-cubo" aria-hidden="true"></span><p>Verificando seu acesso<span class="carregando-pontos" aria-hidden="true"></span></p></div></main>
-
-<!-- Vitrine para quem ainda não tem acesso (ou cuja sessão acabou). Só aparece se /api/app recusar. -->
-<template id="vitrine">
-  <header class="topo">
-    <div class="topo-int">
-      <span class="marca"><img src="/entrada/logo.png" alt="NFT-SE">CATÁLOGO NFTs<span class="marca-sub">by NFT-SE</span></span>
-      <a class="cta" data-discord data-sem-login href="#" target="_blank" rel="noopener">{{DISCORD_ICONE}} Entrar no Discord</a>
-      <a class="cta" data-login hidden href="/api/login-discord">{{DISCORD_ICONE}} Entrar com Discord</a>
-    </div>
-  </header>
-
-  <div id="avisoSessao"></div>
-
-  <section class="hero">
-    <span class="selo-exclusivo">Acesso completo para a comunidade NFT-SE</span>
-    <h1>Conheça os visuais do jogo, experimente no provador virtual e descubra os <em>NFTs do Habbo</em> em um só lugar!</h1>
-    <p class="sub">Veja cada visual e mobi de perto, teste roupas no seu próprio avatar, experimente diferentes balões de fala e descubra a faixa de preço de cada item.</p>
-    <div class="hero-botoes">
-      <a class="cta" data-discord href="#" target="_blank" rel="noopener">{{DISCORD_ICONE}} Entrar no servidor da NFT-SE</a>
-      <a class="cta-secundario" href="#como-acessar">Como acessar ↓</a>
-    </div>
-    <div class="numeros">
-      <div class="numero"><b>480+</b><span>visuais NFT</span></div>
-      <div class="numero"><b>1.400+</b><span>mobis NFT</span></div>
-      <div class="numero"><b>15</b><span>balões de fala</span></div>
-      <div class="numero"><b>280+</b><span>mobis animados</span></div>
-    </div>
-  </section>
-
-  <div class="esteira" aria-hidden="true"><div class="esteira-trilho" id="esteira1"></div></div>
-  <div class="esteira" aria-hidden="true"><div class="esteira-trilho volta" id="esteira2"></div></div>
-
-  <section class="secao">
-    <h2>Uma espiadinha lá dentro</h2>
-    <p class="intro">Veja alguns dos recursos disponíveis para a comunidade NFT-SE.</p>
-    <div class="carrossel">
-      <div class="slides" id="slides" tabindex="0" aria-label="Telas do catálogo">
-        <figure class="slide"><img src="/entrada/catalogo-visuais.jpg" alt="Lista de visuais NFT do catálogo" loading="lazy">
-          <figcaption><b>Todos os visuais NFT</b><span>Roupas, peles, olhos e acessórios com os nomes oficiais em português e inglês e a faixa de preço de cada item.</span></figcaption></figure>
-        <figure class="slide"><img src="/entrada/catalogo-mobis.jpg" alt="Lista de mobis NFT do catálogo" loading="lazy">
-          <figcaption><b>Mais de 1.400 mobis</b><span>Ordene pelos lançamentos, pelo preço ou pelos mais curtidos e encontre qualquer item pela busca.</span></figcaption></figure>
-        <figure class="slide"><div class="quadro"><img src="/entrada/mobi-no-quarto.jpg" alt="Cama Disco animada dentro de um quarto" loading="lazy"><span class="mobi-anim" aria-hidden="true"></span></div>
-          <figcaption><b>Veja o mobi no quarto</b><span>Veja como ele fica no ambiente, tenha uma noção do tamanho e confira a animação quando tiver.</span></figcaption></figure>
-        <figure class="slide"><div class="quadro"><img src="/entrada/provador.jpg" alt="Provador com avatares vestindo os Chifres LED" loading="lazy">
-          <div class="camada" aria-hidden="true">
-            <img class="anim-avatar" src="/entrada/provador-acenando.png" alt="" loading="lazy" style="left:117px;top:51px">
-            <img class="anim-avatar" src="/entrada/provador-andando.png" alt="" loading="lazy" style="left:295px;top:51px">
-          </div></div>
-          <figcaption><b>Provador</b><span>Experimente qualquer visual no avatar, altere tons de pele e cores ou carregue seu próprio avatar pelo nick do Habbo.</span></figcaption></figure>
-        <figure class="slide"><img src="/entrada/editor-de-visuais.jpg" alt="Editor de visuais" loading="lazy">
-          <figcaption><b>Editor de Visuais</b><span>Monte combinações com peças NFT e itens do jogo, salve seus visuais e descubra combinações criadas pela comunidade.</span></figcaption></figure>
-        <figure class="slide"><div class="quadro"><img src="/entrada/teste-o-balao.jpg" alt="Teste do balão de fala Origami Azul no quarto" loading="lazy">
-          <div class="camada" aria-hidden="true">
-            <img class="balao b1" src="/entrada/balao-1.png" alt="" loading="lazy" style="left:276px;top:524px">
-            <img class="balao b2" src="/entrada/balao-2.png" alt="" loading="lazy" style="left:272px;top:557px">
-            <img class="balao b3" src="/entrada/balao-3.png" alt="" loading="lazy" style="left:279px;top:590px">
-          </div></div>
-          <figcaption><b>Teste o balão</b><span>Escreva uma mensagem e veja como o balão de fala fica com o seu próprio avatar antes de comprar.</span></figcaption></figure>
-      </div>
-      <button class="seta esq" type="button" data-seta="-1" aria-label="Tela anterior">‹</button>
-      <button class="seta dir" type="button" data-seta="1" aria-label="Próxima tela">›</button>
-      <div class="pontos" id="pontos"></div>
-    </div>
-  </section>
-
-  <section class="secao">
-    <h2>E ainda tem mais</h2>
-    <p class="intro">Feito pra quem quer explorar, colecionar e descobrir novos itens e NFTs do Habbo.</p>
-    <div class="vantagens">
-      <div class="vantagem"><div class="ico">✨</div><b>Sempre atualizado</b><span>Novos itens e lançamentos são adicionados ao catálogo com seus nomes em português e inglês.</span></div>
-      <div class="vantagem"><div class="ico">💜</div><b>Favoritos</b><span>Salve os itens que mais gostar para consultar novamente quando quiser.</span></div>
-      <div class="vantagem"><div class="ico">🛍️</div><b>Sacola</b><span>Selecione os itens que deseja consultar, adicione à sacola e envie tudo de uma vez para o atendimento da NFT-SE.</span></div>
-      <div class="vantagem"><div class="ico">💲</div><b>Faixa de preço</b><span>Veja rapidamente a faixa de valor de cada item, de $ a $$$$.</span></div>
-    </div>
-  </section>
-
-  <section class="secao" id="como-acessar">
-    <h2>Como acessar</h2>
-    <p class="intro" style="max-width:760px">Você pode explorar o catálogo inteiro livremente.<br>Para ver os preços e liberar todos os recursos, basta fazer parte do servidor NFT-SE no Discord.</p>
-    <div class="passos" data-sem-login>
-      <div class="passo"><b>Entre no servidor</b><span>Abra o convite e entre no servidor <strong>NFT-SE</strong> no Discord.</span></div>
-      <div class="passo"><b>Faça a verificação</b><span>Siga a verificação do servidor para liberar os canais.</span></div>
-      <div class="passo"><b>Peça seu acesso</b><span>No canal <strong>catálogo</strong>, clique em <strong>Acessar catálogo</strong>.</span></div>
-      <div class="passo"><b>Abra o seu link</b><span>O bot envia um link pessoal, só seu. É só clicar e aproveitar!</span></div>
-    </div>
-    <p class="nota" data-sem-login>O acesso vale para a conexão em que o link foi aberto.<br>Se trocar de rede ou de aparelho, é só pedir um link novo no mesmo canal.</p>
-    <div class="passos" data-login hidden>
-      <div class="passo"><b>Entre no servidor</b><span>Abra o convite e entre gratuitamente no servidor <strong>NFT-SE</strong> no Discord.</span></div>
-      <div class="passo"><b>Entre com o Discord</b><span>No site, clique em <strong>Entrar com Discord</strong> e autorize o acesso com a conta que participa do servidor.</span></div>
-      <div class="passo"><b>Pronto!</b><span>Depois de entrar com o Discord, o acesso completo ao site será liberado.</span></div>
-    </div>
-    <p class="nota" data-login hidden>O acesso completo é exclusivo para membros do servidor NFT-SE. Caso você saia do servidor, o acesso será encerrado.<br>Dica: faça a verificação do seu nick no servidor para que seu nome do jogo também seja exibido no site.</p>
-  </section>
-
-  <section class="final">
-    <p>Pronto para experimentar?</p>
-    <a class="cta" data-discord data-sem-login href="#" target="_blank" rel="noopener">{{DISCORD_ICONE}} Entrar no Discord da NFT-SE</a>
-    <a class="cta" data-login hidden href="/api/login-discord">{{DISCORD_ICONE}} Entrar com Discord</a>
-  </section>
-
-  <footer class="rodape">
-    Catálogo informativo. Negociações e transferências acontecem no Discord.<br>
-    NFT-SE é um projeto independente e não possui vínculo, parceria, patrocínio ou afiliação oficial com Habbo ou Sulake.
-    Habbo e demais marcas relacionadas pertencem aos seus respectivos titulares.
-  </footer>
-</template>
-
 <script>
-/* Entrada pública do catálogo. Não tem nada do catálogo aqui: ele só vem de
-   /api/app, que confere o token e o IP com o bot do Discord antes de entregar.
-   O link do bot chega como /?token=...; o token fica guardado neste navegador.
-   Quem não tem acesso vê a vitrine (template "vitrine") com prints e o passo a passo. */
+/* Entrada do site.
+   - Quem entrou com o Discord (token guardado neste navegador) recebe o catálogo completo de /api/app.
+   - Todo o resto recebe o catálogo aberto, sem preços (/api/app?visitante=1).
+   - Se a sessão acabou ou o "Entrar com Discord" não deu certo, a pessoa também vai para o catálogo
+     aberto, e o motivo aparece num aviso no topo (guardado em sessionStorage "nftse_aviso"). */
 (function(){
-  var DISCORD = "https://discord.gg/A2DhpT2kh";   // mesmo link de privado/catalogo.html
   var CHAVE_TOKEN = "nftse_token";
-  var CHAVE_MOTIVO = "nftse_motivo";               // motivo deixado pelo catálogo ao sair
+  var CHAVE_MOTIVO = "nftse_motivo";   // motivo deixado pelo catálogo ao sair
+  var CHAVE_AVISO = "nftse_aviso";     // aviso que o catálogo mostra no topo
   var entrada = document.getElementById("entrada");
-
-  // NFTs que passam na faixa da vitrine (imagens oficiais do Habbo)
-  var BASE = "https://nft-tokens.habbo.com/collectibles/";
-  var ESTEIRA_1 = [
-    ["Pele Ouro","clothes/images/clothing_nftgoldskin.png"],
-    ["Coroa de Ícaro","clothes/images/clothing_nfticaruscrown.gif"],
-    ["Coração Voador","clothes/images/clothing_nftflyingheart.gif"],
-    ["Amigo Passarinho","clothes/images/clothing_nftsummerbird.gif"],
-    ["Pele de Esmeralda Pura","clothes/images/clothing_nftemeraldskin.png"],
-    ["Guitarra Rock Star","clothes/images/clothing_nftrockstar.png"],
-    ["Fada das Flores de São Valentim","clothes/images/clothing_nftflowerfairy.gif"],
-    ["Dragão Sombrio Familiar","clothes/images/clothing_nftshoulderdragon2.png"],
-    ["Coroa Ano do Dragão","clothes/images/clothing_nftdragoncrown.gif"],
-    ["Mini Boneco de Neve","clothes/images/clothing_nftbabysnowman.gif"],
-    ["Sol Sorridente","clothes/images/clothing_nftsun.png"],
-    ["Maleta de Dinheiro","clothes/images/clothing_nftsuitcase.png"],
-    ["Guarda-chuva Curtindo a Chuva","clothes/images/clothing_nftumbrella.gif"],
-    ["Moletom Sapinho","clothes/images/hoodie/clothing_nftfroghoodie.png"]
-  ];
-  var ESTEIRA_2 = [
-    ["Dragão Dourado","furni/images/crafted/nft_a7_rare_dragonlamp.png"],
-    ["Frosty de Aniversário","furni/images/nft_h26_annivfrosty.png"],
-    ["Dinossauro Robô","furni/images/crafted/nft_xmas13_robotdino.png"],
-    ["Touro de Ouro","furni/images/bull/nft_h23_goldbull.png"],
-    ["Cadeira Flutuante","furni/images/crafted/nft_rare_r20_balloonchair.png"],
-    ["Infobus Dois Andares","furni/images/nft_h22_silver2decker.png"],
-    ["Carro Esportivo Vermelho","furni/images/car/nft_ff23_sportscar2.png"],
-    ["Luminária de Dragão Esmeralda","furni/images/crafted/nft_rare_colourable_dragonlamp_2.png"],
-    ["Freezer Festas Congeladas","furni/images/xmas22/nft_h22_xmas22frosty.png"],
-    ["Árvore de pirulito","furni/images/crafted/nft_cland_c15_lollytree.png"],
-    ["Fonte Trippy","furni/images/nft_h22_trippyfountain.gif"],
-    ["O Quebra-Nozes","furni/images/crafted/nft_xmas12_nutcracker.png"],
-    ["Pinguim Ouro Puro","furni/images/crafted/nft_gold_c15_arc_statue.png"],
-    ["TV Retrô-Futurista","furni/images/nft_h26_retrofuturetv.png"]
-  ];
-
-  // Triângulo de aviso em branco (o emoji ⚠️ sai amarelo na maioria dos aparelhos)
-  var ICONE_AVISO = '<svg class="ico-aviso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-  var ICONE_DISCORD = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.2a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.7 19.7 0 0 0 6 3l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2a19.6 19.6 0 0 0 6-3c.5-5.1-.8-9.6-3.6-13.6zM8.1 15.3c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>';
 
   function lerToken(){ try { return localStorage.getItem(CHAVE_TOKEN) || ""; } catch (e) { return ""; } }
   function salvarToken(t){ try { localStorage.setItem(CHAVE_TOKEN, t); } catch (e) {} }
@@ -367,175 +52,82 @@ a{color:var(--ouro)}
     try { var m = sessionStorage.getItem(CHAVE_MOTIVO); sessionStorage.removeItem(CHAVE_MOTIVO); return m; }
     catch (e) { return null; }
   }
-  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
 
   // Login antigo (nick + senha em texto puro): não é mais usado.
   try { localStorage.removeItem("nftse_sessao"); } catch (e) {}
 
-  // Tira o token da barra de endereços na hora (histórico e Referer).
+  // Tira o token e o motivo do login da barra de endereços na hora (histórico e Referer).
   var params = new URLSearchParams(location.search);
   var doLink = (params.get("token") || "").trim();
-  if (params.has("token")) {
-    params.delete("token");
+  var motivoLogin = params.get("login");
+  if (params.has("token") || params.has("login")) {
+    params.delete("token"); params.delete("login");
     var resto = params.toString();
     history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
   }
   if (doLink) salvarToken(doLink);
-  // Volta do "Entrar com Discord" sem sucesso: /?login=<motivo>
-  var motivoLogin = params.get("login");
-  if (params.has("login")) {
-    params.delete("login");
-    var resto2 = params.toString();
-    history.replaceState(null, "", location.pathname + (resto2 ? "?" + resto2 : "") + location.hash);
-  }
 
-  function preencherEsteira(id, lista){
-    var el = document.getElementById(id);
-    if (!el || !lista.length) return;
-    var cards = lista.map(function(n){
-      return '<div class="nft"><img src="' + BASE + n[1] + '" alt="" loading="lazy" width="150" height="150"><span>' + esc(n[0]) + '</span></div>';
-    }).join("");
-    el.innerHTML = cards + cards;   // duas vezes: a faixa roda sem emenda
-  }
-
-  function ligarCarrossel(){
-    var slides = document.getElementById("slides"), pontos = document.getElementById("pontos");
-    if (!slides) return;
-    var total = slides.children.length, atual = 0, timer = null;
-    for (var i = 0; i < total; i++) {
-      var b = document.createElement("button");
-      b.type = "button"; b.setAttribute("aria-label", "Ir para a tela " + (i + 1));
-      b.onclick = (function(n){ return function(){ ir(n); reiniciar(); }; })(i);
-      pontos.appendChild(b);
-    }
-    // as animações por cima dos prints acompanham o tamanho da imagem (camada de 1280 px)
-    function escalar(){
-      document.querySelectorAll(".quadro").forEach(function(q){ q.style.setProperty("--k", q.clientWidth / 1280); });
-    }
-    escalar();
-    if (window.ResizeObserver) new ResizeObserver(escalar).observe(slides); else addEventListener("resize", escalar);
-    var vista = -1;
-    function marcar(){
-      for (var i = 0; i < pontos.children.length; i++) pontos.children[i].setAttribute("aria-current", i === atual ? "true" : "false");
-      // os balões começam do primeiro quando a tela deles aparece
-      if (atual !== vista) {
-        vista = atual;
-        slides.children[atual].querySelectorAll(".balao").forEach(function(b){ b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; });
-      }
-    }
-    function ir(n){ atual = (n + total) % total; slides.scrollTo({ left: slides.clientWidth * atual }); marcar(); }
-    function reiniciar(){
-      clearInterval(timer);
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(function(){ ir(atual + 1); }, 5500);
-    }
-    document.querySelectorAll("[data-seta]").forEach(function(b){ b.onclick = function(){ ir(atual + Number(b.dataset.seta)); reiniciar(); }; });
-    slides.addEventListener("scroll", function(){
-      var n = Math.round(slides.scrollLeft / slides.clientWidth);
-      if (n !== atual) { atual = n; marcar(); }
-    }, { passive: true });
-    slides.addEventListener("mouseenter", function(){ clearInterval(timer); });
-    slides.addEventListener("mouseleave", reiniciar);
-    slides.addEventListener("keydown", function(e){
-      if (e.key === "ArrowRight") { ir(atual + 1); reiniciar(); }
-      if (e.key === "ArrowLeft") { ir(atual - 1); reiniciar(); }
-    });
-    marcar(); reiniciar();
-  }
-
-  // Mensagem no topo: por que a pessoa está aqui (sessão encerrada ou login que não deu certo)
-  function textoAviso(estado, comLogin){
-    var voltar = comLogin ? "Para voltar, clique em <b>Entrar com Discord</b>."
-      : "Para voltar, peça um link novo no canal <b>catálogo</b> do Discord.";
-    var avisos = {
-      IP_DIFERENTE: "<b>Sua sessão foi encerrada</b> porque o catálogo foi aberto de outra conexão. " + voltar,
-      SAIU: "<b>Você saiu do catálogo.</b> " + voltar,
-      EXPIRADA: "<b>Sua sessão expirou.</b> " + voltar,
-      FORA_DO_SERVIDOR: "<b>Seu acesso foi encerrado</b> porque você não está mais no servidor da NFT-SE. Entre no servidor de novo para voltar."
-    };
+  // Por que a pessoa voltou para o site aberto. servidor: mostra também o botão "Entrar no servidor".
+  function avisoDoMotivo(estado){
     var logins = {
-      "nao-membro": "<b>Você ainda não faz parte do servidor NFT-SE.</b> Entre pelo botão abaixo e, depois, clique em <b>Entrar com Discord</b> para liberar o acesso completo.",
-      "nao-verificado": "<b>Você está no servidor, mas ainda não fez a verificação do seu nick do Habbo.</b> Faça a verificação no servidor e depois clique em <b>Entrar com Discord</b> de novo.",
-      "cancelado": "Você cancelou a entrada pelo Discord. Quando quiser, é só clicar em <b>Entrar com Discord</b> de novo.",
-      "expirou": "A entrada demorou demais. Clique em <b>Entrar com Discord</b> de novo.",
-      "erro": "Não deu para entrar agora. Tente de novo em instantes.",
-      "indisponivel": "A entrada pelo Discord ainda não está disponível. Use o botão <b>Acessar catálogo</b> no canal catálogo do servidor."
+      "nao-membro": { t: "<b>Você ainda não faz parte do servidor NFT-SE.</b> Entre no servidor e depois clique em <b>Entrar com Discord</b> para ver os preços.", servidor: true },
+      "nao-verificado": { t: "<b>Você está no servidor, mas ainda não fez a verificação do seu nick do Habbo.</b> Faça a verificação no servidor e depois clique em <b>Entrar com Discord</b> de novo.", servidor: true },
+      "cancelado": { t: "Você cancelou a entrada pelo Discord. Quando quiser, é só clicar em <b>Entrar com Discord</b> de novo." },
+      "expirou": { t: "A entrada demorou demais. Clique em <b>Entrar com Discord</b> de novo." },
+      "erro": { t: "Não deu para entrar agora. Tente de novo em instantes." },
+      "indisponivel": { t: "A entrada pelo Discord não está disponível agora. Tente de novo em instantes." }
+    };
+    var voltar = " Para ver os preços de novo, clique em <b>Entrar com Discord</b>.";
+    var sessoes = {
+      IP_DIFERENTE: { t: "<b>Sua sessão foi encerrada</b> porque o site foi aberto de outra conexão." + voltar },
+      SAIU: { t: "<b>Você saiu da sua conta.</b>" + voltar },
+      EXPIRADA: { t: "<b>Sua sessão expirou.</b>" + voltar },
+      FORA_DO_SERVIDOR: { t: "<b>Seu acesso foi encerrado</b> porque você não está mais no servidor da NFT-SE. Entre no servidor de novo para voltar a ver os preços.", servidor: true }
     };
     if (motivoLogin) return logins[motivoLogin] || logins.erro;
-    return jaEntrou ? avisos[estado] : null;
+    return sessoes[estado] || null;
   }
+  function guardarAviso(a){ if (!a) return; try { sessionStorage.setItem(CHAVE_AVISO, JSON.stringify(a)); } catch (e) {} }
 
-  // Mostra o "Entrar com Discord" só quando o login está configurado no servidor
-  function aplicarLogin(estado){
-    fetch("/api/login-discord?disponivel=1", { cache: "no-store" })
-      .then(function(r){ return r.json(); })
-      .catch(function(){ return { disponivel: false }; })
-      .then(function(d){
-        var com = !!(d && d.disponivel);
-        entrada.querySelectorAll("[data-login]").forEach(function(e){ e.hidden = !com; });
-        entrada.querySelectorAll("[data-sem-login]").forEach(function(e){ e.hidden = com; });
-        var aviso = textoAviso(estado, com);
-        document.getElementById("avisoSessao").innerHTML = aviso ? '<div class="aviso-sessao">' + ICONE_AVISO + '<span>' + aviso + '</span></div>' : "";
-      });
-  }
-
-  function telaVitrine(estado){
-    var html = document.getElementById("vitrine").innerHTML.split("{{DISCORD_ICONE}}").join(ICONE_DISCORD);
-    entrada.innerHTML = html;
-    entrada.querySelectorAll("[data-discord]").forEach(function(a){ a.href = DISCORD; });
-    // Quem já teve acesso (sessão encerrada) vê o motivo no topo; quem nunca entrou, só a vitrine.
-    var aviso = textoAviso(estado, false);
-    if (aviso) document.getElementById("avisoSessao").innerHTML = '<div class="aviso-sessao">' + ICONE_AVISO + '<span>' + aviso + '</span></div>';
-    aplicarLogin(estado);
-    preencherEsteira("esteira1", ESTEIRA_1);
-    preencherEsteira("esteira2", ESTEIRA_2);
-    ligarCarrossel();
-  }
+  function trocarPagina(html){ document.open(); document.write(html); document.close(); }
 
   function telaIndisponivel(){
     entrada.innerHTML =
-      '<div class="sessao-tela">' +
-        '<h1>Não deu para verificar seu acesso</h1>' +
-        '<p>O servidor de acesso não respondeu agora. Recarregue a página em alguns minutos.</p>' +
-        '<button type="button" class="cta" id="recarregarBtn">Recarregar</button>' +
+      '<div class="carregando-tela"><span class="carregando-cubo" aria-hidden="true"></span>' +
+        '<h1>Não deu para abrir o site agora</h1>' +
+        '<p>O servidor não respondeu. Tente de novo em alguns minutos.</p>' +
+        '<button type="button" class="carregando-botao" id="recarregarBtn">Tentar de novo</button>' +
       '</div>';
     document.getElementById("recarregarBtn").onclick = function(){ location.reload(); };
   }
 
-  function recusar(estado){
-    if (estado === "INDISPONIVEL") { telaIndisponivel(); return; }
-    apagarToken();
-    telaVitrine(estado);
+  function abrirAberto(){
+    fetch("/api/app?visitante=1", { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("aberto"); return r.text(); })
+      .then(trocarPagina)
+      .catch(telaIndisponivel);
   }
 
   var motivo = lerMotivo();
   var token = lerToken();
-  var jaEntrou = !!token || !!motivo;   // tinha um link guardado: a sessão dela acabou
-  // Sem login: quem chega pela primeira vez vê o catálogo inteiro, sem preços (com o convite para entrar).
-  // Quem tem um aviso para ler (sessão encerrada, login que não deu certo) vê a vitrine com a mensagem.
   if (!token) {
-    if (motivo || motivoLogin) { recusar(motivo || "NOVO"); return; }
-    fetch("/api/app?visitante=1", { cache: "no-store" })
-      .then(function(r){ if (!r.ok) throw new Error("previa"); return r.text(); })
-      .then(function(html){ document.open(); document.write(html); document.close(); })
-      .catch(function(){ recusar("NOVO"); });
+    if (motivo || motivoLogin) guardarAviso(avisoDoMotivo(motivo));
+    abrirAberto();
     return;
   }
 
   fetch("/api/app", { cache: "no-store", headers: { "x-sessao-token": token } })
     .then(function(r){
-      if (r.ok) {
-        return r.text().then(function(html){
-          // Troca esta página pelo catálogo (que já vem com a pessoa logada).
-          document.open();
-          document.write(html);
-          document.close();
-        });
-      }
+      if (r.ok) return r.text().then(trocarPagina);   // catálogo já com a pessoa logada
       return r.json().catch(function(){ return {}; }).then(function(d){
-        recusar(d.estado || "INDISPONIVEL");
+        var estado = d.estado || "INDISPONIVEL";
+        if (estado === "INDISPONIVEL") { telaIndisponivel(); return; }
+        apagarToken();
+        guardarAviso(avisoDoMotivo(estado));
+        abrirAberto();
       });
     })
-    .catch(function(){ recusar("INDISPONIVEL"); });
+    .catch(telaIndisponivel);
 })();
 </script>
 </body>
