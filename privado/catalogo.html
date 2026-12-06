@@ -914,7 +914,10 @@ body{background:#16122e}
 .conta-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:50%;overflow:visible;cursor:pointer;
   background:radial-gradient(circle at 50% 35%,#2b3a78,#141c3a 70%) padding-box,linear-gradient(135deg,#3fd8ff,#ff4fd8) border-box;border:1.5px solid transparent;color:#fff}
 .conta-btn:hover,.conta-btn[aria-expanded="true"]{box-shadow:0 0 14px rgba(63,216,255,.45)}
-.conta-cabeca{width:39px;height:39px;border-radius:50%;object-fit:none;object-position:50% 30%;image-rendering:pixelated}
+.conta-foto{width:39px;height:39px;border-radius:50%;overflow:hidden;position:relative;display:block}
+/* como no site do Habbo: cabeça olhando para a esquerda, grande, preenchendo o círculo */
+.conta-cabeca{position:absolute;width:50px;height:57px;left:-4px;top:-11px;image-rendering:pixelated}
+.conta-foto .conta-inicial{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 .conta-inicial{font:800 16px var(--corpo)}
 .conta-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;min-width:190px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
 .conta-menu[hidden]{display:none}
@@ -937,7 +940,10 @@ body{background:#16122e}
 .cat-menu[hidden]{display:none}
 .cat-menu button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:9px 12px;color:#dfe7f5;font:700 13px var(--corpo);cursor:pointer;text-align:left}
 .cat-menu button:hover{background:rgba(255,255,255,.1);color:#fff}
-.cat-menu i{font-style:normal;width:20px;text-align:center}
+.cat-menu svg{width:19px;height:19px;flex:none;fill:none;stroke:#3fd8ff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
+.cat-menu button:hover svg{stroke:#ff8ce6}
+/* telas médias (tablet): o Editor de Visuais vira só o cabide, para tudo caber numa linha */
+@media(max-width:1000px) and (min-width:701px){.topo .link-editor .editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.topo .link-editor svg{width:24px;height:24px}.topo .busca{min-width:120px}}
 /* celular: logo + ícones na primeira linha, busca inteira embaixo */
 @media(max-width:700px){.topo-int{gap:8px}.topo .busca{order:9;flex:1 1 100%;min-width:0;margin-left:0}.topo .link-editor{margin-left:auto;padding:7px 10px!important;font-size:13px!important}.menu-cat{display:none}.dica-topo{display:none}}
 @media(max-width:480px){.topo .link-editor{width:40px;height:40px;padding:0!important;justify-content:center}.topo .link-editor svg{width:24px;height:24px}.editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
@@ -12326,7 +12332,7 @@ function renderAuthArea(){
       ${qtdSacola ? `<span class="sacola-qtd">${qtdSacola}</span>` : ""}</a>
     <span class="menu-conta">
       <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
-        <img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=m&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))">
+        <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=l&direction=4&head_direction=4" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
         <span class="dica-topo">${esc(sessao.habboName)}</span>
       </button>
       <span class="conta-menu" id="contaMenu" hidden>
@@ -13997,9 +14003,21 @@ window.addEventListener("hashchange", render);
 (function ligarMenuCatalogo(){
   const btn = document.getElementById("catBtn"), menu = document.getElementById("catMenu");
   if (!btn || !menu) return;
-  const ICONES = { roupa:"👕", furni:"🛋️", balao:"💬", emblema:"🏅", efeito:"✨", pet:"🐶" };
+  // ícones de linha no estilo do site (ciano; rosa ao passar o mouse)
+  const ICONES = {
+    roupa: '<path d="M8.5 3.5 4 6 2.5 10l3 1.3L7 10v10.5h10V10l1.5 1.3 3-1.3L20 6l-4.5-2.5c-.6 1.4-2 2.3-3.5 2.3s-2.9-.9-3.5-2.3z"/>',
+    furni: '<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3 12.5a1.5 1.5 0 0 1 3 0V14h12v-1.5a1.5 1.5 0 0 1 3 0V18H3z"/><path d="M5 18v2M19 18v2"/>',
+    balao: '<path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    emblema: '<path d="M12 2.8 19 5.6v5.2c0 4.4-2.9 7.9-7 10.4-4.1-2.5-7-6-7-10.4V5.6z"/><path d="m12 8.2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>',
+    efeito: '<path d="m10.5 4 1.7 4.8L17 10.5l-4.8 1.7L10.5 17l-1.7-4.8L4 10.5l4.8-1.7z"/><path d="m18 14 .8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8zM18 3l.6 1.4L20 5l-1.4.6L18 7l-.6-1.4L16 5l1.4-.6z"/>',
+    pet: '<path d="M12 12.5c-2.6 0-5.2 2.7-5.2 5 0 1.6 1.2 2.4 2.7 2.4 1 0 1.6-.6 2.5-.6s1.5.6 2.5.6c1.5 0 2.7-.8 2.7-2.4 0-2.3-2.6-5-5.2-5z"/><circle cx="5.8" cy="10.2" r="1.7"/><circle cx="9.4" cy="6.2" r="1.8"/><circle cx="14.6" cy="6.2" r="1.8"/><circle cx="18.2" cy="10.2" r="1.7"/>',
+    natal: '<path d="m12 3 4.6 6.5h-2.3l3.9 5.5H5.8l3.9-5.5H7.4z"/><path d="M12 15v5.5M9.5 20.5h5"/>',
+    halloween: '<path d="M12 7.5c-4.4 0-7.5 2.9-7.5 6.3S7.6 20 12 20s7.5-2.8 7.5-6.2S16.4 7.5 12 7.5z"/><path d="M12 7.5c-1.8 1.8-1.8 10.7 0 12.5M12 7.5c1.8 1.8 1.8 10.7 0 12.5M12 7.5V4.5l2-1"/>',
+    tema: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>'
+  };
+  const icone = a => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (a.tema ? (ICONES[ABA_TEMA.cor] || ICONES.tema) : (ICONES[a.id] || ICONES.tema)) + "</svg>";
   const abas = [...ABAS, ...(ABA_TEMA ? [{ id: ABA_TEMA.id, rotulo: ABA_TEMA.rotulo, tema: true }] : [])];
-  menu.innerHTML = abas.map(a => `<button type="button" data-cat="${a.id}"><i aria-hidden="true">${a.tema ? (ABA_TEMA.icone || (ABA_TEMA.cor === "natal" ? "🎄" : "⭐")) : ICONES[a.id] || "•"}</i>${esc(a.rotulo)}</button>`).join("");
+  menu.innerHTML = abas.map(a => `<button type="button" data-cat="${a.id}">${icone(a)}${esc(a.rotulo)}</button>`).join("");
   const fechar = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   btn.onclick = e => { e.stopPropagation(); const abrir = menu.hidden; menu.hidden = !abrir; btn.setAttribute("aria-expanded", String(abrir)); };
   document.addEventListener("click", e => { if (!e.target.closest(".menu-cat")) fechar(); });
