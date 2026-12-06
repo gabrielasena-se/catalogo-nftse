@@ -134,7 +134,7 @@ export default async function handler(req, res) {
     if (!item || !item.tipo || !item.pt || !item.en) {
       return res.status(400).json({ erro: "Preencha ao menos o tipo, o nome em português e em inglês." });
     }
-    if (!["roupa", "furni", "balao"].includes(item.tipo)) {
+    if (!["roupa", "furni", "balao", "emblema", "efeito", "pet"].includes(item.tipo)) {
       return res.status(400).json({ erro: "Tipo inválido." });
     }
 

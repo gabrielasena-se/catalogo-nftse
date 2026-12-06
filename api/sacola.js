@@ -108,7 +108,7 @@ export default async function handler(req, res) {
         slug: i.slug,
         nome: limpar(i.nome, 80) || i.slug,
         nomeIngles: limpar(i.nomeIngles, 80),
-        tipo: ["roupa", "furni", "balao"].includes(i.tipo) ? i.tipo : "",
+        tipo: ["roupa", "furni", "balao", "emblema", "efeito", "pet"].includes(i.tipo) ? i.tipo : "",
         link: `${SITE}/#item/${i.slug}`
       }));
     if (!itens.length) return res.status(400).json({ erro: "Escolha pelo menos um item." });

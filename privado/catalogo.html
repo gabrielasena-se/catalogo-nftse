@@ -2301,7 +2301,8 @@ const ORDEM_LANCAMENTO = {
   "coroa-icaro":17678,"passarinho-amigo":15636,"maleta-cheia-dinheiro":15846,"bexiga-azul":1012,"origami-azul":1014,
   "chocolate":1015,"chocolate-branco":1016,"bexiga-amarela":1011,"natal-2022":1023,"origami-amarelo":1013,
   "dinheiro":1027,"artefato":1017,"pedra-de-neve":1024,"congelado":1025,"tecla":1022,"aurora":1026,"kryptomon":1021,
-  "bobba":1020,"barra-de-ouro":1028
+  "bobba":1020,"barra-de-ouro":1028,
+  "emblema-natal-2024":18,"emblema-natal-2024-dourado":19,"emblema-2-aniversario":17,"emblema-2-aniversario-dourado":16,"emblema-evento-2-aniversario":11,"emblema-testador-pre-alfa":2,"emblema-alfa-2":6,"emblema-alfa-2-premium":7,"emblema-orgulho":3,"emblema-sofa-sonft":5,"emblema-habbo3":15,"emblema-palsternakka":12,"emblema-furni-wiki":13,"emblema-habbochain":14,"emblema-collecti-matic-1":20,"emblema-raros-bonus-2013":27,"emblema-novos-raros-2012":24,"emblema-raros-2015-colecao-2":26,"emblema-raros-2015-colecao-4":22,"emblema-raros-2016-colecao-1":25,"emblema-raros-2019-colecao-1":21,"efeito-aureola-trippy":222,"efeito-holo":229,"efeito-dragao-lunar-de-fogo":230,"efeito-dragao-lunar-do-ceu":231,"efeito-dragao-lunar-da-terra":232,"cao-dragao-verde":1,"cao-dragao-vermelho":2,"cao-dragao-preto":3,"cao-dragao-branco":4,"cao-dragao-trippy":5
 };
 
 // Dia em que o item chegou ao catálogo (AAAAMMDD). "Mais recentes" usa primeiro esta data e,
@@ -6396,7 +6397,71 @@ const CATALOGO = [
   { slug:"bobba",            tipo:"balao", pt:"Bobba",            en:"The Bobba Bubble",
     img:"https://nft-tokens.habbo.com/collectibles/addons/images/chatstyle/chatstyle_bobba.png", desc:"" },
   { slug:"barra-de-ouro",    tipo:"balao", pt:"Barra de Ouro",    en:"Gold Bar Speech Bubble",
-    img:"https://nft-tokens.habbo.com/collectibles/addons/images/chatstyle/chat_bubble_1028.png", desc:"" }
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/chatstyle/chat_bubble_1028.png", desc:"" },
+
+  // --- Emblemas, Efeitos e Pets (aba "Add Ons" e coleção Pets da TokenTrove) ---
+  { slug:"emblema-natal-2024", tipo:"emblema", pt:"Emblema de Natal 2024", en:"2024 Xmas Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/HCX18.png", desc:"" },
+  { slug:"emblema-natal-2024-dourado", tipo:"emblema", pt:"Emblema Dourado de Natal 2024", en:"Golden 2024 Xmas Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/HCX19.png", desc:"" },
+  { slug:"emblema-2-aniversario", tipo:"emblema", pt:"Emblema de 2º Aniversário", en:"2nd Anniversary Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/hcx17.png", desc:"" },
+  { slug:"emblema-2-aniversario-dourado", tipo:"emblema", pt:"Emblema Dourado de 2º Aniversário", en:"Golden 2nd Anniversary Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/hcx16.png", desc:"" },
+  { slug:"emblema-evento-2-aniversario", tipo:"emblema", pt:"Emblema do Evento de 2º Aniversário da Comunidade", en:"Habbo NFT 2nd Anniversary Community Event",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/hcx11.png", desc:"" },
+  { slug:"emblema-testador-pre-alfa", tipo:"emblema", pt:"Emblema de Testador Pré-Alfa Habbo X", en:"Habbo X Pre-Alpha Tester Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/badge_nft25.png", desc:"" },
+  { slug:"emblema-alfa-2", tipo:"emblema", pt:"Emblema Alfa 2", en:"Alpha 2 Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/badge_hcx06.png", desc:"" },
+  { slug:"emblema-alfa-2-premium", tipo:"emblema", pt:"Emblema Alfa 2 Premium", en:"Premium Alpha 2 Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/badge_hcx07.png", desc:"" },
+  { slug:"emblema-orgulho", tipo:"emblema", pt:"Emblema do Orgulho", en:"Pride Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/badge_hcx03.png", desc:"" },
+  { slug:"emblema-sofa-sonft", tipo:"emblema", pt:"Emblema Sofá SONFT", en:"SONFT Sofa Badge",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/badge_hcx05.png", desc:"" },
+  { slug:"emblema-habbo3", tipo:"emblema", pt:"Emblema Habbo3", en:"Habbo3",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/hcx15.png", desc:"" },
+  { slug:"emblema-palsternakka", tipo:"emblema", pt:"Emblema Palsternakka App", en:"Palsternakka App",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/hcx12.png", desc:"" },
+  { slug:"emblema-furni-wiki", tipo:"emblema", pt:"Emblema Furni.wiki", en:"Furni.wiki",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/hcx13.png", desc:"" },
+  { slug:"emblema-habbochain", tipo:"emblema", pt:"Emblema Habbochain", en:"Habbochain",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/hcx14.png", desc:"" },
+  { slug:"emblema-collecti-matic-1", tipo:"emblema", pt:"Emblema Collecti-Matic: Coleção 1", en:"Collecti-Matic Set 1",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/HCX20.png", desc:"" },
+  { slug:"emblema-raros-bonus-2013", tipo:"emblema", pt:"Emblema Raros Bônus 2013", en:"Bonus Rares 2013",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/CB007.png", desc:"" },
+  { slug:"emblema-novos-raros-2012", tipo:"emblema", pt:"Emblema Novos Raros 2012", en:"New Rares 2012",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/CB004.png", desc:"" },
+  { slug:"emblema-raros-2015-colecao-2", tipo:"emblema", pt:"Emblema Raros 2015: Coleção 2", en:"Relic: 2015 Rares Set 2",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/CB006.png", desc:"" },
+  { slug:"emblema-raros-2015-colecao-4", tipo:"emblema", pt:"Emblema Raros 2015: Coleção 4", en:"2015 Rares Set 4",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/CB002.png", desc:"" },
+  { slug:"emblema-raros-2016-colecao-1", tipo:"emblema", pt:"Emblema Raros 2016: Coleção 1", en:"2016 Rares Set 1",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/CB005.png", desc:"" },
+  { slug:"emblema-raros-2019-colecao-1", tipo:"emblema", pt:"Emblema Raros 2019: Coleção 1", en:"2019 Rares Set 1",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/badges/CB001.png", desc:"" },
+  { slug:"efeito-aureola-trippy", tipo:"efeito", pt:"Auréola Trippy", en:"Trippy Halo",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/effects/nft_avatar_effect222.gif", desc:"" },
+  { slug:"efeito-holo", tipo:"efeito", pt:"Holo", en:"Holo",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/effects/nft_avatar_effect229.png", desc:"" },
+  { slug:"efeito-dragao-lunar-de-fogo", tipo:"efeito", pt:"Dragão Lunar de Fogo", en:"Lunar Fire Dragon",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/effects/reddragon.gif", desc:"" },
+  { slug:"efeito-dragao-lunar-do-ceu", tipo:"efeito", pt:"Dragão Lunar do Céu", en:"Lunar Sky Dragon",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/effects/bluedragon.gif", desc:"" },
+  { slug:"efeito-dragao-lunar-da-terra", tipo:"efeito", pt:"Dragão Lunar da Terra", en:"Lunar Earth Dragon",
+    img:"https://nft-tokens.habbo.com/collectibles/addons/images/effects/greendragon.gif", desc:"" },
+  { slug:"cao-dragao-verde", tipo:"pet", pt:"Cão Dragão Verde", en:"Green Dragon Dog",
+    img:"https://nft-tokens.habbo.com/collectibles/pets/images/green_dragondog.png", desc:"" },
+  { slug:"cao-dragao-vermelho", tipo:"pet", pt:"Cão Dragão Vermelho", en:"Red Dragon Dog",
+    img:"https://nft-tokens.habbo.com/collectibles/pets/images/red_dragondog.png", desc:"" },
+  { slug:"cao-dragao-preto", tipo:"pet", pt:"Cão Dragão Preto", en:"Black Dragon Dog",
+    img:"https://nft-tokens.habbo.com/collectibles/pets/images/black_dragondog.png", desc:"" },
+  { slug:"cao-dragao-branco", tipo:"pet", pt:"Cão Dragão Branco", en:"White Dragon Dog",
+    img:"https://nft-tokens.habbo.com/collectibles/pets/images/white_dragondog.png", desc:"" },
+  { slug:"cao-dragao-trippy", tipo:"pet", pt:"Cão Dragão Trippy", en:"Trippy Dragon Dog",
+    img:"https://nft-tokens.habbo.com/collectibles/pets/images/trippy_dragondog.png", desc:"" }
 ];
 
 /* ====================== FIM DA CONFIGURAÇÃO ============================== */
@@ -6404,7 +6469,10 @@ const CATALOGO = [
 const ABAS = [
   { id:"roupa", rotulo:"Visuais" },
   { id:"furni", rotulo:"Mobis" },
-  { id:"balao", rotulo:"Balões de Fala" }
+  { id:"balao", rotulo:"Balões de Fala" },
+  { id:"emblema", rotulo:"Emblemas" },
+  { id:"efeito", rotulo:"Efeitos" },
+  { id:"pet", rotulo:"Pets" }
 ];
 
 // Aba temporária de tema, ao lado de Balões de Fala: mostra os itens (de qualquer tipo) com alguma das tags.
@@ -13673,6 +13741,9 @@ function adminItens(alvo){
             <option value="roupa">Visual (roupa)</option>
             <option value="furni">Mobi</option>
             <option value="balao">Balão de fala</option>
+            <option value="emblema">Emblema</option>
+            <option value="efeito">Efeito</option>
+            <option value="pet">Pet</option>
           </select>
         </label>
         <label class="admin-campo">Nome em português<input id="itemPt" class="figura"></label>
