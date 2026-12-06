@@ -132,6 +132,10 @@ a{color:var(--ouro)}
 .perfil-sug img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
 .perfil-sug span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .perfil-sug a{color:#3fd8ff;font-size:11px;text-decoration:none}
+.pet-sug-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-width:520px}
+.pet-sug{padding:12px 8px 10px}
+.pet-sug img{width:72px;height:72px;border-radius:8px}
+.pet-sug em{font-style:normal;font-size:11px;color:#c9a6ff}
 .perfil-sug a:hover{text-decoration:underline}
 @media (max-width:520px){.perfil-sugestoes{grid-template-columns:repeat(3,1fr)}}
 .secao-vendas{max-width:640px}
@@ -11914,7 +11918,34 @@ async function carregarQuartoPet(it){
   try {
     await carregarVisualizador();
     await MobiHabbo.montarQuartoPet(caixa, { ...petDoItem(it), nome: it.pt });
-  } catch (e) { const sec = document.getElementById("secaoQuartoPet"); if (sec) sec.remove(); }
+  } catch (e) { const sec = document.getElementById("secaoQuartoPet"); if (sec) sec.remove(); return; }
+  ligarSugestoesPet(it);
+}
+// Do lado do quarto: os outros pets (hoje, as outras cores do Cão Dragão). Clicar troca o pet do quarto.
+function ligarSugestoesPet(it){
+  const caixa = document.getElementById("quartoPet"), lado = document.getElementById("petSugestoes");
+  if (!caixa || !lado) return;
+  const pets = CATALOGO.filter(p => p.tipo === "pet" && petDoItem(p));
+  if (pets.length < 2) { lado.remove(); return; }
+  const soDragao = pets.every(p => petDoItem(p).pet === "dragondog");
+  let noQuarto = it.slug;
+  const desenhar = () => {
+    lado.innerHTML = `<h3 class="perfil-sug-tit">${soDragao ? "Outras cores do Cão Dragão" : "Outros pets"}</h3>
+      <p class="dica" style="margin:-4px 0 10px">Clique para ver no quarto.</p>
+      <div class="pet-sug-grade">${pets.map(p => `<button type="button" class="perfil-sug pet-sug${p.slug === noQuarto ? " no-quadro" : ""}" data-pet="${esc(p.slug)}">
+          <img src="${esc(arteDoItem(p))}" alt="" loading="lazy">
+          <span>${esc(p.pt)}</span>
+          ${p.slug === noQuarto ? `<em>no quarto</em>` : p.slug === it.slug ? `<em>esta página</em>` : `<a href="#item/${esc(p.slug)}">ver item</a>`}
+        </button>`).join("")}</div>`;
+  };
+  desenhar();
+  lado.addEventListener("click", async e => {
+    if (e.target.closest("a")) return;
+    const b = e.target.closest("[data-pet]"); if (!b || b.dataset.pet === noQuarto) return;
+    const p = itemPorSlug(b.dataset.pet); if (!p) return;
+    noQuarto = p.slug; desenhar();
+    try { await MobiHabbo.montarQuartoPet(caixa, { ...petDoItem(p), nome: p.pt }); } catch (_) {}
+  });
 }
 
 async function carregarQuarto(it){
@@ -12249,10 +12280,13 @@ function telaItem(it){
         <div class="quarto-mobi quarto-pet" id="quartoEfeito"><p class="dica">Montando o quarto...</p></div>
       </section>` : ""}
       ${it.tipo === "pet" && petDoItem(it) ? `
-      <section class="secao" id="secaoQuartoPet">
-        <h2>No quarto</h2>
-        <p class="dica" style="margin:-4px 0 10px">O pet passeia pelo quarto e faz as ações do Habbo. Use os botões para mandar ele fazer uma.</p>
-        <div class="quarto-mobi quarto-pet" id="quartoPet"><p class="dica">Montando o quarto...</p></div>
+      <section class="secao quarto-e-sugestoes" id="secaoQuartoPet">
+        <div>
+          <h2>No quarto</h2>
+          <p class="dica" style="margin:-4px 0 10px">O pet passeia pelo quarto e faz as ações do Habbo. Use os botões para mandar ele fazer uma.</p>
+          <div class="quarto-mobi quarto-pet" id="quartoPet"><p class="dica">Montando o quarto...</p></div>
+        </div>
+        <aside class="pet-sugestoes" id="petSugestoes"></aside>
       </section>` : ""}
       ${it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? `
       <section class="secao quarto-e-sugestoes" id="secaoQuarto">
