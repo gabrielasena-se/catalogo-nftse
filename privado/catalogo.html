@@ -11799,7 +11799,7 @@ function cenaQuarto(n, PAREDE = 116){
   const TW = 32, TH = 16;
   const tela = (i, j) => [(i - j) * TW, (i + j) * TH];
   const [ax, ay] = tela(0, 0), [bx, by] = tela(0, n), [cx, cy] = tela(n, 0), [dx, dy] = tela(n, n);
-  const L = bx - 10, T = ay - PAREDE - 10, W = cx + 10 - L, H = dy + 14 - T;
+  const L = bx - 10, T = ay - PAREDE - 10, W = cx + 10 - L, H = dy + 20 - T;
   const P = (x, y) => `${x - L},${y - T}`;
   let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <defs>
@@ -11817,8 +11817,11 @@ function cenaQuarto(n, PAREDE = 116){
     const [x, y] = tela(i, j);
     svg += `<polygon points="${P(x, y)} ${P(x + TW, y + TH)} ${P(x, y + 2 * TH)} ${P(x - TW, y + TH)}" fill="${(i + j) % 2 ? "#222a5a" : "#262f63"}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`;
   }
-  svg += `<polygon points="${P(bx, by)} ${P(dx, dy)} ${P(dx, dy + 8)} ${P(bx - 8, by + 4)}" fill="#171c40"/>
-    <polygon points="${P(dx, dy)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy + 12)} ${P(dx, dy + 8)}" fill="#1c2250"/></svg>`;
+  // borda do chão (em cima) e a espessura do piso (dos lados), do mesmo tamanho das colunas das paredes
+  svg += `<polygon points="${P(bx, by)} ${P(dx, dy)} ${P(dx, dy + 8)} ${P(bx - 8, by + 4)}" fill="#2a3570"/>
+    <polygon points="${P(dx, dy)} ${P(cx, cy)} ${P(cx + 8, cy + 4)} ${P(dx, dy + 8)}" fill="#2f3b7a"/>
+    <polygon points="${P(bx - 8, by + 4)} ${P(dx, dy + 8)} ${P(dx, dy + 16)} ${P(bx - 8, by + 12)}" fill="#151b3e"/>
+    <polygon points="${P(dx, dy + 8)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy + 12)} ${P(dx, dy + 16)}" fill="#1a2150"/></svg>`;
   return { svg, L, T, W, H, tela, TH };
 }
 
@@ -12086,6 +12089,7 @@ function blocoTesteBalao(){
     <section class="secao" id="secaoTesteBalao">
       <h2>Teste o balão</h2>
       <p class="dica" style="margin:-4px 0 10px">Escreva uma mensagem e veja como ela aparece no quarto. Coloque o seu nick para ver o seu avatar falando.</p>
+      <div class="quarto-e-sugestoes"><div>
       <div class="teste-balao-campos">
         <label>Mensagem<input id="balaoMsg" class="figura" maxlength="60" value="No que você está pensando?"></label>
         <label>Seu nick (opcional)<span style="display:flex;gap:6px">
@@ -12094,6 +12098,7 @@ function blocoTesteBalao(){
       </div>
       <p class="dica" id="balaoAviso"></p>
       <div class="quarto-mobi" id="quartoBalao" style="height:400px"></div>
+      </div><aside class="pet-sugestoes" id="balaoSugestoes"></aside></div>
     </section>`;
 }
 
@@ -12103,6 +12108,7 @@ function ligarTesteBalao(it){
   const aviso = document.getElementById("balaoAviso");
   let figuraNick = "", nickAchado = "", generoNick = "F", pedido = 0;
 
+  let slugBalao = it.slug;   // balão que aparece no quarto (troca pelas sugestões do lado)
   const n = 3, c = cenaQuarto(n, 96);
   // avatar em pé no meio do chão
   const [ax, ay] = c.tela(1, 1);  // quadradinho do meio
@@ -12140,10 +12146,33 @@ function ligarTesteBalao(it){
     const cabeca = q({ size: "s", headonly: 1, direction: 2, head_direction: 2 });
     // três balões: normal, grito (negrito) e sussurro (itálico)
     escalaDesenho = Math.max(1, Math.round(fator * (window.devicePixelRatio || 1) * 2) / 2);
-    const telas = await Promise.all(["normal", "grito", "sussurro"].map(m => desenharBalao(it.slug, nick, msg, cabeca, m, escalaDesenho)));
+    const telas = await Promise.all(["normal", "grito", "sussurro"].map(m => desenharBalao(slugBalao, nick, msg, cabeca, m, escalaDesenho)));
     if (meu !== pedido) return;
     animarBaloes(telas);
   }
+
+  // Do lado do quarto: os outros balões. Clicar troca o balão que aparece no quarto.
+  const lado = document.getElementById("balaoSugestoes");
+  // até 12 (3 fileiras, da altura do quarto): o desta página primeiro e os outros sorteados
+  const outrosBaloes = CATALOGO.filter(b => b.tipo === "balao" && ESTILOS_BALAO[b.slug] && b.slug !== it.slug).sort(() => Math.random() - .5);
+  const baloes = [it, ...outrosBaloes].slice(0, 12);
+  if (lado && baloes.length > 1) {
+    const listar = () => {
+      lado.innerHTML = `<h3 class="perfil-sug-tit">Outros balões</h3>
+        <p class="dica" style="margin:-4px 0 10px">Clique para ver no quarto.</p>
+        <div class="pet-sug-grade">${baloes.map(b => `<button type="button" class="perfil-sug pet-sug${b.slug === slugBalao ? " no-quadro" : ""}" data-balao="${esc(b.slug)}">
+            <img src="${esc(arteDoItem(b))}" alt="" loading="lazy">
+            <span>${esc(b.pt)}</span>
+            ${b.slug === slugBalao ? `<em>no quarto</em>` : b.slug === it.slug ? `<em>esta página</em>` : `<a href="#item/${esc(b.slug)}">ver item</a>`}
+          </button>`).join("")}</div>`;
+    };
+    listar();
+    lado.addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      const b = e.target.closest("[data-balao]"); if (!b || b.dataset.balao === slugBalao) return;
+      slugBalao = b.dataset.balao; listar(); atualizar();
+    });
+  } else if (lado) lado.remove();
 
   // Os balões aparecem um de cada vez em cima do avatar e empurram os anteriores para cima,
   // como no jogo; depois somem e a conversa recomeça.
