@@ -11085,7 +11085,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=8"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=9"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -12101,11 +12101,26 @@ function modeloSala(slug){
   })().catch(e => { modelosSala.delete(slug); throw e; }));
   return modelosSala.get(slug);
 }
+// Desenha o último quadro da animação do estado (mobi que abre/fecha fica parado do jeito que termina: porta aberta...).
+// Camadas de luz (ink ADD) somam luz no jogo; aqui viram luz com transparência, para o fundo preto delas não aparecer.
 async function desenharMobiSala(slug, dir, estado){
-  const m = await modeloSala(slug), c = await m.caixa(dir, estado);
-  const cv = document.createElement("canvas"); cv.width = Math.max(1, c.r - c.l); cv.height = Math.max(1, c.b - c.t);
-  await m.desenhar(cv.getContext("2d"), -c.l, -c.t, { dir, estado, filtro: p => p.z !== -1e9 });   // sem a sombra
-  return { src: cv.toDataURL("image/png"), ox: -c.l, oy: -c.t, w: cv.width, h: cv.height };
+  const m = await modeloSala(slug), quadro = Math.max(0, Math.min(1999, m.duracao(estado) - 1));
+  const c = await m.caixa(dir, estado, quadro);
+  const w = Math.max(1, c.r - c.l), h = Math.max(1, c.b - c.t);
+  const tela = () => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return cv; };
+  const cv = tela(), luz = tela();
+  await m.desenhar(cv.getContext("2d"), -c.l, -c.t, { dir, estado, quadro, filtro: p => p.z !== -1e9 && p.ink !== "ADD" });   // sem a sombra
+  const gl = luz.getContext("2d");
+  await m.desenhar(gl, -c.l, -c.t, { dir, estado, quadro, filtro: p => p.ink === "ADD" });
+  const px = gl.getImageData(0, 0, w, h), d = px.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = Math.max(d[i], d[i + 1], d[i + 2]);
+    if (!a) { d[i + 3] = 0; continue; }
+    d[i] = d[i] * 255 / a; d[i + 1] = d[i + 1] * 255 / a; d[i + 2] = d[i + 2] * 255 / a; d[i + 3] = a * d[i + 3] / 255;
+  }
+  gl.putImageData(px, 0, 0);
+  cv.getContext("2d").drawImage(luz, 0, 0);
+  return { src: cv.toDataURL("image/png"), ox: -c.l, oy: -c.t, w, h };
 }
 // começa no estado que mostra mais coisa (luminária acesa, vitrine com vidro...), entre os 4 primeiros
 async function estadoInicialSala(m, dir){
@@ -12139,6 +12154,7 @@ async function adminQuarto(alvo){
     <div class="sala-ed-acoes">
       <button type="button" class="opt sala-ed-salvar" id="salaEdSalvar">Salvar</button>
       <button type="button" class="opt" id="salaEdDescartar">Descartar mudanças</button>
+      <button type="button" class="opt" id="salaEdRedesenhar" data-dica="Desenha de novo todos os mobis do quarto (use depois de alguma correção no desenho)">Redesenhar mobis</button>
       <button type="button" class="opt" id="salaEdPadrao">Voltar ao quarto padrão</button>
       <span class="dica" id="salaEdMsg"></span>
     </div>`;
@@ -12213,6 +12229,9 @@ async function adminQuarto(alvo){
     try {
       msg("Desenhando…");
       const mod = await modeloSala(m.slug);
+      // mobi do quarto padrão ainda sem direção/estado próprios: começa de frente, no estado que mostra mais
+      if (m.dir == null) m.dir = mod.direcoes.includes(2) ? 2 : mod.direcoes[0];
+      if (m.estado == null) m.estado = await estadoInicialSala(mod, m.dir);
       if (qual === "girar") {
         if (m.parede) {   // mobi de parede: passa para a outra parede
           const dir = m.parede === "e" ? 4 : 2;
@@ -12282,6 +12301,18 @@ async function adminQuarto(alvo){
     } catch (e) { msg("Não consegui colocar este mobi. Tente de novo."); }
   }
 
+  document.getElementById("salaEdRedesenhar").onclick = async () => {
+    try {
+      for (const m of salaEd.mobis) {
+        msg("Redesenhando " + nomeDoSlug(m.slug) + "…");
+        const mod = await modeloSala(m.slug);
+        if (m.dir == null) m.dir = mod.direcoes.includes(2) ? 2 : mod.direcoes[0];
+        if (m.estado == null) m.estado = await estadoInicialSala(mod, m.dir);
+        await redesenharMobiSala(m);
+      }
+      desenharPalco(); msg("Pronto! Confira e clique em Salvar.");
+    } catch (e) { msg("Não consegui redesenhar tudo. Tente de novo."); }
+  };
   document.getElementById("salaEdDescartar").onclick = () => { salaEd = null; adminQuarto(alvo); };
   document.getElementById("salaEdPadrao").onclick = async () => {
     if (!confirm("Voltar ao quarto padrão? O quarto salvo será apagado.")) return;
@@ -12296,10 +12327,11 @@ async function adminQuarto(alvo){
     botao.disabled = true;
     try {
       // mobis do quarto padrão ainda sem desenho próprio: desenha agora (de frente, como estão)
-      for (const m of salaEd.mobis) if (m.dir == null) {
+      for (const m of salaEd.mobis) if (m.dir == null || m.estado == null) {
         msg("Preparando " + nomeDoSlug(m.slug) + "…");
         const mod = await modeloSala(m.slug);
-        m.dir = mod.direcoes.includes(2) ? 2 : mod.direcoes[0]; m.estado = await estadoInicialSala(mod, m.dir);
+        if (m.dir == null) m.dir = mod.direcoes.includes(2) ? 2 : mod.direcoes[0];
+        if (m.estado == null) m.estado = await estadoInicialSala(mod, m.dir);
         await redesenharMobiSala(m);
       }
       msg("Salvando…");

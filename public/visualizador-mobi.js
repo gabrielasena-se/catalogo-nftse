@@ -165,6 +165,17 @@
       return t;
     }
 
+    // maior número de quadro que existe no arquivo para a camada i na direção dir
+    const ultimos = {};
+    function ultimoQuadro(i, dir) {
+      const k = i + "_" + dir;
+      if (!(k in ultimos)) {
+        const pre = `${nome}_64_${letra(i)}_${dir}_`;
+        ultimos[k] = Math.max(0, ...Object.keys(assets).filter(n => n.startsWith(pre)).map(n => Number(n.slice(pre.length))).filter(Number.isFinite));
+      }
+      return ultimos[k];
+    }
+
     // peças a desenhar para (dir, estado, quadro): [{img, x, y, flip, ink, alpha, cor, z}]
     async function pecas(dir, estado, quadro) {
       const lista = [];
@@ -179,9 +190,10 @@
         const f = an ? an.seq[Math.floor(quadro / an.repete) % an.seq.length] : 0;
         const nomeA = `${nome}_64_${letra(i)}_${dir}_${f}`;
         // quadro que não existe no arquivo: nos mobis que mudam ao pisar, a camada some (é assim que eles "abrem");
-        // nos outros, repete o quadro 0
+        // quadro depois do último que existe também some (ex.: as faíscas do guarda-roupa mágico ficam
+        // escondidas no quadro 9, que não existe); nos outros casos, repete o quadro 0
         const a0 = `${nome}_64_${letra(i)}_${dir}_0`;
-        const a = assets[nomeA] || (logica === "furniture_change_state_when_step_on" ? null : assets[a0]);
+        const a = assets[nomeA] || (logica === "furniture_change_state_when_step_on" || f > ultimoQuadro(i, dir) ? null : assets[a0]);
         if (!a) continue;
         const im = await imagem(a.source || (assets[nomeA] ? nomeA : a0));
         if (!im) continue;
