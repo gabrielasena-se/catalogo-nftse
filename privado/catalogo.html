@@ -92,6 +92,12 @@ a{color:var(--ouro)}
 .convite-caixa p{margin:0 0 10px;color:var(--mudo);line-height:1.5}
 .convite-caixa strong{color:var(--texto)}
 .convite-caixa .convite-gratis{color:var(--texto);font-weight:800}
+.convite-vantagens{list-style:none;margin:4px auto 14px;padding:0;text-align:left;max-width:360px;display:flex;flex-direction:column;gap:7px}
+.convite-vantagens li{position:relative;padding-left:24px;color:var(--mudo);line-height:1.4;font-size:14px}
+.convite-vantagens li::before{content:"";position:absolute;left:4px;top:4px;width:9px;height:5px;border-left:2px solid #3fd8ff;border-bottom:2px solid #3fd8ff;transform:rotate(-45deg)}
+.convite-vantagens b{color:var(--texto)}
+.item-preco-trancado .item-preco-valor{font-size:20px}
+.item-preco-trancado .link-convite{font-weight:700}
 .convite-icone{font-size:30px}
 .convite-fechar{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--mudo);font-size:18px;cursor:pointer}
 .convite-fechar:hover{color:var(--texto)}
@@ -6761,6 +6767,7 @@ function coracaoHTML(slug, grande){
 let PRECOS_ATUALIZADO = null;
 const fmtPreco = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function precoOuFaixaHTML(it){
+  if (VISITANTE) return `<span class="card-preco-bloco"><span class="card-preco-rot">🔒 Entre para ver o preço</span>${faixaHTML(it.faixa)}</span>`;
   if (it.consulte) return `<span class="card-preco" title="Item raro ou com poucos anúncios: o preço é combinado no atendimento">Consulte</span>`;
   return it.preco ? `<span class="card-preco" title="Preço de referência; o valor final é confirmado no atendimento">${fmtPreco(it.preco)}</span>` : faixaHTML(it.faixa);
 }
@@ -6928,7 +6935,7 @@ function cardsHTML(lista, msgVazio){
         </span>
         <span class="card-en">${esc(it.en)}</span>
         <span class="card-rodape">
-          ${it.preco || it.consulte ? `<span class="card-preco-bloco"><span class="card-preco-rot">${it.consulte ? "Preço" : "Preço de referência"}</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
+          ${!VISITANTE && (it.preco || it.consulte) ? `<span class="card-preco-bloco"><span class="card-preco-rot">${it.consulte ? "Preço" : "Preço de referência"}</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
           <button type="button" class="card-mais${minhaSacola.has(it.slug) ? " na-sacola" : ""}" data-sacola-card="${esc(it.slug)}"
             title="${minhaSacola.has(it.slug) ? "Na sacola (clique para tirar)" : "Adicionar à sacola"}" aria-label="${minhaSacola.has(it.slug) ? "Tirar da sacola" : "Adicionar à sacola"}">${minhaSacola.has(it.slug) ? "✓" : "+"}</button>
         </span>
@@ -7293,7 +7300,7 @@ function telaGrade(){
     </div>
     <div class="envoltorio">
       <div class="linha-info-grade">
-        <p class="contador-itens">${VISITANTE ? `Prévia: ${esc(rotuloAba)} mais recentes · <button type="button" class="link-convite" data-convite>entre para ver todos</button>` : `${esc(rotuloAba)}: ${lista.length} ${lista.length === 1 ? "item exibido" : "itens exibidos"}`}</p>
+        <p class="contador-itens">${esc(rotuloAba)}: ${lista.length} ${lista.length === 1 ? "item exibido" : "itens exibidos"}</p>
         <label class="ordenar">Ordenar por
           <select id="ordemGrade">
             ${ORDENS.map(o => `<option value="${o.id}" ${o.id === ordem ? "selected" : ""}>${o.rotulo}</option>`).join("")}
@@ -7317,16 +7324,10 @@ function telaGrade(){
 
   app.querySelectorAll("[data-aba]").forEach(b =>
     b.onclick = () => {
-      // a aba do tema depende das tags: se a prévia veio sem os itens dela, só mostra o convite
-      if (VISITANTE && ABA_TEMA && b.dataset.aba === ABA_TEMA.id && !CATALOGO.some(itemDoTema)) { mostrarConvite(); return; }
       aba = b.dataset.aba; render();
       const todos = document.getElementById("todos");
       if (todos) todos.scrollIntoView(); else window.scrollTo(0, 0);
       if (ABA_TEMA && aba === ABA_TEMA.id) explosaoTema(document.querySelector(".aba-tema"));
-      // Balões na prévia: a aba abre e o convite aparece na hora (os itens ficam por trás).
-      // Visuais e Mobis: a contagem da rolagem recomeça, e o convite vem depois de duas telas e meia.
-      if (VISITANTE && aba === "balao") mostrarConvite();
-      else if (VISITANTE) { proximoConvite = window.innerHeight * 2.5; conviteFechadoEm = -Infinity; }
     });   // a lista nova começa do início
   app.querySelectorAll("[data-ver-aba]").forEach(b => b.onclick = () => {
     aba = b.dataset.verAba; ordem = "recentes"; render();
@@ -11828,6 +11829,10 @@ function telaItem(it){
           ${tagsDoItem(it).length ? `<div class="tags-item">${tagsDoItem(it).map(t =>
             `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
           <p class="desc">${esc(it.desc || "")}</p>
+          ${VISITANTE ? `<div class="item-preco item-preco-trancado">
+            <div class="item-preco-valor">${faixaHTML(it.faixa)}</div>
+            <p class="item-preco-nota">A faixa mostra a ideia de valor. <button type="button" class="link-convite" data-convite="preco">🔒 Entre com o Discord para ver o preço</button></p>
+          </div>` : ""}
           ${it.consulte ? `<div class="item-preco">
             <div class="item-preco-valor">Consulte</div>
             <p class="item-preco-nota">Item raro ou com poucos anúncios à venda agora: o preço é combinado no atendimento.</p>
@@ -11901,6 +11906,10 @@ function telaItem(it){
 // (em qualquer versão, masculina ou feminina). Nunca mostra quem criou.
 async function carregarCarrosselVisuais(it){
   const caixa = document.getElementById("carrosselVisuais");
+  if (VISITANTE) {
+    if (caixa) caixa.innerHTML = `<p class="dica">Os visuais montados pela comunidade aparecem para quem entra com o Discord. <button type="button" class="link-convite" data-convite>Entrar</button></p>`;
+    return;
+  }
   const semCor = peca => peca.split(".").map(p => p.split("-").slice(0, 2).join("-")).join(".");
   // pecasIguais: a mesma peça com outro código no Habbo (ex.: pele com duas opções de rosto)
   const versoes = [...new Set([it.peca, it.pecaF, ...(it.pecasIguais || [])].filter(Boolean).map(semCor))];
@@ -12238,7 +12247,14 @@ const CHAVE_MOTIVO = "nftse_motivo";
 // Ela mostra a grade, e um convite para entrar aparece ao rolar ou ao clicar em algo.
 const VISITANTE = !!(SESSAO_INICIAL && SESSAO_INICIAL.visitante);
 let sessao = VISITANTE ? null : SESSAO_INICIAL;   // { habboName, discordUserId }
-if (VISITANTE) tagsManuais = SESSAO_INICIAL.tagsTema || {};   // na prévia, só a tag da aba do tema (ex.: Halloween)
+if (VISITANTE) {
+  // visitante: a página já vem com os itens extras, as faixas e as tags (os preços só com login)
+  tagsManuais = SESSAO_INICIAL.tags || {};
+  const jaTem = new Set(CATALOGO.map(it => it.slug));
+  (SESSAO_INICIAL.itensExtra || []).forEach(it => { if (!jaTem.has(it.slug)) { it._extra = true; CATALOGO.push(it); jaTem.add(it.slug); } });
+  const faixasV = SESSAO_INICIAL.faixas || {};
+  CATALOGO.forEach(it => { if (faixasV[it.slug]) it.faixa = faixasV[it.slug]; });
+}
 const SO_TEMA = new Set(VISITANTE && SESSAO_INICIAL.soTema || []);   // itens da prévia que aparecem só na aba do tema
 let estadoSessao = VISITANTE ? "VISITANTE" : (sessao ? "ATIVA" : "EXPIRADA");
 let contagens = {};
@@ -12324,7 +12340,7 @@ async function carregarFavoritos(){
 }
 
 async function toggleFavorito(slug){
-  if (VISITANTE) { mostrarConvite(); return; }
+  if (VISITANTE) { mostrarConvite("favoritos"); return; }
   if (estadoSessao !== "ATIVA") return;
   try {
     const r = await apiFetch(API_BASE + "/api/favoritos", {
@@ -12358,7 +12374,7 @@ async function carregarSacola(){
 }
 
 async function toggleSacola(slug, redesenhar = true){
-  if (VISITANTE) { mostrarConvite(); return; }
+  if (VISITANTE) { mostrarConvite("sacola"); return; }
   if (estadoSessao !== "ATIVA") return;
   try {
     const r = await apiFetch(API_BASE + "/api/sacola", {
@@ -12376,19 +12392,37 @@ async function toggleSacola(slug, redesenhar = true){
 
 /* ---------- Convite para visitantes (modo prévia) ---------- */
 const CONVITE_DISCORD = "https://discord.gg/A2DhpT2kh";   // mesmo convite da página de entrada
-let conviteAberto = false, proximoConvite = Infinity, conviteFechadoEm = -Infinity;
+let conviteAberto = false;
+// Quem navega sem entrar recebe o convite depois de um tempo: o 1º com 1 minuto de visita,
+// os seguintes 4 minutos depois de fechar o anterior, no máximo 3 por visita (só com a aba na tela).
+const CONVITE_PRIMEIRO_S = 60, CONVITE_DEPOIS_S = 240, CONVITE_MAX_SOZINHO = 3;
+let convitesSozinhos = 0, relogioConvite = null;
+const TITULOS_CONVITE = {
+  preco: "Entre para ver o preço",
+  favoritos: "Entre para favoritar",
+  sacola: "Entre para usar a sacola",
+  padrao: "Gostando do catálogo?"
+};
 
-function mostrarConvite(){
+function mostrarConvite(motivo){
   if (!VISITANTE || conviteAberto) return;
   conviteAberto = true;
+  clearTimeout(relogioConvite);
   if (!conviteContado) { conviteContado = true; contarPrevia("convite"); }   // uma vez por visita
   const fundo = document.createElement("div");
   fundo.className = "convite-fundo";
   fundo.innerHTML = `
     <div class="convite-caixa" role="dialog" aria-modal="true" aria-labelledby="conviteTitulo">
       <button type="button" class="convite-fechar" aria-label="Fechar">✕</button>
-      <h2 id="conviteTitulo">Quer explorar mais?<br>Acesse o site completo!</h2>
-      <p>Você está vendo uma prévia da NFT-SE. Entre gratuitamente na nossa comunidade no Discord para liberar o Catálogo completo, Provador Virtual, Editor de Visuais, Favoritos e outros recursos.</p>
+      <h2 id="conviteTitulo">${TITULOS_CONVITE[motivo] || TITULOS_CONVITE.padrao}</h2>
+      <p>Faça parte da comunidade NFT-SE no Discord e entre no site com a sua conta para liberar:</p>
+      <ul class="convite-vantagens">
+        <li><b>Preços</b> de todos os itens, atualizados a cada 15 minutos</li>
+        <li><b>Sacola</b> para pedir o orçamento de vários itens de uma vez</li>
+        <li><b>Favoritos</b> para guardar os itens que você quer</li>
+        <li><b>Meus visuais</b>: salve os visuais que montar no Editor</li>
+        <li><b>Em breve:</b> programa de fidelidade com recompensas</li>
+      </ul>
       <p class="convite-gratis">É grátis e leva menos de um minuto.</p>
       <div class="convite-botoes">
         <a class="cta" href="${CONVITE_DISCORD}" target="_blank" rel="noopener">Entrar no servidor da NFT-SE</a>
@@ -12401,8 +12435,7 @@ function mostrarConvite(){
     fundo.remove();
     document.body.style.overflow = "";
     conviteAberto = false;
-    conviteFechadoEm = window.scrollY;
-    proximoConvite = window.scrollY + window.innerHeight * 1.5;   // volta depois de mais uma tela e meia rolada
+    agendarConvite(CONVITE_DEPOIS_S);
     document.removeEventListener("keydown", teclaEsc);
   };
   const teclaEsc = e => { if (e.key === "Escape") fechar(); };
@@ -12412,21 +12445,26 @@ function mostrarConvite(){
   fundo.querySelector(".cta").focus();
 }
 
-function ligarConviteAoRolar(){
-  proximoConvite = window.innerHeight * 2.5;   // depois de mais ou menos duas telas e meia
-  addEventListener("scroll", () => {
+function agendarConvite(segundos){
+  clearTimeout(relogioConvite);
+  if (convitesSozinhos >= CONVITE_MAX_SOZINHO) return;
+  relogioConvite = setTimeout(function tentar(){
     if (conviteAberto) return;
-    // ou antes de a lista acabar (falta menos de uma tela): parece que tem mais coisa para baixo
-    const falta = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight);
-    const pertoDoFim = window.scrollY > 0 && falta < window.innerHeight;
-    if (window.scrollY > proximoConvite || (pertoDoFim && window.scrollY > conviteFechadoEm + 50)) mostrarConvite();
-  }, { passive: true });
+    if (document.hidden) { relogioConvite = setTimeout(tentar, 5000); return; }   // espera a pessoa voltar para a aba
+    convitesSozinhos++;
+    mostrarConvite();
+  }, segundos * 1000);
+}
+
+function ligarConviteVisitante(){
+  agendarConvite(CONVITE_PRIMEIRO_S);
   document.addEventListener("click", e => {
-    if (e.target.closest("[data-convite]")) mostrarConvite();
+    const c = e.target.closest("[data-convite]");
+    if (c) { e.preventDefault(); e.stopPropagation(); mostrarConvite(c.dataset.convite); }
     // funil: clicou para entrar no servidor ou para entrar com o Discord
     if (e.target.closest(`a[href="${CONVITE_DISCORD}"]`)) contarPrevia("servidor");
     if (e.target.closest('a[href="/api/login-discord"]')) contarPrevia("login");
-  });
+  }, true);
   contarPrevia("previa");
 }
 
@@ -14091,8 +14129,14 @@ function render(){
       agendar();
       return;
     }
-    // fora isso, visitante só vê a grade: qualquer outra tela (item, favoritos...) abre o convite
-    if (location.hash.replace(/^#\/?/, "")) {
+    // página do item: aberta para todos (o preço fica trancado)
+    const rotaV = location.hash.replace(/^#\/?/, "");
+    if (rotaV.startsWith("item/")) {
+      const it = CATALOGO.find(i => i.slug === rotaV.slice(5));
+      if (it) { telaItem(it); window.scrollTo(0, 0); return; }
+    }
+    // favoritos, sacola, meus visuais, admin: pedem login
+    if (rotaV) {
       history.replaceState(null, "", location.pathname + location.search);
       mostrarConvite();
     }
@@ -14167,7 +14211,7 @@ window.addEventListener("hashchange", render);
 })();
 
 (async () => {
-  if (VISITANTE) { renderAuthArea(); render(); ligarConviteAoRolar(); return; }
+  if (VISITANTE) { renderAuthArea(); render(); ligarConviteVisitante(); return; }
   if (estadoSessao !== "ATIVA") { encerrarNaTela("EXPIRADA"); return; }
   renderAuthArea();
   render();

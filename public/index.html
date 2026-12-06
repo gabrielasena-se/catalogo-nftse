@@ -270,7 +270,7 @@ a{color:var(--ouro)}
 
   <section class="secao" id="como-acessar">
     <h2>Como acessar</h2>
-    <p class="intro" style="max-width:760px">Você pode explorar uma prévia do site livremente.<br>Para liberar o catálogo completo e todos os recursos, basta fazer parte do servidor NFT-SE no Discord.</p>
+    <p class="intro" style="max-width:760px">Você pode explorar o catálogo inteiro livremente.<br>Para ver os preços e liberar todos os recursos, basta fazer parte do servidor NFT-SE no Discord.</p>
     <div class="passos" data-sem-login>
       <div class="passo"><b>Entre no servidor</b><span>Abra o convite e entre no servidor <strong>NFT-SE</strong> no Discord.</span></div>
       <div class="passo"><b>Faça a verificação</b><span>Siga a verificação do servidor para liberar os canais.</span></div>
@@ -499,7 +499,7 @@ a{color:var(--ouro)}
   var motivo = lerMotivo();
   var token = lerToken();
   var jaEntrou = !!token || !!motivo;   // tinha um link guardado: a sessão dela acabou
-  // Sem login: quem chega pela primeira vez vê a prévia do catálogo (com o convite para entrar).
+  // Sem login: quem chega pela primeira vez vê o catálogo inteiro, sem preços (com o convite para entrar).
   // Quem tem um aviso para ler (sessão encerrada, login que não deu certo) vê a vitrine com a mensagem.
   if (!token) {
     if (motivo || motivoLogin) { recusar(motivo || "NOVO"); return; }
