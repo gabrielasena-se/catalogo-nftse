@@ -828,6 +828,10 @@ body{background:#16122e}
 .heroi-arte .sala-avatar{position:absolute;image-rendering:pixelated;z-index:60;width:128px}
 .sala-balao{position:absolute;z-index:310;background:#fff;color:#111;font-size:18px;font-weight:700;padding:8px 14px;border-radius:10px;border:3px solid #111;white-space:nowrap;transition:opacity .25s,transform .25s}
 .sala-balao.some{opacity:0;transform:translateY(-10px)}
+.heroi-arte .sala-balao{opacity:0;pointer-events:none}
+.heroi-arte .sala-balao.falando{pointer-events:auto;animation:balaoSobe 7s step-end forwards}
+@keyframes balaoSobe{0%{opacity:1;transform:translateY(0)}35%{opacity:1;transform:translateY(-24px)}50%{opacity:1;transform:translateY(-48px)}65%{opacity:1;transform:translateY(-72px)}80%{opacity:1;transform:translateY(-96px)}95%,100%{opacity:0;transform:translateY(-120px)}}
+@media (prefers-reduced-motion:reduce){.heroi-arte .sala-balao{opacity:1;pointer-events:auto}.heroi-arte .sala-balao.falando{animation:none}}
 .sala-balao.jogo{background:none;border:0;padding:0;border-radius:0;cursor:pointer;line-height:0}
 .sala-balao.jogo canvas{image-rendering:pixelated;display:block}
 .sala .sala-mobi{position:absolute;image-rendering:pixelated;max-width:none;max-height:none}
@@ -6895,6 +6899,13 @@ function iniciarDancaSala(img, dirBase = 4){
   };
   timerDancaSala = setTimeout(dancar, 4000);
 }
+// Na página inicial o balão aparece como no jogo, como se o personagem tivesse acabado de digitar, e vai
+// subindo aos pulinhos até sumir. Fala quando o quarto aparece na tela e quando clicam numa plaquinha.
+function falarSala(raiz, texto){
+  const el = raiz.querySelector("#salaBalao"); if (!el) return;
+  el.classList.remove("falando");
+  pintarBalaoSala(raiz, texto).then(() => { void el.offsetWidth; el.classList.add("falando"); });
+}
 const zAvatarSala = a => Math.round((a.tx + a.ty) * 10) + 15;
 function htmlSala(sala, { editar = false, nick = "" } = {}){
   const [avX, avY] = telaSala(sala.avatar.tx, sala.avatar.ty);
@@ -7045,12 +7056,16 @@ function telaGrade(){
   // sem emoji: no Habbo não tem esses emojis
   const FALAS_SALA = { balao: "Bora conversar!", roupa: "Bora ver as roupas!", furni: "Mobis pra decorar!", editor: "Monte seu visual!", novos: "Chegou coisa nova!", tema: "Clima de festa!", sacola: "Vamos às compras!" };
   pintarBalaoSala(app);
+  const salaNaTela = app.querySelector(".heroi-arte .sala");
+  if (salaNaTela && "IntersectionObserver" in window) {
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) falarSala(app); }), { threshold: .5 }).observe(salaNaTela);
+  } else if (salaNaTela) falarSala(app);
   iniciarDancaSala(app.querySelector(".heroi-arte .sala-avatar"), (salaAtual().avatar || {}).dir ?? 4);
   const balaoJogo = app.querySelector("#salaBalao[data-balao-item]");
   if (balaoJogo) balaoJogo.onclick = () => { location.hash = "#item/" + balaoJogo.dataset.balaoItem; };
   app.querySelectorAll("[data-sala]").forEach(b => b.onclick = () => {
     const destino = b.dataset.sala, balao = document.getElementById("salaBalao");
-    if (balao) { balao.classList.add("some"); setTimeout(() => { pintarBalaoSala(app, FALAS_SALA[destino] || ""); balao.classList.remove("some"); }, 180); }
+    if (balao) falarSala(app, FALAS_SALA[destino] || "");
     setTimeout(() => {
       if (destino === "editor") { location.hash = "#editor"; return; }
       if (destino === "sacola") { location.hash = "#sacola"; return; }
