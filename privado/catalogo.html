@@ -1073,6 +1073,7 @@ body{background:#16122e}
 .sino-qtd[hidden]{display:none}
 .sino-painel{position:absolute;right:-60px;top:calc(100% + 10px);z-index:60;width:min(360px,92vw);max-height:min(460px,70vh);overflow-y:auto;padding:8px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .sino-painel[hidden]{display:none}
+@media(max-width:520px){.sino-painel{width:calc(100vw - 16px)}}
 .sino-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-size:14px;color:#fff}
 .sino-limpar{background:none;border:0;color:#b56cff;font:700 12px var(--corpo);cursor:pointer;padding:4px}
 .sino-limpar:hover{color:#ff4fd8}
@@ -1275,7 +1276,7 @@ body{background:#16122e}
 .mesa-botoes{margin-top:26px;display:flex;gap:12px;justify-content:center}
 @media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
 /* toda a coleção */
-.titulo-todos{max-width:1120px;margin:10px auto 0}@media(max-width:900px){.titulo-todos{margin-top:48px}}
+.titulo-todos{max-width:1120px;margin:50px auto 0}@media(max-width:900px){.titulo-todos{margin-top:48px}}
 .legenda-cores{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#a9b8d0;margin-top:12px}
 .legenda-cores i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media(max-width:520px){.legenda-cores{gap:6px 12px;font-size:11px;white-space:nowrap}.legenda-cores i{width:9px;height:9px;margin-right:4px;vertical-align:0}}
@@ -1339,11 +1340,13 @@ html,body{overflow-x:clip}
 .rank-qtd{font-weight:800;font-size:13px;color:#8fe6ff;flex:none}
 @media(max-width:900px){.novos-lado{margin-top:28px;max-width:none}}
 /* novos: texto + pacote à esquerda, leque à direita */
-.novos{grid-template-areas:"txt txt" "leque lado";row-gap:0}
+.novos{grid-template-areas:"txt lado" "leque lado";row-gap:0}
 .novos .novos-txt{grid-area:txt}
 .novos > .leque{grid-area:leque;align-self:start}
-/* o meio da coluna da direita fica na altura do meio do monte de cartas (cartas: 40px do topo + ~180px) */
-.novos .novos-lado{grid-area:lado;align-self:start;position:relative;top:215px;transform:translateY(-50%)}
+/* a coluna da direita começa na altura das letras do título "Novos de..." (abaixo do "acabou de chegar") */
+.novos .novos-lado{grid-area:lado;align-self:start}
+.novos .novos-lado .pacote{margin-top:34px}
+@media(max-width:900px){.novos .novos-lado .pacote{margin-top:0}}
 @media(max-width:900px){.novos{grid-template-areas:"txt" "leque" "lado"}.novos .novos-lado{top:0;transform:none}}
 .novos{display:grid;grid-template-columns:1.3fr 1fr;column-gap:40px;row-gap:0;align-items:start}
 .novos .pacote{display:block;margin:60px 0 0;max-width:440px;padding:28px 30px}
@@ -13181,6 +13184,11 @@ function ligarSino(){
     if (abrir) {   // abriu: desenha com as não lidas marcadas e depois marca tudo como lido
       document.getElementById("avisosPilha")?.replaceChildren();   // os avisos da tela já estão na lista
       desenharSino();
+      // no celular o sino fica mais para o meio da barra: empurra o painel para caber inteiro na tela
+      painel.style.right = "";
+      const r = painel.getBoundingClientRect(), direita = parseFloat(getComputedStyle(painel).right) || 0;
+      if (r.left < 8) painel.style.right = (direita - (8 - r.left)) + "px";
+      else if (r.right > innerWidth - 8) painel.style.right = (direita + (r.right - innerWidth + 8)) + "px";
       if (notificacoes.some(n => !n.lida)) { notificacoes.forEach(n => n.lida = true); gravarLocal(CHAVE_NOTIF, notificacoes); const q = document.getElementById("sinoQtd"); if (q) q.hidden = true; }
     }
   };
