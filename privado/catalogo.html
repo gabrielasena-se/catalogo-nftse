@@ -1059,6 +1059,16 @@ body{background:#16122e}
 .aviso-icone{flex:none;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#3fd8ff;background:rgba(63,216,255,.12);border:1px solid rgba(63,216,255,.4)}
 /* favorito que baixou de preço: borda fina em degradê da marca e etiqueta com quanto baixou */
 .aviso-venda.aviso-destaque{border:1.5px solid transparent;background:linear-gradient(rgba(20,28,58,.97),rgba(20,28,58,.97)) padding-box,linear-gradient(120deg,#3fd8ff,#b56cff,#ff4fd8) border-box;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 18px rgba(255,79,216,.28),0 0 12px rgba(63,216,255,.22)}
+/* aviso de preços atualizados: amarelo, diferente dos outros */
+.aviso-venda.aviso-precos{border:1.5px solid rgba(255,209,71,.75);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 16px rgba(255,209,71,.22)}
+.aviso-venda.aviso-precos{align-items:center;padding:8px 10px;gap:9px}
+.aviso-precos .aviso-icone{width:26px;height:26px;border-radius:8px;font-size:15px;color:#ffd147;background:rgba(255,209,71,.13);border-color:rgba(255,209,71,.5)}
+.aviso-precos p{margin:0;white-space:nowrap}
+.aviso-precos .aviso-fechar{align-self:center}
+.card-preco.preco-pisca{animation:precoPisca 2.2s ease-out}
+@keyframes precoPisca{0%,30%{color:#ffd147;text-shadow:0 0 10px rgba(255,209,71,.8)}100%{text-shadow:none}}
+.aviso-precos .aviso-rot{color:#ffd147}
+.aviso-precos b{color:#ffe27a}
 .aviso-pct{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(120deg,#3fd8ff,#ff4fd8);vertical-align:1px}
 .preco-antigo{color:var(--mudo,#a9b8d0);white-space:nowrap}
 .preco-novo{color:#3fd8ff;white-space:nowrap}
@@ -1127,7 +1137,7 @@ body{background:#16122e}
 .heroi-txt{padding:40px 10px 40px 8px}
 .heroi-pix{display:block;font:12px var(--pixel);color:#5fc8f0;letter-spacing:.06em;margin:0 0 12px}
 .heroi h1{font-size:54px;line-height:1.02;letter-spacing:-1.5px;margin:0 0 14px}
-.heroi p{color:#c9d6ee;max-width:400px}
+.heroi p{color:#c9d6ee;max-width:390px}.heroi p strong{color:#fff;font-weight:700}
 .heroi-dica{margin-top:6px;background:rgba(0,0,0,.25);border:0;color:#fff}
 .heroi-dica i{display:none}
 .sala-caixa{--esc:.78}
@@ -7597,7 +7607,7 @@ function telaGrade(){
         <div class="heroi-txt">
           <span class="heroi-pix">bem-vindo à nft-se</span>
           <h1>Entre e explore os <em>NFTs do Habbo</em>.</h1>
-          <p>Descubra, explore e colecione. Encontre mobis e visuais incríveis, experimente novas combinações, acompanhe as novidades e adquira seus NFTs favoritos do Habbo, tudo em um só lugar.</p>
+          <p><strong>Descubra, explore e colecione.</strong><br>Encontre mobis e visuais incríveis, experimente novas combinações, acompanhe as novidades e adquira seus NFTs favoritos do Habbo, tudo em um só lugar.</p>
         </div>
         <div class="heroi-arte">${salaHTML}</div>
       </section>
@@ -12969,14 +12979,15 @@ function mostrarAviso(n){
   if (pilha.children.length >= (innerWidth < 600 ? 2 : 3)) return;
   const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
   const el = document.createElement("div");
-  el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : "");
-  el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
+  el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : "");
+  if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços atualizados às <b>${esc(n.hora)}</b></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
+  else el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
   el.querySelector(".aviso-fechar").onclick = e => { e.stopPropagation(); sair(); };
   el.onclick = () => { if (it) location.hash = "#item/" + it.slug; sair(); };
   pilha.appendChild(el);
-  setTimeout(sair, 7000);
+  setTimeout(sair, n.tipo === "precos" ? 5000 : 7000);
 }
 
 function quandoNotif(ms){
@@ -13059,13 +13070,30 @@ async function checarVendas(){
 // na lista de itens, já mostra os valores novos (nas outras telas, eles aparecem ao trocar de página)
 async function checarPrecosNovos(quando){
   if (!quando || !PRECOS_ATUALIZADO || new Date(quando) <= new Date(PRECOS_ATUALIZADO)) return;
+  // guarda o preço que cada card mostrava, para piscar só os que mudaram
+  const antes = new Map();
+  document.querySelectorAll(".card[data-slug]").forEach(c => { const it = itemPorSlug(c.dataset.slug); if (it) antes.set(it.slug, it.preco || null); });
   await carregarCatalogoExtra();
   if (!PRECOS_ATUALIZADO || new Date(PRECOS_ATUALIZADO) < new Date(quando)) return;
   const rota = location.hash.replace(/^#\/?/, "");
   if (!rota || rota === "favoritos") render();
+  piscarPrecosMudados(antes);
   checarFavoritos();
   const hora = new Date(PRECOS_ATUALIZADO).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
   mostrarAviso({ tipo: "precos", hora });
+}
+
+// Depois da atualização: os preços que mudaram na tela piscam em amarelo por um instante
+function piscarPrecosMudados(antes){
+  document.querySelectorAll(".card[data-slug]").forEach(c => {
+    const it = itemPorSlug(c.dataset.slug); if (!it || !antes.has(it.slug)) return;
+    const velho = antes.get(it.slug), novo = it.preco || null;
+    if (!velho || !novo || Math.abs(velho - novo) < 0.005) return;
+    const el = c.querySelector(".card-preco"); if (!el) return;
+    el.textContent = fmtPreco(novo);
+    el.classList.remove("preco-pisca"); void el.offsetWidth; el.classList.add("preco-pisca");
+    setTimeout(() => el.classList.remove("preco-pisca"), 2400);
+  });
 }
 
 // Favoritos: compara preço e ofertas de agora com os da última visita
@@ -14788,7 +14816,7 @@ window.addEventListener("hashchange", render);
   const cx = cv.getContext("2d"), calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, est = [], mx = 0, my = 0;
   function tam(){ const d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    est = Array.from({ length: Math.round(W * H / 9000) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 2 + .4, f: Math.random() * 6, c: Math.random() < .12 })); }
+    est = Array.from({ length: Math.round(W * H / 7500) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 2 + .4, f: Math.random() * 6, c: Math.random() < .12 })); }
   tam(); addEventListener("resize", tam);
   addEventListener("pointermove", e => { mx = e.clientX / W - .5; my = e.clientY / H - .5; }, { passive: true });
   function quadro(t){
