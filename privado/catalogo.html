@@ -8153,7 +8153,8 @@ const icone = (k, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam}" height="
   };
   document.addEventListener("mouseover", e => {
     const alvo = e.target.closest && e.target.closest(ALVOS);
-    if (alvo) mostrar(alvo); else dica.hidden = true;
+    // os pontos do gráfico de vendas já têm o balão deles (senão aparecem dois)
+    if (alvo && !alvo.closest("svg")) mostrar(alvo); else dica.hidden = true;
   });
   document.addEventListener("focusin", e => { const alvo = e.target.closest && e.target.closest("[data-dica]"); if (alvo && alvo.matches(":focus-visible")) mostrar(alvo); });
   document.addEventListener("focusout", () => { dica.hidden = true; });
@@ -12145,13 +12146,13 @@ function ligarTesteBalao(it){
   let figuraNick = "", nickAchado = "", generoNick = "F", pedido = 0;
 
   let slugBalao = it.slug;   // balão que aparece no quarto (troca pelas sugestões do lado)
-  const n = 3, c = cenaQuarto(n, 96);
+  const n = 5, c = cenaQuarto(n, 96);
   // avatar em pé no meio do chão
-  const [ax, ay] = c.tela(1, 1);  // quadradinho do meio
+  const [ax, ay] = c.tela(Math.floor(n / 2), Math.floor(n / 2));  // quadradinho do meio
   const avX = ax - c.L + 32, avY = ay - c.T + 16;   // centro do quadradinho
   // Espaço acima do quarto para os 3 balões. O tamanho do quarto continua calculado com 110
   // (como antes), mas o conjunto quarto + balões fica centralizado na janela.
-  const TOPO = 40, TOPO_TAMANHO = 110;
+  const TOPO = 40, LARGURA_BALAO = 340;   // largura de um balão com mensagem comprida (para não sair da janela)
   caixa.innerHTML = `<div class="cena-quarto" style="width:${c.W}px;height:${c.H + TOPO}px">
     <div style="position:absolute;left:0;top:${TOPO}px">${c.svg}
       <img id="balaoAvatar" alt="Avatar" style="left:${avX - 32}px;top:${avY - 102}px">
@@ -12162,7 +12163,9 @@ function ligarTesteBalao(it){
   const pilha = caixa.querySelector("#balaoPilha"), avatarImg = caixa.querySelector("#balaoAvatar");
   let fator = 1, escalaDesenho = 0;
   const ajustar = () => {
-    fator = Math.min(2, (caixa.clientWidth - 16) / c.W, 380 / (c.H + TOPO_TAMANHO));
+    fator = Math.min(2, (caixa.clientWidth - 24) / Math.max(c.W, LARGURA_BALAO), 350 / (c.H + TOPO));
+    // em tela estreita o quarto fica menor: a janela encolhe junto (sem sobrar vazio em cima e embaixo)
+    caixa.style.height = Math.min(400, Math.round((c.H + TOPO) * fator + 50)) + "px";
     cena.style.transform = `scale(${fator}) translate(-50%, -50%)`;
     // se o tamanho na tela mudou bastante, redesenha os balões na nova resolução
     const nova = Math.max(1, Math.round(fator * (window.devicePixelRatio || 1) * 2) / 2);
