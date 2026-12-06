@@ -275,6 +275,24 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 .teste-balao-campos label{flex:1 1 220px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mudo)}
 .teste-balao-campos input{margin-top:0}
 .balao-pilha{position:absolute;width:0;height:0}
+.campo-com-botao{position:relative;display:block}
+.campo-com-botao input{width:100%;padding-right:42px;box-sizing:border-box}
+.campo-com-botao button{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:8px;background:transparent;color:#7aaef2;cursor:pointer;transition:color .15s,background .15s}
+.campo-com-botao button:hover{color:#3fd8ff;background:rgba(63,216,255,.1)}
+/* Simulador: o quarto à esquerda e os outros balões à direita, do mesmo tamanho */
+.simulador-grade{display:grid;grid-template-columns:minmax(0,560px) minmax(0,380px);gap:28px;align-items:stretch}
+@media(max-width:900px){.simulador-grade{grid-template-columns:minmax(0,1fr)}.outros-baloes{contain:none;height:380px}}
+.outros-baloes{contain:size;display:flex;flex-direction:column;border:1px solid rgba(120,180,255,.18);border-radius:14px;padding:16px 16px 12px;background:rgba(10,18,40,.35)}
+.outros-baloes h3{margin:0;font-size:15px;color:#fff}
+.outros-baloes .dica{margin:2px 0 12px}
+.outros-baloes-lista{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(122,174,242,.45) transparent}
+.outros-baloes-lista::-webkit-scrollbar{width:6px}.outros-baloes-lista::-webkit-scrollbar-thumb{background:rgba(122,174,242,.45);border-radius:6px}
+.outro-balao{flex:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);cursor:pointer;transition:border-color .15s,background .15s}
+.outro-balao:hover{border-color:rgba(63,216,255,.55);background:rgba(63,216,255,.06)}
+.outro-balao.no-quarto{border-color:#b56cff;background:rgba(181,108,255,.12)}
+.outro-balao-desenho{min-width:0;overflow:hidden;display:flex;align-items:center}
+.outro-balao-desenho canvas{display:block;image-rendering:pixelated;max-width:100%!important;height:auto!important}
+
 .balao-item{position:absolute;left:0;bottom:0;transition:transform .35s ease-out,opacity .5s}
 .balao-item canvas{display:block}
 .etiquetas-uso{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
@@ -12106,14 +12124,17 @@ function blocoTesteBalao(){
     <section class="secao" id="secaoTesteBalao">
       <h2>Simulador de Balão de Fala</h2>
       <p class="dica" style="margin:-4px 0 10px">Escreva uma mensagem e veja como ela aparece no quarto. Insira seu nick e veja o seu avatar falando.</p>
+      <div class="simulador-grade"><div>
       <div class="teste-balao-campos">
         <label><input id="balaoMsg" class="figura" maxlength="60" value="No que você está pensando?" placeholder="Escreva uma mensagem" aria-label="Mensagem"></label>
-        <label><span style="display:flex;gap:6px">
+        <label class="campo-com-botao">
           <input id="balaoNick" class="figura" maxlength="30" placeholder="Seu nick no Habbo (opcional)" aria-label="Seu nick no Habbo (opcional)">
-          <button type="button" class="opt" id="balaoNickBtn">Buscar</button></span></label>
+          <button type="button" id="balaoNickBtn" title="Buscar (ou aperte Enter)" aria-label="Buscar nick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button></label>
       </div>
       <p class="dica" id="balaoAviso"></p>
       <div class="quarto-mobi" id="quartoBalao" style="height:400px"></div>
+      </div>
+      <aside class="outros-baloes" id="balaoSugestoes"></aside></div>
     </section>`;
 }
 
@@ -12128,7 +12149,9 @@ function ligarTesteBalao(it){
   // avatar em pé no meio do chão
   const [ax, ay] = c.tela(1, 1);  // quadradinho do meio
   const avX = ax - c.L + 32, avY = ay - c.T + 16;   // centro do quadradinho
-  const TOPO = 110;   // espaço acima do quarto para os balões subirem
+  // Espaço acima do quarto para os 3 balões. O tamanho do quarto continua calculado com 110
+  // (como antes), mas o conjunto quarto + balões fica centralizado na janela.
+  const TOPO = 40, TOPO_TAMANHO = 110;
   caixa.innerHTML = `<div class="cena-quarto" style="width:${c.W}px;height:${c.H + TOPO}px">
     <div style="position:absolute;left:0;top:${TOPO}px">${c.svg}
       <img id="balaoAvatar" alt="Avatar" style="left:${avX - 32}px;top:${avY - 102}px">
@@ -12139,7 +12162,7 @@ function ligarTesteBalao(it){
   const pilha = caixa.querySelector("#balaoPilha"), avatarImg = caixa.querySelector("#balaoAvatar");
   let fator = 1, escalaDesenho = 0;
   const ajustar = () => {
-    fator = Math.min(2, (caixa.clientWidth - 16) / c.W, 380 / (c.H + TOPO));
+    fator = Math.min(2, (caixa.clientWidth - 16) / c.W, 380 / (c.H + TOPO_TAMANHO));
     cena.style.transform = `scale(${fator}) translate(-50%, -50%)`;
     // se o tamanho na tela mudou bastante, redesenha os balões na nova resolução
     const nova = Math.max(1, Math.round(fator * (window.devicePixelRatio || 1) * 2) / 2);
@@ -12166,27 +12189,39 @@ function ligarTesteBalao(it){
     animarBaloes(telas);
   }
 
-  // Do lado do quarto: os outros balões. Clicar troca o balão que aparece no quarto.
+  // Do lado do quarto: outros balões, cada um desenhado de verdade (com o nome dele como mensagem).
+  // Clicar troca o balão que aparece no quarto.
   const lado = document.getElementById("balaoSugestoes");
-  // até 12 (3 fileiras, da altura do quarto): o desta página primeiro e os outros sorteados
   const outrosBaloes = CATALOGO.filter(b => b.tipo === "balao" && ESTILOS_BALAO[b.slug] && b.slug !== it.slug).sort(() => Math.random() - .5);
-  const baloes = [it, ...outrosBaloes].slice(0, 12);
+  const baloes = [it, ...outrosBaloes];   // todos, com rolagem dentro do quadro
   if (lado && baloes.length > 1) {
-    const listar = () => {
-      lado.innerHTML = `<h3 class="perfil-sug-tit">Outros balões</h3>
-        <p class="dica" style="margin:-4px 0 10px">Clique para ver no quarto.</p>
-        <div class="pet-sug-grade">${baloes.map(b => `<button type="button" class="perfil-sug pet-sug${b.slug === slugBalao ? " no-quadro" : ""}" data-balao="${esc(b.slug)}">
-            <img src="${esc(arteDoItem(b))}" alt="" loading="lazy">
-            <span>${esc(b.pt)}</span>
-            ${b.slug === slugBalao ? `<em>no quarto</em>` : b.slug === it.slug ? `<em>esta página</em>` : `<a href="#item/${esc(b.slug)}">ver item</a>`}
-          </button>`).join("")}</div>`;
+    lado.innerHTML = `<h3>Outros balões</h3><p class="dica">Clique em um para ver no quarto. Role para ver todos (${baloes.length}).</p>
+      <div class="outros-baloes-lista">${baloes.map(b => `<div class="outro-balao" data-balao="${esc(b.slug)}" role="button" tabindex="0" aria-label="Ver ${esc(b.pt)} no quarto">
+          <span class="outro-balao-desenho"></span></div>`).join("")}</div>`;
+    const marcar = () => lado.querySelectorAll("[data-balao]").forEach(l => l.classList.toggle("no-quarto", l.dataset.balao === slugBalao));
+    marcar();
+    const cabecaNpc = HOTEL + "/habbo-imaging/avatarimage?" + new URLSearchParams({ figure: figuraNpc(), gender: "F", direction: 2, head_direction: 2, gesture: "sml", size: "s", headonly: 1 });
+    const esc2 = Math.max(1, Math.round((window.devicePixelRatio || 1) * 2) / 2);
+    // Cada balão mostra o nome dele + a mensagem que a pessoa escreveu (atualiza quando ela muda)
+    let vezLista = 0;
+    const desenharLista = () => {
+      const vez = ++vezLista;
+      const msg = (document.getElementById("balaoMsg").value || "").trim() || "No que você está pensando?";
+      baloes.forEach(async b => {
+        try {
+          const t = await desenharBalao(b.slug, b.pt, msg, cabecaNpc, "normal", esc2);
+          if (vez !== vezLista) return;
+          const lugar = lado.querySelector(`[data-balao="${b.slug}"] .outro-balao-desenho`);
+          if (lugar) lugar.replaceChildren(t);
+        } catch (_) {}
+      });
     };
-    listar();
-    lado.addEventListener("click", e => {
-      if (e.target.closest("a")) return;
-      const b = e.target.closest("[data-balao]"); if (!b || b.dataset.balao === slugBalao) return;
-      slugBalao = b.dataset.balao; listar(); atualizar();
-    });
+    desenharLista();
+    let esperaLista;
+    document.getElementById("balaoMsg").addEventListener("input", () => { clearTimeout(esperaLista); esperaLista = setTimeout(desenharLista, 500); });
+    const escolher = l => { if (!l || l.dataset.balao === slugBalao) return; slugBalao = l.dataset.balao; marcar(); atualizar(); };
+    lado.addEventListener("click", e => { escolher(e.target.closest("[data-balao]")); });
+    lado.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); escolher(e.target.closest("[data-balao]")); } });
   } else if (lado) lado.remove();
 
   // Os balões aparecem um de cada vez em cima do avatar e empurram os anteriores para cima,
