@@ -124,7 +124,7 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 }
 .quarto-mobi{
   position:relative;height:320px;max-width:560px;border-radius:12px;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 40%,#2b0f52 0%,#150128 75%);border:1px solid var(--linha);
+  background:linear-gradient(180deg,#0e2a47,#1b2c5a 55%,#2c1d55);border:1px solid rgba(255,255,255,.14);
 }
 .quarto-mobi .dica{padding:12px}
 /* Página do item: foto que preenche a moldura */
@@ -306,6 +306,9 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 button.cta{cursor:pointer}
 button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .cta-na-sacola{background:linear-gradient(180deg,#7a3ad0,#4d1f8c);border-bottom-color:#2a0f52}
+/* "Adicionar à sacola" na página do item: com o mouse em cima, fica roxo neon */
+.cta[data-sacola]:not(.cta-na-sacola){transition:background .2s,box-shadow .2s}
+.cta[data-sacola]:not(.cta-na-sacola):hover{background:linear-gradient(180deg,#b56cff,#7a3ad0);border-bottom-color:#4d1f8c;box-shadow:0 0 14px rgba(181,108,255,.55)}
 /* "Experimentar no Editor de Visuais": link simples (sem moldura), com um cabide */
 .botao-experimentar{
   margin-top:14px;background:none;border:none;padding:0;color:#b77cf5;cursor:pointer;   /* roxo dos botões, mais claro para ler no fundo escuro */
@@ -6380,6 +6383,29 @@ const TEMAS_DO_ANO = [
   { id:"tema", rotulo:"Natal", icone:"", cor:"natal", tag:"natal", tags:["natal", "natalino"], desde:"2026-11-01" }
 ];
 const HOJE_BRASILIA = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });   // AAAA-MM-DD
+// Efeitinho ao clicar na aba do tema: uma explosão de flocos de neve e brilhos saindo do botão
+// (no Halloween, brilhos laranja). Quem pede menos movimento no sistema não vê.
+function explosaoTema(botao){
+  if (!botao || !ABA_TEMA || !document.body.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  const r = botao.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const natal = ABA_TEMA.cor === "natal";
+  const formas = natal ? ["❄", "❄", "✦", "•"] : ["✦", "•", "✦"];
+  const cores = natal ? ["#ffffff", "#dff6ff", "#9fe0fa", "#ffe9a8"] : ["#ffa94d", "#ffd27a", "#ff7a00"];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement("span"), forma = formas[i % formas.length];
+    const ang = Math.random() * Math.PI * 2, dist = 36 + Math.random() * 60, tam = forma === "•" ? 8 + Math.random() * 6 : 10 + Math.random() * 10;
+    p.textContent = forma;
+    p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;z-index:9999;pointer-events:none;font-size:${tam}px;line-height:1;
+      color:${cores[i % cores.length]};text-shadow:0 0 6px rgba(159,224,250,.9);transform:translate(-50%,-50%)`;
+    document.body.appendChild(p);
+    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * .8, gira = (Math.random() - .5) * 360;
+    p.animate([
+      { transform: "translate(-50%,-50%) scale(.4)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${gira / 2}deg) scale(1)`, opacity: 1, offset: .45 },
+      { transform: `translate(calc(-50% + ${dx * 1.15}px), calc(-50% + ${dy + 34}px)) rotate(${gira}deg) scale(.8)`, opacity: 0 }   // cai devagar, como neve
+    ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => p.remove();
+  }
+}
 const ABA_TEMA = TEMAS_DO_ANO.find(t => (!t.desde || HOJE_BRASILIA >= t.desde) && (!t.ate || HOJE_BRASILIA <= t.ate)) || null;
 const itemDoTema = it => ABA_TEMA && tagsDoItem(it).some(t => (ABA_TEMA.tags || [ABA_TEMA.tag]).includes(semAcento(t)));
 
@@ -7010,7 +7036,7 @@ function htmlSala(sala, { editar = false, nick = "" } = {}){
         const b = sala.balao && typeof ESTILOS_BALAO !== "undefined" && ESTILOS_BALAO[sala.balao] ? sala.balao : "";
         const fala = "E aí!";   // sem o nick: o balão fica curto e não cobre as plaquinhas
         return `<div class="sala-balao${b ? " jogo" : ""}" id="salaBalao" data-x="${avX}" data-y="${avY}" data-fala="${esc(fala)}" data-figura="${figuraNpc(sala)}"
-          ${b ? `data-balao-item="${b}" data-nome="${esc(sala.nome || "NFT-SE")}" title="Ver o balão ${esc(nomeDoSlug(b))}"` : ""}
+          ${b ? `data-balao-item="${b}" data-nome="${esc(sala.nome || "NFT-SE")}" data-sala="balao" title="Ver os balões de fala"` : ""}
           style="left:${avX - 10}px;top:${avY - 262}px">${b ? "" : esc(fala)}</div>`;
       })()}
     </div></div>`;
@@ -7053,10 +7079,9 @@ function telaGrade(){
     <div class="inicio">
       <section class="heroi">
         <div class="heroi-txt">
-          <span class="heroi-pix">bem-vindo ao hotel nft-se</span>
+          <span class="heroi-pix">bem-vindo à nft-se</span>
           <h1>Entre e explore os <em>NFTs do Habbo</em>.</h1>
           <p>Cada mobi com plaquinha abre uma parte do catálogo: os visuais, os mobis, as novidades…</p>
-          <span class="heroi-dica">🖱 Clique em qualquer mobi com plaquinha</span>
         </div>
         <div class="heroi-arte">${salaHTML}</div>
       </section>
@@ -7129,6 +7154,7 @@ function telaGrade(){
       aba = b.dataset.aba; render();
       const todos = document.getElementById("todos");
       if (todos) todos.scrollIntoView(); else window.scrollTo(0, 0);
+      if (ABA_TEMA && aba === ABA_TEMA.id) explosaoTema(document.querySelector(".aba-tema"));
       // Balões na prévia: a aba abre e o convite aparece na hora (os itens ficam por trás).
       // Visuais e Mobis: a contagem da rolagem recomeça, e o convite vem depois de duas telas e meia.
       if (VISITANTE && aba === "balao") mostrarConvite();
@@ -7146,8 +7172,7 @@ function telaGrade(){
     new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) falarSala(app); }), { threshold: .5 }).observe(salaNaTela);
   } else if (salaNaTela) falarSala(app);
   iniciarPasseioSala(app);
-  const balaoJogo = app.querySelector("#salaBalao[data-balao-item]");
-  if (balaoJogo) balaoJogo.onclick = () => { location.hash = "#item/" + balaoJogo.dataset.balaoItem; };
+  // o balão do jogo também é uma "plaquinha": leva para a aba dos balões de fala
   app.querySelectorAll("[data-sala]").forEach(b => b.onclick = () => {
     const destino = b.dataset.sala, balao = document.getElementById("salaBalao");
     if (balao) falarSala(app, FALAS_SALA[destino] || "");
@@ -11246,22 +11271,22 @@ function cenaQuarto(n, PAREDE = 116){
   const P = (x, y) => `${x - L},${y - T}`;
   let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <defs>
-      <linearGradient id="quartoPe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1c8c"/><stop offset="1" stop-color="#321265"/></linearGradient>
-      <linearGradient id="quartoPd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b24a8"/><stop offset="1" stop-color="#3d1678"/></linearGradient>
+      <linearGradient id="quartoPe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3563"/><stop offset="1" stop-color="#262150"/></linearGradient>
+      <linearGradient id="quartoPd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24407a"/><stop offset="1" stop-color="#2e2860"/></linearGradient>
     </defs>
     <polygon points="${P(bx, by)} ${P(ax, ay)} ${P(ax, ay - PAREDE)} ${P(bx, by - PAREDE)}" fill="url(#quartoPe)"/>
     <polygon points="${P(ax, ay)} ${P(cx, cy)} ${P(cx, cy - PAREDE)} ${P(ax, ay - PAREDE)}" fill="url(#quartoPd)"/>
-    <polygon points="${P(bx, by)} ${P(ax, ay)} ${P(ax, ay - 6)} ${P(bx, by - 6)}" fill="#2a0f52"/>
-    <polygon points="${P(ax, ay)} ${P(cx, cy)} ${P(cx, cy - 6)} ${P(ax, ay - 6)}" fill="#321460"/>
-    <polygon points="${P(bx - 8, by + 4)} ${P(bx, by)} ${P(bx, by - PAREDE)} ${P(bx - 8, by - PAREDE - 4)}" fill="#240b47"/>
-    <polygon points="${P(cx, cy)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy - PAREDE - 4)} ${P(cx, cy - PAREDE)}" fill="#2a0f52"/>
-    <polygon points="${P(bx - 8, by - PAREDE - 4)} ${P(ax, ay - PAREDE - 8)} ${P(cx + 8, cy - PAREDE - 4)} ${P(cx, cy - PAREDE)} ${P(ax, ay - PAREDE)} ${P(bx, by - PAREDE)}" fill="#7a3ad0"/>`;
+    <polygon points="${P(bx, by)} ${P(ax, ay)} ${P(ax, ay - 6)} ${P(bx, by - 6)}" fill="#1a2550"/>
+    <polygon points="${P(ax, ay)} ${P(cx, cy)} ${P(cx, cy - 6)} ${P(ax, ay - 6)}" fill="#1e2a5c"/>
+    <polygon points="${P(bx - 8, by + 4)} ${P(bx, by)} ${P(bx, by - PAREDE)} ${P(bx - 8, by - PAREDE - 4)}" fill="#16204a"/>
+    <polygon points="${P(cx, cy)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy - PAREDE - 4)} ${P(cx, cy - PAREDE)}" fill="#1a2550"/>
+    <polygon points="${P(bx - 8, by - PAREDE - 4)} ${P(ax, ay - PAREDE - 8)} ${P(cx + 8, cy - PAREDE - 4)} ${P(cx, cy - PAREDE)} ${P(ax, ay - PAREDE)} ${P(bx, by - PAREDE)}" fill="#4560a0"/>`;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const [x, y] = tela(i, j);
-    svg += `<polygon points="${P(x, y)} ${P(x + TW, y + TH)} ${P(x, y + 2 * TH)} ${P(x - TW, y + TH)}" fill="${(i + j) % 2 ? "#2b0f52" : "#351666"}" stroke="#4a1e8e" stroke-width="1"/>`;
+    svg += `<polygon points="${P(x, y)} ${P(x + TW, y + TH)} ${P(x, y + 2 * TH)} ${P(x - TW, y + TH)}" fill="${(i + j) % 2 ? "#222a5a" : "#262f63"}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`;
   }
-  svg += `<polygon points="${P(bx, by)} ${P(dx, dy + TH)} ${P(dx, dy + TH + 8)} ${P(bx - 8, by + 4)}" fill="#1a0634"/>
-    <polygon points="${P(dx, dy + TH)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy + 12)} ${P(dx, dy + TH + 8)}" fill="#220944"/></svg>`;
+  svg += `<polygon points="${P(bx, by)} ${P(dx, dy + TH)} ${P(dx, dy + TH + 8)} ${P(bx - 8, by + 4)}" fill="#171c40"/>
+    <polygon points="${P(dx, dy + TH)} ${P(cx + 8, cy + 4)} ${P(cx + 8, cy + 12)} ${P(dx, dy + TH + 8)}" fill="#1c2250"/></svg>`;
   return { svg, L, T, W, H, tela, TH };
 }
 
@@ -11519,8 +11544,9 @@ function ligarTesteBalao(it){
 
   async function atualizar(){
     const meu = ++pedido;
+    // sem nick, quem fala é o personagem da página inicial (vestido), como no quarto da entrada
     const genero = figuraNick ? generoNick : "F";
-    const fig = figuraNick || figura({ ...prov, genero: "F" }, "");
+    const fig = figuraNick || figuraNpc();
     const q = (extra) => HOTEL + "/habbo-imaging/avatarimage?" + new URLSearchParams({
       figure: fig, gender: genero, direction: 4, head_direction: 4, gesture: "sml", ...extra });
     avatarImg.src = q({ size: "m", action: "std" });
@@ -12397,7 +12423,7 @@ async function adminQuarto(alvo){
         <label class="sala-ed-campo">Nome no balão
           <input id="salaEdNome" class="figura" style="margin-top:0" maxlength="20" placeholder="NFT-SE" value="${esc(salaEd.nome || "")}">
         </label>
-        <p class="dica" style="margin:0">Com um balão do jogo, quem clicar nele vai para a página do balão.</p>
+        <p class="dica" style="margin:0">Com um balão do jogo, quem clicar nele vai para a aba dos balões de fala.</p>
         <label class="sala-ed-campo">Visual
           <select id="salaEdVisual">
             <option value="">Visual padrão da NFT-SE</option>
