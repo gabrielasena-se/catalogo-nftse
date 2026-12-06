@@ -896,8 +896,42 @@ body{background:#16122e}
 .auth-entrar,.auth-sair,.link-editor{background:transparent!important;border:0!important;border-radius:12px!important;color:#dfe7f5!important;font-family:var(--corpo)!important;font-size:14px!important;font-weight:700!important;letter-spacing:0!important;padding:9px 12px!important;box-shadow:none!important;transform:none!important}
 .auth-entrar:hover,.auth-sair:hover,.link-editor:hover{background:rgba(255,255,255,.12)!important}
 .auth-nick{color:#fff;font-weight:700}
-.auth-entrar.botao-sacola{background:#fff!important;color:#14213d!important;margin:0;padding:8px 12px!important}
-.auth-entrar.botao-sacola:hover{background:#e8eefc!important}
+/* sacola sem moldura: só o ícone, com o numerozinho magenta */
+.auth-entrar.botao-sacola{background:transparent!important;color:#fff!important;margin:0 2px;padding:8px 9px!important}
+.auth-entrar.botao-sacola:hover{background:rgba(255,255,255,.1)!important}
+.botao-sacola .sacola-qtd{background:#ff4fd8;top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;box-shadow:0 0 8px rgba(255,79,216,.7)}
+/* Editor de Visuais em destaque: contorno degradê ciano → magenta */
+.topo .link-editor{position:relative;display:inline-flex;align-items:center;gap:8px;margin-left:14px;background:linear-gradient(#141c3a,#141c3a) padding-box,linear-gradient(135deg,#3fd8ff,#b56cff,#ff4fd8) border-box!important;border:1.5px solid transparent!important;border-radius:999px!important;color:#fff!important;padding:7px 16px 7px 12px!important;box-shadow:0 0 12px rgba(181,108,255,.3)!important}
+.link-editor svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* etiqueta que aparece ao passar o mouse nos botões só de ícone */
+.dica-topo{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(-4px);white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;background:#141c3a;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;color:#fff;font:700 12px var(--corpo);box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:70}
+.conta-btn:hover .dica-topo,.conta-btn:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
+.conta-btn[aria-expanded="true"] .dica-topo{opacity:0!important}
+.topo .link-editor:hover{background:linear-gradient(#22285a,#22285a) padding-box,linear-gradient(90deg,#3fd8ff,#b56cff,#ff4fd8) border-box!important;box-shadow:0 0 16px rgba(255,79,216,.45)!important}
+.cor-coracao{color:#ff5fae;text-shadow:0 0 8px rgba(255,95,174,.6)}
+/* conta: cabecinha do Habbo num círculo; ao clicar abre o menu (meus visuais, favoritos, admin, sair) */
+.menu-conta{position:relative;display:inline-flex}
+.conta-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:50%;overflow:visible;cursor:pointer;
+  background:radial-gradient(circle at 50% 35%,#2b3a78,#141c3a 70%) padding-box,linear-gradient(135deg,#3fd8ff,#ff4fd8) border-box;border:1.5px solid transparent;color:#fff}
+.conta-btn:hover,.conta-btn[aria-expanded="true"]{box-shadow:0 0 14px rgba(63,216,255,.45)}
+.conta-cabeca{width:39px;height:39px;border-radius:50%;object-fit:none;object-position:50% 30%;image-rendering:pixelated}
+.conta-inicial{font:800 16px var(--corpo)}
+.conta-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;min-width:190px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.conta-menu[hidden]{display:none}
+.conta-nome{padding:8px 12px 10px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.1);color:#fff;font:800 14px var(--corpo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.conta-item{display:flex;align-items:center;gap:10px;border-radius:8px;padding:9px 12px;color:#dfe7f5;font:700 13px var(--corpo);text-decoration:none}
+.conta-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.conta-item svg{width:18px;height:18px;fill:none;stroke:#3fd8ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.conta-item>span{width:18px;text-align:center}
+.conta-sair{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ff8cc6;font:700 13px var(--corpo);cursor:pointer}
+.conta-sair:hover{background:rgba(255,95,174,.14)}
+.topo .busca{flex:0 1 270px;min-width:150px;margin-left:auto;border-radius:999px;padding:9px 14px 9px 36px;font-size:13.5px;
+  background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fb4d8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 12px 50%/16px}
+.topo .busca:focus{flex-basis:340px}
+.topo .busca{transition:flex-basis .2s}
+/* celular: logo + ícones na primeira linha, busca inteira embaixo */
+@media(max-width:700px){.topo-int{gap:8px}.topo .busca{order:9;flex:1 1 100%;min-width:0;margin-left:0}.topo .link-editor{margin-left:auto;padding:7px 12px 7px 10px!important;font-size:13px!important}.dica-topo{display:none}}
+@media(max-width:480px){.topo .link-editor{width:40px;height:40px;padding:0!important;justify-content:center;border-radius:50%!important}.editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .barra-abas{top:calc(var(--altura-topo,0px) + 12px)}
 @media(max-width:700px){.topo{position:relative;top:0}}
 /* topo da página: o quarto */
@@ -1258,8 +1292,8 @@ html,body{overflow-x:clip}
 <header class="topo">
   <div class="topo-int">
     <a class="marca" href="#"><span class="cubo-logo" aria-hidden="true"><span class="cubo3d"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>NFT-SE</a>
+    <a href="#editor" class="auth-entrar link-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/></svg><span class="editor-txt">Editor de Visuais</span></a>
     <input class="busca" id="busca" type="search" placeholder="Buscar por nome, tipo...">
-    <a href="#editor" class="auth-entrar link-editor">Editor de Visuais</a>
     <span id="authArea" class="auth-area"></span>
   </div>
 </header>
@@ -6403,11 +6437,11 @@ function explosaoTema(botao){
     const queda = 110 + Math.random() * 90, bal = 8 + Math.random() * 10, lado = Math.random() < .5 ? -1 : 1;
     const ponto = (fx, fy, rot, esc, op, offset, easing) => ({
       transform: `translate(calc(-50% + ${fx}px), calc(-50% + ${fy}px)) rotate(${rot}deg) scale(${esc})`, opacity: op, offset, easing });
-    const dur = 3200 + Math.random() * 1600, fim = 380 / dur;   // a explosão dura ~0,38 s
+    const dur = 2000 + Math.random() * 800, fim = 380 / dur;   // a explosão dura ~0,38 s
     const passos = [ponto(0, 0, 0, .4, 1, 0, "cubic-bezier(.15,.8,.3,1)"), ponto(dx, dy, gira * .2, 1, 1, fim, "ease-in-out")];
     for (let k = 1; k <= 4; k++) {
       const t = fim + (1 - fim) * k / 4;
-      passos.push(ponto(dx + lado * bal * (k % 2 ? 1 : -1), dy + queda * k / 4, gira * (.2 + .8 * k / 4), 1 - .15 * k / 4, k < 3 ? 1 : k === 3 ? .7 : 0, t, "ease-in-out"));
+      passos.push(ponto(dx + lado * bal * (k % 2 ? 1 : -1), dy + queda * k / 4, gira * (.2 + .8 * k / 4), 1 - .15 * k / 4, [1, .85, .4, 0][k - 1], t, "ease-in-out"));
     }
     p.animate(passos, { duration: dur }).onfinish = () => p.remove();
   }
@@ -6971,7 +7005,7 @@ function iniciarPasseioSala(raiz, sala = salaAtual()){
   const ida = assento && caminhoSala(sala, assento, a0.tx, a0.ty);
   if (!ida) return;
   const volta = ida.slice().reverse();
-  const pa = pegadaSala(assento), sobe = Math.max(0, Math.round((pa.alt - 1.5) * 32 * pa.f * 1.5));   // altura do assento (no tamanho do mobi)
+  const pa = pegadaSala(assento), sobe = Math.max(0, Math.round((pa.alt - 1) * 32 * pa.f * 1.5));   // altura do assento (no tamanho do mobi)
   const urls = new Set([npcSala(d0, "std"), npcSala(assento.dir, "sit")]);
   for (const c of [ida, volta]) for (let i = 1; i < c.length; i++) {
     const d = olharSala(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
@@ -11305,7 +11339,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=12"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=13"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -12197,17 +12231,36 @@ function renderAuthArea(){
   if (!sessao) { el.innerHTML = ""; return; }
   const qtdSacola = minhaSacola.size;
   // sacola ao lado do nick, como nas lojas online
-  el.innerHTML = `${souAdmin ? `<a href="#admin" class="auth-entrar" title="Administração">⚙ Admin</a>` : ""}
-    <a href="#favoritos" class="auth-entrar">♥ Favoritos</a>
-    <a href="#visuais" class="auth-entrar">Meus visuais</a>
-    <span class="auth-nick" title="${esc(sessao.habboName)}">${esc(sessao.habboName)}</span>
-    <a href="#sacola" class="auth-entrar botao-sacola" title="Sacola${qtdSacola ? ` (${qtdSacola})` : ""}" aria-label="Sacola, ${qtdSacola} ${qtdSacola === 1 ? "item" : "itens"}">
+  // no topo ficam só a sacola e a cabecinha; o resto (meus visuais, favoritos, admin, sair) abre ao clicar na cabecinha
+  el.innerHTML = `<a href="#sacola" class="auth-entrar botao-sacola" title="Sacola${qtdSacola ? ` (${qtdSacola})` : ""}" aria-label="Sacola, ${qtdSacola} ${qtdSacola === 1 ? "item" : "itens"}">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         <path fill="currentColor" fill-rule="evenodd" d="M5.2 7h13.6c.6 0 1 .4 1.1 1l1 12.3c.1.9-.6 1.7-1.5 1.7H4.6c-.9 0-1.6-.8-1.5-1.7l1-12.3c.1-.6.5-1 1.1-1zM8.5 10.3a1 1 0 1 0 0 .01zm7 0a1 1 0 1 0 0 .01z"/></svg>
       ${qtdSacola ? `<span class="sacola-qtd">${qtdSacola}</span>` : ""}</a>
-    <button type="button" class="auth-sair" id="sairBtn">sair</button>`;
+    <span class="menu-conta">
+      <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
+        <img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=m&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))">
+        <span class="dica-topo">${esc(sessao.habboName)}</span>
+      </button>
+      <span class="conta-menu" id="contaMenu" hidden>
+        <span class="conta-nome">${esc(sessao.habboName)}</span>
+        <a href="#visuais" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="17" rx="1.5"/><path d="M12 3v17M10 10v2.5M14 10v2.5M6.5 20v1.5M17.5 20v1.5"/></svg>Meus visuais</a>
+        <a href="#favoritos" class="conta-item"><span class="cor-coracao" aria-hidden="true">♥</span>Favoritos</a>
+        ${souAdmin ? `<a href="#admin" class="conta-item"><span aria-hidden="true">⚙</span>Admin</a>` : ""}
+        <button type="button" class="conta-sair" id="sairBtn">Sair da conta</button>
+      </span>
+    </span>`;
   document.getElementById("sairBtn").onclick = fazerLogout;
+  document.getElementById("contaMenu").onclick = e => { if (e.target.closest("a")) { e.currentTarget.hidden = true; document.getElementById("contaBtn").setAttribute("aria-expanded", "false"); } };
+  // o "sair" fica escondido: aparece ao clicar no nick (e some ao clicar fora ou com Esc)
+  const contaBtn = document.getElementById("contaBtn"), contaMenu = document.getElementById("contaMenu");
+  contaBtn.onclick = e => { e.stopPropagation(); const abrir = contaMenu.hidden; contaMenu.hidden = !abrir; contaBtn.setAttribute("aria-expanded", String(abrir)); };
+  if (!window.__contaFora) {
+    window.__contaFora = true;
+    const fechar = () => { const m = document.getElementById("contaMenu"); if (m && !m.hidden) { m.hidden = true; document.getElementById("contaBtn")?.setAttribute("aria-expanded", "false"); } };
+    document.addEventListener("click", e => { if (!e.target.closest(".menu-conta")) fechar(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  }
 }
 
 async function fazerLogout(){

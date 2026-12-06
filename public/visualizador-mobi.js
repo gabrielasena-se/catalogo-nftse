@@ -491,7 +491,7 @@
         if (im) boneco = () => {
           const [x, y] = tela(av.i, av.j);
           // o pé do avatar fica no centro do quadradinho; sentado/deitado, sobe até a altura do assento
-          const sobe = av.pose === "sit" ? Math.round((altura - 1.5) * 32) : av.pose === "lay" ? Math.round(altura * 32) - 8 : 0;
+          const sobe = av.pose === "sit" ? Math.round((altura - 1) * 32) : av.pose === "lay" ? Math.round(altura * 32) - 8 : 0;
           t.drawImage(im, Math.round(ox + x - im.width / 2), Math.round(oy + y + TH - im.height + 8 - sobe));
         };
       }
