@@ -1057,12 +1057,12 @@ body{background:#16122e}
 .sino-apagar:hover{color:#ff4fd8}
 .sino-vazio{font-size:13px;color:var(--mudo);padding:6px 6px 10px;margin:0;line-height:1.45}
 .aviso-icone{flex:none;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#3fd8ff;background:rgba(63,216,255,.12);border:1px solid rgba(63,216,255,.4)}
-.avisos-pilha{position:fixed;left:16px;bottom:16px;z-index:90;display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px))}
+.avisos-pilha{position:fixed;right:16px;top:16px;transition:top .2s;z-index:90;display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px))}
 .aviso-venda{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,28,58,.96);border:1px solid rgba(181,108,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 14px rgba(181,108,255,.25);cursor:pointer;animation:avisoEntra .35s ease-out}
 .aviso-venda img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
-.aviso-venda.saindo{opacity:0;transform:translateX(-20px);transition:opacity .3s,transform .3s}
+.aviso-venda.saindo{opacity:0;transform:translateX(20px);transition:opacity .3s,transform .3s}
 .aviso-fechar{background:none;border:0;color:var(--mudo);cursor:pointer;font-size:12px;align-self:flex-start;padding:0 2px}
-@keyframes avisoEntra{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes avisoEntra{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 .botao-sacola .sacola-qtd{background:#b56cff;top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;box-shadow:0 0 8px rgba(181,108,255,.7)}
 /* Editor de Visuais em destaque: contorno degradê ciano → magenta */
 .topo .link-editor{position:relative;display:inline-flex;align-items:center;gap:8px}
@@ -12951,6 +12951,9 @@ function adicionarNotif(lista, avisar){
 function mostrarAviso(n){
   let pilha = document.getElementById("avisosPilha");
   if (!pilha) { pilha = document.createElement("div"); pilha.id = "avisosPilha"; pilha.className = "avisos-pilha"; document.body.appendChild(pilha); }
+  // no canto de cima, à direita: logo abaixo do topo do site (se ele estiver na tela), para não cobrir o sininho e a conta
+  const topo = document.querySelector("header.topo");
+  pilha.style.top = Math.max(16, topo ? Math.round(topo.getBoundingClientRect().bottom) + 10 : 16) + "px";
   // no máximo 3 avisos na tela (2 no celular); os outros ficam só no sininho
   if (pilha.children.length >= (innerWidth < 600 ? 2 : 3)) return;
   const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
