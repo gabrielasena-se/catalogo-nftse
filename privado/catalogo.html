@@ -98,18 +98,18 @@ a{color:var(--ouro)}
 .convite-vantagens b{color:var(--texto)}
 .item-preco-trancado .item-preco-valor{font-size:20px}
 .perfil-linha{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
-.perfil-caixa{width:300px;background:linear-gradient(180deg,#1b2550,#141c3a);border:1px solid rgba(63,216,255,.35);border-radius:12px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.perfil-caixa{width:322px;background:linear-gradient(180deg,#1b2550,#141c3a);border:1px solid rgba(63,216,255,.35);border-radius:12px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .perfil-nome{font-weight:800;font-size:14px;color:#fff;text-align:center;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.14);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.perfil-meio{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-.perfil-avatar{width:130px;height:150px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.perfil-meio{display:flex;align-items:stretch;justify-content:space-between;gap:10px;padding:10px 0}
+.perfil-avatar{width:136px;height:224px;flex:none;display:flex;align-items:flex-end;justify-content:center;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
 .perfil-avatar img{image-rendering:pixelated}
-.perfil-emblemas{display:grid;grid-template-columns:repeat(2,52px);gap:6px}
-.perfil-espaco{width:52px;height:52px;border-radius:8px;border:1px dashed rgba(255,255,255,.16);background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.perfil-emblemas{display:grid;grid-template-columns:repeat(2,66px);grid-auto-rows:66px;gap:13px 8px;align-content:center}
+.perfil-espaco{width:66px;height:66px;border-radius:8px;border:1px dashed rgba(255,255,255,.16);background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .perfil-espaco:hover{border-color:#3fd8ff}
 .perfil-espaco img{image-rendering:pixelated;max-width:44px;max-height:44px}
 .perfil-espaco:has(img){border-style:solid;border-color:rgba(255,255,255,.1)}
 .perfil-nft{border:1.5px solid #b56cff!important;box-shadow:0 0 12px rgba(181,108,255,.55);background:rgba(181,108,255,.12)}
-.perfil-missao{display:flex;align-items:center;gap:6px;padding-top:8px}
+.perfil-missao{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
 .perfil-lapis{color:#3fd8ff;font-size:14px}
 .perfil-missao input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed transparent;color:#dfe7ff;font:13px var(--corpo);padding:2px 0}
 .perfil-missao input:hover,.perfil-missao input:focus{border-bottom-color:rgba(63,216,255,.6);outline:none}
@@ -6891,12 +6891,15 @@ function ofertasHTML(it){
 // Clicar num espaço leva o emblema para lá; o lápis edita a missão (só na tela). Dá para ver em outro nick.
 const urlEmblema = code => `https://images.habbo.com/c_images/album1584/${encodeURIComponent(code)}.gif`;
 const codigoEmblema = it => (it.img || "").split("/").pop().replace(/\.(png|gif)$/i, "").replace(/^badge_/i, "").toUpperCase();
+// emblemas NFT que o avatar NFT-SE usa no quadro (além do emblema da página)
+const EMBLEMAS_AVATAR_NFTSE = ["emblema-orgulho", "emblema-palsternakka", "emblema-evento-2-aniversario", "emblema-collecti-matic-1"];
 function ligarPerfilEmblema(it){
   const caixa = document.getElementById("perfilEmblema");
   if (!caixa) return;
   const meu = { code: codigoEmblema(it), name: it.pt, nft: true };
-  const est = { nome: VISITANTE ? "Seu nome" : (sessao && sessao.habboName) || "Você", figura: figura({ ...prov, genero: prov.genero || "M" }, ""),
-    missao: "Escreva aqui a sua missão", outros: [], lugar: 0, aviso: "" };
+  // começa com o avatar do quarto da entrada; "Ver em outro nick" troca pelo perfil de alguém do Habbo
+  const est = { nome: "Avatar NFT-SE", figura: "", missao: "Essa é a minha missão",
+    outros: EMBLEMAS_AVATAR_NFTSE.map(slug => CATALOGO.find(x => x.slug === slug)).filter(Boolean).map(x => ({ code: codigoEmblema(x), name: x.pt })), lugar: 0, aviso: "", outro: false };
   function desenhar(){
     const espacos = est.outros.filter(b => b.code !== meu.code).slice(0, 4);
     espacos.splice(est.lugar, 0, meu);
@@ -6905,15 +6908,14 @@ function ligarPerfilEmblema(it){
       <div class="perfil-caixa">
         <div class="perfil-nome">${esc(est.nome)}</div>
         <div class="perfil-meio">
-          <div class="perfil-avatar"><img src="${urlAvatar(est.figura, { dir: 4, size: "l", genero: prov.genero })}" alt=""></div>
+          <div class="perfil-avatar"><img src="${est.figura ? urlAvatar(est.figura, { dir: 4, size: "l", genero: est.genero }) : npcSala(4, "std")}" alt=""></div>
           <div class="perfil-emblemas">${espacos.map((b, i) => `<button type="button" class="perfil-espaco${b && b.nft ? " perfil-nft" : ""}" data-espaco="${i}"
               title="${b ? esc(b.name) : "Clique para colocar o emblema aqui"}">${b ? `<img src="${urlEmblema(b.code)}" alt="" onerror="this.remove()">` : ""}</button>`).join("")}</div>
         </div>
-        <div class="perfil-missao"><span class="perfil-lapis" aria-hidden="true">✎</span><input id="perfilMissao" maxlength="38" value="${esc(est.missao)}" aria-label="Missão"></div>
+        <div class="perfil-missao">${est.outro ? "" : `<span class="perfil-lapis" aria-hidden="true">✎</span>`}<input id="perfilMissao" maxlength="38" value="${esc(est.missao)}" aria-label="Missão"${est.outro ? " readonly" : ""}></div>
       </div>
       <div class="perfil-lado">
-        <p class="dica">${VISITANTE ? "Assim o emblema aparece no quadro do perfil, dentro do quarto." : "Seu avatar, sua missão e os emblemas que você usa hoje no Habbo, com o emblema NFT junto."}
-          Clique num espaço para mudar o emblema de lugar. O lápis muda a missão.</p>
+        <p class="dica">Assim o emblema aparece no quadro do perfil, dentro do quarto. Clique num espaço para mudar o emblema de lugar.${est.outro ? "" : " O lápis muda a missão."}${VISITANTE ? "" : " Quer ver com o seu avatar e os seus emblemas? Digite o seu nick."}</p>
         ${VISITANTE ? "" : `<div class="perfil-nick"><input id="perfilNick" placeholder="Ver em outro nick" autocomplete="off"><button type="button" class="opt" id="perfilBuscar">Ver</button></div>
         <p class="dica perfil-aviso">${esc(est.aviso)}</p>`}
       </div>
@@ -6934,16 +6936,17 @@ function ligarPerfilEmblema(it){
       const r = await apiFetch(PROXY + encodeURIComponent(nick));
       const d = await r.json();
       if (!r.ok || !d.figureString) throw new Error(d.erro || "erro");
-      Object.assign(est, { nome: d.name || nick, figura: d.figureString, missao: d.motto || "", outros: d.badges || [], aviso: "" });
       await carregarFiguredataSilencioso();
-      prov.genero = generoDaFigura(d.figureString) || prov.genero;
+      const nome = d.name || nick;
+      // o lápis da missão só aparece no próprio perfil, como no jogo
+      const proprio = !!(sessao && sessao.habboName && nome.toLowerCase() === sessao.habboName.toLowerCase());
+      Object.assign(est, { outro: !proprio, genero: generoDaFigura(d.figureString) || "M", nome, figura: d.figureString, missao: d.motto || "", outros: d.badges || [], aviso: "" });
     } catch (e) {
       est.aviso = "Não achei esse nick, ou o perfil está privado.";
     }
     if (document.body.contains(caixa)) desenhar();
   }
   desenhar();
-  if (!VISITANTE && sessao && sessao.habboName) carregar(sessao.habboName);
 }
 
 // Página do item: vendas dos últimos 7 dias em todos os marketplaces, em reais pela nossa regra
