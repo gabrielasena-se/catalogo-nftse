@@ -1162,6 +1162,18 @@ body{background:#16122e}
 @media(max-width:700px){.topo-int{gap:8px}.topo .busca{order:9;flex:1 1 100%;min-width:0;margin-left:0}.topo .link-editor{margin-left:auto;padding:7px 10px!important;font-size:13px!important}.menu-cat{display:none}.dica-topo{display:none}}
 @media(max-width:480px){.topo .link-editor{width:40px;height:40px;padding:0!important;justify-content:center}.topo .link-editor svg{width:24px;height:24px}.editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .barra-abas{top:calc(var(--altura-topo,0px) + 12px)}
+/* Celular: as abas não ficam presas no topo (cobriam os cards); quando somem da tela aparece um botão redondo
+   no canto de baixo que abre a lista de abas */
+@media(max-width:700px){.barra-abas{position:static}}
+.botao-abas{position:fixed;right:16px;bottom:var(--fundo-botao,18px);z-index:40;width:54px;height:54px;border-radius:50%;border:1px solid rgba(122,174,242,.45);
+  background:linear-gradient(145deg,#24407a,#2e2860);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 14px rgba(63,216,255,.25);transition:opacity .2s,transform .2s}
+.botao-abas[hidden]{display:flex;opacity:0;transform:scale(.6);pointer-events:none}
+.menu-abas{position:fixed;right:16px;bottom:calc(var(--fundo-botao,18px) + 66px);z-index:40;min-width:200px;padding:8px;border-radius:16px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px}
+.menu-abas[hidden]{display:none}
+.menu-abas button{all:unset;cursor:pointer;padding:10px 14px;border-radius:10px;font:700 15px var(--corpo);color:#dfe7ff}
+.menu-abas button[aria-selected="true"]{background:rgba(63,216,255,.14);color:#3fd8ff}
+.menu-abas .menu-abas-topo{border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 10px 10px;margin-top:4px;font-weight:600;font-size:14px;color:#a9b8d0}
 @media(max-width:700px){.topo{position:relative;top:0}}
 /* topo da página: o quarto */
 .inicio{max-width:1240px}
@@ -11175,6 +11187,48 @@ function marcarBarrasPresas(){
   });
 }
 addEventListener("scroll", marcarBarrasPresas, { passive: true });
+
+// Celular: botão redondo no canto de baixo com as abas (aparece quando a barra de abas sai da tela)
+(() => {
+  const botao = document.createElement("button");
+  botao.type = "button"; botao.className = "botao-abas"; botao.hidden = true;
+  botao.setAttribute("aria-label", "Abrir menu das abas"); botao.setAttribute("aria-expanded", "false");
+  botao.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  const menu = document.createElement("div");
+  menu.className = "menu-abas"; menu.hidden = true; menu.setAttribute("role", "menu");
+  const fechar = () => { menu.hidden = true; botao.setAttribute("aria-expanded", "false"); };
+  const atualizar = () => {
+    const barra = document.querySelector(".barra-abas");
+    const mostrar = innerWidth <= 700 && barra && barra.getBoundingClientRect().bottom < 0;
+    botao.hidden = !mostrar;
+    if (!mostrar) fechar();
+    // se tiver a barrinha amarela dos admins embaixo, o botão sobe para ficar acima dela
+    const aviso = document.getElementById("barraManutencao");
+    const alturaAviso = aviso && aviso.offsetParent ? aviso.getBoundingClientRect().height + 24 : 0;
+    document.documentElement.style.setProperty("--fundo-botao", (18 + alturaAviso) + "px");
+  };
+  botao.onclick = e => {
+    e.stopPropagation();
+    if (!menu.hidden) return fechar();
+    const abas = [...document.querySelectorAll(".barra-abas [data-aba]")];
+    menu.innerHTML = abas.map(a => `<button type="button" role="menuitem" data-ir-aba="${a.dataset.aba}" aria-selected="${a.getAttribute("aria-selected")}">${a.textContent.trim()}</button>`).join("")
+      + '<button type="button" class="menu-abas-topo" data-ir-topo>↑ Voltar ao topo</button>';
+    menu.hidden = false; botao.setAttribute("aria-expanded", "true");
+  };
+  menu.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    fechar();
+    if (b.hasAttribute("data-ir-topo")) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    const original = document.querySelector(`.barra-abas [data-aba="${b.dataset.irAba}"]`);
+    if (original) original.click();
+  };
+  document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) fechar(); });
+  const por = () => { document.body.append(menu, botao); atualizar(); };
+  if (document.body) por(); else document.addEventListener("DOMContentLoaded", por);
+  addEventListener("scroll", atualizar, { passive: true });
+  addEventListener("resize", atualizar);
+  addEventListener("hashchange", () => setTimeout(atualizar, 50));
+})();
 
 function telaEditor(){
   if (estadoSessao !== "ATIVA" && !VISITANTE) return;
