@@ -246,6 +246,9 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 .quarto-botoes button{font:700 13px Sora,var(--corpo);color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .15s}
 .quarto-botoes button:hover{background:rgba(255,255,255,.2)}
 .quarto-botoes button{white-space:nowrap}
+.quarto-pet.quarto-vivo{height:470px;max-width:640px}
+@media(max-width:520px){.quarto-pet.quarto-vivo{height:420px}}
+.quarto-botoes-pet{flex-wrap:wrap;padding:0 10px}
 @media(max-width:520px){.quarto-botoes{gap:6px}.quarto-botoes button{font-size:12px;padding:7px 11px}}
 .quarto-zoom{position:absolute;top:10px;left:12px;display:flex;gap:6px;z-index:2}
 .quarto-zoom button{width:30px;height:30px;border-radius:50%;font:700 17px/1 Sora,var(--corpo);color:#fff;background:rgba(14,22,48,.85);border:1px solid rgba(255,255,255,.3);cursor:pointer;padding:0}
@@ -11799,7 +11802,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=13"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=14"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -11856,6 +11859,19 @@ async function mostrarSugestoes(it){
         <span class="nome">${esc(o.pt)}</span><span class="motivo">${esc(motivo)}</span></a>`;
     }).join("")}</div>`;
   caixa.hidden = false;
+}
+
+// Pets no quarto: desenhos do arquivo do pet no Habbo, numa folha por cor (/pets/dragondog-<cor>.png)
+function petDoItem(it){
+  const m = /^cao-dragao-(verde|vermelho|preto|branco|trippy)$/.exec(it.slug || "");
+  return m ? { pet: "dragondog", cor: m[1] } : null;
+}
+async function carregarQuartoPet(it){
+  const caixa = document.getElementById("quartoPet");
+  try {
+    await carregarVisualizador();
+    await MobiHabbo.montarQuartoPet(caixa, { ...petDoItem(it), nome: it.pt });
+  } catch (e) { const sec = document.getElementById("secaoQuartoPet"); if (sec) sec.remove(); }
 }
 
 async function carregarQuarto(it){
@@ -12188,6 +12204,12 @@ function telaItem(it){
       <section class="secao secao-vendas" id="secaoVendas" hidden></section>
       ${ehRoupa ? `<div class="linha-movimento">${gifs}${comunidade}</div>` : ""}
       ${it.tipo === "balao" && ESTILOS_BALAO[it.slug] ? blocoTesteBalao() : ""}
+      ${it.tipo === "pet" && petDoItem(it) ? `
+      <section class="secao" id="secaoQuartoPet">
+        <h2>No quarto</h2>
+        <p class="dica" style="margin:-4px 0 10px">O pet passeia pelo quarto e faz as ações do Habbo. Use os botões para mandar ele fazer uma.</p>
+        <div class="quarto-mobi quarto-pet" id="quartoPet"><p class="dica">Montando o quarto...</p></div>
+      </section>` : ""}
       ${it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? `
       <section class="secao quarto-e-sugestoes" id="secaoQuarto">
         <div>
@@ -12202,6 +12224,7 @@ function telaItem(it){
   if (it.tipo === "emblema") ligarPerfilEmblema(it);
   if (ehRoupa) carregarCarrosselVisuais(it);
   if (it.tipo === "furni") { carregarQuarto(it); mostrarSugestoes(it); }
+  if (it.tipo === "pet" && petDoItem(it)) carregarQuartoPet(it);
   if (it.tipo === "balao" && ESTILOS_BALAO[it.slug]) ligarTesteBalao(it);
 
   document.getElementById("voltar").onclick = () => { location.hash = ""; };

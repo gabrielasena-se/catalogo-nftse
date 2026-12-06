@@ -614,5 +614,123 @@
     }, 1000 / 12);
   }
 
-  window.MobiHabbo = { carregar, montarQuarto };
+  /* ---------- Pets: o pet num quarto, andando sozinho e fazendo ações ----------
+     Desenhos do próprio Habbo (arquivo do pet), já recortados numa folha por cor: /pets/<pet>-<cor>.png,
+     e /pets/<pet>.json = { folha: {nome: [x, y, l, a]}, assets: {nome: [x, y, espelhado, origem]}, poses: {pose: {q: [quadros], rep}} }
+     Os nomes são a_<direção>_<quadro> (o pet) e sd_<direção>_0 (a sombra). */
+  async function montarQuartoPet(caixa, { pet = "dragondog", cor = "verde", nome = "" }) {
+    const [dados, folha] = await Promise.all([
+      fetch(`/pets/${pet}.json`).then(r => { if (!r.ok) throw new Error("pet"); return r.json(); }),
+      new Promise((ok, falha) => { const im = new Image(); im.onload = () => ok(im); im.onerror = falha; im.src = `/pets/${pet}-${cor}.png`; })
+    ]);
+    const N = 4, PAREDE = 90;
+    const W = 2 * N * TW + 24, oy = PAREDE + 12, H = oy + 2 * N * TH + 14, ox = W / 2;
+    const ACOES = [["sit", "Sentar"], ["lay", "Deitar"], ["jmp", "Pular"], ["pla", "Brincar"], ["snf", "Farejar"], ["scr", "Coçar"], ["beg", "Implorar"], ["eat", "Comer"], ["ded", "Fingir de morto"]]
+      .filter(([p]) => dados.poses[p]);
+    caixa.classList.add("quarto-vivo");
+    caixa.innerHTML = `<div class="quarto-janela" style="position:relative;overflow:hidden;flex:none;width:100%">
+        <canvas role="img" aria-label="${nome.replace(/"/g, "&quot;")} no quarto" style="position:absolute"></canvas></div>
+      <div class="quarto-botoes quarto-botoes-pet">${ACOES.map(([p, r]) => `<button type="button" data-pose="${p}">${r}</button>`).join("")}</div>
+      <span class="quarto-dica">clique no chão para o pet ir até lá</span>`;
+    const cv = caixa.querySelector("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const janela = caixa.querySelector(".quarto-janela");
+    let escala = 1;
+    const ajustar = () => {
+      const jw = caixa.clientWidth;
+      const botoes = caixa.querySelector(".quarto-botoes").offsetHeight || 40;
+      escala = Math.max(0.5, Math.min(2, (jw - 16) / W, (caixa.clientHeight - botoes - 40) / H));
+      const cw = Math.round(W * escala), ch = Math.round(H * escala);
+      janela.style.height = ch + "px";
+      cv.style.width = cw + "px"; cv.style.height = ch + "px";
+      cv.style.left = Math.round((jw - cw) / 2) + "px"; cv.style.top = "0px";
+    };
+    ajustar();
+    if (window.ResizeObserver) new ResizeObserver(ajustar).observe(caixa);
+
+    // estado do pet: posição (com fração andando), caminho, pose e há quanto tempo está nela
+    const pt = { i: 1, j: 2, dir: 4, pose: "std", t: 0, caminho: [], ate: 0 };
+    const temAsset = (d, f) => !!dados.assets[`a_${d}_${f}`];
+    // quadro que não existe nesta direção (comer e brincar só têm 2 lados): usa a direção mais perto que tenha
+    function assetPet(d, f) {
+      for (const k of [0, 1, -1, 2, -2, 3, -3, 4]) { const dd = (d + k + 8) % 8; if (temAsset(dd, f)) return `a_${dd}_${f}`; }
+      return temAsset(d, 0) ? `a_${d}_0` : "a_2_0";
+    }
+    function pedaco(nomeA, x0, y0, alpha = 1) {
+      const a = dados.assets[nomeA]; if (!a) return;
+      const r = dados.folha[a[3] || nomeA]; if (!r) return;
+      const [x, y, flip] = a;
+      ctx.save(); ctx.globalAlpha = alpha;
+      if (flip) { ctx.translate(x0 + x, y0 - y); ctx.scale(-1, 1); ctx.drawImage(folha, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); }
+      else ctx.drawImage(folha, r[0], r[1], r[2], r[3], x0 - x, y0 - y, r[2], r[3]);
+      ctx.restore();
+    }
+    function desenhar() {
+      ctx.clearRect(0, 0, W, H);
+      desenharQuarto(ctx, ox, oy, N, PAREDE);
+      const pose = dados.poses[pt.pose] || dados.poses.std;
+      const f = pose.q[Math.floor(pt.t / (pose.rep || 1)) % pose.q.length];
+      const [x, y] = tela(pt.i, pt.j);
+      const ax = Math.round(ox + x), ay = Math.round(oy + y + TH);
+      pedaco(`sd_${pt.dir}_0`, ax, ay, 0.28);
+      pedaco(assetPet(pt.dir, f), ax, ay);
+    }
+
+    // caminho em linha reta, quadradinho por quadradinho (o quarto não tem obstáculos)
+    function irPara(fi, fj) {
+      const c = []; let i = Math.round(pt.i), j = Math.round(pt.j);
+      while (i !== fi || j !== fj) { i += Math.sign(fi - i); j += Math.sign(fj - j); c.push([i, j]); }
+      pt.caminho = c; pt.pose = c.length ? "mv" : "std"; pt.t = 0; pt.ate = 0;
+    }
+    // ação: fica uns segundos nela (as de pose parada, como sentar e deitar, ficam mais tempo)
+    function fazer(p, seg) {
+      // vira para quem está olhando (direções 2 a 4), para a ação aparecer bem
+      pt.caminho = []; pt.pose = p; pt.t = 0;
+      if (pt.dir < 2 || pt.dir > 4) pt.dir = Math.random() < .5 ? 2 : 4;
+      const pose = dados.poses[p];
+      pt.ate = (seg || (pose && pose.q.length > 1 ? 3 : 5)) * 12;
+    }
+    caixa.querySelectorAll("[data-pose]").forEach(b => b.onclick = () => { fazer(b.dataset.pose, 6); proxima = 12 * 8; });
+
+    const ponto = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
+    const quadradinho = ([px, py]) => { const x = px - ox, y = py - oy; return [Math.floor((y / TH + x / TW) / 2), Math.floor((y / TH - x / TW) / 2)]; };
+    cv.style.cursor = "pointer";
+    cv.addEventListener("click", ev => {
+      const [i, j] = quadradinho(ponto(ev));
+      if (i < 0 || j < 0 || i >= N || j >= N) return;
+      irPara(i, j); proxima = 12 * 6;
+    });
+
+    // sozinho: de tempos em tempos anda até um lugar ou faz uma ação qualquer
+    const calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SOZINHO = ["sit", "lay", "jmp", "pla", "snf", "scr", "beg", "eat"].filter(p => dados.poses[p]);
+    let proxima = 12 * 2;
+    const VEL = 1 / 8;
+    desenhar();
+    const timer = setInterval(() => {
+      if (!document.body.contains(cv)) { clearInterval(timer); return; }
+      pt.t++;
+      if (pt.pose === "mv") {
+        const [ni, nj] = pt.caminho[0] || [pt.i, pt.j];
+        const di = ni - pt.i, dj = nj - pt.j, dist = Math.hypot(di, dj), v = VEL * (di && dj ? 1.41 : 1);
+        if (dist > 0.001) pt.dir = olhar(di, dj);
+        if (calmo || dist <= v) {
+          pt.i = ni; pt.j = nj; pt.caminho.shift();
+          if (!pt.caminho.length) { pt.pose = "std"; pt.t = 0; }
+        } else { pt.i += di / dist * v; pt.j += dj / dist * v; }
+      } else if (pt.ate && pt.t >= pt.ate) { pt.pose = "std"; pt.t = 0; pt.ate = 0; }
+      if (!calmo && pt.pose === "std" && --proxima <= 0) {
+        proxima = 12 * (3 + Math.random() * 4);
+        if (Math.random() < 0.55) {
+          let i, j; do { i = Math.floor(Math.random() * N); j = Math.floor(Math.random() * N); } while (i === Math.round(pt.i) && j === Math.round(pt.j));
+          irPara(i, j);
+        } else fazer(SOZINHO[Math.floor(Math.random() * SOZINHO.length)]);
+      }
+      desenhar();
+    }, 1000 / 12);
+  }
+
+  window.MobiHabbo = { carregar, montarQuarto, montarQuartoPet };
 })();
