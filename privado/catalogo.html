@@ -828,10 +828,10 @@ body{background:#16122e}
 .heroi-arte .sala-avatar{position:absolute;image-rendering:pixelated;z-index:60;width:128px}
 .sala-balao{position:absolute;z-index:310;background:#fff;color:#111;font-size:18px;font-weight:700;padding:8px 14px;border-radius:10px;border:3px solid #111;white-space:nowrap;transition:opacity .25s,transform .25s}
 .sala-balao.some{opacity:0;transform:translateY(-10px)}
-.heroi-arte .sala-balao{opacity:0;pointer-events:none}
-.heroi-arte .sala-balao.falando{pointer-events:auto;animation:balaoSobe 7s step-end forwards}
-@keyframes balaoSobe{0%{opacity:1;transform:translateY(0)}35%{opacity:1;transform:translateY(-24px)}50%{opacity:1;transform:translateY(-48px)}65%{opacity:1;transform:translateY(-72px)}80%{opacity:1;transform:translateY(-96px)}95%,100%{opacity:0;transform:translateY(-120px)}}
-@media (prefers-reduced-motion:reduce){.heroi-arte .sala-balao{opacity:1;pointer-events:auto}.heroi-arte .sala-balao.falando{animation:none}}
+/* o balão do personagem fica sempre na tela (ele está parado acenando); quando a fala muda, surge como no jogo */
+.heroi-arte .sala-balao.falando{animation:balaoSurge .3s steps(3)}
+@keyframes balaoSurge{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.heroi-arte .sala-balao.falando{animation:none}}
 .sala-balao.jogo{background:none;border:0;padding:0;border-radius:0;cursor:pointer;line-height:0}
 .sala-balao.jogo canvas{image-rendering:pixelated;display:block}
 .sala .sala-mobi{position:absolute;image-rendering:pixelated;max-width:none;max-height:none}
@@ -6984,8 +6984,8 @@ function iniciarPasseioSala(raiz, sala = salaAtual()){
   };
   timerPasseioSala = setTimeout(passear, 5000);
 }
-// Na página inicial o balão aparece como no jogo, como se o personagem tivesse acabado de digitar, e vai
-// subindo aos pulinhos até sumir. Fala quando o quarto aparece na tela e quando clicam numa plaquinha.
+// Na página inicial o balão fica fixo em cima do personagem; quando a fala muda (clique numa plaquinha)
+// ou o quarto aparece na tela, ele surge de novo, como se o personagem tivesse acabado de digitar.
 function falarSala(raiz, texto){
   const el = raiz.querySelector("#salaBalao"); if (!el) return;
   el.classList.remove("falando");
@@ -7008,7 +7008,7 @@ function htmlSala(sala, { editar = false, nick = "" } = {}){
       <img class="sala-avatar" alt="" draggable="false" data-avatar style="left:${avX - 64}px;top:${avY - 210}px;z-index:${zAvatarSala(sala.avatar)}" src="${figuraSala(sala.avatar.dir ?? 4, sala)}">
       ${(() => {
         const b = sala.balao && typeof ESTILOS_BALAO !== "undefined" && ESTILOS_BALAO[sala.balao] ? sala.balao : "";
-        const fala = nick ? "E aí, " + nick + "!" : "E aí!";
+        const fala = "E aí!";   // sem o nick: o balão fica curto e não cobre as plaquinhas
         return `<div class="sala-balao${b ? " jogo" : ""}" id="salaBalao" data-x="${avX}" data-y="${avY}" data-fala="${esc(fala)}" data-figura="${figuraNpc(sala)}"
           ${b ? `data-balao-item="${b}" data-nome="${esc(sala.nome || "NFT-SE")}" title="Ver o balão ${esc(nomeDoSlug(b))}"` : ""}
           style="left:${avX - 10}px;top:${avY - 262}px">${b ? "" : esc(fala)}</div>`;
