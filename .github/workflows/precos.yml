@@ -1,0 +1,40 @@
+# Robô dos preços (scripts/precos-robo.mjs): a cada ~15 minutos lê os anúncios na Immutable
+# e grava no Redis o menor preço de cada item do catálogo. O estado (anúncios e tokens já
+# identificados) fica guardado no cache do GitHub Actions entre uma execução e outra.
+#
+# Precisa dos segredos do repositório (Settings > Secrets and variables > Actions):
+#   UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN (os mesmos da Vercel)
+name: Precos dos NFTs
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: precos
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Estado da última leitura
+        uses: actions/cache@v4
+        with:
+          path: .estado
+          key: precos-estado-${{ github.run_id }}
+          restore-keys: precos-estado-
+      - name: Ler preços e gravar
+        env:
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+        run: node scripts/precos-robo.mjs

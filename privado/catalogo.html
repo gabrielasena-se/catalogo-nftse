@@ -764,8 +764,8 @@ tr[data-busca][hidden]{display:none}
 .card-pt{font-size:15px}
 .card-rodape{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:10px}
 .card-preco-bloco{display:flex;flex-direction:column}
-.card-preco-rot{font-size:11px;color:var(--mudo);line-height:1.2}
-.card-rodape .card-preco{font-size:20px;line-height:1.2}
+.card-preco-rot{font-size:10px;color:var(--mudo);line-height:1.2}
+.card-rodape .card-preco{font-size:15px;line-height:1.25}
 .card-mais{position:relative;z-index:2;flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--linha);
   background:rgba(63,216,255,.08);color:var(--ouro);font-size:20px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 .card-mais:hover{border-color:var(--ouro);background:rgba(63,216,255,.18)}
@@ -6715,6 +6715,7 @@ function coracaoHTML(slug, grande){
 let PRECOS_ATUALIZADO = null;
 const fmtPreco = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function precoOuFaixaHTML(it){
+  if (it.consulte) return `<span class="card-preco" title="Item raro ou com poucos anúncios: o preço é combinado no atendimento">Consulte</span>`;
   return it.preco ? `<span class="card-preco" title="Preço de referência; o valor final é confirmado no atendimento">${fmtPreco(it.preco)}</span>` : faixaHTML(it.faixa);
 }
 function haQuantoTempo(iso){
@@ -6881,7 +6882,7 @@ function cardsHTML(lista, msgVazio){
         </span>
         <span class="card-en">${esc(it.en)}</span>
         <span class="card-rodape">
-          ${it.preco ? `<span class="card-preco-bloco"><span class="card-preco-rot">Preço de referência</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
+          ${it.preco || it.consulte ? `<span class="card-preco-bloco"><span class="card-preco-rot">${it.consulte ? "Preço" : "Preço de referência"}</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
           <button type="button" class="card-mais${minhaSacola.has(it.slug) ? " na-sacola" : ""}" data-sacola-card="${esc(it.slug)}"
             title="${minhaSacola.has(it.slug) ? "Na sacola (clique para tirar)" : "Adicionar à sacola"}" aria-label="${minhaSacola.has(it.slug) ? "Tirar da sacola" : "Adicionar à sacola"}">${minhaSacola.has(it.slug) ? "✓" : "+"}</button>
         </span>
@@ -11779,6 +11780,10 @@ function telaItem(it){
           ${tagsDoItem(it).length ? `<div class="tags-item">${tagsDoItem(it).map(t =>
             `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
           <p class="desc">${esc(it.desc || "")}</p>
+          ${it.consulte ? `<div class="item-preco">
+            <div class="item-preco-valor">Consulte</div>
+            <p class="item-preco-nota">Item raro ou com poucos anúncios à venda agora: o preço é combinado no atendimento.</p>
+          </div>` : ""}
           ${it.preco ? `<div class="item-preco">
             <div class="item-preco-valor">${fmtPreco(it.preco)}</div>
             <p class="item-preco-nota">Preço de referência, atualizado ${haQuantoTempo(PRECOS_ATUALIZADO)}. O valor final é confirmado no atendimento.</p>
@@ -12158,6 +12163,7 @@ async function carregarCatalogoExtra(){
     CATALOGO.forEach(it => {
       if (faixas[it.slug]) it.faixa = faixas[it.slug];
       if (precos && precos.rs[it.slug]) it.preco = precos.rs[it.slug]; else delete it.preco;
+      if (precos && (precos.consulte || []).includes(it.slug)) it.consulte = true; else delete it.consulte;
     });
     catalogoPorPeca = null;   // itens novos: refaz o índice peça -> item na próxima consulta
   } catch (e) {
