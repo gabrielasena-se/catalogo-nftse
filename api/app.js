@@ -15,6 +15,25 @@ import { redis } from "../lib/redis.js";
 
 // Marca no script do catálogo que recebe a pessoa logada.
 const MARCA_SESSAO = "/*SESSAO*/null";
+// Marca que recebe o quarto da página inicial montado pela admin (site:sala, veja api/admin.js).
+const MARCA_SALA = "/*SALA*/null";
+async function comSala(html) {
+  let sala = null;
+  try { sala = await redis("GET", "site:sala"); } catch (erro) { console.error("[api/app] quarto:", erro); }
+  return html.replace(MARCA_SALA, () => (sala || "null").replace(/</g, "\\u003c"));
+}
+
+// GET /api/app?salaimg=slug.dir.estado — imagem de um mobi do quarto (pública; muda de endereço a cada salvamento)
+async function enviarImagemSala(req, res) {
+  const chave = String(req.query.salaimg || "");
+  if (!/^[a-z0-9-]{1,80}\.[0-7]\.\d{1,2}$/.test(chave)) return res.status(400).end();
+  let b64 = null;
+  try { b64 = await redis("HGET", "sala:img", chave); } catch (erro) { console.error("[api/app] imagem do quarto:", erro); }
+  if (!b64) return res.status(404).end();
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  return res.status(200).send(Buffer.from(b64, "base64"));
+}
 
 let paginaEmMemoria = null;
 function lerPagina() {
@@ -193,6 +212,7 @@ body:JSON.stringify({acao:"manutencao",ligar:${ligada ? "false" : "true"}})}).th
 }
 
 export default async function handler(req, res) {
+  if (req.query && req.query.salaimg) return enviarImagemSala(req, res);
   const manutencao = await emManutencao();
 
   if (req.query && req.query.visitante) {
@@ -201,7 +221,7 @@ export default async function handler(req, res) {
     if (!pagina.includes(MARCA_SESSAO)) return res.status(500).json({ ok: false, estado: "INDISPONIVEL" });
     res.setHeader("Cache-Control", "no-store, max-age=0");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
-    return res.status(200).send(await paginaVisitante());
+    return res.status(200).send(await comSala(await paginaVisitante()));
   }
 
   const sessao = await exigirSessao(req, res);
@@ -222,7 +242,7 @@ export default async function handler(req, res) {
     .replace(/</g, "\\u003c");
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  let html = pagina.replace(MARCA_SESSAO, dados);
+  let html = await comSala(pagina.replace(MARCA_SESSAO, dados));
   if (admin) html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => barraAdmin(manutencao) + "</body>");
   return res.status(200).send(html);
 }

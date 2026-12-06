@@ -9,6 +9,8 @@
 //   POST /api/admin { acao:"estoque-salvar", registro }  -> grava (novo ou editado)
 //   POST /api/admin { acao:"estoque-apagar", id }        -> apaga um registro
 //   POST /api/admin { acao:"manutencao", ligar }         -> tranca (true) ou abre (false) o site (veja api/app.js)
+//   POST /api/admin { acao:"sala-salvar", sala, imagens } -> grava o quarto da página inicial (aba 🏠 Quarto)
+//   POST /api/admin { acao:"sala-padrao" }               -> apaga o quarto salvo (volta ao padrão do catálogo)
 //
 // Admin = cargo "Administrador" no Discord (veja _admin.js).
 // Os números saem do que o site já guarda no Redis: acessos:log (páginas abertas),
@@ -167,6 +169,56 @@ function limparEstoque(r) {
   };
 }
 
+// ----- Quarto da página inicial (montado na aba 🏠 Quarto do admin) -----
+// site:sala = JSON { v, avatar: { tx, ty }, mobis: [...] } (o /api/app entrega dentro da página, em SALA_SALVA)
+// sala:img  = hash "slug.dir.estado" -> PNG em base64 (servido por /api/app?salaimg=...)
+const CHAVE_SALA = "site:sala", CHAVE_SALA_IMG = "sala:img";
+const DESTINOS_SALA = ["", "roupa", "furni", "balao", "editor", "novos", "sacola", "tema"];
+// número dentro de [min, max]; se não vier, usa o padrão
+const numero = (v, min, max, casas = 2, padrao = 0) => { const n = v == null || v === "" ? padrao : Number(v), f = 10 ** casas; return Math.round(Math.max(min, Math.min(max, isFinite(n) ? n : padrao)) * f) / f; };
+
+function limparSala(s) {
+  if (!s || !Array.isArray(s.mobis) || s.mobis.length > 40) return null;
+  const mobis = [];
+  for (const m of s.mobis) {
+    if (!m || !/^[a-z0-9-]{1,80}$/.test(m.slug || "")) return null;
+    const dir = Number(m.dir), estado = Number(m.estado);
+    if (!Number.isInteger(dir) || dir < 0 || dir > 7 || !Number.isInteger(estado) || estado < 0 || estado > 99) return null;
+    const parede = m.parede === "e" || m.parede === "d" ? m.parede : "";
+    mobis.push({
+      slug: m.slug, dir, estado,
+      tx: numero(m.tx, -1, 9), ty: numero(m.ty, -1, 9), k: numero(m.k, .3, 4, 2, 2), zf: numero(m.zf, -300, 300, 0),
+      destino: DESTINOS_SALA.includes(m.destino) ? m.destino : "",
+      ox: numero(m.ox, -3000, 3000, 0), oy: numero(m.oy, -3000, 3000, 0), w: numero(m.w, 1, 3000, 0), h: numero(m.h, 1, 3000, 0),
+      ...(parede ? { parede, alt: numero(m.alt, 0, 400, 0) } : {})
+    });
+  }
+  const a = s.avatar || {};
+  return { v: Date.now(), avatar: { tx: numero(a.tx, -1, 9), ty: numero(a.ty, -1, 9) }, mobis };
+}
+
+async function salvarSala(corpo) {
+  const sala = limparSala(corpo.sala);
+  if (!sala) return { status: 400, json: { erro: "Quarto inválido." } };
+  const imagens = corpo.imagens && typeof corpo.imagens === "object" ? corpo.imagens : {};
+  const usadas = [...new Set(sala.mobis.map(m => `${m.slug}.${m.dir}.${m.estado}`))];
+  const novas = [];
+  for (const c of usadas) {
+    const b = imagens[c];
+    if (b == null) continue;
+    if (typeof b !== "string" || b.length > 800000 || !/^iVBOR[A-Za-z0-9+/]+=*$/.test(b)) return { status: 400, json: { erro: "Imagem inválida." } };
+    novas.push(c, b);
+  }
+  if (novas.length) await redis("HSET", CHAVE_SALA_IMG, ...novas);
+  const existentes = (await redis("HKEYS", CHAVE_SALA_IMG)) || [];
+  const faltando = usadas.filter(c => !existentes.includes(c));
+  if (faltando.length) return { status: 400, json: { erro: "faltou a imagem de " + faltando.join(", ") } };
+  const sobrando = existentes.filter(c => !usadas.includes(c));   // imagens de mobis que saíram do quarto
+  if (sobrando.length) await redis("HDEL", CHAVE_SALA_IMG, ...sobrando);
+  await redis("SET", CHAVE_SALA, JSON.stringify(sala));
+  return { status: 200, json: { sala } };
+}
+
 export default async function handler(req, res) {
   if (req.method === "GET") {
     const sessao = await exigirSessao(req, res);
@@ -186,6 +238,8 @@ export default async function handler(req, res) {
     if (corpo.ligar) await redis("SET", "site:manutencao", "1"); else await redis("DEL", "site:manutencao");
     return res.status(200).json({ ok: true, manutencao: !!corpo.ligar });
   }
+  if (corpo.acao === "sala-salvar") { const r = await salvarSala(corpo); return res.status(r.status).json(r.json); }
+  if (corpo.acao === "sala-padrao") { await redis("DEL", CHAVE_SALA); return res.status(200).json({ ok: true }); }
   if (corpo.acao === "financas") return res.status(200).json({ registros: await listarFinancas() });
   if (corpo.acao === "financas-salvar") {
     const reg = limparRegistro(corpo.registro);

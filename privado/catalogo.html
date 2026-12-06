@@ -824,6 +824,29 @@ body{background:#16122e}
 .heroi-arte .sala-avatar{position:absolute;image-rendering:pixelated;z-index:60;width:128px}
 .sala-balao{position:absolute;z-index:310;background:#fff;color:#111;font-size:18px;font-weight:700;padding:8px 14px;border-radius:10px;border:3px solid #111;white-space:nowrap;transition:opacity .25s,transform .25s}
 .sala-balao.some{opacity:0;transform:translateY(-10px)}
+.sala .sala-mobi{position:absolute;image-rendering:pixelated;max-width:none;max-height:none}
+.sala .sala-avatar{position:absolute;image-rendering:pixelated;width:128px;max-width:none;max-height:none}
+.sala-ed{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.sala-ed-palco{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:80px 16px 16px;display:flex;justify-content:center}
+.sala-ed-palco .sala-caixa{--esc:.8}
+.sala-ed-palco .sala-mobi,.sala-ed-palco .sala-avatar{cursor:grab;touch-action:none;user-select:none}
+.sala-ed-palco .sala-mobi:active,.sala-ed-palco .sala-avatar:active{cursor:grabbing}
+.sala-ed-palco .sel{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px #3fd8ff)}
+.sala-ed-palco .sala-placa{pointer-events:none}
+.sala-ed-palco .sala-placa span::before{animation:none}
+.sala-ed-lado{display:flex;flex-direction:column;gap:10px}
+.sala-ed-sel{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sala-ed-botoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sala-ed-botoes .opt{margin:0}
+.sala-ed-campo{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.sala-ed-campo select{padding:7px;border-radius:8px}
+.sala-ed-lista{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:420px;overflow-y:auto}
+.sala-ed-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:inherit;cursor:pointer;font-size:12px;text-align:center}
+.sala-ed-item:hover{border-color:#3fd8ff}
+.sala-ed-item img{height:54px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.sala-ed-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.sala-ed-salvar{background:#3fd8ff!important;color:#0b1430!important;font-weight:800}
+@media(max-width:900px){.sala-ed{grid-template-columns:1fr}.sala-ed-palco .sala-caixa{--esc:.5}}
 @media(max-width:820px){.heroi{grid-template-columns:1fr}.heroi-arte{min-height:0;padding:10px 0 20px}.sala-caixa{--esc:.42}}
 @media(max-width:400px){.sala-caixa{--esc:.36}}
 /* Cards como cartas: a cor da moldura mostra a faixa de preço */
@@ -6758,6 +6781,59 @@ function ordenarLista(lista){
   return [...lista].sort(porPreco);
 }
 
+/* ---------------------------- quarto da página inicial ----------------------------
+   A admin monta o quarto em #admin > 🏠 Quarto (coloca, arrasta, gira e muda o tamanho dos mobis)
+   e salva no Redis (site:sala, veja api/admin.js). O /api/app escreve o quarto salvo em SALA_SALVA;
+   sem nada salvo, vale o SALA_PADRAO. Cada mobi:
+     { slug, dir, estado, tx, ty, k (tamanho; 2 = o padrão), zf (frente/trás), destino (para onde a
+       plaquinha leva; "" = só enfeite), ox, oy (ponto de apoio dentro da imagem), w, h (tamanho da imagem),
+       parede ("e" = parede da esquerda, "d" = da direita; aí alt = altura acima do chão) }
+   As imagens dos mobis salvos saem de /api/app?salaimg=slug.dir.estado (desenhadas na hora de montar). */
+const SALA_SALVA = /*SALA*/null;   // preenchido por /api/app — não mexa nesta linha
+let salaSalvaAtual = SALA_SALVA;
+const SALA_DESTINOS = { roupa: "Visuais", furni: "Mobis", balao: "Balões", editor: "Editor", novos: "Novidades", sacola: "Sacola", tema: "Tema da época" };
+const SALA_PADRAO = { avatar: { tx: 3.4, ty: 2.8 }, mobis: [
+  ["guarda-roupa-magico", .6, 1.6, 59, 101, 97, "roupa"],
+  ["estante-do-frank", .7, 4.6, 35, 132, 102, "furni"],
+  ["espelho-magico", 2.6, .5, 41, 157, 68, "editor"],
+  ["barraquinha-de-festa", 5, 1, 68, 136, 114, "novos"],
+  ["arvore-de-natal-trippy", 7.2, 1.6, 24, 50, 48, "tema"],
+  ["caixa-registradora-velhaca", 5.4, 5, 30, 56, 56, "sacola"],
+  ["sofa-amor", 3.2, 4.6, 75, 108, 114, ""],
+  ["planta-monstro-domada", 7.2, 4, 20, 88, 46, ""],
+  ["luminaria-de-dragao-bengala-doce", 1, 7, 35, 114, 63, ""],
+].map(([slug, tx, ty, ox, oy, w, destino]) => ({ slug, tx, ty, ox, oy, w, k: 2, destino, src: "/mobis/" + slug + ".png" })) };
+// o personagem que recebe as pessoas no quarto (sempre o mesmo, não é o avatar de quem entra)
+const FIGURA_SALA = HOTEL + "/habbo-imaging/avatarimage?figure=hd-6219-11-1365.hr-5755-37.ch-6661-1408-1423.lg-5584-1.ha-5512-1.cc-3901-1.sh-5868-1.he-4969-1.ea-5641-1.fa-6396-1.cp-5883-1334.pt-6618-106&direction=4&head_direction=3&size=l&action=wav";
+const salaAtual = () => (salaSalvaAtual && Array.isArray(salaSalvaAtual.mobis) ? salaSalvaAtual : SALA_PADRAO);
+const telaSala = (tx, ty) => [452 + (tx - ty) * 48, 258 + (tx + ty) * 24];
+const srcMobiSala = (m, v) => m.src || `/api/app?salaimg=${m.slug}.${m.dir}.${m.estado}&v=${v || 0}`;
+const placaSala = d => d === "tema" ? (ABA_TEMA ? ABA_TEMA.rotulo : "") : (SALA_DESTINOS[d] || "");
+function posMobiSala(m){
+  const k = m.k || 2, W = m.w * k, H = (m.h || 0) * k;
+  if (m.parede) {
+    const [x, y] = m.parede === "d" ? telaSala(m.tx, 0) : telaSala(0, m.ty), top = y - (m.alt || 0) - H;
+    return { left: x - W / 2, top, W, z: 5 + (m.zf || 0), x };
+  }
+  const [x, y] = telaSala(m.tx, m.ty), top = y - m.oy * k;
+  return { left: x - m.ox * k, top, W, z: Math.max(6, Math.round((m.tx + m.ty) * 10) + 10 + (m.zf || 0)), x };
+}
+const zAvatarSala = a => Math.round((a.tx + a.ty) * 10) + 15;
+function htmlSala(sala, { editar = false, nick = "" } = {}){
+  const [avX, avY] = telaSala(sala.avatar.tx, sala.avatar.ty);
+  return `<div class="sala-caixa"><div class="sala">
+      <div class="p-e"></div><div class="p-d"></div><div class="chao"></div>
+      ${sala.mobis.map((m, i) => {
+        const p = posMobiSala(m), placa = placaSala(m.destino), ativo = !editar && placa;
+        return `<img class="sala-mobi${ativo ? " ativo" : ""}" src="${esc(srcMobiSala(m, sala.v))}" alt="" draggable="false" data-i="${i}" ${ativo ? `data-sala="${m.destino}"` : ""}
+          style="width:${p.W}px;left:${p.left}px;top:${p.top}px;z-index:${p.z}">` +
+          (placa ? `<button type="button" class="sala-placa" ${editar ? `data-placa-i="${i}" tabindex="-1"` : `data-sala="${m.destino}"`} style="left:${p.x}px;top:${p.top - 6}px"><span>${esc(placa)}</span></button>` : "");
+      }).join("")}
+      <img class="sala-avatar" alt="" draggable="false" data-avatar style="left:${avX - 64}px;top:${avY - 210}px;z-index:${zAvatarSala(sala.avatar)}" src="${FIGURA_SALA}">
+      <div class="sala-balao" id="salaBalao" style="left:${avX - 10}px;top:${avY - 262}px">${nick ? "Oi, " + esc(nick) + "! 👋" : "Oi! Procurando algum NFT? 👋"}</div>
+    </div></div>`;
+}
+
 function telaGrade(){
   const busca = semAcento(termo.trim());
   if (aba !== "roupa" && !ABAS.some(a => a.id === aba) && !(ABA_TEMA && aba === ABA_TEMA.id)) aba = "roupa";
@@ -6788,42 +6864,16 @@ function telaGrade(){
         </div>
         ${fila(itens)}
       </section>` : "";
-  // Quarto da página inicial: cada mobi com placa leva a uma parte do site
-  // [slug, tx, ty, origemX, origemY, largura, placa, destino]
-  const SALA = [
-    ["guarda-roupa-magico", .6, 1.6, 59, 101, 97, "Visuais", "roupa"],
-    ["estante-do-frank", .7, 4.6, 35, 132, 102, "Mobis", "furni"],
-    ["espelho-magico", 2.6, .5, 41, 157, 68, "Editor", "editor"],
-    ["barraquinha-de-festa", 5, 1, 68, 136, 114, "Novidades", "novos"],
-    ["arvore-de-natal-trippy", 7.2, 1.6, 24, 50, 48, ABA_TEMA ? ABA_TEMA.rotulo : "", ABA_TEMA ? "tema" : ""],
-    ["caixa-registradora-velhaca", 5.4, 5, 30, 56, 56, "Sacola", "sacola"],
-    ["sofa-amor", 3.2, 4.6, 75, 108, 114, "", ""],
-    ["planta-monstro-domada", 7.2, 4, 20, 88, 46, "", ""],
-    ["luminaria-de-dragao-bengala-doce", 1, 7, 35, 114, 63, "", ""],
-  ];
-  const telaSala = (tx, ty) => [452 + (tx - ty) * 48, 258 + (tx + ty) * 24];
-  const [avX, avY] = telaSala(3.4, 2.8);
+  // Quarto da página inicial (montado em #admin > 🏠 Quarto): cada mobi com plaquinha leva a uma parte do site
   const nickSala = sessao && sessao.habboName ? sessao.habboName : "";
-  const figuraPadrao = HOTEL + "/habbo-imaging/avatarimage?figure=hd-6219-11-1365.hr-5755-37.ch-6661-1408-1423.lg-5584-1.ha-5512-1.cc-3901-1.sh-5868-1.he-4969-1.ea-5641-1.fa-6396-1.cp-5883-1334.pt-6618-106&direction=4&head_direction=3&size=l&action=wav";
-  const salaHTML = `<div class="sala-caixa"><div class="sala" id="sala">
-      <div class="p-e"></div><div class="p-d"></div><div class="chao"></div>
-      ${SALA.map(([slug, tx, ty, ox, oy, w, placa, destino]) => { const [x, y] = telaSala(tx, ty);
-        return `<img class="sala-mobi${destino ? " ativo" : ""}" src="/mobis/${slug}.png" alt="" ${destino ? `data-sala="${destino}"` : ""}
-          style="width:${w * 2}px;left:${x - ox * 2}px;top:${y - oy * 2}px;z-index:${Math.round((tx + ty) * 10)}">` +
-          (destino ? `<button type="button" class="sala-placa" data-sala="${destino}" style="left:${x}px;top:${y - oy * 2 - 6}px"><span>${esc(placa)}</span></button>` : "");
-      }).join("")}
-      <img class="sala-avatar" alt="" style="left:${avX - 64}px;top:${avY - 210}px"
-        src="${nickSala ? HOTEL + "/habbo-imaging/avatarimage?user=" + encodeURIComponent(nickSala) + "&direction=4&head_direction=3&size=l&action=wav" : figuraPadrao}"
-        onerror="this.onerror=null;this.src='${figuraPadrao}'">
-      <div class="sala-balao" id="salaBalao" style="left:${avX - 10}px;top:${avY - 262}px">${nickSala ? "Oi, " + esc(nickSala) + "! 👋" : "Oi! Procurando algum NFT? 👋"}</div>
-    </div></div>`;
+  const salaHTML = htmlSala(salaAtual(), { nick: nickSala });
   const inicio = busca ? "" : `
     <div class="inicio">
       <section class="heroi">
         <div class="heroi-txt">
           <span class="heroi-pix">bem-vindo ao hotel nft-se</span>
           <h1>Entre e explore os <em>NFTs do Habbo</em>.</h1>
-          <p>Cada mobi do quarto abre uma parte do catálogo: a estante mostra os mobis, o guarda-roupa os visuais, a barraquinha as novidades…</p>
+          <p>Cada mobi com plaquinha abre uma parte do catálogo: os visuais, os mobis, as novidades…</p>
           <span class="heroi-dica">🖱 Clique em qualquer mobi com plaquinha</span>
         </div>
         <div class="heroi-arte">${salaHTML}</div>
@@ -6906,7 +6956,7 @@ function telaGrade(){
     aba = b.dataset.verAba; ordem = "recentes"; render();
     const todos = document.getElementById("todos"); if (todos) todos.scrollIntoView();
   });
-  const FALAS_SALA = { roupa: "Bora ver as roupas! 👕", furni: "Mobis pra decorar! 🛋", editor: "Monte seu visual! 🪞", novos: "Chegou coisa nova! ✨", tema: "Clima de festa! 🎄", sacola: "Vamos às compras! 🛍" };
+  const FALAS_SALA = { balao: "Bora conversar! 💬", roupa: "Bora ver as roupas! 👕", furni: "Mobis pra decorar! 🛋", editor: "Monte seu visual! 🪞", novos: "Chegou coisa nova! ✨", tema: "Clima de festa! 🎄", sacola: "Vamos às compras! 🛍" };
   app.querySelectorAll("[data-sala]").forEach(b => b.onclick = () => {
     const destino = b.dataset.sala, balao = document.getElementById("salaBalao");
     if (balao) { balao.classList.add("some"); setTimeout(() => { balao.textContent = FALAS_SALA[destino] || ""; balao.classList.remove("some"); }, 180); }
@@ -12019,7 +12069,7 @@ function telaAdmin(){
     document.getElementById("adminSenhaEntrar").onkeydown = e => { if (e.key === "Enter") entrar(); };
     return;
   }
-  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"]];
+  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"]];
   app.innerHTML = `
     <div class="envoltorio">
       <button class="voltar" id="voltarAdmin">&lt; Voltar ao catálogo</button>
@@ -12032,7 +12082,226 @@ function telaAdmin(){
   document.getElementById("voltarAdmin").onclick = () => { location.hash = ""; };
   app.querySelectorAll("[data-aba-admin]").forEach(b => b.onclick = () => { abaAdmin = b.dataset.abaAdmin; telaAdmin(); });
   const alvo = document.getElementById("adminConteudo");
-  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque })[abaAdmin](alvo);
+  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque, quarto: adminQuarto })[abaAdmin](alvo);
+}
+
+/* ----- 🏠 Quarto da página inicial ----- */
+// Os mobis são desenhados aqui mesmo, a partir dos arquivos oficiais do Habbo (visualizador-mobi.js),
+// em qualquer direção e estado. Ao salvar, as imagens novas vão junto para o servidor.
+let salaEd = null, salaEdSel = -1, salaEdImgs = {};   // salaEdImgs: "slug.dir.estado" -> PNG desenhado agora
+const chaveImgSala = m => `${m.slug}.${m.dir}.${m.estado}`;
+const modelosSala = new Map();
+function modeloSala(slug){
+  if (!modelosSala.has(slug)) modelosSala.set(slug, (async () => {
+    const [mapa] = await Promise.all([carregarMapaSwf(), carregarVisualizador()]);
+    const s = mapa[slug]; if (!s) throw new Error("sem arquivo do mobi");
+    const m = await MobiHabbo.carregar(s[0], s[1]); m.parede = !!s[2]; return m;
+  })().catch(e => { modelosSala.delete(slug); throw e; }));
+  return modelosSala.get(slug);
+}
+async function desenharMobiSala(slug, dir, estado){
+  const m = await modeloSala(slug), c = await m.caixa(dir, estado);
+  const cv = document.createElement("canvas"); cv.width = Math.max(1, c.r - c.l); cv.height = Math.max(1, c.b - c.t);
+  await m.desenhar(cv.getContext("2d"), -c.l, -c.t, { dir, estado, filtro: p => p.z !== -1e9 });   // sem a sombra
+  return { src: cv.toDataURL("image/png"), ox: -c.l, oy: -c.t, w: cv.width, h: cv.height };
+}
+// começa no estado que mostra mais coisa (luminária acesa, vitrine com vidro...), entre os 4 primeiros
+async function estadoInicialSala(m, dir){
+  let melhor = -1, e = m.estados[0];
+  for (const s of m.estados.slice(0, 4)) { const c = await m.caixa(dir, s), a = (c.r - c.l) * (c.b - c.t); if (a > melhor * 1.05) { melhor = a; e = s; } }
+  return e;
+}
+async function redesenharMobiSala(m){
+  const r = await desenharMobiSala(m.slug, m.dir, m.estado);
+  Object.assign(m, { ox: r.ox, oy: r.oy, w: r.w, h: r.h, src: r.src });
+  salaEdImgs[chaveImgSala(m)] = r.src;
+}
+
+async function adminQuarto(alvo){
+  if (!salaEd) {
+    const base = salaAtual();
+    salaEd = JSON.parse(JSON.stringify({ v: base.v || 0, avatar: base.avatar, mobis: base.mobis }));
+    salaEdImgs = {}; salaEdSel = -1;
+  }
+  alvo.innerHTML = `
+    <p class="dica" style="margin-top:0">Busque um mobi e clique nele para colocar no quarto. Arraste os mobis (e o personagem) para mudar de lugar;
+      clique num mobi para girar, mudar o tamanho ou escolher para onde a plaquinha leva. O site só muda quando você clicar em <b>Salvar</b>.</p>
+    <div class="sala-ed">
+      <div class="sala-ed-palco" id="salaEdPalco"></div>
+      <aside class="sala-ed-lado">
+        <div class="sala-ed-sel" id="salaEdSel"></div>
+        <input id="salaEdBusca" class="figura" placeholder="Buscar mobi para colocar…" autocomplete="off">
+        <div class="sala-ed-lista" id="salaEdLista"></div>
+      </aside>
+    </div>
+    <div class="sala-ed-acoes">
+      <button type="button" class="opt sala-ed-salvar" id="salaEdSalvar">Salvar</button>
+      <button type="button" class="opt" id="salaEdDescartar">Descartar mudanças</button>
+      <button type="button" class="opt" id="salaEdPadrao">Voltar ao quarto padrão</button>
+      <span class="dica" id="salaEdMsg"></span>
+    </div>`;
+  const palco = document.getElementById("salaEdPalco"), painel = document.getElementById("salaEdSel");
+  const msg = t => { const el = document.getElementById("salaEdMsg"); if (el) el.textContent = t || ""; };
+  const r1 = v => Math.round(v * 10) / 10, lim = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function desenharPalco(){
+    palco.innerHTML = htmlSala(salaEd, { editar: true });
+    marcarSel();
+  }
+  function marcarSel(){
+    palco.querySelectorAll("[data-i],[data-avatar]").forEach(el => el.classList.toggle("sel",
+      el.hasAttribute("data-avatar") ? salaEdSel === -2 : +el.dataset.i === salaEdSel));
+  }
+  // durante o arrasto só mexe nas posições (sem refazer o quarto)
+  function aplicarPos(i){
+    if (i === -2) {
+      const a = salaEd.avatar, [x, y] = telaSala(a.tx, a.ty), av = palco.querySelector("[data-avatar]"), b = palco.querySelector("#salaBalao");
+      Object.assign(av.style, { left: x - 64 + "px", top: y - 210 + "px", zIndex: zAvatarSala(a) });
+      Object.assign(b.style, { left: x - 10 + "px", top: y - 262 + "px" });
+      return;
+    }
+    const p = posMobiSala(salaEd.mobis[i]), el = palco.querySelector(`[data-i="${i}"]`), pl = palco.querySelector(`[data-placa-i="${i}"]`);
+    Object.assign(el.style, { left: p.left + "px", top: p.top + "px", zIndex: p.z, width: p.W + "px" });
+    if (pl) Object.assign(pl.style, { left: p.x + "px", top: p.top - 6 + "px" });
+  }
+
+  function desenharPainel(){
+    if (salaEdSel === -2) { painel.innerHTML = `<b>Personagem</b><p class="dica">Arraste para mudar de lugar.</p>`; return; }
+    const m = salaEd.mobis[salaEdSel];
+    if (!m) { painel.innerHTML = `<p class="dica" style="margin:0">Clique num mobi do quarto para mexer nele.</p>`; return; }
+    painel.innerHTML = `
+      <b>${esc(nomeDoSlug(m.slug))}</b>
+      <div class="sala-ed-botoes">
+        <button type="button" class="opt" data-ed="girar">⟳ Girar</button>
+        <button type="button" class="opt" data-ed="estado">✦ Mudar estado</button>
+      </div>
+      <div class="sala-ed-botoes">
+        <span>Tamanho</span>
+        <button type="button" class="opt" data-ed="menor">−</button><b>${Math.round((m.k || 2) * 50)}%</b><button type="button" class="opt" data-ed="maior">+</button>
+      </div>
+      <div class="sala-ed-botoes">
+        <button type="button" class="opt" data-ed="frente">Trazer para a frente</button>
+        <button type="button" class="opt" data-ed="tras">Mandar para trás</button>
+      </div>
+      <label class="sala-ed-campo">Plaquinha leva para
+        <select id="salaEdDestino">
+          <option value="">Sem plaquinha (só enfeite)</option>
+          ${Object.entries(SALA_DESTINOS).map(([id, r]) => `<option value="${id}" ${m.destino === id ? "selected" : ""}>${r}${id === "tema" ? ` (agora: ${ABA_TEMA ? ABA_TEMA.rotulo : "nenhum"})` : ""}</option>`).join("")}
+        </select>
+      </label>
+      <button type="button" class="opt sala-ed-tirar" data-ed="tirar">🗑 Tirar do quarto</button>`;
+    document.getElementById("salaEdDestino").onchange = e => { m.destino = e.target.value; desenharPalco(); };
+    painel.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => acao(b.dataset.ed, m));
+  }
+
+  async function acao(qual, m){
+    if (qual === "tirar") { salaEd.mobis.splice(salaEdSel, 1); salaEdSel = -1; desenharPalco(); desenharPainel(); return; }
+    if (qual === "menor" || qual === "maior") { m.k = lim(Math.round(((m.k || 2) + (qual === "maior" ? .1 : -.1)) * 10) / 10, .4, 4); desenharPalco(); desenharPainel(); return; }
+    if (qual === "frente" || qual === "tras") { m.zf = (m.zf || 0) + (qual === "frente" ? 15 : -15); desenharPalco(); return; }
+    try {
+      msg("Desenhando…");
+      const mod = await modeloSala(m.slug);
+      if (qual === "girar") {
+        if (m.parede) {   // mobi de parede: passa para a outra parede
+          const dir = m.parede === "e" ? 4 : 2;
+          if (!mod.direcoes.includes(dir)) { msg("Este mobi só fica nesta parede."); return; }
+          if (m.parede === "e") { m.parede = "d"; m.tx = m.ty; } else { m.parede = "e"; m.ty = m.tx; }
+          m.dir = dir;
+        } else {
+          if (mod.direcoes.length < 2) { msg("Este mobi não gira."); return; }
+          m.dir = mod.direcoes[(mod.direcoes.indexOf(m.dir) + 1) % mod.direcoes.length];
+        }
+      } else if (qual === "estado") {
+        if (mod.estados.length < 2) { msg("Este mobi só tem um estado."); return; }
+        m.estado = mod.estados[(mod.estados.indexOf(m.estado) + 1) % mod.estados.length];
+      }
+      await redesenharMobiSala(m);
+      msg(""); desenharPalco();
+    } catch (e) { msg("Não consegui desenhar este mobi agora. Tente de novo."); }
+  }
+
+  // arrastar: mobis do chão e o personagem andam pelo chão; os de parede deslizam pela parede e sobem/descem
+  palco.onpointerdown = e => {
+    const el = e.target.closest("[data-i],[data-avatar]");
+    if (!el) { salaEdSel = -1; marcarSel(); desenharPainel(); return; }
+    e.preventDefault();
+    const ehAv = el.hasAttribute("data-avatar"), i = ehAv ? -2 : +el.dataset.i, obj = ehAv ? salaEd.avatar : salaEd.mobis[i];
+    if (salaEdSel !== i) { salaEdSel = i; marcarSel(); desenharPainel(); }
+    const escala = palco.querySelector(".sala").getBoundingClientRect().width / 900;
+    const x0 = e.clientX, y0 = e.clientY, ini = { tx: obj.tx, ty: obj.ty, alt: obj.alt || 0 };
+    let mexeu = false;
+    el.setPointerCapture(e.pointerId);
+    el.onpointermove = ev => {
+      const dx = (ev.clientX - x0) / escala, dy = (ev.clientY - y0) / escala;
+      if (!mexeu && Math.hypot(dx, dy) < 3) return;
+      mexeu = true;
+      if (obj.parede === "e") { const d = -dx / 48; obj.ty = r1(lim(ini.ty + d, 0, 8)); obj.alt = Math.round(lim(ini.alt - (dy - 24 * d), 0, 300)); }
+      else if (obj.parede === "d") { const d = dx / 48; obj.tx = r1(lim(ini.tx + d, 0, 8)); obj.alt = Math.round(lim(ini.alt - (dy - 24 * d), 0, 300)); }
+      else { obj.tx = r1(lim(ini.tx + (dx / 48 + dy / 24) / 2, -.5, 8)); obj.ty = r1(lim(ini.ty + (dy / 24 - dx / 48) / 2, -.5, 8)); }
+      aplicarPos(i);
+    };
+    el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; if (mexeu) desenharPalco(); };
+  };
+
+  // busca de mobis para colocar
+  const busca = document.getElementById("salaEdBusca"), lista = document.getElementById("salaEdLista");
+  const mapa = await carregarMapaSwf();
+  const mobisComArquivo = CATALOGO.filter(it => it.tipo === "furni" && mapa[it.slug]);
+  function mostrarLista(){
+    const q = semAcento(busca.value);
+    if (!q) { lista.innerHTML = `<p class="dica" style="margin:6px 0">Digite o nome de um mobi.</p>`; return; }
+    const achados = mobisComArquivo.filter(it => semAcento(it.pt + " " + (it.en || "") + " " + it.slug).includes(q)).slice(0, 40);
+    lista.innerHTML = achados.length ? achados.map(it => `<button type="button" class="sala-ed-item" data-add="${it.slug}">
+        <img src="/mobis/${it.slug}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(it.pt)}</span></button>`).join("")
+      : `<p class="dica" style="margin:6px 0">Nenhum mobi com esse nome.</p>`;
+    lista.querySelectorAll("[data-add]").forEach(b => b.onclick = () => colocar(b.dataset.add));
+  }
+  busca.oninput = mostrarLista;
+  async function colocar(slug){
+    try {
+      msg("Colocando…");
+      const mod = await modeloSala(slug);
+      const dir = mod.parede ? 2 : (mod.direcoes.includes(2) ? 2 : mod.direcoes[0]);
+      const m = { slug, dir, estado: await estadoInicialSala(mod, dir), destino: "", zf: 0 };
+      if (mod.parede) Object.assign(m, { parede: "e", tx: 0, ty: 4, alt: 60, k: 1.5 }); else Object.assign(m, { tx: 3.5, ty: 3.5, k: 2 });
+      await redesenharMobiSala(m);
+      salaEd.mobis.push(m); salaEdSel = salaEd.mobis.length - 1;
+      msg(""); desenharPalco(); desenharPainel();
+    } catch (e) { msg("Não consegui colocar este mobi. Tente de novo."); }
+  }
+
+  document.getElementById("salaEdDescartar").onclick = () => { salaEd = null; adminQuarto(alvo); };
+  document.getElementById("salaEdPadrao").onclick = async () => {
+    if (!confirm("Voltar ao quarto padrão? O quarto salvo será apagado.")) return;
+    try {
+      const r = await postAdmin("/api/admin", { acao: "sala-padrao" });
+      if (!r.ok) throw 0;
+      salaSalvaAtual = null; salaEd = null; await adminQuarto(alvo); msg("Pronto: a página inicial voltou ao quarto padrão.");
+    } catch (e) { msg("Não deu certo. Tente de novo."); }
+  };
+  document.getElementById("salaEdSalvar").onclick = async () => {
+    const botao = document.getElementById("salaEdSalvar");
+    botao.disabled = true;
+    try {
+      // mobis do quarto padrão ainda sem desenho próprio: desenha agora (de frente, como estão)
+      for (const m of salaEd.mobis) if (m.dir == null) {
+        msg("Preparando " + nomeDoSlug(m.slug) + "…");
+        const mod = await modeloSala(m.slug);
+        m.dir = mod.direcoes.includes(2) ? 2 : mod.direcoes[0]; m.estado = await estadoInicialSala(mod, m.dir);
+        await redesenharMobiSala(m);
+      }
+      msg("Salvando…");
+      const imagens = {};
+      for (const m of salaEd.mobis) { const c = chaveImgSala(m); if (salaEdImgs[c]) imagens[c] = salaEdImgs[c].split(",")[1]; }
+      const r = await postAdmin("/api/admin", { acao: "sala-salvar", sala: { avatar: salaEd.avatar, mobis: salaEd.mobis.map(({ src, ...m }) => m) }, imagens });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.erro || "erro");
+      salaSalvaAtual = d.sala; salaEd = null; await adminQuarto(alvo);
+      msg("Salvo! A página inicial já mostra o quarto novo.");
+    } catch (e) { msg("Não consegui salvar" + (e && e.message && e.message !== "erro" ? ": " + e.message : ". Tente de novo.")); botao.disabled = false; }
+  };
+
+  desenharPalco(); desenharPainel(); mostrarLista();
 }
 
 /* ----- 🧮 Calculadora de preço ----- */
