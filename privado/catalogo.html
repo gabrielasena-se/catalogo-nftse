@@ -1159,6 +1159,8 @@ body{background:#16122e}
 @media(max-width:400px){.sala-caixa{--esc:.36}}
 /* novos em leque */
 .novos{margin:60px auto 0;max-width:1084px}
+/* no celular: o "role para ver as cartas" fica no meio, entre o quarto e as cartas */
+@media(max-width:900px){.heroi-desce{margin-top:8px}.novos{margin-top:44px}}
 .novos-pix,.titulo-pix{display:block;font:12px var(--pixel);color:#5fc8f0;letter-spacing:.06em}
 .novos h2,.titulo-todos h2{font-size:40px;letter-spacing:-1px;margin:8px 0 6px}
 .novos p,.titulo-todos p{color:#a9b8d0;margin:0}
@@ -1186,7 +1188,7 @@ body{background:#16122e}
 .carta-leque .novo{position:absolute;top:9px;right:9px;z-index:3;font:9px var(--pixel);padding:3px 6px;border-radius:6px;background:#fff;color:#e0108a}
 .carta-leque .card-holo{border-radius:10px}
 .carta-leque.ativa .card-holo{opacity:.5}
-@media(max-width:640px){.leque{height:330px}.carta-leque{width:150px;height:220px;margin-left:-75px}}
+@media(max-width:640px){.leque{height:300px}.carta-leque{width:124px;height:182px;margin-left:-62px;top:46px;padding:6px;border-radius:14px}.carta-leque .nome{font-size:11.5px;padding:7px 9px;min-height:48px}.carta-leque .nome small{font-size:10px}.carta-leque .novo{font-size:8px}}
 /* pacote surpresa */
 .pacote{display:flex;align-items:center;gap:30px;justify-content:space-between;flex-wrap:wrap;margin:40px auto 0;max-width:1084px;background:linear-gradient(120deg,rgba(255,201,60,.14),rgba(63,216,255,.10));border:1px solid rgba(255,255,255,.15);border-radius:26px;padding:30px 34px}
 .pacote .novos-pix{color:#ffc93c}
@@ -1249,6 +1251,7 @@ body{background:#16122e}
 .titulo-todos{max-width:1120px;margin:70px auto 0}
 .legenda-cores{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#a9b8d0;margin-top:12px}
 .legenda-cores i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:520px){.legenda-cores{gap:6px 12px;font-size:11px;white-space:nowrap}.legenda-cores i{width:9px;height:9px;margin-right:4px;vertical-align:0}}
 .aba{font-family:var(--corpo)}
 html,body{overflow-x:clip}
 /* cartas do leque com cara de carta colecionável: moldura metálica, filete interno, miolo em degradê e verniz */
@@ -1302,7 +1305,7 @@ html,body{overflow-x:clip}
 .rank-nome{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank-nome small{display:block;font-weight:600;font-size:11px;color:var(--mudo)}
 .rank-qtd{font-weight:800;font-size:13px;color:#8fe6ff;flex:none}
-@media(max-width:900px){.novos-lado{margin-top:0;max-width:none}}
+@media(max-width:900px){.novos-lado{margin-top:28px;max-width:none}}
 /* novos: texto + pacote à esquerda, leque à direita */
 .novos{grid-template-areas:"txt txt" "leque lado";row-gap:0}
 .novos .novos-txt{grid-area:txt}
