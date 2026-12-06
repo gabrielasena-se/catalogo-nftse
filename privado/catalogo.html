@@ -901,13 +901,13 @@ body{background:#16122e}
 .auth-entrar.botao-sacola:hover{background:rgba(255,255,255,.1)!important}
 .botao-sacola .sacola-qtd{background:#ff4fd8;top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;box-shadow:0 0 8px rgba(255,79,216,.7)}
 /* Editor de Visuais em destaque: contorno degradê ciano → magenta */
-.topo .link-editor{position:relative;display:inline-flex;align-items:center;gap:8px;margin-left:14px;background:linear-gradient(#141c3a,#141c3a) padding-box,linear-gradient(135deg,#3fd8ff,#b56cff,#ff4fd8) border-box!important;border:1.5px solid transparent!important;border-radius:999px!important;color:#fff!important;padding:7px 16px 7px 12px!important;box-shadow:0 0 12px rgba(181,108,255,.3)!important}
+.topo .link-editor{position:relative;display:inline-flex;align-items:center;gap:8px}
 .link-editor svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* etiqueta que aparece ao passar o mouse nos botões só de ícone */
 .dica-topo{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(-4px);white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;background:#141c3a;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;color:#fff;font:700 12px var(--corpo);box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:70}
 .conta-btn:hover .dica-topo,.conta-btn:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
 .conta-btn[aria-expanded="true"] .dica-topo{opacity:0!important}
-.topo .link-editor:hover{background:linear-gradient(#22285a,#22285a) padding-box,linear-gradient(90deg,#3fd8ff,#b56cff,#ff4fd8) border-box!important;box-shadow:0 0 16px rgba(255,79,216,.45)!important}
+.topo .link-editor svg{color:#3fd8ff}
 .cor-coracao{color:#ff5fae;text-shadow:0 0 8px rgba(255,95,174,.6)}
 /* conta: cabecinha do Habbo num círculo; ao clicar abre o menu (meus visuais, favoritos, admin, sair) */
 .menu-conta{position:relative;display:inline-flex}
@@ -925,13 +925,22 @@ body{background:#16122e}
 .conta-item>span{width:18px;text-align:center}
 .conta-sair{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ff8cc6;font:700 13px var(--corpo);cursor:pointer}
 .conta-sair:hover{background:rgba(255,95,174,.14)}
-.topo .busca{flex:0 1 270px;min-width:150px;margin-left:auto;border-radius:999px;padding:9px 14px 9px 36px;font-size:13.5px;
+.topo .busca{flex:0 1 270px;min-width:150px;margin-left:auto;border-radius:10px;padding:9px 14px 9px 36px;font-size:13.5px;
   background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fb4d8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 12px 50%/16px}
 .topo .busca:focus{flex-basis:340px}
 .topo .busca{transition:flex-basis .2s}
+/* botão Catálogo: abre a lista de abas */
+.menu-cat{position:relative;display:inline-flex;margin-left:10px}
+.cat-btn{background:none;border:0;border-radius:12px;padding:9px 12px;color:#dfe7f5;font:700 14px var(--corpo);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.cat-btn:hover,.cat-btn[aria-expanded="true"]{background:rgba(255,255,255,.12)}
+.cat-menu{position:absolute;left:0;top:calc(100% + 10px);z-index:60;min-width:200px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.cat-menu[hidden]{display:none}
+.cat-menu button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:9px 12px;color:#dfe7f5;font:700 13px var(--corpo);cursor:pointer;text-align:left}
+.cat-menu button:hover{background:rgba(255,255,255,.1);color:#fff}
+.cat-menu i{font-style:normal;width:20px;text-align:center}
 /* celular: logo + ícones na primeira linha, busca inteira embaixo */
-@media(max-width:700px){.topo-int{gap:8px}.topo .busca{order:9;flex:1 1 100%;min-width:0;margin-left:0}.topo .link-editor{margin-left:auto;padding:7px 12px 7px 10px!important;font-size:13px!important}.dica-topo{display:none}}
-@media(max-width:480px){.topo .link-editor{width:40px;height:40px;padding:0!important;justify-content:center;border-radius:50%!important}.editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media(max-width:700px){.topo-int{gap:8px}.topo .busca{order:9;flex:1 1 100%;min-width:0;margin-left:0}.topo .link-editor{margin-left:auto;padding:7px 10px!important;font-size:13px!important}.menu-cat{display:none}.dica-topo{display:none}}
+@media(max-width:480px){.topo .link-editor{width:40px;height:40px;padding:0!important;justify-content:center}.topo .link-editor svg{width:24px;height:24px}.editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .barra-abas{top:calc(var(--altura-topo,0px) + 12px)}
 @media(max-width:700px){.topo{position:relative;top:0}}
 /* topo da página: o quarto */
@@ -1292,6 +1301,10 @@ html,body{overflow-x:clip}
 <header class="topo">
   <div class="topo-int">
     <a class="marca" href="#"><span class="cubo-logo" aria-hidden="true"><span class="cubo3d"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>NFT-SE</a>
+    <span class="menu-cat">
+      <button type="button" class="cat-btn" id="catBtn" aria-haspopup="true" aria-expanded="false">Catálogo <span class="conta-seta" aria-hidden="true">▾</span></button>
+      <span class="cat-menu" id="catMenu" hidden></span>
+    </span>
     <a href="#editor" class="auth-entrar link-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/></svg><span class="editor-txt">Editor de Visuais</span></a>
     <input class="busca" id="busca" type="search" placeholder="Buscar por nome, tipo...">
     <span id="authArea" class="auth-area"></span>
@@ -7220,7 +7233,7 @@ function telaGrade(){
         </div>
       </section>
     </div>
-    <div class="titulo-todos" id="todos"><span class="titulo-pix">▣ catálogo</span><h2>Toda a coleção</h2><p>A cor da moldura mostra a faixa de preço.</p>
+    <div class="titulo-todos" id="todos"><span class="titulo-pix">▣ catálogo</span><h2>Toda a coleção</h2>
       <div class="legenda-cores"><span><i style="background:#9aa3b5"></i>Comum · $</span><span><i style="background:#4fc3f7"></i>Raro · $$</span><span><i style="background:#ff2ee0"></i>Épico · $$$</span><span><i style="background:#ffc93c"></i>Lendário · $$$$</span></div></div>`;
 
   // A barra com Visuais/Mobis/Balões fica presa no topo: dá para trocar de aba sem subir a página.
@@ -13973,6 +13986,28 @@ document.getElementById("busca").oninput = e => {
   if (location.hash) location.hash = ""; else render();
 };
 window.addEventListener("hashchange", render);
+
+// Botão "Catálogo" do topo: lista as abas; escolher uma volta para o início (se precisar) e desce até a lista
+(function ligarMenuCatalogo(){
+  const btn = document.getElementById("catBtn"), menu = document.getElementById("catMenu");
+  if (!btn || !menu) return;
+  const ICONES = { roupa:"👕", furni:"🛋️", balao:"💬", emblema:"🏅", efeito:"✨", pet:"🐶" };
+  const abas = [...ABAS, ...(ABA_TEMA ? [{ id: ABA_TEMA.id, rotulo: ABA_TEMA.rotulo, tema: true }] : [])];
+  menu.innerHTML = abas.map(a => `<button type="button" data-cat="${a.id}"><i aria-hidden="true">${a.tema ? (ABA_TEMA.icone || (ABA_TEMA.cor === "natal" ? "🎄" : "⭐")) : ICONES[a.id] || "•"}</i>${esc(a.rotulo)}</button>`).join("");
+  const fechar = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  btn.onclick = e => { e.stopPropagation(); const abrir = menu.hidden; menu.hidden = !abrir; btn.setAttribute("aria-expanded", String(abrir)); };
+  document.addEventListener("click", e => { if (!e.target.closest(".menu-cat")) fechar(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  menu.onclick = e => {
+    const b = e.target.closest("[data-cat]"); if (!b) return;
+    fechar();
+    const destino = app.querySelector(`[data-aba="${b.dataset.cat}"]`);
+    if (destino) { destino.click(); return; }   // já está no início: é o mesmo que clicar na aba
+    aba = b.dataset.cat;
+    location.hash = "";   // volta para o início (o render vem pelo hashchange) e depois desce até a lista
+    setTimeout(() => { const t = document.getElementById("todos"); if (t) t.scrollIntoView(); }, 150);
+  };
+})();
 
 (async () => {
   if (VISITANTE) { renderAuthArea(); render(); ligarConviteAoRolar(); return; }
