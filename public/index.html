@@ -31,7 +31,12 @@ html,body{margin:0;padding:0;background:#16122e}
 /* palco do cubo: três cubinhos girando numa órbita inclinada (passam na frente e atrás do cubo) */
 .carregando-palco{position:relative;display:flex;align-items:center;justify-content:center;width:170px;height:130px;transform-style:preserve-3d;perspective:600px}
 .carregando-orbita{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(64deg);animation:orbitaGira 3s linear infinite}
-.carregando-orbita i{position:absolute;width:22px;height:22px;left:-11px;top:-11px;background:url(/logo-cubo.png?v=2) center/contain no-repeat;filter:drop-shadow(0 0 5px #7aaef2);animation:orbitaEncara 3s linear infinite}
+.carregando-orbita i{position:absolute;width:22px;height:22px;left:-11px;top:-11px;filter:drop-shadow(0 0 5px #7aaef2);animation:orbitaEncara 3s linear infinite}
+/* o desenho do cubinho fica num "filho" que gira em volta de si mesmo, cada um numa velocidade */
+.carregando-orbita i::before{content:"";position:absolute;inset:0;background:url(/logo-cubo.png?v=2) center/contain no-repeat;animation:cubinhoGira 1.4s linear infinite}
+.carregando-orbita i:nth-child(2)::before{animation-duration:1.1s;animation-direction:reverse}
+.carregando-orbita i:nth-child(3)::before{animation-duration:.9s}
+@keyframes cubinhoGira{to{transform:rotate(360deg)}}
 .carregando-orbita i:nth-child(2){--a:120deg;width:17px;height:17px;left:-8.5px;top:-8.5px;filter:hue-rotate(60deg) drop-shadow(0 0 5px #ff4fd8)}
 .carregando-orbita i:nth-child(3){--a:240deg;width:14px;height:14px;left:-7px;top:-7px;filter:hue-rotate(-40deg) drop-shadow(0 0 5px #3fd8ff)}
 @keyframes cuboFlutua{50%{transform:translateY(-8px)}}
@@ -41,7 +46,7 @@ html,body{margin:0;padding:0;background:#16122e}
   from{transform:rotateZ(var(--a,0deg)) translateY(-78px) rotateZ(calc(var(--a,0deg) * -1)) rotateZ(0deg) rotateX(-64deg)}
   to{transform:rotateZ(var(--a,0deg)) translateY(-78px) rotateZ(calc(var(--a,0deg) * -1)) rotateZ(-360deg) rotateX(-64deg)}}
 @keyframes pontosCarregando{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media(prefers-reduced-motion:reduce){.carregando-cubo,.carregando-orbita,.carregando-orbita i{animation:none}.carregando-orbita{display:none}}
+@media(prefers-reduced-motion:reduce){.carregando-cubo,.carregando-orbita,.carregando-orbita i,.carregando-orbita i::before{animation:none}.carregando-orbita{display:none}}
 </style>
 </head>
 <body>
