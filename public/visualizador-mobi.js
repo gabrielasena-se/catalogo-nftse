@@ -136,7 +136,8 @@
       const id = num(a, "id"), camadasA = {};
       for (const al of a.querySelectorAll("animationLayer")) {
         const seq = [...al.querySelectorAll("frameSequence")[0]?.querySelectorAll("frame") || []].map(f => num(f, "id"));
-        camadasA[num(al, "id")] = { seq: seq.length ? seq : [0], repete: Math.max(1, num(al, "frameRepeat", 1)) };
+        // loop: 0 (ou sem loopCount) = repete para sempre; 1 ou mais = roda uma vez e para no último quadro (porta abrindo...)
+        camadasA[num(al, "id")] = { seq: seq.length ? seq : [0], repete: Math.max(1, num(al, "frameRepeat", 1)), loop: num(al, "loopCount", 0) };
       }
       animacoes[id] = camadasA;
     }
@@ -176,8 +177,18 @@
       return ultimos[k];
     }
 
+    // quadros do ciclo que fica repetindo para sempre (só as camadas sem loopCount); 1 = mobi parado
+    function duracaoLoop(estado) {
+      const a = animacoes[estado]; if (!a) return 1;
+      const mdc = (x, y) => (y ? mdc(y, x % y) : x);
+      let t = 1;
+      for (const c of Object.values(a)) { if (c.loop > 0 || c.seq.length < 2) continue; const n = c.seq.length * c.repete; t = t * n / mdc(t, n); if (t > 2000) break; }
+      return t;
+    }
+
     // peças a desenhar para (dir, estado, quadro): [{img, x, y, flip, ink, alpha, cor, z}]
-    async function pecas(dir, estado, quadro) {
+    // parado = as camadas que rodam uma vez só ficam no último quadro (como o mobi fica depois de abrir)
+    async function pecas(dir, estado, quadro, parado = false) {
       const lista = [];
       const sombra = assets[`${nome}_64_sd_${dir}_0`];
       if (sombra) {
@@ -187,7 +198,7 @@
       }
       for (let i = 0; i < nCamadas; i++) {
         const an = animacoes[estado] && animacoes[estado][i];
-        const f = an ? an.seq[Math.floor(quadro / an.repete) % an.seq.length] : 0;
+        const f = !an ? 0 : parado && an.loop > 0 ? an.seq[an.seq.length - 1] : an.seq[Math.floor(quadro / an.repete) % an.seq.length];
         const nomeA = `${nome}_64_${letra(i)}_${dir}_${f}`;
         // quadro que não existe no arquivo: nos mobis que mudam ao pisar, a camada some (é assim que eles "abrem");
         // quadro depois do último que existe também some (ex.: as faíscas do guarda-roupa mágico ficam
@@ -215,8 +226,8 @@
 
     // desenha com o ponto de apoio (centro do quadradinho de origem) em (ox, oy)
     // filtro (opcional): desenha só as peças em que filtro(peça) for verdadeiro (usado para o avatar entrar no mobi)
-    async function desenhar(ctx, ox, oy, { dir = direcoes[0], estado = estados[0], quadro = 0, filtro = null } = {}) {
-      for (const p of await pecas(dir, estado, quadro)) {
+    async function desenhar(ctx, ox, oy, { dir = direcoes[0], estado = estados[0], quadro = 0, filtro = null, parado = false } = {}) {
+      for (const p of await pecas(dir, estado, quadro, parado)) {
         if (filtro && !filtro(p)) continue;
         let im = p.im;
         if (p.cor) { const k = im; if (!tingidas.has(k)) tingidas.set(k, new Map()); const m = tingidas.get(k); if (!m.has(p.cor)) m.set(p.cor, tint(k, p.cor)); im = m.get(p.cor); }
@@ -230,9 +241,9 @@
     }
 
     // retângulo ocupado pelo desenho, em relação ao ponto de apoio
-    async function caixa(dir, estado, quadro = 0) {
+    async function caixa(dir, estado, quadro = 0, parado = false) {
       let l = 0, t = 0, r = 0, b = 0, algum = false;
-      for (const p of await pecas(dir, estado, quadro)) {
+      for (const p of await pecas(dir, estado, quadro, parado)) {
         if (p.z === -1e9) continue; // sombra não conta
         const w = p.im.width, h = p.im.height;
         const x0 = p.flip ? p.x - w : -p.x, y0 = -p.y;
@@ -243,7 +254,7 @@
     }
 
     return {
-      classname, logica, direcoes: [...new Set(direcoes)].sort((a, b) => a - b), estados, duracao, desenhar, pecas, caixa,
+      classname, logica, direcoes: [...new Set(direcoes)].sort((a, b) => a - b), estados, duracao, duracaoLoop, desenhar, pecas, caixa,
       dimensoes: dim ? [num(dim, "x", 1), num(dim, "y", 1), num(dim, "z", 0)] : [1, 1, 0]
     };
   }

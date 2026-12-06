@@ -798,8 +798,8 @@ body{background:#16122e}
 .heroi-dica{display:inline-flex;gap:8px;align-items:center;margin-top:18px;font-size:13px;color:#aebbe0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);padding:8px 12px;border-radius:10px}
 .heroi-dica i{width:8px;height:8px;border-radius:50%;background:var(--ouro);animation:pulsoSala 1.6s infinite}
 .heroi-arte{display:flex;align-items:center;justify-content:center;min-height:440px;overflow:visible;padding-top:56px}
-.sala-caixa{--esc:.64;position:relative;width:calc(900px * var(--esc));height:calc(640px * var(--esc))}
-.sala{position:absolute;left:0;top:0;width:900px;height:640px;transform:scale(var(--esc));transform-origin:0 0}
+.sala-caixa{--esc:.64;position:relative;width:calc(900px * var(--esc));height:calc(660px * var(--esc))}
+.sala{position:absolute;left:0;top:0;width:900px;height:660px;transform:scale(var(--esc));transform-origin:0 0}
 .sala .p-e,.sala .p-d,.sala .chao{position:absolute}
 .sala .p-e{left:66px;top:40px;width:386px;height:420px;clip-path:polygon(0 48%,100% 0,100% 52%,0 100%);
   background:linear-gradient(180deg,#7fb7e6,#5b93c8)}
@@ -809,6 +809,10 @@ body{background:#16122e}
 .sala .p-e::before{clip-path:polygon(0 48%,100% 0,100% 26px,0 calc(48% + 26px))}
 .sala .p-d::before{clip-path:polygon(0 0,100% 48%,100% calc(48% + 26px),0 26px)}
 .sala .chao{left:66px;top:258px;width:772px;height:386px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#e9dcc5}
+/* espessura do chão (como nos quartos do jogo): esconde as pontas das paredes embaixo */
+.sala .chao-be,.sala .chao-bd{position:absolute;left:66px;top:451px;width:772px;height:207px}
+.sala .chao-be{clip-path:polygon(0 0,386px 193px,386px 207px,0 14px);background:#cbb898}
+.sala .chao-bd{clip-path:polygon(386px 193px,772px 0,772px 14px,386px 207px);background:#ad9a7a}
 .sala .chao::after{content:"";position:absolute;inset:0;
   background:repeating-linear-gradient(26.57deg,transparent 0 47px,rgba(0,0,0,.07) 47px 49px),repeating-linear-gradient(-26.57deg,transparent 0 47px,rgba(0,0,0,.07) 47px 49px)}
 .heroi-arte .sala img{max-width:none;max-height:none;height:auto}
@@ -824,7 +828,12 @@ body{background:#16122e}
 .heroi-arte .sala-avatar{position:absolute;image-rendering:pixelated;z-index:60;width:128px}
 .sala-balao{position:absolute;z-index:310;background:#fff;color:#111;font-size:18px;font-weight:700;padding:8px 14px;border-radius:10px;border:3px solid #111;white-space:nowrap;transition:opacity .25s,transform .25s}
 .sala-balao.some{opacity:0;transform:translateY(-10px)}
+.sala-balao.jogo{background:none;border:0;padding:0;border-radius:0;cursor:pointer;line-height:0}
+.sala-balao.jogo canvas{image-rendering:pixelated;display:block}
 .sala .sala-mobi{position:absolute;image-rendering:pixelated;max-width:none;max-height:none}
+.sala .sala-anim{background-repeat:no-repeat;image-rendering:pixelated;animation-name:salaQuadros;animation-iteration-count:infinite}
+@keyframes salaQuadros{from{background-position:0 0}to{background-position:var(--fim) 0}}
+@media (prefers-reduced-motion:reduce){.sala .sala-anim{animation:none}}
 .sala .sala-avatar{position:absolute;image-rendering:pixelated;width:128px;max-width:none;max-height:none}
 .sala-ed{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
 .sala-ed-palco{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:80px 16px 16px;display:flex;justify-content:center}
@@ -6804,7 +6813,7 @@ const SALA_PADRAO = { avatar: { tx: 3.4, ty: 2.8 }, mobis: [
   ["luminaria-de-dragao-bengala-doce", 1, 7, 35, 114, 63, ""],
 ].map(([slug, tx, ty, ox, oy, w, destino]) => ({ slug, tx, ty, ox, oy, w, k: 2, destino, src: "/mobis/" + slug + ".png" })) };
 // o personagem que recebe as pessoas no quarto (sempre o mesmo, não é o avatar de quem entra)
-const FIGURA_SALA = HOTEL + "/habbo-imaging/avatarimage?figure=hd-6219-11-1365.hr-5755-37.ch-6661-1408-1423.lg-5584-1.ha-5512-1.cc-3901-1.sh-5868-1.he-4969-1.ea-5641-1.fa-6396-1.cp-5883-1334.pt-6618-106&size=l&action=wav";
+const FIGURA_SALA = HOTEL + "/habbo-imaging/avatarimage?figure=hd-6219-11-1365.hr-5755-37.ch-6661-1408-1423.lg-5584-1.ha-5512-1.cc-3901-1.sh-5868-1.he-4969-1.ea-5641-1.fa-6396-1.cp-5883-1334&size=l&action=wav";
 // direção do personagem (0 a 7, como no Habbo); de frente (4) a cabeça vira um pouquinho para o lado
 const figuraSala = (d = 4) => FIGURA_SALA + `&direction=${d}&head_direction=${d === 4 ? 3 : d}`;
 const salaAtual = () => (salaSalvaAtual && Array.isArray(salaSalvaAtual.mobis) ? salaSalvaAtual : SALA_PADRAO);
@@ -6815,24 +6824,69 @@ function posMobiSala(m){
   const k = m.k || 2, W = m.w * k, H = (m.h || 0) * k;
   if (m.parede) {
     const [x, y] = m.parede === "d" ? telaSala(m.tx, 0) : telaSala(0, m.ty), top = y - (m.alt || 0) - H;
-    return { left: x - W / 2, top, W, z: 5 + (m.zf || 0), x };
+    return { left: x - W / 2, top, W, H, z: 5 + (m.zf || 0), x };
   }
   const [x, y] = telaSala(m.tx, m.ty), top = y - m.oy * k;
-  return { left: x - m.ox * k, top, W, z: Math.max(6, Math.round((m.tx + m.ty) * 10) + 10 + (m.zf || 0)), x };
+  return { left: x - m.ox * k, top, W, H, z: Math.max(6, Math.round((m.tx + m.ty) * 10) + 10 + (m.zf || 0)), x };
+}
+// Balão de fala do personagem: um balão do jogo (sala.balao = slug de um item da aba Balões, desenhado
+// com desenharBalao, como no "Teste o balão") ou, sem ele, o balão branco simples.
+// cabecinha do balão: no tamanho pequeno o Habbo não desenha as peças novas (sai careca), então
+// pega a do tamanho médio e reduz pela metade
+const CABECA_SALA = FIGURA_SALA.replace("&size=l&action=wav", "") + "&size=m&headonly=1&direction=2&head_direction=2&medir=1";
+let cabecaSalaPequena = null;
+function cabecaSala(){
+  if (!cabecaSalaPequena) cabecaSalaPequena = new Promise(ok => {
+    const im = new Image(); im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = Math.round(im.width / 2); c.height = Math.round(im.height / 2);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL("image/png"));
+      } catch (e) { ok(""); }
+    };
+    im.onerror = () => ok(""); im.src = CABECA_SALA;
+  });
+  return cabecaSalaPequena;
+}
+function posBalaoSala(el){
+  const x = +el.dataset.x, y = +el.dataset.y;
+  if (el.dataset.balaoItem && el.firstElementChild) { el.style.left = x - el.offsetWidth / 2 + "px"; el.style.top = y - 182 - el.offsetHeight + "px"; }
+  else { el.style.left = x - 10 + "px"; el.style.top = y - 262 + "px"; }
+}
+async function pintarBalaoSala(raiz, texto){
+  const el = raiz.querySelector("#salaBalao"); if (!el) return;
+  if (texto != null) el.dataset.fala = texto;
+  const slug = el.dataset.balaoItem, pedido = (el._pedido = (el._pedido || 0) + 1);
+  if (!slug || typeof ESTILOS_BALAO === "undefined" || !ESTILOS_BALAO[slug]) { el.textContent = el.dataset.fala; posBalaoSala(el); return; }
+  try {
+    const c = await desenharBalao(slug, el.dataset.nome || "NFT-SE", el.dataset.fala, await cabecaSala(), "normal", 2);
+    if (pedido !== el._pedido) return;
+    c.style.width = parseFloat(c.style.width) * 2 + "px"; c.style.height = parseFloat(c.style.height) * 2 + "px";
+    el.replaceChildren(c); posBalaoSala(el);
+  } catch (e) { el.textContent = el.dataset.fala; posBalaoSala(el); }
 }
 const zAvatarSala = a => Math.round((a.tx + a.ty) * 10) + 15;
 function htmlSala(sala, { editar = false, nick = "" } = {}){
   const [avX, avY] = telaSala(sala.avatar.tx, sala.avatar.ty);
   return `<div class="sala-caixa"><div class="sala">
-      <div class="p-e"></div><div class="p-d"></div><div class="chao"></div>
+      <div class="p-e"></div><div class="p-d"></div><div class="chao"></div><div class="chao-be"></div><div class="chao-bd"></div>
       ${sala.mobis.map((m, i) => {
         const p = posMobiSala(m), placa = placaSala(m.destino), ativo = !editar && placa;
-        return `<img class="sala-mobi${ativo ? " ativo" : ""}" src="${esc(srcMobiSala(m, sala.v))}" alt="" draggable="false" data-i="${i}" ${ativo ? `data-sala="${m.destino}"` : ""}
-          style="width:${p.W}px;left:${p.left}px;top:${p.top}px;z-index:${p.z}">` +
+        const comum = `data-i="${i}" ${ativo ? `data-sala="${m.destino}"` : ""}`, lugar = `left:${p.left}px;top:${p.top}px;z-index:${p.z}`;
+        // mobi animado: a tirinha de quadros roda como fundo de um bloco do tamanho de um quadro
+        return (m.quadros > 1 && m.h
+          ? `<div class="sala-mobi sala-anim${ativo ? " ativo" : ""}" ${comum} style="width:${p.W}px;height:${p.H}px;${lugar};background-image:url('${esc(srcMobiSala(m, sala.v))}');background-size:${p.W * m.quadros}px ${p.H}px;--fim:${-p.W * m.quadros}px;animation-duration:${(m.quadros / (m.fps || 12)).toFixed(2)}s;animation-timing-function:steps(${m.quadros})"></div>`
+          : `<img class="sala-mobi${ativo ? " ativo" : ""}" src="${esc(srcMobiSala(m, sala.v))}" alt="" draggable="false" ${comum} style="width:${p.W}px;${lugar}">`) +
           (placa ? `<button type="button" class="sala-placa" ${editar ? `data-placa-i="${i}" tabindex="-1"` : `data-sala="${m.destino}"`} style="left:${p.x}px;top:${p.top - 6}px"><span>${esc(placa)}</span></button>` : "");
       }).join("")}
       <img class="sala-avatar" alt="" draggable="false" data-avatar style="left:${avX - 64}px;top:${avY - 210}px;z-index:${zAvatarSala(sala.avatar)}" src="${figuraSala(sala.avatar.dir)}">
-      <div class="sala-balao" id="salaBalao" style="left:${avX - 10}px;top:${avY - 262}px">${nick ? "Oi, " + esc(nick) + "! 👋" : "Oi! Procurando algum NFT? 👋"}</div>
+      ${(() => {
+        const b = sala.balao && typeof ESTILOS_BALAO !== "undefined" && ESTILOS_BALAO[sala.balao] ? sala.balao : "";
+        const fala = nick ? "Oi, " + nick + "! 👋" : "Oi! Procurando algum NFT? 👋";
+        return `<div class="sala-balao${b ? " jogo" : ""}" id="salaBalao" data-x="${avX}" data-y="${avY}" data-fala="${esc(fala)}"
+          ${b ? `data-balao-item="${b}" data-nome="${esc(sala.nome || "NFT-SE")}" title="Ver o balão ${esc(nomeDoSlug(b))}"` : ""}
+          style="left:${avX - 10}px;top:${avY - 262}px">${b ? "" : esc(fala)}</div>`;
+      })()}
     </div></div>`;
 }
 
@@ -6959,9 +7013,12 @@ function telaGrade(){
     const todos = document.getElementById("todos"); if (todos) todos.scrollIntoView();
   });
   const FALAS_SALA = { balao: "Bora conversar! 💬", roupa: "Bora ver as roupas! 👕", furni: "Mobis pra decorar! 🛋", editor: "Monte seu visual! 🪞", novos: "Chegou coisa nova! ✨", tema: "Clima de festa! 🎄", sacola: "Vamos às compras! 🛍" };
+  pintarBalaoSala(app);
+  const balaoJogo = app.querySelector("#salaBalao[data-balao-item]");
+  if (balaoJogo) balaoJogo.onclick = () => { location.hash = "#item/" + balaoJogo.dataset.balaoItem; };
   app.querySelectorAll("[data-sala]").forEach(b => b.onclick = () => {
     const destino = b.dataset.sala, balao = document.getElementById("salaBalao");
-    if (balao) { balao.classList.add("some"); setTimeout(() => { balao.textContent = FALAS_SALA[destino] || ""; balao.classList.remove("some"); }, 180); }
+    if (balao) { balao.classList.add("some"); setTimeout(() => { pintarBalaoSala(app, FALAS_SALA[destino] || ""); balao.classList.remove("some"); }, 180); }
     setTimeout(() => {
       if (destino === "editor") { location.hash = "#editor"; return; }
       if (destino === "sacola") { location.hash = "#sacola"; return; }
@@ -11085,7 +11142,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=9"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=10"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -12101,26 +12158,37 @@ function modeloSala(slug){
   })().catch(e => { modelosSala.delete(slug); throw e; }));
   return modelosSala.get(slug);
 }
-// Desenha o último quadro da animação do estado (mobi que abre/fecha fica parado do jeito que termina: porta aberta...).
+// Desenha o mobi para o quarto. Camadas que rodam uma vez só (porta abrindo...) ficam no último quadro;
+// se o estado tem animação que repete (chama, balão flutuando...), desenha todos os quadros lado a lado
+// numa tirinha (no máximo QUADROS_SALA, pulando quadros nas animações longas), que a página roda em loop.
 // Camadas de luz (ink ADD) somam luz no jogo; aqui viram luz com transparência, para o fundo preto delas não aparecer.
+const QUADROS_SALA = 32, FPS_SALA = 12;   // 12 quadros por segundo, como na página do mobi
 async function desenharMobiSala(slug, dir, estado){
-  const m = await modeloSala(slug), quadro = Math.max(0, Math.min(1999, m.duracao(estado) - 1));
-  const c = await m.caixa(dir, estado, quadro);
-  const w = Math.max(1, c.r - c.l), h = Math.max(1, c.b - c.t);
-  const tela = () => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; return cv; };
-  const cv = tela(), luz = tela();
-  await m.desenhar(cv.getContext("2d"), -c.l, -c.t, { dir, estado, quadro, filtro: p => p.z !== -1e9 && p.ink !== "ADD" });   // sem a sombra
-  const gl = luz.getContext("2d");
-  await m.desenhar(gl, -c.l, -c.t, { dir, estado, quadro, filtro: p => p.ink === "ADD" });
-  const px = gl.getImageData(0, 0, w, h), d = px.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const a = Math.max(d[i], d[i + 1], d[i + 2]);
-    if (!a) { d[i + 3] = 0; continue; }
-    d[i] = d[i] * 255 / a; d[i + 1] = d[i + 1] * 255 / a; d[i + 2] = d[i + 2] * 255 / a; d[i + 3] = a * d[i + 3] / 255;
+  const m = await modeloSala(slug), total = Math.min(2000, m.duracaoLoop(estado));
+  const passo = Math.max(1, Math.ceil(total / QUADROS_SALA)), lista = [];
+  for (let q = 0; q < total; q += passo) lista.push(q);
+  let L = Infinity, T = Infinity, R = -Infinity, B = -Infinity;
+  for (const q of lista) { const c = await m.caixa(dir, estado, q, true); L = Math.min(L, c.l); T = Math.min(T, c.t); R = Math.max(R, c.r); B = Math.max(B, c.b); }
+  const w = Math.max(1, R - L), h = Math.max(1, B - T);
+  const n = Math.max(1, Math.min(lista.length, Math.floor(16000 / w)));
+  const tela = (lw = w) => { const cv = document.createElement("canvas"); cv.width = lw; cv.height = h; return cv; };
+  const tira = tela(w * n), gt = tira.getContext("2d");
+  for (let i = 0; i < n; i++) {
+    const quadro = lista[i], cv = tela(), luz = tela();
+    await m.desenhar(cv.getContext("2d"), -L, -T, { dir, estado, quadro, parado: true, filtro: p => p.z !== -1e9 && p.ink !== "ADD" });   // sem a sombra
+    const gl = luz.getContext("2d");
+    await m.desenhar(gl, -L, -T, { dir, estado, quadro, parado: true, filtro: p => p.ink === "ADD" });
+    const px = gl.getImageData(0, 0, w, h), d = px.data;
+    for (let k = 0; k < d.length; k += 4) {
+      const a = Math.max(d[k], d[k + 1], d[k + 2]);
+      if (!a) { d[k + 3] = 0; continue; }
+      d[k] = d[k] * 255 / a; d[k + 1] = d[k + 1] * 255 / a; d[k + 2] = d[k + 2] * 255 / a; d[k + 3] = a * d[k + 3] / 255;
+    }
+    gl.putImageData(px, 0, 0);
+    cv.getContext("2d").drawImage(luz, 0, 0);
+    gt.drawImage(cv, i * w, 0);
   }
-  gl.putImageData(px, 0, 0);
-  cv.getContext("2d").drawImage(luz, 0, 0);
-  return { src: cv.toDataURL("image/png"), ox: -c.l, oy: -c.t, w, h };
+  return { src: tira.toDataURL("image/png"), ox: -L, oy: -T, w, h, quadros: n, fps: Math.round(FPS_SALA / passo * 100) / 100 };
 }
 // começa no estado que mostra mais coisa (luminária acesa, vitrine com vidro...), entre os 4 primeiros
 async function estadoInicialSala(m, dir){
@@ -12130,14 +12198,14 @@ async function estadoInicialSala(m, dir){
 }
 async function redesenharMobiSala(m){
   const r = await desenharMobiSala(m.slug, m.dir, m.estado);
-  Object.assign(m, { ox: r.ox, oy: r.oy, w: r.w, h: r.h, src: r.src });
+  Object.assign(m, { ox: r.ox, oy: r.oy, w: r.w, h: r.h, src: r.src, quadros: r.quadros, fps: r.fps });
   salaEdImgs[chaveImgSala(m)] = r.src;
 }
 
 async function adminQuarto(alvo){
   if (!salaEd) {
     const base = salaAtual();
-    salaEd = JSON.parse(JSON.stringify({ v: base.v || 0, avatar: base.avatar, mobis: base.mobis }));
+    salaEd = JSON.parse(JSON.stringify({ v: base.v || 0, avatar: base.avatar, balao: base.balao || "", nome: base.nome || "", mobis: base.mobis }));
     salaEdImgs = {}; salaEdSel = -1;
   }
   alvo.innerHTML = `
@@ -12164,6 +12232,7 @@ async function adminQuarto(alvo){
 
   function desenharPalco(){
     palco.innerHTML = htmlSala(salaEd, { editar: true });
+    pintarBalaoSala(palco);
     marcarSel();
   }
   function marcarSel(){
@@ -12175,7 +12244,7 @@ async function adminQuarto(alvo){
     if (i === -2) {
       const a = salaEd.avatar, [x, y] = telaSala(a.tx, a.ty), av = palco.querySelector("[data-avatar]"), b = palco.querySelector("#salaBalao");
       Object.assign(av.style, { left: x - 64 + "px", top: y - 210 + "px", zIndex: zAvatarSala(a) });
-      Object.assign(b.style, { left: x - 10 + "px", top: y - 262 + "px" });
+      b.dataset.x = x; b.dataset.y = y; posBalaoSala(b);
       return;
     }
     const p = posMobiSala(salaEd.mobis[i]), el = palco.querySelector(`[data-i="${i}"]`), pl = palco.querySelector(`[data-placa-i="${i}"]`);
@@ -12186,7 +12255,19 @@ async function adminQuarto(alvo){
   function desenharPainel(){
     if (salaEdSel === -2) {
       painel.innerHTML = `<b>Personagem</b><p class="dica" style="margin:0">Arraste para mudar de lugar.</p>
-        <div class="sala-ed-botoes"><button type="button" class="opt" id="salaEdGirarAv">⟳ Girar</button></div>`;
+        <div class="sala-ed-botoes"><button type="button" class="opt" id="salaEdGirarAv">⟳ Girar</button></div>
+        <label class="sala-ed-campo">Balão de fala
+          <select id="salaEdBalao">
+            <option value="">Balão branco simples</option>
+            ${CATALOGO.filter(it => it.tipo === "balao" && ESTILOS_BALAO[it.slug]).map(it => `<option value="${it.slug}" ${salaEd.balao === it.slug ? "selected" : ""}>${esc(it.pt)}</option>`).join("")}
+          </select>
+        </label>
+        <label class="sala-ed-campo">Nome no balão
+          <input id="salaEdNome" class="figura" style="margin-top:0" maxlength="20" placeholder="NFT-SE" value="${esc(salaEd.nome || "")}">
+        </label>
+        <p class="dica" style="margin:0">Com um balão do jogo, quem clicar nele vai para a página do balão.</p>`;
+      document.getElementById("salaEdBalao").onchange = e => { salaEd.balao = e.target.value; desenharPalco(); };
+      document.getElementById("salaEdNome").oninput = e => { salaEd.nome = e.target.value.trim(); const b = palco.querySelector("#salaBalao"); if (b) { b.dataset.nome = salaEd.nome || "NFT-SE"; pintarBalaoSala(palco); } };
       document.getElementById("salaEdGirarAv").onclick = () => { const a = salaEd.avatar; a.dir = ((a.dir == null ? 4 : a.dir) + 1) % 8; desenharPalco(); };
       return;
     }
@@ -12337,7 +12418,7 @@ async function adminQuarto(alvo){
       msg("Salvando…");
       const imagens = {};
       for (const m of salaEd.mobis) { const c = chaveImgSala(m); if (salaEdImgs[c]) imagens[c] = salaEdImgs[c].split(",")[1]; }
-      const r = await postAdmin("/api/admin", { acao: "sala-salvar", sala: { avatar: salaEd.avatar, mobis: salaEd.mobis.map(({ src, ...m }) => m) }, imagens });
+      const r = await postAdmin("/api/admin", { acao: "sala-salvar", sala: { avatar: salaEd.avatar, balao: salaEd.balao, nome: salaEd.nome, mobis: salaEd.mobis.map(({ src, ...m }) => m) }, imagens });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.erro || "erro");
       salaSalvaAtual = d.sala; salaEd = null; await adminQuarto(alvo);

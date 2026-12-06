@@ -191,11 +191,13 @@ function limparSala(s) {
       tx: numero(m.tx, -1, 9), ty: numero(m.ty, -1, 9), k: numero(m.k, .3, 4, 2, 2), zf: numero(m.zf, -300, 300, 0),
       destino: DESTINOS_SALA.includes(m.destino) ? m.destino : "",
       ox: numero(m.ox, -3000, 3000, 0), oy: numero(m.oy, -3000, 3000, 0), w: numero(m.w, 1, 3000, 0), h: numero(m.h, 1, 3000, 0),
+      quadros: numero(m.quadros, 1, 64, 0, 1), fps: numero(m.fps, .2, 24, 2, 12),   // mobi animado: quadros lado a lado na imagem
       ...(parede ? { parede, alt: numero(m.alt, 0, 400, 0) } : {})
     });
   }
   const a = s.avatar || {};
-  return { v: Date.now(), avatar: { tx: numero(a.tx, -1, 9), ty: numero(a.ty, -1, 9), dir: numero(a.dir, 0, 7, 0, 4) }, mobis };
+  const balao = /^[a-z0-9-]{1,40}$/.test(s.balao || "") ? s.balao : "";   // balão de fala do personagem (item da aba Balões)
+  return { v: Date.now(), avatar: { tx: numero(a.tx, -1, 9), ty: numero(a.ty, -1, 9), dir: numero(a.dir, 0, 7, 0, 4) }, balao, nome: texto(s.nome, 20), mobis };
 }
 
 async function salvarSala(corpo) {
@@ -207,10 +209,11 @@ async function salvarSala(corpo) {
   for (const c of usadas) {
     const b = imagens[c];
     if (b == null) continue;
-    if (typeof b !== "string" || b.length > 800000 || !/^iVBOR[A-Za-z0-9+/]+=*$/.test(b)) return { status: 400, json: { erro: "Imagem inválida." } };
-    novas.push(c, b);
+    if (typeof b !== "string" || !/^iVBOR[A-Za-z0-9+/]+=*$/.test(b)) return { status: 400, json: { erro: "Imagem inválida." } };
+    if (b.length > 900000) return { status: 400, json: { erro: "A imagem de " + c.split(".")[0] + " ficou grande demais." } };
+    novas.push([c, b]);
   }
-  if (novas.length) await redis("HSET", CHAVE_SALA_IMG, ...novas);
+  for (const [c, b] of novas) await redis("HSET", CHAVE_SALA_IMG, c, b);   // uma por vez: cada envio ao Redis fica pequeno
   const existentes = (await redis("HKEYS", CHAVE_SALA_IMG)) || [];
   const faltando = usadas.filter(c => !existentes.includes(c));
   if (faltando.length) return { status: 400, json: { erro: "faltou a imagem de " + faltando.join(", ") } };
