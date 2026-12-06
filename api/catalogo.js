@@ -115,6 +115,15 @@ export default async function handler(req, res) {
 
   // Quem tem sessão ativa pode VER a lista (é o que o site usa pra montar o catálogo)
   if (req.method === "GET") {
+    // GET /api/catalogo?vendas=<slug>: vendas do item nos últimos 7 dias (gravadas pelo robô dos preços),
+    // em reais pela nossa regra, com o dólar do dia de cada venda
+    if (req.query && req.query.vendas) {
+      let lista = [];
+      try { lista = JSON.parse((await redis("HGET", "catalogo:vendas", String(req.query.vendas).slice(0, 80))) || "[]"); } catch { lista = []; }
+      const limite = Date.now() - 7 * 24 * 60 * 60e3;
+      const vendas = lista.filter(v => v[0] >= limite && v[1] > 0).map(([quando, usd, dolar]) => ({ quando, rs: precoEmReais(usd, dolar) }));
+      return res.status(200).json({ vendas });
+    }
     const itens = await lerExtras();
     const faixas = await lerFaixas();
     const tags = await lerTags();

@@ -39,7 +39,10 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       name: dados.name,
-      figureString: dados.figureString
+      figureString: dados.figureString,
+      // para o quadro de perfil da página dos emblemas
+      motto: dados.motto || "",
+      badges: (dados.selectedBadges || []).sort((a, b) => a.badgeIndex - b.badgeIndex).map(b => ({ code: b.code, name: b.name }))
     });
   } catch (e) {
     return res.status(500).json({ erro: "Não consegui falar com o Habbo agora." });

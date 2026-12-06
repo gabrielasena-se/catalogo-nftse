@@ -97,6 +97,41 @@ a{color:var(--ouro)}
 .convite-vantagens li::before{content:"";position:absolute;left:4px;top:4px;width:9px;height:5px;border-left:2px solid #3fd8ff;border-bottom:2px solid #3fd8ff;transform:rotate(-45deg)}
 .convite-vantagens b{color:var(--texto)}
 .item-preco-trancado .item-preco-valor{font-size:20px}
+.perfil-linha{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.perfil-caixa{width:300px;background:linear-gradient(180deg,#1b2550,#141c3a);border:1px solid rgba(63,216,255,.35);border-radius:12px;padding:10px 12px 12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.perfil-nome{font-weight:800;font-size:14px;color:#fff;text-align:center;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.14);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.perfil-meio{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.perfil-avatar{width:130px;height:150px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.perfil-avatar img{image-rendering:pixelated}
+.perfil-emblemas{display:grid;grid-template-columns:repeat(2,52px);gap:6px}
+.perfil-espaco{width:52px;height:52px;border-radius:8px;border:1px dashed rgba(255,255,255,.16);background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.perfil-espaco:hover{border-color:#3fd8ff}
+.perfil-espaco img{image-rendering:pixelated;max-width:44px;max-height:44px}
+.perfil-espaco:has(img){border-style:solid;border-color:rgba(255,255,255,.1)}
+.perfil-nft{border:1.5px solid #b56cff!important;box-shadow:0 0 12px rgba(181,108,255,.55);background:rgba(181,108,255,.12)}
+.perfil-missao{display:flex;align-items:center;gap:6px;padding-top:8px}
+.perfil-lapis{color:#3fd8ff;font-size:14px}
+.perfil-missao input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px dashed transparent;color:#dfe7ff;font:13px var(--corpo);padding:2px 0}
+.perfil-missao input:hover,.perfil-missao input:focus{border-bottom-color:rgba(63,216,255,.6);outline:none}
+.perfil-lado{flex:1 1 240px;max-width:380px}
+.perfil-nick{display:flex;gap:8px;margin-top:10px}
+.perfil-nick input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);border-radius:10px;color:#fff;padding:8px 10px;font:13px var(--corpo)}
+.perfil-aviso:empty{display:none}
+.secao-vendas{max-width:560px}
+.secao-vendas[hidden]{display:none}
+.vendas-resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.vendas-resumo div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 8px;text-align:center}
+.vendas-resumo b{display:block;font-size:15px;color:var(--texto);white-space:nowrap}
+.vendas-resumo span{font-size:11.5px;color:var(--mudo)}
+.vendas-lista{list-style:none;margin:0;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden}
+.vendas-lista li{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;font-size:13.5px}
+.vendas-lista li:nth-child(odd){background:rgba(255,255,255,.04)}
+.venda-quando{color:var(--mudo)}
+.venda-valor{font-weight:700;color:var(--texto)}
+.vendas-lista-toda{max-height:340px;overflow-y:auto}
+.vendas-todas{margin-top:10px}
+.vendas-nota{font-size:11.5px;color:var(--mudo);margin:10px 0 0;line-height:1.45}
+@media (max-width:520px){.vendas-resumo{grid-template-columns:repeat(2,1fr)}}
 .item-ofertas{margin:10px 0 0;font-size:13px;color:var(--mudo)}
 .item-ofertas b{color:#3fd8ff;font-size:14px}
 .item-proximos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
@@ -6793,6 +6828,123 @@ function ofertasHTML(it){
       ${grupos.map(g => `<span class="item-proximo" title="${g.n === 1 ? "1 unidade" : g.n + " unidades"} por ${fmtPreco(g.v)}">${fmtPreco(g.v)}${g.n > 1 ? `<small> × ${g.n}</small>` : ""}</span>`).join("")}
     </div>`;
 }
+// Página dos emblemas: quadro de perfil igual ao do jogo (nome, avatar, emblemas e missão).
+// Logado: usa o avatar, a missão e os emblemas da pessoa no Habbo, com o emblema NFT no 1º espaço.
+// Clicar num espaço leva o emblema para lá; o lápis edita a missão (só na tela). Dá para ver em outro nick.
+const urlEmblema = code => `https://images.habbo.com/c_images/album1584/${encodeURIComponent(code)}.gif`;
+const codigoEmblema = it => (it.img || "").split("/").pop().replace(/\.(png|gif)$/i, "").replace(/^badge_/i, "").toUpperCase();
+function ligarPerfilEmblema(it){
+  const caixa = document.getElementById("perfilEmblema");
+  if (!caixa) return;
+  const meu = { code: codigoEmblema(it), name: it.pt, nft: true };
+  const est = { nome: VISITANTE ? "Seu nome" : (sessao && sessao.habboName) || "Você", figura: figura({ ...prov, genero: prov.genero || "M" }, ""),
+    missao: "Escreva aqui a sua missão", outros: [], lugar: 0, aviso: "" };
+  function desenhar(){
+    const espacos = est.outros.filter(b => b.code !== meu.code).slice(0, 4);
+    espacos.splice(est.lugar, 0, meu);
+    while (espacos.length < 6) espacos.push(null);
+    caixa.innerHTML = `<div class="perfil-linha">
+      <div class="perfil-caixa">
+        <div class="perfil-nome">${esc(est.nome)}</div>
+        <div class="perfil-meio">
+          <div class="perfil-avatar"><img src="${urlAvatar(est.figura, { dir: 4, size: "l", genero: prov.genero })}" alt=""></div>
+          <div class="perfil-emblemas">${espacos.map((b, i) => `<button type="button" class="perfil-espaco${b && b.nft ? " perfil-nft" : ""}" data-espaco="${i}"
+              title="${b ? esc(b.name) : "Clique para colocar o emblema aqui"}">${b ? `<img src="${urlEmblema(b.code)}" alt="" onerror="this.remove()">` : ""}</button>`).join("")}</div>
+        </div>
+        <div class="perfil-missao"><span class="perfil-lapis" aria-hidden="true">✎</span><input id="perfilMissao" maxlength="38" value="${esc(est.missao)}" aria-label="Missão"></div>
+      </div>
+      <div class="perfil-lado">
+        <p class="dica">${VISITANTE ? "Assim o emblema aparece no quadro do perfil, dentro do quarto." : "Seu avatar, sua missão e os emblemas que você usa hoje no Habbo, com o emblema NFT junto."}
+          Clique num espaço para mudar o emblema de lugar. O lápis muda a missão.</p>
+        ${VISITANTE ? "" : `<div class="perfil-nick"><input id="perfilNick" placeholder="Ver em outro nick" autocomplete="off"><button type="button" class="opt" id="perfilBuscar">Ver</button></div>
+        <p class="dica perfil-aviso">${esc(est.aviso)}</p>`}
+      </div>
+    </div>`;
+    caixa.querySelectorAll("[data-espaco]").forEach(b => b.onclick = () => { est.lugar = Math.min(Number(b.dataset.espaco), espacos.filter(x => x && !x.nft).length); desenhar(); });
+    const missao = document.getElementById("perfilMissao");
+    missao.oninput = () => { est.missao = missao.value; };
+    const nick = document.getElementById("perfilNick");
+    if (nick) {
+      const buscar = () => { const n = nick.value.trim(); if (n) carregar(n); };
+      document.getElementById("perfilBuscar").onclick = buscar;
+      nick.onkeydown = e => { if (e.key === "Enter") buscar(); };
+    }
+  }
+  async function carregar(nick){
+    est.aviso = "Procurando " + nick + "..."; desenhar();
+    try {
+      const r = await apiFetch(PROXY + encodeURIComponent(nick));
+      const d = await r.json();
+      if (!r.ok || !d.figureString) throw new Error(d.erro || "erro");
+      Object.assign(est, { nome: d.name || nick, figura: d.figureString, missao: d.motto || "", outros: d.badges || [], aviso: "" });
+      await carregarFiguredataSilencioso();
+      prov.genero = generoDaFigura(d.figureString) || prov.genero;
+    } catch (e) {
+      est.aviso = "Não achei esse nick, ou o perfil está privado.";
+    }
+    if (document.body.contains(caixa)) desenhar();
+  }
+  desenhar();
+  if (!VISITANTE && sessao && sessao.habboName) carregar(sessao.habboName);
+}
+
+// Página do item: vendas dos últimos 7 dias em todos os marketplaces, em reais pela nossa regra
+// (o robô guarda o valor em dólar e o dólar do dia de cada venda; a conversão é feita no servidor).
+const VENDAS_MOSTRAR = 8;
+function quandoVenda(ms){
+  const fuso = { timeZone: "America/Sao_Paulo" };
+  const dia = d => new Date(d).toLocaleDateString("pt-BR", fuso);
+  const hora = new Date(ms).toLocaleTimeString("pt-BR", { ...fuso, hour: "2-digit", minute: "2-digit" });
+  if (dia(ms) === dia(Date.now())) return "hoje, " + hora;
+  if (dia(ms) === dia(Date.now() - 864e5)) return "ontem, " + hora;
+  const sem = new Date(ms).toLocaleDateString("pt-BR", { ...fuso, weekday: "short" }).replace(".", "");
+  return sem + " " + new Date(ms).toLocaleDateString("pt-BR", { ...fuso, day: "2-digit", month: "2-digit" }) + ", " + hora;
+}
+async function carregarVendas(it){
+  const caixa = document.getElementById("secaoVendas");
+  if (!caixa) return;
+  if (VISITANTE) {
+    caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2>
+      <p class="dica">🔒 O histórico de vendas aparece para quem entra com o Discord. <button type="button" class="link-convite" data-convite="preco">Entrar</button></p>`;
+    caixa.hidden = false;
+    return;
+  }
+  let vendas;
+  try {
+    const r = await apiFetch(API_BASE + "/api/catalogo?vendas=" + encodeURIComponent(it.slug));
+    if (!r.ok) return;
+    vendas = (await r.json()).vendas || [];
+  } catch (e) { return; }
+  if (!document.body.contains(caixa)) return;
+  const nota = `<p class="vendas-nota">Vendas de todos os marketplaces, já convertidas para os valores da NFT-SE (taxas NFT-SE inclusas), com o dólar do dia de cada venda.</p>`;
+  if (!vendas.length) {
+    caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2><p class="dica">Nenhuma venda deste item nos últimos 7 dias.</p>`;
+    caixa.hidden = false;
+    return;
+  }
+  const valores = vendas.map(v => v.rs);
+  const media = valores.reduce((a, b) => a + b, 0) / valores.length;
+  const linha = v => `<li><span class="venda-quando">${quandoVenda(v.quando)}</span><span class="venda-valor">${fmtPreco(v.rs)}</span></li>`;
+  caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2>
+    <div class="vendas-resumo">
+      <div><b>${vendas.length}</b><span>${vendas.length === 1 ? "venda" : "vendas"}</span></div>
+      <div><b>${fmtPreco(Math.min(...valores))}</b><span>menor</span></div>
+      <div><b>${fmtPreco(media)}</b><span>média</span></div>
+      <div><b>${fmtPreco(Math.max(...valores))}</b><span>maior</span></div>
+    </div>
+    <ul class="vendas-lista" id="vendasLista">${vendas.slice(0, VENDAS_MOSTRAR).map(linha).join("")}</ul>
+    ${vendas.length > VENDAS_MOSTRAR ? `<button type="button" class="opt opt-mini vendas-todas" id="vendasTodas">Ver todas as ${vendas.length} vendas</button>` : ""}
+    ${nota}`;
+  caixa.hidden = false;
+  const todas = document.getElementById("vendasTodas");
+  if (todas) todas.onclick = () => {
+    const lista = document.getElementById("vendasLista");
+    lista.innerHTML = vendas.map(linha).join("");
+    lista.classList.add("vendas-lista-toda");
+    todas.remove();
+  };
+}
+
 function haQuantoTempo(iso){
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   if (min < 1) return "agora há pouco";
@@ -11875,6 +12027,8 @@ function telaItem(it){
             Experimentar no Editor de Visuais</button></div>` : ""}
         </div>
       </div>
+      ${it.tipo === "emblema" ? `<section class="secao secao-perfil"><h2>No seu perfil</h2><div id="perfilEmblema"></div></section>` : ""}
+      <section class="secao secao-vendas" id="secaoVendas" hidden></section>
       ${ehRoupa ? `<div class="linha-movimento">${gifs}${comunidade}</div>` : ""}
       ${it.tipo === "balao" && ESTILOS_BALAO[it.slug] ? blocoTesteBalao() : ""}
       ${it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? `
@@ -11887,6 +12041,8 @@ function telaItem(it){
         <aside class="sugestoes" id="sugestoesItem" hidden></aside>
       </section>` : ""}
     </div>`;
+  carregarVendas(it);
+  if (it.tipo === "emblema") ligarPerfilEmblema(it);
   if (ehRoupa) carregarCarrosselVisuais(it);
   if (it.tipo === "furni") { carregarQuarto(it); mostrarSugestoes(it); }
   if (it.tipo === "balao" && ESTILOS_BALAO[it.slug]) ligarTesteBalao(it);
