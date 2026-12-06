@@ -11802,7 +11802,7 @@ async function carregarMapaSwf(){
 let scriptVisualizador = null;
 function carregarVisualizador(){
   if (!scriptVisualizador) scriptVisualizador = new Promise((ok, falha) => {
-    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=14"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
+    const s = document.createElement("script"); s.src = "/visualizador-mobi.js?v=15"; s.onload = ok; s.onerror = falha; document.head.appendChild(s);
   });
   return scriptVisualizador;
 }
@@ -11861,6 +11861,24 @@ async function mostrarSugestoes(it){
   caixa.hidden = false;
 }
 
+// Avatar dos quartos: o da pessoa (pelo nome do Habbo cadastrado); sem nome, um avatar padrão.
+// acao: std (em pé), wlk (andando, passos 0 a 3), sit (sentado), lay (deitado)
+function avatarDoQuarto(dir, reserva, acao = "std", passo = 0){
+  const nick = sessao && sessao.habboName ? sessao.habboName : "";
+  return HOTEL + "/habbo-imaging/avatarimage?" +
+    (nick && !reserva ? "user=" + encodeURIComponent(nick) : "figure=hd-180-1.hr-6647-45-1408.ch-3030-110.lg-275-110.ha-6641-1408") +
+    "&direction=" + dir + "&head_direction=" + dir + "&size=m&action=" + acao + (acao === "wlk" ? "&frame=" + passo : "");
+}
+// Efeitos no quarto: o avatar com o efeito, desenhado do arquivo oficial do efeito (/efeitos/<lib>.png e .json)
+const EFEITOS_QUARTO = { "efeito-aureola-trippy": "TrippyHalo", "efeito-holo": "Holo", "efeito-dragao-lunar-de-fogo": "RedDragonSpirit",
+  "efeito-dragao-lunar-do-ceu": "BlueDragonSpirit", "efeito-dragao-lunar-da-terra": "GreenDragonSpirit" };
+async function carregarQuartoEfeito(it){
+  const caixa = document.getElementById("quartoEfeito");
+  try {
+    await carregarVisualizador();
+    await MobiHabbo.montarQuartoEfeito(caixa, { lib: EFEITOS_QUARTO[it.slug], nome: it.pt, avatar: avatarDoQuarto });
+  } catch (e) { const sec = document.getElementById("secaoQuartoEfeito"); if (sec) sec.remove(); }
+}
 // Pets no quarto: desenhos do arquivo do pet no Habbo, numa folha por cor (/pets/dragondog-<cor>.png)
 function petDoItem(it){
   const m = /^cao-dragao-(verde|vermelho|preto|branco|trippy)$/.exec(it.slug || "");
@@ -11881,12 +11899,7 @@ async function carregarQuarto(it){
   if (caixa && swf && window.DecompressionStream) {
     try {
       await carregarVisualizador();
-      // avatar da pessoa (pelo nome do Habbo cadastrado) ao lado do mobi; sem nome, um avatar padrão
-      const nick = sessao && sessao.habboName ? sessao.habboName : "";
-      // acao: std (em pé), wlk (andando, passos 0 a 3), sit (sentado), lay (deitado)
-      const avatar = (dir, reserva, acao = "std", passo = 0) => HOTEL + "/habbo-imaging/avatarimage?" +
-        (nick && !reserva ? "user=" + encodeURIComponent(nick) : "figure=hd-180-1.hr-6647-45-1408.ch-3030-110.lg-275-110.ha-6641-1408") +
-        "&direction=" + dir + "&head_direction=" + dir + "&size=m&action=" + acao + (acao === "wlk" ? "&frame=" + passo : "");
+      const avatar = avatarDoQuarto;
       const med = MEDIDAS_MOBIS[it.slug] || [];
       await MobiHabbo.montarQuarto(caixa, { classname: swf[0], revision: swf[1], parede: !!swf[2], nome: it.pt, avatar,
         uso: med[3] || "", altura: +med[2] || 0 });
@@ -12204,6 +12217,12 @@ function telaItem(it){
       <section class="secao secao-vendas" id="secaoVendas" hidden></section>
       ${ehRoupa ? `<div class="linha-movimento">${gifs}${comunidade}</div>` : ""}
       ${it.tipo === "balao" && ESTILOS_BALAO[it.slug] ? blocoTesteBalao() : ""}
+      ${it.tipo === "efeito" && EFEITOS_QUARTO[it.slug] ? `
+      <section class="secao" id="secaoQuartoEfeito">
+        <h2>No quarto</h2>
+        <p class="dica" style="margin:-4px 0 10px">${VISITANTE ? "Um avatar" : "O seu avatar"} com o efeito, do jeito que aparece no Habbo. Clique no chão para andar.</p>
+        <div class="quarto-mobi quarto-pet" id="quartoEfeito"><p class="dica">Montando o quarto...</p></div>
+      </section>` : ""}
       ${it.tipo === "pet" && petDoItem(it) ? `
       <section class="secao" id="secaoQuartoPet">
         <h2>No quarto</h2>
@@ -12225,6 +12244,7 @@ function telaItem(it){
   if (ehRoupa) carregarCarrosselVisuais(it);
   if (it.tipo === "furni") { carregarQuarto(it); mostrarSugestoes(it); }
   if (it.tipo === "pet" && petDoItem(it)) carregarQuartoPet(it);
+  if (it.tipo === "efeito" && EFEITOS_QUARTO[it.slug]) carregarQuartoEfeito(it);
   if (it.tipo === "balao" && ESTILOS_BALAO[it.slug]) ligarTesteBalao(it);
 
   document.getElementById("voltar").onclick = () => { location.hash = ""; };

@@ -290,13 +290,14 @@
 
   // Avatar do Habbo (imagens do gerador oficial): uma por direção/pose/passo, carregadas quando precisa.
   // url(dir, reserva, acao, passo) -> endereço; "reserva" = avatar padrão (nome não encontrado)
-  function fotosAvatar(url, aoCarregar) {
+  function fotosAvatar(url, aoCarregar, cors = false) {
     const cache = {};
     let reserva = false;
     return (dir, acao = "std", passo = 0) => {
       const k = dir + acao + passo + reserva;
       if (!cache[k]) {
         const im = new Image();
+        if (cors) im.crossOrigin = "anonymous"; // para poder mexer nas cores (holograma)
         cache[k] = { im, ok: false };
         im.onload = () => { cache[k].ok = true; aoCarregar(); };
         im.onerror = () => { if (!reserva) { reserva = true; aoCarregar(); } };
@@ -732,5 +733,136 @@
     }, 1000 / 12);
   }
 
-  window.MobiHabbo = { carregar, montarQuarto, montarQuartoPet };
+  /* ---------- Efeitos: o avatar no quarto com o efeito do Habbo ----------
+     Desenhos e animação tirados do arquivo oficial do efeito: /efeitos/<lib>.png (folha) e /efeitos/<lib>.json =
+     { folha: {nome: [x, y, l, a, offX, offY]}, sprites: {id: {member, dirs, staticY, dz: {dir: -1|1}}},
+       avatar: {fg, bg} (holograma) ou null, frames: [{rep, dy, giro, fx: [[id, quadro, dx, dy]]}] }
+     O avatar (64 x 110) tem o ponto de referência dos efeitos a 100 px do topo. */
+  async function montarQuartoEfeito(caixa, { lib, nome = "", avatar }) {
+    const [dados, folha] = await Promise.all([
+      fetch(`/efeitos/${lib}.json`).then(r => { if (!r.ok) throw new Error("efeito"); return r.json(); }),
+      new Promise((ok, falha) => { const im = new Image(); im.onload = () => ok(im); im.onerror = falha; im.src = `/efeitos/${lib}.png`; })
+    ]);
+    const N = 4, PAREDE = 120, REF_Y = 100;
+    const W = 2 * N * TW + 24, oy = PAREDE + 40, H = oy + 2 * N * TH + 14, ox = W / 2;
+    caixa.classList.add("quarto-vivo");
+    caixa.innerHTML = `<div class="quarto-janela" style="position:relative;overflow:hidden;flex:none;width:100%">
+        <canvas role="img" aria-label="Avatar com o efeito ${nome.replace(/"/g, "&quot;")}" style="position:absolute"></canvas></div>
+      <div class="quarto-botoes"><button type="button" data-girar-avatar>⟳ Girar avatar</button><button type="button" data-liga>Tirar o efeito</button></div>
+      <span class="quarto-dica">clique no chão para andar</span>`;
+    const cv = caixa.querySelector("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const janela = caixa.querySelector(".quarto-janela");
+    const ajustar = () => {
+      const jw = caixa.clientWidth;
+      const botoes = caixa.querySelector(".quarto-botoes").offsetHeight || 40;
+      const esc = Math.max(0.5, Math.min(2, (jw - 16) / W, (caixa.clientHeight - botoes - 40) / H));
+      const cw = Math.round(W * esc), ch = Math.round(H * esc);
+      janela.style.height = ch + "px";
+      cv.style.width = cw + "px"; cv.style.height = ch + "px";
+      cv.style.left = Math.round((jw - cw) / 2) + "px"; cv.style.top = "0px";
+    };
+    ajustar();
+    if (window.ResizeObserver) new ResizeObserver(ajustar).observe(caixa);
+
+    let desenharJa = () => {};
+    const foto = fotosAvatar(avatar, () => desenharJa(), !!dados.avatar);
+    for (let d = 0; d < 8; d++) { foto(d, "std", 0); for (let p = 0; p < 4; p++) foto(d, "wlk", p); }
+    // holograma: o avatar vira uma imagem de duas cores (escuro -> cor da frente, claro -> cor de fundo), meio transparente
+    const holo = new Map();
+    function comHolo(im) {
+      if (!dados.avatar) return im;
+      if (holo.has(im)) return holo.get(im);
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+      const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+      let px;
+      try { px = g.getImageData(0, 0, c.width, c.height); } catch (e) { holo.set(im, im); return im; }
+      const d = px.data;
+      const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+      const [a, b] = [hex(dados.avatar.fg || "#00DDFF"), hex(dados.avatar.bg || "#FFFFFF")];
+      for (let i = 0; i < d.length; i += 4) {
+        if (!d[i + 3]) continue;
+        const l = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;
+        for (let k = 0; k < 3; k++) d[i + k] = Math.round(a[k] + (b[k] - a[k]) * l);
+        d[i + 3] = Math.round(d[i + 3] * .78);
+      }
+      g.putImageData(px, 0, 0);
+      holo.set(im, c);
+      return c;
+    }
+
+    const av = { i: 1, j: 2, dir: 4, pose: "std", t: 0, caminho: [], ultima: null };
+    let ligado = true, q = 0, tq = 0; // quadro da animação do efeito e há quantos ticks está nele
+    function pedaco(nomeA, x0, y0) {
+      const a = dados.folha[nomeA]; if (!a) return;
+      ctx.drawImage(folha, a[0], a[1], a[2], a[3], x0 - a[4], y0 - a[5], a[2], a[3]);
+    }
+    function desenhar() {
+      ctx.clearRect(0, 0, W, H);
+      desenharQuarto(ctx, ox, oy, N, PAREDE);
+      const f = ligado ? dados.frames[q % dados.frames.length] : { dy: 0, fx: [] };
+      // holograma gira sozinho quando está parado
+      const dir = ligado && f.giro != null && av.pose === "std" ? (av.dir + f.giro) % 8 : av.dir;
+      const passo = av.pose === "wlk" ? Math.floor(av.t / 4) % 4 : 0;
+      let im = foto(dir, av.pose, passo) || foto(dir, "std", 0) || av.ultima;
+      if (!im) return;
+      av.ultima = im;
+      if (ligado) im = comHolo(im);
+      const [x, y] = tela(av.i, av.j);
+      const esq = Math.round(ox + x - im.width / 2), topo = Math.round(oy + y + TH - im.height + 8);
+      const dy = ligado ? (f.dy || 0) : 0;
+      const camada = lado => {
+        if (!ligado) return;
+        for (const [id, sp] of Object.entries(dados.sprites)) {
+          if ((sp.dz[dir] || 0) < 0 !== (lado < 0)) continue;
+          const fx = f.fx.find(o => o[0] === id) || [id, 0, 0, 0];
+          pedaco(`h_${sp.member}_${sp.dirs ? dir : 0}_${fx[1]}`, esq + (fx[2] || 0), topo + REF_Y + (sp.staticY ? 0 : dy) + (fx[3] || 0));
+        }
+      };
+      camada(-1);
+      ctx.drawImage(im, esq, topo + dy);
+      camada(1);
+    }
+    desenharJa = desenhar;
+
+    function irPara(fi, fj) {
+      const c = []; let i = Math.round(av.i), j = Math.round(av.j);
+      while (i !== fi || j !== fj) { i += Math.sign(fi - i); j += Math.sign(fj - j); c.push([i, j]); }
+      av.caminho = c; if (c.length) { av.pose = "wlk"; av.t = 0; }
+    }
+    const ponto = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height]; };
+    const quadradinho = ([px, py]) => { const x = px - ox, y = py - oy; return [Math.floor((y / TH + x / TW) / 2), Math.floor((y / TH - x / TW) / 2)]; };
+    cv.style.cursor = "pointer";
+    cv.addEventListener("click", ev => {
+      const [i, j] = quadradinho(ponto(ev));
+      if (i >= 0 && j >= 0 && i < N && j < N) irPara(i, j);
+    });
+    caixa.querySelector("[data-girar-avatar]").onclick = () => { if (av.pose === "std") { av.dir = (av.dir + 1) % 8; desenhar(); } };
+    const liga = caixa.querySelector("[data-liga]");
+    liga.onclick = () => { ligado = !ligado; liga.textContent = ligado ? "Tirar o efeito" : "Colocar o efeito"; desenhar(); };
+
+    // relógio de 24 quadros por segundo (o efeito anda em cada quadro; a caminhada, a cada 2)
+    const calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const VEL = 1 / 12;
+    desenhar();
+    const timer = setInterval(() => {
+      if (!document.body.contains(cv)) { clearInterval(timer); return; }
+      if (!calmo && ligado && ++tq >= (dados.frames[q % dados.frames.length].rep || 1)) { tq = 0; q = (q + 1) % dados.frames.length; }
+      if (av.pose === "wlk") {
+        av.t++;
+        const [ni, nj] = av.caminho[0] || [av.i, av.j];
+        const di = ni - av.i, dj = nj - av.j, dist = Math.hypot(di, dj), v = VEL * (di && dj ? 1.41 : 1);
+        if (dist > 0.001) av.dir = olhar(di, dj);
+        if (calmo || dist <= v) {
+          av.i = ni; av.j = nj; av.caminho.shift();
+          if (!av.caminho.length) { av.pose = "std"; av.t = 0; }
+        } else { av.i += di / dist * v; av.j += dj / dist * v; }
+      }
+      desenhar();
+    }, 1000 / 24);
+  }
+
+  window.MobiHabbo = { carregar, montarQuarto, montarQuartoPet, montarQuartoEfeito };
 })();
