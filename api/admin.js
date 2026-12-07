@@ -11,6 +11,10 @@
 //   POST /api/admin { acao:"manutencao", ligar }         -> tranca (true) ou abre (false) o site (veja api/app.js)
 //   POST /api/admin { acao:"sala-salvar", sala, imagens } -> grava o quarto da página inicial (aba 🏠 Quarto)
 //   POST /api/admin { acao:"sala-padrao" }               -> apaga o quarto salvo (volta ao padrão do catálogo)
+//   POST /api/admin { acao:"cubinhos" }                  -> compradores do Finanças com vínculo, saldo e nível (veja lib/cubinhos.js)
+//   POST /api/admin { acao:"cubinhos-vincular", nome, id, nick } -> liga (ou desliga, id vazio) um comprador a uma conta do Discord
+//   POST /api/admin { acao:"cubinhos-bonus", id, cubinhos, dourados, motivo } -> dá (ou tira, negativo) Cubinhos para uma conta
+//   POST /api/admin { acao:"cubinhos-bonus-apagar", id, mov } -> desfaz um bônus
 //
 // Admin = cargo "Administrador" no Discord (veja _admin.js).
 // Os números saem do que o site já guarda no Redis: acessos:log (páginas abertas),
@@ -20,6 +24,7 @@ import { redis } from "../lib/redis.js";
 import { exigirSessao } from "./_sessao.js";
 import { exigirAdmin, temCargoAdmin } from "./_admin.js";
 import { lerFunil } from "../lib/funil.js";
+import { CHAVE_VINCULOS, chaveMov, contaCubinhos, idDiscordValido, lerVendas, lerVinculos, normalizarNome, NIVEIS } from "../lib/cubinhos.js";
 
 const MINUTOS_ENTRE_VISITAS = 30;      // mais que isso sem abrir página = visita nova
 const FUSO_MS = -3 * 3600e3;           // horário de Brasília
@@ -129,6 +134,30 @@ function limparRegistro(r) {
     eth: valor(r.eth),              // compra-eth: ETH recebido (opcional)
     criadoEm: Number(r.criadoEm) || Date.now()
   };
+}
+
+// ----- Cubinhos: compradores do Finanças, vínculo com o Discord, saldo e bônus -----
+async function painelCubinhos() {
+  const [vendas, vinculos, acessos] = await Promise.all([lerVendas(), lerVinculos(), lerLista("acessos:log", 4999)]);
+  // compradores = nomes escritos nas vendas do Finanças (mesmo nome = mesma pessoa, sem diferença de maiúsculas)
+  const porNome = {};
+  for (const v of vendas) {
+    const n = normalizarNome(v.comprador); if (!n) continue;
+    const c = porNome[n] || (porNome[n] = { nome: String(v.comprador).trim(), chave: n, total: 0, vendas: 0 });
+    c.total = Math.round((c.total + (Number(v.valor) || 0)) * 100) / 100; c.vendas++;
+  }
+  // vínculos feitos para nomes que (ainda) não têm venda também aparecem, para dar para desfazer
+  for (const [n, v] of Object.entries(vinculos)) if (!porNome[n]) porNome[n] = { nome: n, chave: n, total: 0, vendas: 0, vinculo: v };
+  const contas = {};
+  for (const c of Object.values(porNome)) {
+    c.vinculo = vinculos[c.chave] || null;
+    if (c.vinculo && !contas[c.vinculo.id]) contas[c.vinculo.id] = await contaCubinhos(c.vinculo.id, vendas, vinculos);
+    if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo === "bonus") }; }
+  }
+  // pessoas que já entraram no site (para escolher a conta sem precisar do ID): a mais recente primeiro
+  const conhecidos = [], vistos = new Set();
+  for (const a of acessos) { if (a && a.id && !vistos.has(a.id)) { vistos.add(a.id); conhecidos.push({ id: String(a.id), nick: a.nick || "" }); } }
+  return { compradores: Object.values(porNome).sort((a, b) => b.total - a.total), conhecidos, niveis: NIVEIS };
 }
 
 // ----- Estoque: NFTs que a NFT-SE já tem (valores em R$ e US$) -----
@@ -257,6 +286,28 @@ export default async function handler(req, res) {
   if (corpo.acao === "financas-apagar") {
     if (!/^[a-z0-9]{6,20}$/.test(String(corpo.id || ""))) return res.status(400).json({ erro: "Registro inválido." });
     await redis("HDEL", CHAVE_FINANCAS, corpo.id);
+    return res.status(200).json({ ok: true });
+  }
+  if (corpo.acao === "cubinhos") return res.status(200).json(await painelCubinhos());
+  if (corpo.acao === "cubinhos-vincular") {
+    const nome = normalizarNome(corpo.nome);
+    if (!nome || nome.length > 80) return res.status(400).json({ erro: "Nome inválido." });
+    if (!corpo.id) { await redis("HDEL", CHAVE_VINCULOS, nome); return res.status(200).json({ ok: true }); }
+    if (!idDiscordValido(corpo.id)) return res.status(400).json({ erro: "ID do Discord inválido (são só números)." });
+    await redis("HSET", CHAVE_VINCULOS, nome, JSON.stringify({ id: String(corpo.id), nick: texto(corpo.nick, 40) }));
+    return res.status(200).json({ ok: true });
+  }
+  if (corpo.acao === "cubinhos-bonus") {
+    if (!idDiscordValido(corpo.id)) return res.status(400).json({ erro: "Conta inválida." });
+    const inteiro = (v, max) => { const n = Math.trunc(Number(v) || 0); return Math.max(-max, Math.min(max, n)); };
+    const mov = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), cubinhos: inteiro(corpo.cubinhos, 100000), dourados: inteiro(corpo.dourados, 100), motivo: texto(corpo.motivo, 120) || "Bônus" };
+    if (!mov.cubinhos && !mov.dourados) return res.status(400).json({ erro: "Coloque quantos Cubinhos (ou Dourados)." });
+    await redis("HSET", chaveMov(corpo.id), mov.id, JSON.stringify(mov));
+    return res.status(200).json({ ok: true, mov });
+  }
+  if (corpo.acao === "cubinhos-bonus-apagar") {
+    if (!idDiscordValido(corpo.id) || !/^[a-z0-9]{6,20}$/.test(String(corpo.mov || ""))) return res.status(400).json({ erro: "Bônus inválido." });
+    await redis("HDEL", chaveMov(corpo.id), corpo.mov);
     return res.status(200).json({ ok: true });
   }
   if (corpo.acao === "estoque") return res.status(200).json(await listarEstoque());

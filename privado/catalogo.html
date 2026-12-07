@@ -1142,6 +1142,57 @@ body{background:#16122e}
 .conta-item svg{width:18px;height:18px;flex:none;fill:none;stroke:#3fd8ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
 .conta-item:hover svg{stroke:#ff8ce6}
 .conta-item>span{width:18px;text-align:center}
+/* ----- Cubinhos ----- */
+.conta-item img{width:18px;height:18px;flex:none;object-fit:contain}
+.cub-tela{max-width:720px}
+.cub-saldo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:radial-gradient(circle at 12% 50%,rgba(63,216,255,.16),transparent 60%),var(--painel);border:1px solid var(--linha);border-radius:14px;padding:16px 20px;margin:10px 0 14px}
+.cub-moeda{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(63,216,255,.45))}
+.cub-saldo>div:nth-child(2){display:flex;flex-direction:column}
+.cub-rotulo{font-size:12px;color:var(--mudo);text-transform:uppercase;letter-spacing:.06em}
+.cub-numero{font:700 40px/1.05 var(--corpo);color:var(--texto)}
+.cub-dourado{display:flex;align-items:center;gap:8px;margin-left:auto;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.35);border-radius:10px;padding:8px 12px;color:#f7d98a;font-size:14px}
+.cub-dourado img{width:36px;height:36px;object-fit:contain}
+.cub-bloco{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.cub-titulo{font-size:16px;margin:0 0 10px}
+.cub-nivel-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cub-nivel{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#10131c;background:var(--cor-nivel)}
+.cub-barra{height:10px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
+.cub-barra span{display:block;height:100%;border-radius:99px}
+.cub-niveis{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}
+.cub-niveis span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mudo);text-align:center}
+.cub-niveis i{width:14px;height:14px;border-radius:4px;background:var(--cor-nivel);opacity:.3}
+.cub-niveis span.feito{color:var(--texto)}
+.cub-niveis span.feito i{opacity:1;box-shadow:0 0 8px rgba(255,255,255,.25)}
+.cub-niveis small{font-size:10px;color:var(--mudo)}
+.cub-extrato{display:flex;flex-direction:column}
+.cub-linha{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--linha);font-size:14px}
+.cub-linha:last-child{border-bottom:none}
+.cub-data{color:var(--mudo);font-size:13px}
+.cub-desc small{display:block;color:var(--mudo);font-size:12px}
+.cub-valor{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.cub-valor b,.cub-adm-saldo b{color:#7ee9ff}
+.cub-valor b.neg{color:#ff8a8a}
+.cub-valor b.ouro,.cub-adm-saldo b.ouro{color:#f5c451;margin-left:6px}
+.cub-valor img,.cub-adm-saldo img{width:20px;height:20px;object-fit:contain}
+.cub-regras{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--texto)}
+.cub-adm-lista{display:flex;flex-direction:column;gap:10px}
+.cub-adm-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cub-adm-saldo{display:flex;align-items:center;gap:6px}
+.cub-adm-saldo .cub-nivel{font-size:12px;padding:2px 10px;margin-right:4px}
+.cub-adm-sem{font-size:12px;color:#ffb36b}
+.cub-adm-vinc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.cub-adm-ligar{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
+.cub-adm-ligar .figura{margin-top:0}
+.cub-adm-bonus{display:grid;grid-template-columns:110px 110px 1fr auto;gap:8px;align-items:end;margin-top:4px}
+.cub-adm-hist{margin-top:10px;font-size:13px}
+.cub-adm-hist>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--linha)}
+@media (max-width:560px){
+  .cub-linha{grid-template-columns:1fr auto}
+  .cub-data{grid-column:1/-1;margin-bottom:-6px}
+  .cub-niveis{grid-template-columns:repeat(3,1fr)}
+  .cub-dourado{margin-left:0}
+  .cub-adm-ligar,.cub-adm-bonus{grid-template-columns:1fr}
+}
 .conta-sair svg{width:18px;height:18px;fill:none;stroke:#ffc93c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .conta-sair{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ffc93c;font:700 13px var(--corpo);cursor:pointer}
 .conta-sair:hover{background:rgba(255,201,60,.12)}
@@ -8009,6 +8060,76 @@ function telaGrade(){
 // Página da sacola: itens com caixinha de marcar e o botão "Perguntar o preço".
 let desmarcadosSacola = new Set();   // começa tudo marcado; guarda só o que a pessoa desmarcou
 
+/* ----- 🧊 Meus Cubinhos (programa de fidelidade, veja lib/cubinhos.js) ----- */
+const CORES_NIVEL = { ferro: "#9aa3ad", bronze: "#cd8a4f", prata: "#cfd6e0", ouro: "#f5c451", neon: "linear-gradient(90deg,#3fd8ff,#ff2ee0)", holografico: "linear-gradient(90deg,#ff7ef0,#ffd27e,#7effc4,#7ee9ff,#b18cff)" };
+const fmtCub = n => Number(n || 0).toLocaleString("pt-BR");
+const dataBR = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d.split("-").reverse().join("/") : "";
+const seloNivel = n => `<span class="cub-nivel cub-nivel-${esc(n.id)}" style="--cor-nivel:${CORES_NIVEL[n.id] || "#9aa3ad"}">${esc(n.nome)}</span>`;
+
+async function telaCubinhos(){
+  app.innerHTML = `
+    <div class="envoltorio cub-tela">
+      <button class="voltar" id="voltarCub">&lt; Voltar ao catálogo</button>
+      <h1 style="margin:0 0 6px">Meus Cubinhos</h1>
+      <div id="cubConteudo"><p class="dica">Carregando...</p></div>
+    </div>`;
+  document.getElementById("voltarCub").onclick = () => { location.hash = ""; };
+  const alvo = document.getElementById("cubConteudo");
+  let c;
+  try {
+    const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
+    c = await r.json();
+    if (!r.ok || !c.ok) throw new Error(c.erro || "erro");
+  } catch (e) { if (alvo.isConnected) alvo.innerHTML = `<p class="dica">Não consegui carregar seus Cubinhos agora. Tente de novo em instantes.</p>`; return; }
+  if (!alvo.isConnected) return;
+
+  const nv = c.nivel, prox = nv.proximo;
+  const pct = prox ? Math.max(2, Math.min(100, (c.totalGasto - nv.min) / (prox.min - nv.min) * 100)) : 100;
+  alvo.innerHTML = `
+    <section class="cub-saldo">
+      <img src="/cubinhos/acrilico-128.png" alt="" class="cub-moeda">
+      <div>
+        <span class="cub-rotulo">Seu saldo</span>
+        <b class="cub-numero">${fmtCub(c.saldo)}</b>
+        <span class="cub-rotulo">${c.saldo === 1 ? "Cubinho" : "Cubinhos"}</span>
+      </div>
+      ${c.dourados ? `<div class="cub-dourado"><img src="/cubinhos/dourado-128.png" alt=""><span><b>${fmtCub(c.dourados)}</b> ${c.dourados === 1 ? "Cubinho Dourado" : "Cubinhos Dourados"}</span></div>` : ""}
+    </section>
+
+    <section class="cub-bloco">
+      <div class="cub-nivel-topo"><span class="cub-rotulo">Seu nível</span>${seloNivel(nv)}</div>
+      <div class="cub-barra"><span style="width:${pct}%;background:${CORES_NIVEL[(prox || nv).id]}"></span></div>
+      <p class="dica" style="margin:8px 0 0">${prox
+        ? `Faltam <b>${fmtRs(prox.falta)}</b> em compras para chegar ao nível <b>${esc(prox.nome)}</b>.`
+        : `Você chegou ao nível mais alto. Obrigada por tudo!`}</p>
+      <div class="cub-niveis">${c.niveis.map((n, i) => `<span class="${i <= nv.indice ? "feito" : ""}" style="--cor-nivel:${CORES_NIVEL[n.id]}"><i></i>${esc(n.nome)}<small>${n.min ? "R$ " + fmtCub(n.min) : "início"}</small></span>`).join("")}</div>
+    </section>
+
+    <section class="cub-bloco">
+      <h2 class="cub-titulo">Extrato</h2>
+      ${c.extrato.length ? `<div class="cub-extrato">${c.extrato.map(x => `
+        <div class="cub-linha">
+          <span class="cub-data">${dataBR(x.data)}</span>
+          <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>Presente da NFT-SE</small>`}</span>
+          <span class="cub-valor">
+            ${x.cubinhos ? `<b class="${x.cubinhos < 0 ? "neg" : ""}">${x.cubinhos > 0 ? "+" : ""}${fmtCub(x.cubinhos)}</b><img src="/cubinhos/acrilico-32.png" alt="Cubinhos">` : ""}
+            ${x.dourados ? `<b class="ouro">${x.dourados > 0 ? "+" : ""}${fmtCub(x.dourados)}</b><img src="/cubinhos/dourado-32.png" alt="Cubinhos Dourados">` : ""}
+          </span>
+        </div>`).join("")}</div>`
+      : `<p class="dica" style="margin:0">Ainda não há compras ligadas à sua conta. Se você já comprou com a NFT-SE, chame a gente no atendimento que ligamos suas compras a você, e os Cubinhos aparecem aqui.</p>`}
+    </section>
+
+    <section class="cub-bloco">
+      <h2 class="cub-titulo">Como funciona</h2>
+      <ul class="cub-regras">
+        <li>A cada <b>R$ 1</b> em compras com a NFT-SE, você ganha <b>1 Cubinho</b>. Compras antigas também contam.</li>
+        <li>O seu <b>nível</b> sobe com o total que você já comprou, e nunca desce.</li>
+        <li>O <b>Cubinho Dourado</b> é um presente especial, que aparece em ocasiões únicas.</li>
+        <li>Em breve: troque seus Cubinhos por prêmios na lojinha.</li>
+      </ul>
+    </section>`;
+}
+
 function telaSacola(){
   const itens = CATALOGO.filter(it => minhaSacola.has(it.slug))
     .sort((a, b) => a.pt.localeCompare(b.pt, "pt-BR", { sensitivity:"base" }));
@@ -13378,6 +13499,7 @@ function renderAuthArea(){
         <span class="conta-nome">${esc(sessao.habboName)}</span>
         <a href="#visuais" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M7 19.5V21M17 19.5V21"/></svg>Meus visuais</a>
         <a href="#favoritos" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>Favoritos</a>
+        <a href="#cubinhos" class="conta-item"><img src="/cubinhos/acrilico-32.png" alt="">Meus Cubinhos</a>
         ${souAdmin ? `<a href="#admin" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.3"/></svg>Admin</a>` : ""}
         <button type="button" class="conta-sair" id="sairBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M10.5 12h9.5M16.5 8.5 20 12l-3.5 3.5"/></svg>Sair da conta</button>
       </span>
@@ -13674,7 +13796,7 @@ function telaAdmin(){
     document.getElementById("adminSenhaEntrar").onkeydown = e => { if (e.key === "Enter") entrar(); };
     return;
   }
-  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"]];
+  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"], ["cubinhos", "🧊 Cubinhos"]];
   app.innerHTML = `
     <div class="envoltorio">
       <button class="voltar" id="voltarAdmin">&lt; Voltar ao catálogo</button>
@@ -13687,7 +13809,84 @@ function telaAdmin(){
   document.getElementById("voltarAdmin").onclick = () => { location.hash = ""; };
   app.querySelectorAll("[data-aba-admin]").forEach(b => b.onclick = () => { abaAdmin = b.dataset.abaAdmin; telaAdmin(); });
   const alvo = document.getElementById("adminConteudo");
-  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque, quarto: adminQuarto })[abaAdmin](alvo);
+  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque, quarto: adminQuarto, cubinhos: adminCubinhos })[abaAdmin](alvo);
+}
+
+/* ----- 🧊 Cubinhos (admin): liga compradores do Finanças a contas do Discord, dá bônus ----- */
+let cubAberto = "";   // chave do comprador com o painel de bônus aberto
+async function adminCubinhos(alvo){
+  alvo.innerHTML = `<p class="dica">Carregando...</p>`;
+  let d;
+  try {
+    const r = await postAdmin("/api/admin", { acao: "cubinhos" });
+    d = await r.json();
+    if (!r.ok) throw new Error(d.erro || "erro");
+  } catch (e) { alvo.innerHTML = `<p class="dica">Não consegui carregar agora. Tente de novo em instantes.</p>`; return; }
+  if (!document.body.contains(alvo)) return;
+  const nomeConta = id => (d.conhecidos.find(k => k.id === id) || {}).nick || "";
+  const opcoes = d.conhecidos.map(k => `<option value="${esc(k.id)}">${esc(k.nick || "(sem nick)")} · ${esc(k.id)}</option>`).join("");
+  const nivelPorNome = nome => d.niveis.find(n => n.nome === nome) || d.niveis[0];
+
+  alvo.innerHTML = `
+    <p class="dica" style="margin:0 0 12px">Cada nome de comprador do <b>Finanças</b> precisa ser ligado, uma vez só, à conta do Discord da pessoa. Daí em diante todas as vendas com esse nome (antigas e novas) viram Cubinhos para ela: <b>R$ 1 = 1 Cubinho</b>.</p>
+    ${!d.compradores.length ? `<p class="dica">Nenhuma venda com comprador no Finanças ainda.</p>` : `
+    <div class="cub-adm-lista">${d.compradores.map(c => {
+      const v = c.vinculo, k = c.conta;
+      return `
+      <section class="admin-bloco cub-adm" data-cub="${esc(c.chave)}">
+        <div class="cub-adm-topo">
+          <div><b>${esc(c.nome)}</b><span class="dica"> · ${c.vendas} ${c.vendas === 1 ? "venda" : "vendas"} · ${fmtRs(c.total)}</span></div>
+          ${k ? `<div class="cub-adm-saldo">${seloNivel(nivelPorNome(k.nivel))}<b>${fmtCub(k.saldo)}</b><img src="/cubinhos/acrilico-32.png" alt="Cubinhos">${k.dourados ? `<b class="ouro">${fmtCub(k.dourados)}</b><img src="/cubinhos/dourado-32.png" alt="Dourados">` : ""}</div>` : `<span class="cub-adm-sem">não ligado</span>`}
+        </div>
+        ${v ? `
+          <div class="cub-adm-vinc">Ligado a <b>${esc(v.nick || nomeConta(v.id) || "(sem nick)")}</b> <span class="dica">(${esc(v.id)})</span>
+            <button type="button" class="opt" data-cub-bonus>${cubAberto === c.chave ? "Fechar bônus" : "Dar bônus"}</button>
+            <button type="button" class="opt" data-cub-desligar>Desligar</button></div>
+          ${cubAberto === c.chave ? `
+          <div class="cub-adm-bonus">
+            <label class="admin-campo">Cubinhos<input type="number" step="1" class="figura" data-b-cub value="0"></label>
+            <label class="admin-campo">Dourados<input type="number" step="1" class="figura" data-b-dou value="0"></label>
+            <label class="admin-campo cub-adm-motivo">Motivo<input class="figura" data-b-mot maxlength="120" placeholder="Ex.: Boas-vindas aos Cubinhos"></label>
+            <button type="button" class="cta" data-b-dar style="margin-top:10px">Dar</button>
+            <p class="dica" style="margin:6px 0 0;grid-column:1/-1">Número negativo tira. O bônus aparece no extrato da pessoa como "Presente da NFT-SE".</p>
+          </div>
+          ${k.bonus.length ? `<div class="cub-adm-hist">${k.bonus.map(b => `<div><span>${dataBR(b.data)} · ${esc(b.descricao)}</span><span>${b.cubinhos ? `${b.cubinhos > 0 ? "+" : ""}${fmtCub(b.cubinhos)} Cubinhos ` : ""}${b.dourados ? `${b.dourados > 0 ? "+" : ""}${fmtCub(b.dourados)} Dourados` : ""}</span><button type="button" class="opt" data-b-apagar="${esc(b.id)}">Desfazer</button></div>`).join("")}</div>` : ""}` : ""}`
+        : `
+          <div class="cub-adm-ligar">
+            <select class="figura" data-l-sel><option value="">Escolha quem entrou no site…</option>${opcoes}</select>
+            <input class="figura" data-l-id inputmode="numeric" placeholder="ou cole o ID do Discord">
+            <button type="button" class="opt" data-l-ligar>Ligar</button>
+          </div>`}
+        <p class="dica cub-adm-msg" style="margin:6px 0 0"></p>
+      </section>`; }).join("")}</div>`}`;
+
+  const enviar = async (bloco, corpo) => {
+    const msg = bloco.querySelector(".cub-adm-msg");
+    msg.textContent = "Salvando...";
+    try {
+      const r = await postAdmin("/api/admin", corpo);
+      const x = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(x.erro || "Não deu certo. Tente de novo.");
+      adminCubinhos(alvo);
+    } catch (e) { msg.textContent = e.message; }
+  };
+  alvo.querySelectorAll("[data-cub]").forEach(bloco => {
+    const c = d.compradores.find(x => x.chave === bloco.dataset.cub);
+    const q = s => bloco.querySelector(s);
+    if (q("[data-l-ligar]")) q("[data-l-ligar]").onclick = () => {
+      const id = q("[data-l-id]").value.trim() || q("[data-l-sel]").value;
+      if (!id) { q(".cub-adm-msg").textContent = "Escolha a pessoa na lista ou cole o ID."; return; }
+      enviar(bloco, { acao: "cubinhos-vincular", nome: c.chave, id, nick: nomeConta(id) });
+    };
+    if (q("[data-cub-desligar]")) q("[data-cub-desligar]").onclick = () => {
+      if (confirm(`Desligar "${c.nome}" dessa conta? As compras param de contar para ela (os bônus dados continuam).`)) enviar(bloco, { acao: "cubinhos-vincular", nome: c.chave, id: "" });
+    };
+    if (q("[data-cub-bonus]")) q("[data-cub-bonus]").onclick = () => { cubAberto = cubAberto === c.chave ? "" : c.chave; adminCubinhos(alvo); };
+    if (q("[data-b-dar]")) q("[data-b-dar]").onclick = () => enviar(bloco, { acao: "cubinhos-bonus", id: c.vinculo.id, cubinhos: q("[data-b-cub]").value, dourados: q("[data-b-dou]").value, motivo: q("[data-b-mot]").value.trim() });
+    bloco.querySelectorAll("[data-b-apagar]").forEach(b => b.onclick = () => {
+      if (confirm("Desfazer esse bônus?")) enviar(bloco, { acao: "cubinhos-bonus-apagar", id: c.vinculo.id, mov: b.dataset.bApagar });
+    });
+  });
 }
 
 /* ----- 🏠 Quarto da página inicial ----- */
@@ -15173,6 +15372,7 @@ function registrarPagina(rota, entrada){
   else if (rota === "favoritos") titulo = "Favoritos";
   else if (rota === "visuais") titulo = "Meus visuais";
   else if (rota === "sacola") titulo = "Sacola";
+  else if (rota === "cubinhos") titulo = "Meus Cubinhos";
   else if (rota === "editor") titulo = "Editor de Visuais";
   else if (rota === "admin") titulo = "Administração";
   apiFetch(API_BASE + "/api/registro", {
@@ -15230,6 +15430,7 @@ function render(){
   if (rota === "favoritos") { telaFavoritos(); if (mudouDeTela) voltarPosicao(); return; }
   if (rota === "visuais") { telaVisuais(); window.scrollTo(0, 0); return; }
   if (rota === "sacola") { telaSacola(); if (mudouDeTela) window.scrollTo(0, 0); return; }
+  if (rota === "cubinhos") { telaCubinhos(); window.scrollTo(0, 0); return; }
   if (rota === "editor") { telaEditor(); window.scrollTo(0, 0); return; }
   if (rota === "admin") { telaAdmin(); if (mudouDeTela) window.scrollTo(0, 0); return; }
   telaGrade();
