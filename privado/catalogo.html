@@ -1319,7 +1319,7 @@ body{background:#16122e}
 .cub-anuncio{position:relative;display:flex;align-items:center;gap:18px;margin:0 0 40px;max-width:620px}
 /* arte: pilha parada, apoiada no chão, com reflexo e a luz neon vazando na superfície */
 .cub-anuncio-arte{position:relative;flex:none;width:200px;height:176px;margin:-8px 0 -8px -20px}
-.cub-anuncio-moeda{position:absolute;left:16px;top:4px;width:168px;height:168px;z-index:2;filter:drop-shadow(0 0 12px rgba(160,110,255,.45))}
+.cub-anuncio-moeda{position:absolute;left:16px;top:4px;width:168px;height:210px;z-index:2;filter:drop-shadow(0 0 12px rgba(160,110,255,.45))}
 /* reflexo: a mesma imagem de cabeça para baixo, sumindo para baixo */
 .cub-anuncio-reflexo{position:absolute;left:16px;top:124px;width:168px;height:168px;z-index:1;transform:scaleY(-1);opacity:.5;filter:blur(1px) saturate(1.3);
   -webkit-mask-image:linear-gradient(to top,#000 8%,transparent 38%);mask-image:linear-gradient(to top,#000 8%,transparent 38%);pointer-events:none}
@@ -1340,7 +1340,7 @@ body{background:#16122e}
 .botao-cub-anuncio:hover{filter:brightness(1.1)}
 @media(prefers-reduced-motion:reduce){.cub-anuncio-faisca{animation:none}}
 @media(max-width:900px){.cub-anuncio{margin-inline:auto}}
-@media(max-width:640px){.grade-novos{grid-template-columns:repeat(2,minmax(0,1fr))}.cub-anuncio{gap:8px;margin-bottom:30px}.cub-anuncio-arte{width:140px;height:124px;margin:-6px -6px -6px -14px}.cub-anuncio-moeda,.cub-anuncio-reflexo{left:11px;width:118px;height:118px}.cub-anuncio-moeda{top:3px}.cub-anuncio-reflexo{top:88px}.cub-anuncio-chao{top:103px;height:20px}.cub-anuncio-faisca:nth-of-type(1){left:22px;top:20px}.cub-anuncio-faisca:nth-of-type(2){right:14px;top:44px}}.cub-anuncio h3{font-size:20px}.cub-anuncio p{font-size:14px;margin-bottom:10px}.botao-cub-anuncio{padding:9px 16px;font-size:13px}}
+@media(max-width:640px){.grade-novos{grid-template-columns:repeat(2,minmax(0,1fr))}.cub-anuncio{gap:8px;margin-bottom:30px}.cub-anuncio-arte{width:140px;height:124px;margin:-6px -6px -6px -14px}.cub-anuncio-moeda{left:11px;top:3px;width:118px;height:148px}.cub-anuncio-faisca:nth-of-type(1){left:22px;top:20px}.cub-anuncio-faisca:nth-of-type(2){right:14px;top:44px}}.cub-anuncio h3{font-size:20px}.cub-anuncio p{font-size:14px;margin-bottom:10px}.botao-cub-anuncio{padding:9px 16px;font-size:13px}}
 /* pacote surpresa */
 .pacote{display:flex;align-items:center;gap:30px;justify-content:space-between;flex-wrap:wrap;margin:40px auto 0;max-width:1084px;background:linear-gradient(120deg,rgba(255,201,60,.14),rgba(63,216,255,.10));border:1px solid rgba(255,255,255,.15);border-radius:26px;padding:30px 34px}
 .pacote .novos-pix{color:#ffc93c}
@@ -8015,7 +8015,7 @@ function telaGrade(){
       </section>
       <section class="novos" id="novos">
         <div class="cub-anuncio">
-          <span class="cub-anuncio-arte" aria-hidden="true"><span class="cub-anuncio-chao"></span><img class="cub-anuncio-reflexo" src="/cubinhos/pilha-320.webp?v=1" alt=""><img class="cub-anuncio-moeda" src="/cubinhos/pilha-320.webp?v=1" alt=""><i class="cub-anuncio-faisca"></i><i class="cub-anuncio-faisca"></i></span>
+          <span class="cub-anuncio-arte" aria-hidden="true"><img class="cub-anuncio-moeda" src="/cubinhos/pilha-chao-336.webp?v=1" alt=""><i class="cub-anuncio-faisca"></i><i class="cub-anuncio-faisca"></i></span>
           <div>
             <span class="novos-pix">✦ novo: programa de fidelidade</span>
             <h3>Ganhe Cubos em toda compra</h3>
