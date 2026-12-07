@@ -1262,34 +1262,56 @@ body{background:#16122e}
 .costas::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 45%,rgba(160,240,255,.12) 50%,transparent 60%)}
 .costas .halo{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;background:radial-gradient(circle,rgba(120,200,255,.35),rgba(255,46,224,.12) 45%,transparent 70%)}
 .costas .cb{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;background:url(/logo-cubo.png?v=2) center/124% no-repeat;filter:drop-shadow(0 0 10px rgba(95,200,240,.55)) drop-shadow(0 0 22px rgba(63,216,255,.35))}
-/* saquinho dourado que rasga para o lado */
-.saquinho{z-index:2;position:absolute;left:50%;top:50%;width:200px;height:290px;margin:-145px 0 0 -100px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.5));touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.saquinho.rasgando{cursor:grabbing}
-.saquinho .dica{position:absolute;left:50%;bottom:100%;margin-bottom:18px;transform:translateX(-50%);white-space:nowrap;font:700 15px Sora,var(--corpo);color:#ffe08a;text-shadow:0 0 10px rgba(255,200,80,.6);opacity:0;transition:opacity .3s;pointer-events:none}
-.saquinho .guia{position:absolute;left:0;top:38px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff8c8;box-shadow:0 0 10px #fff,0 0 22px #ffd34d;opacity:0;pointer-events:none}
-.saquinho.esperando .dica{opacity:1}
-.saquinho.esperando .guia{animation:guiaRasgo 1.6s ease-in-out infinite}
-@keyframes guiaRasgo{0%{left:0;opacity:0}15%{opacity:1}75%{opacity:1}100%{left:100%;opacity:0}}
-.saquinho .corpo,.saquinho .topo{position:absolute;left:0;width:100%;
- background:
-  repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px) top/100% 22px no-repeat,
-  repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px) bottom/100% 22px no-repeat,
-  linear-gradient(115deg,#7a4d0c 0%,#e9be4f 14%,#fff3b8 22%,#d9a733 32%,#8a5a12 46%,#f3cf62 60%,#fff6c4 68%,#c48f24 80%,#7a4d0c 100%);
- background-size:100% 22px,100% 22px,260% 100%}
-.saquinho .corpo{top:44px;bottom:0;
- clip-path:polygon(0 0,5% 5px,10% 1px,15% 6px,20% 2px,25% 5px,30% 0,35% 6px,40% 2px,45% 5px,50% 1px,55% 6px,60% 2px,65% 5px,70% 0,75% 6px,80% 2px,85% 5px,90% 1px,95% 6px,100% 2px,100% calc(100% - 8px),96% 100%,92% calc(100% - 8px),88% 100%,84% calc(100% - 8px),80% 100%,76% calc(100% - 8px),72% 100%,68% calc(100% - 8px),64% 100%,60% calc(100% - 8px),56% 100%,52% calc(100% - 8px),48% 100%,44% calc(100% - 8px),40% 100%,36% calc(100% - 8px),32% 100%,28% calc(100% - 8px),24% 100%,20% calc(100% - 8px),16% 100%,12% calc(100% - 8px),8% 100%,4% calc(100% - 8px),0 100%)}
-.saquinho .topo{top:0;height:50px;transform-origin:100% 80%;
- clip-path:polygon(0 8px,4% 0,8% 8px,12% 0,16% 8px,20% 0,24% 8px,28% 0,32% 8px,36% 0,40% 8px,44% 0,48% 8px,52% 0,56% 8px,60% 0,64% 8px,68% 0,72% 8px,76% 0,80% 8px,84% 0,88% 8px,92% 0,96% 8px,100% 0,100% 46px,95% 50px,90% 45px,85% 49px,80% 44px,75% 50px,70% 44px,65% 49px,60% 46px,55% 50px,50% 45px,45% 49px,40% 46px,35% 50px,30% 44px,25% 49px,20% 46px,15% 50px,10% 45px,5% 49px,0 44px)}
-.saquinho .linha{position:absolute;left:8px;right:8px;top:44px;border-top:1.5px dashed rgba(90,55,5,.55)}
-.saquinho .moldura{position:absolute;left:14px;right:14px;top:70px;bottom:28px;border:1.5px solid rgba(110,70,10,.55);border-radius:10px;box-shadow:inset 0 0 0 4px rgba(255,240,180,.25)}
-.saquinho .cubo-s{position:absolute;left:50%;top:150px;width:112px;height:112px;margin:-56px 0 0 -56px;background:url(/logo-cubo.png?v=2) center/contain no-repeat;
- filter:grayscale(1) sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.05) contrast(1.15) drop-shadow(0 2px 0 rgba(90,55,5,.7)) drop-shadow(0 0 10px rgba(255,240,180,.7))}
-.saquinho .estrelas{position:absolute;left:0;right:0;bottom:44px;text-align:center;color:#7a4d0c;font-size:13px;letter-spacing:6px;text-shadow:0 1px 0 rgba(255,240,190,.6)}
-.saquinho .reflexo{position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 42%,transparent 54%) 0 0/200% 100%;mix-blend-mode:overlay;clip-path:inset(44px 0 0 0)}
-.saquinho .rasgo{position:absolute;left:0;top:41px;height:6px;width:0;background:linear-gradient(90deg,transparent,#fff 70%,#fff8c8);border-radius:3px;box-shadow:0 0 10px #fff,0 0 22px #ffd34d}
-.saquinho .faisca{position:absolute;top:43px;width:5px;height:5px;background:#fff6c4;box-shadow:0 0 6px #ffd34d;opacity:0}
+/* caixa de encomenda em 3D: papel pardo amarrado com barbante. São duas cenas iguais, uma atrás e outra na frente
+   das cartas (assim as cartas aparecem DENTRO da caixa quando a tampa sai). Medidas em --u (1px no computador, maior no celular) */
+.caixa,.caixa-tras{--u:1px;position:absolute;left:50%;top:50%;width:calc(var(--u)*300);height:calc(var(--u)*285);margin:calc(var(--u)*-150) 0 0 calc(var(--u)*-150);perspective:calc(var(--u)*1000);pointer-events:none}
+.caixa{z-index:2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;pointer-events:auto}
+.caixa-tras{z-index:0}
+.caixa.puxando{cursor:grabbing}
+.cx-cena{position:absolute;left:50%;top:calc(var(--u)*158);width:0;height:0;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-36deg)}
+.cx-cena *{pointer-events:none}
+.cx-cena>div,.cx-tampa>div{position:absolute;left:0;top:0;box-sizing:border-box;backface-visibility:visible}
+.cx-tampa{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:translate3d(0,calc(var(--u)*-74),0);transform-origin:0 0 calc(var(--u)*-86)}
+/* papel pardo: fibras, dobrinhas e um degradê de luz; cada lado tem um tom pra parecer iluminado de cima/esquerda */
+.cx-papel{border-radius:calc(var(--u)*2);box-shadow:inset 0 0 0 calc(var(--u)*1.5) rgba(80,45,15,.35);background:
+  linear-gradient(118deg,transparent 38%,rgba(255,240,210,.12) 39%,transparent 42%),
+  linear-gradient(64deg,transparent 62%,rgba(70,40,10,.1) 63%,transparent 66%),
+  repeating-linear-gradient(90deg,rgba(80,45,15,.05) 0 1px,transparent 1px calc(var(--u)*6)),
+  linear-gradient(180deg,rgba(255,255,255,.08),transparent 40%,rgba(40,20,5,.16)),var(--tom)}
+.cx-frente{--tom:linear-gradient(90deg,#c99560,#d6a46d)}
+.cx-lado{--tom:linear-gradient(90deg,#a87440,#94622f)}
+.cx-topo{--tom:linear-gradient(135deg,#e6b983,#d4a26b)}
+.cx-aba-f{--tom:linear-gradient(90deg,#cf9b64,#dcab74)}
+.cx-aba-d{--tom:linear-gradient(90deg,#ad7944,#9b6834)}
+.cx-dentro{background:linear-gradient(180deg,#5a3818,#3a230c);box-shadow:inset 0 0 calc(var(--u)*30) rgba(0,0,0,.5)}
+.cx-fundo{background:#2c1a08}
+.caixa .cx-frente,.caixa-tras .cx-frente{width:calc(var(--u)*200);height:calc(var(--u)*140);margin:calc(var(--u)*-70) 0 0 calc(var(--u)*-100);transform:translate3d(0,0,calc(var(--u)*80))}
+.caixa .cx-lado,.caixa-tras .cx-lado{width:calc(var(--u)*160);height:calc(var(--u)*140);margin:calc(var(--u)*-70) 0 0 calc(var(--u)*-80);transform:translate3d(calc(var(--u)*100),0,0) rotateY(90deg)}
+.caixa .cx-tras-f,.caixa-tras .cx-tras-f{width:calc(var(--u)*200);height:calc(var(--u)*140);margin:calc(var(--u)*-70) 0 0 calc(var(--u)*-100);transform:translate3d(0,0,calc(var(--u)*-80))}
+.caixa .cx-tras-l,.caixa-tras .cx-tras-l{width:calc(var(--u)*160);height:calc(var(--u)*140);margin:calc(var(--u)*-70) 0 0 calc(var(--u)*-80);transform:translate3d(calc(var(--u)*-100),0,0) rotateY(90deg)}
+.caixa .cx-fundo,.caixa-tras .cx-fundo{width:calc(var(--u)*200);height:calc(var(--u)*160);margin:calc(var(--u)*-80) 0 0 calc(var(--u)*-100);transform:translate3d(0,calc(var(--u)*70),0) rotateX(90deg)}
+.caixa .cx-brilho,.caixa-tras .cx-brilho{width:calc(var(--u)*200);height:calc(var(--u)*160);margin:calc(var(--u)*-80) 0 0 calc(var(--u)*-100);transform:translate3d(0,calc(var(--u)*-68),0) rotateX(90deg)}
+.caixa .cx-topo,.caixa-tras .cx-topo{width:calc(var(--u)*212);height:calc(var(--u)*172);margin:calc(var(--u)*-86) 0 0 calc(var(--u)*-106);transform:rotateX(90deg)}
+.caixa .cx-aba-f,.caixa-tras .cx-aba-f{width:calc(var(--u)*212);height:calc(var(--u)*28);margin:calc(var(--u)*-14) 0 0 calc(var(--u)*-106);transform:translate3d(0,calc(var(--u)*14),calc(var(--u)*86))}
+.caixa .cx-aba-d,.caixa-tras .cx-aba-d{width:calc(var(--u)*172);height:calc(var(--u)*28);margin:calc(var(--u)*-14) 0 0 calc(var(--u)*-86);transform:translate3d(calc(var(--u)*106),calc(var(--u)*14),0) rotateY(90deg)}
+.cx-brilho{background:radial-gradient(closest-side,rgba(230,252,255,.95),rgba(63,216,255,.7) 45%,rgba(255,46,224,.25) 80%,transparent);opacity:0}
+/* barbante: listrinhas na diagonal pra parecer fio torcido */
+.cx-fio{position:absolute;background:repeating-linear-gradient(45deg,#f2dfb2 0 calc(var(--u)*2.5),#b89257 calc(var(--u)*2.5) calc(var(--u)*4));box-shadow:calc(var(--u)*1) calc(var(--u)*1.5) calc(var(--u)*2) rgba(50,25,5,.45)}
+.cx-fio.v{left:50%;top:0;bottom:0;width:calc(var(--u)*6);margin-left:calc(var(--u)*-3)}
+.cx-fio.h{top:50%;left:0;right:0;height:calc(var(--u)*6);margin-top:calc(var(--u)*-3);background:repeating-linear-gradient(135deg,#f2dfb2 0 calc(var(--u)*2.5),#b89257 calc(var(--u)*2.5) calc(var(--u)*4))}
+.cx-laco{position:absolute;left:0;top:0;width:calc(var(--u)*92);height:calc(var(--u)*62);margin:calc(var(--u)*-56) 0 0 calc(var(--u)*-46);overflow:visible;transform:rotateY(36deg) rotateX(22deg);filter:drop-shadow(0 calc(var(--u)*2) calc(var(--u)*1.5) rgba(50,25,5,.5))}
+.caixa.esperando .cx-laco{animation:lacoPulsa 1.4s ease-in-out infinite}
+@keyframes lacoPulsa{50%{filter:drop-shadow(0 0 calc(var(--u)*8) rgba(255,230,160,.9))}}
+.cx-etiqueta{position:absolute;left:calc(var(--u)*12);top:calc(var(--u)*22);width:calc(var(--u)*80);height:calc(var(--u)*36);border-radius:calc(var(--u)*3);transform:rotate(-5deg);background:linear-gradient(180deg,#fbf3df,#efe2c3);box-shadow:0 calc(var(--u)*2) calc(var(--u)*3) rgba(50,25,5,.3);
+ display:flex;align-items:center;gap:calc(var(--u)*5);padding:0 calc(var(--u)*6);box-sizing:border-box;white-space:nowrap;font:800 calc(var(--u)*11)/1 Sora,var(--corpo);color:#2a2140}
+.cx-etiqueta i{width:calc(var(--u)*20);height:calc(var(--u)*20);flex:none;background:url(/logo-cubo.png?v=2) center/124% no-repeat}
+.cx-etiqueta small{display:block;font:600 .62em/1 var(--corpo);color:#8a7550;margin-top:calc(var(--u)*2);letter-spacing:.4px}
+.cx-carimbo{position:absolute;right:calc(var(--u)*12);bottom:calc(var(--u)*18);transform:rotate(-9deg);border:calc(var(--u)*2) solid rgba(178,34,58,.7);border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*5);font:800 calc(var(--u)*9.5)/1 Sora,var(--corpo);letter-spacing:1px;color:rgba(178,34,58,.75)}
+.caixa .cx-luz{position:absolute;left:50%;top:calc(var(--u)*110);width:calc(var(--u)*340);height:calc(var(--u)*340);margin:calc(var(--u)*-170) 0 0 calc(var(--u)*-170);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(220,250,255,.9),rgba(63,216,255,.5) 22%,rgba(255,46,224,.2) 45%,transparent 68%);mix-blend-mode:screen}
+.caixa .dica{position:absolute;left:50%;top:calc(var(--u)*8);transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--u)*15) Sora,var(--corpo);color:#ffe08a;text-shadow:0 0 10px rgba(255,200,80,.6);opacity:0;transition:opacity .3s;pointer-events:none}
+.caixa.esperando .dica{opacity:1}
 .mesa-botoes{margin-top:26px;display:flex;gap:12px;justify-content:center}
-@media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
+@media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa .caixa,.mesa .caixa-tras{--u:1.5px}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
 /* celular: as cartas do pacote ficam pequenas, então mostram só a foto, o nome e o + (sem o nome em inglês e sem o preço) */
 @media(max-width:700px){.mesa .card-en,.mesa .card-preco-bloco,.mesa .card-rodape>.card-preco,.mesa .card-rodape>.card-faixa{display:none}.mesa .card-rodape{justify-content:flex-end}}
 /* toda a coleção */
@@ -1387,6 +1409,41 @@ html,body{overflow-x:clip}
 .categorias-fixas .opt-icone[data-dica]:hover::after,.opt-genero[data-dica]:hover::after,.opt-genero[data-dica]:focus-visible::after{bottom:auto;top:calc(100% + 7px)}
 .provador-editor{grid-template-columns:270px minmax(0,1fr)}
 @media(max-width:700px){.provador-editor{grid-template-columns:minmax(0,1fr)}}
+/* Editor no celular: barra presa no topo com o avatar pequeno + categorias + busca + botão Cores;
+   lista de peças rola com a página; cores numa gaveta que sobe de baixo */
+.dica-editor-curta,.mini-avatar-barra,.linha-cel-editor{display:none}
+@media(max-width:700px){
+  .dica-editor-longa{display:none}.dica-editor-curta{display:block}
+  .provador.provador-editor,.provador-editor>.controles{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .provador-editor .espelho img#espelhoEditorImg{height:210px}
+  .provador-editor .categorias-fixas{display:grid;grid-template-columns:minmax(0,1fr);column-gap:10px;align-items:start}
+  .provador-editor .categorias-fixas.com-mini{grid-template-columns:84px minmax(0,1fr)}
+  .provador-editor .categorias-fixas>*{grid-column:-2}
+  .provador-editor .categorias-fixas.com-mini .mini-avatar-barra{display:block;grid-column:1;grid-row:1 / span 3;align-self:stretch;width:84px;height:100%;min-height:118px;max-height:160px;
+    object-fit:contain;image-rendering:pixelated;background:radial-gradient(circle at 50% 60%,rgba(63,216,255,.16),transparent 70%),#0b1530;border:1px solid rgba(63,216,255,.35);border-radius:12px;cursor:pointer}
+  .provador-editor .categorias-fixas .grupos-editor{justify-content:flex-start;gap:5px}
+  .provador-editor .categorias-fixas.com-mini .grupos-editor .opt-icone{width:42px;height:38px}
+  .linha-cel-editor{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .linha-cel-editor .busca-editor{flex:1;min-width:0;width:auto}
+  .linha-cel-editor #buscaEditor{height:36px;box-sizing:border-box;border-radius:10px;width:100%}
+  .botao-cores-cel{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:10px;border:1px solid rgba(63,216,255,.5);background:rgba(63,216,255,.1);color:#3fd8ff;font:700 13px var(--corpo);cursor:pointer}
+  .bolinha-cor{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+  .provador-editor .rolagem-itens{max-height:none;min-height:0;overflow:visible}
+  .provador-editor .controles{padding-bottom:24px}
+  .avatar-flutuante{display:none!important}
+  /* a gaveta */
+  .provador-editor>.coluna-cores.gaveta{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:950;max-height:58vh;overflow-y:auto;overscroll-behavior:contain;margin:0;
+    background:rgba(12,18,42,.97);border:1px solid rgba(63,216,255,.3);border-bottom:0;border-radius:20px 20px 0 0;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -14px 34px rgba(0,0,0,.55);transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility .32s}
+  .provador-editor>.coluna-cores.gaveta.aberta{transform:none;visibility:visible}
+  .gaveta-cab{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -16px 12px;padding:14px 16px 10px;background:rgba(12,18,42,.98);border-bottom:1px solid rgba(120,180,255,.12)}
+  .gaveta-cab::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(255,255,255,.22)}
+  .gaveta-cab img{width:46px;height:74px;object-fit:contain;image-rendering:pixelated;flex:none}
+  .gaveta-cab .coluna-cores-titulo{margin:0;flex:1}
+  .gaveta-cab .botao-pacote{padding:9px 18px;font-size:14px}
+  .coluna-cores.gaveta .cores-rolagem{grid-template-columns:repeat(8,1fr);gap:7px}
+  .coluna-cores.gaveta .cores-rolagem .cor{border-radius:8px}
+}
 .espelho-topo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .espelho-titulo{font-weight:800;font-size:15px;color:#fff}
 .espelho-topo .opt-icone{width:38px;height:38px}
@@ -7317,7 +7374,12 @@ function abrirPacote(){
   const fundo = document.createElement("div");
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
-    <div class="saquinho"><div class="corpo"></div><div class="moldura"></div><div class="cubo-s"></div><div class="estrelas">✦ ✦ ✦</div><div class="reflexo"></div><div class="linha"></div><div class="topo"></div><div class="rasgo"></div><div class="guia"></div><div class="dica">✂ Arraste para rasgar ➜</div>${"<i class=faisca></i>".repeat(8)}</div></div>
+    <div class="caixa-tras"><div class="cx-cena"><div class="cx-fundo"></div><div class="cx-tras-f cx-dentro"></div><div class="cx-tras-l cx-dentro"></div><div class="cx-brilho"></div></div></div>
+    <div class="caixa"><div class="cx-cena">
+      <div class="cx-frente cx-papel"><div class="cx-etiqueta"><i></i><span>NFT-SE<small>PARA: VOCÊ ✦</small></span></div><div class="cx-carimbo">SURPRESA</div><i class="cx-fio v"></i></div>
+      <div class="cx-lado cx-papel"><i class="cx-fio v"></i></div>
+      <div class="cx-tampa"><div class="cx-topo cx-papel"><i class="cx-fio v"></i><i class="cx-fio h"></i></div><div class="cx-aba-f cx-papel"><i class="cx-fio v"></i></div><div class="cx-aba-d cx-papel"><i class="cx-fio v"></i></div><svg class="cx-laco" viewBox="0 0 92 62" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M46 30C32 6 6 8 9 25c2 13 25 12 37 5M46 30c14-24 40-22 37-5-2 13-25 12-37 5M46 30 30 58M46 30l17 27" stroke="#a88349" stroke-width="7"/><path d="M46 30C32 6 6 8 9 25c2 13 25 12 37 5M46 30c14-24 40-22 37-5-2 13-25 12-37 5M46 30 30 58M46 30l17 27" stroke="#ecd8a8" stroke-width="3.5" stroke-dasharray="3 2"/></g><circle cx="46" cy="30" r="6" fill="#d9bd85" stroke="#a88349" stroke-width="2"/></svg></div>
+    </div><div class="cx-luz"></div><div class="dica">Puxe o barbante ➜</div></div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
   document.body.appendChild(fundo);
   const fechar = () => { fundo.remove(); removeEventListener("hashchange", fechar); };
@@ -7333,62 +7395,71 @@ function abrirPacote(){
     const tem = minhaSacola.has(slug); b.classList.toggle("na-sacola", tem); b.textContent = tem ? "✓" : "+";
   });
   const virar = (atraso) => [...fundo.querySelectorAll(".virar")].forEach((v, i) => setTimeout(() => v.classList.add("aberta"), atraso + i * 450));
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { fundo.querySelector(".saquinho").remove(); virar(450); return; }
-  animarSaquinho(fundo, () => virar(150));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { fundo.querySelectorAll(".caixa,.caixa-tras").forEach(c => c.remove()); virar(450); return; }
+  animarCaixa(fundo, () => virar(150));
 }
 
-// Animação do saquinho: chega, balança, rasga para o lado, as cartas saem uma a uma e vão para o lugar
-function animarSaquinho(fundo, aoTerminar){
-  const mesa = fundo.querySelector(".mesa"), s = fundo.querySelector(".saquinho");
+// Animação da caixa: chega, balança, a pessoa puxa o barbante (o laço desfaz e o fio sai), a luz escapa pela fresta,
+// a tampa voa, as cartas saem de dentro uma a uma e a caixa cai
+function animarCaixa(fundo, aoTerminar){
+  const mesa = fundo.querySelector(".mesa"), s = fundo.querySelector(".caixa"), tras = fundo.querySelector(".caixa-tras"), q = c => s.querySelector(c);
+  const u = parseFloat(getComputedStyle(s).getPropertyValue("--u")) || 1;   // 1 no computador, maior no celular
   const passo = 220 + (parseFloat(getComputedStyle(mesa).columnGap) || 26); // distância entre o centro das cartas
   const D = 4500, o = { duration: D, fill: "both" }, k = ms => Math.min(1, ms / D);
   const SUAVE = "cubic-bezier(.22,.9,.3,1)", VAI = "cubic-bezier(.45,0,.2,1)", CAI = "cubic-bezier(.5,0,.9,.5)";
-  s.animate([{ transform: "translateY(40px) scale(.7) rotate(-6deg)", opacity: 0, easing: SUAVE }, { transform: "none", opacity: 1, offset: k(450) },
-    { transform: "rotate(0)", offset: k(750), easing: "ease-in-out" }, { transform: "rotate(-2.5deg)", offset: k(850), easing: "ease-in-out" }, { transform: "rotate(2deg)", offset: k(950), easing: "ease-in-out" }, { transform: "rotate(-1deg)", offset: k(1040), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(1120) },
-    { transform: "translateY(0)", opacity: 1, offset: k(3050), easing: CAI }, { transform: "translateY(300px) rotate(5deg)", opacity: 0, offset: k(3650) }, { transform: "translateY(300px)", opacity: 0 }], o);
-  s.querySelector(".reflexo").animate([{ backgroundPosition: "-220px 0" }, { backgroundPosition: "-220px 0", offset: k(300), easing: "ease-in-out" }, { backgroundPosition: "220px 0", offset: k(850) }, { backgroundPosition: "220px 0" }], o);
-  s.querySelector(".rasgo").animate([{ width: "0", opacity: 1 }, { width: "0", offset: k(1200), easing: "ease-in-out" }, { width: "100%", opacity: 1, offset: k(1750) }, { opacity: 0, offset: k(1850) }, { opacity: 0, width: "100%" }], o);
-  s.querySelector(".topo").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1200), easing: "ease-in" }, { transform: "rotate(-3deg)", opacity: 1, offset: k(1450), easing: "linear" }, { transform: "rotate(-10deg)", opacity: 1, offset: k(1750), easing: "ease-out" },
-    { transform: "translate(24px,-20px) rotate(-18deg)", opacity: 1, offset: k(1900), easing: "ease-in" }, { transform: "translate(240px,-40px) rotate(30deg)", opacity: 0, offset: k(2350) }, { transform: "translate(240px,-40px)", opacity: 0 }], o);
-  s.querySelectorAll(".faisca").forEach((f, i) => {
-    const t0 = 1220 + i * 65; f.style.left = (2 + i * 26) + "px";
-    f.animate([{ opacity: 0 }, { opacity: 0, offset: k(t0) }, { opacity: 1, transform: "translate(0,0)", offset: k(t0 + 30), easing: "ease-out" }, { opacity: 0, transform: `translate(${(i % 2 ? 1 : -1) * 14}px,${-20 - i % 3 * 10}px)`, offset: k(t0 + 330) }, { opacity: 0 }], o);
-  });
+  // as duas cenas (atrás e na frente das cartas) chegam, quicam, balançam e caem juntas
+  const chegada = [{ transform: "translateY(-60px) scale(.8) rotate(-4deg)", opacity: 0, easing: "cubic-bezier(.5,0,.8,.6)" }, { transform: "translateY(0) scale(1.03,.95)", opacity: 1, offset: k(420), easing: "ease-out" }, { transform: "translateY(-8px) scale(.99,1.02)", offset: k(560), easing: "ease-in" }, { transform: "none", offset: k(700) },
+    { transform: "rotate(0)", offset: k(780), easing: "ease-in-out" }, { transform: "rotate(-2deg)", offset: k(870), easing: "ease-in-out" }, { transform: "rotate(1.5deg)", offset: k(960), easing: "ease-in-out" }, { transform: "rotate(-.6deg)", offset: k(1050), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(1120) },
+    { transform: "translateY(0)", opacity: 1, offset: k(3050), easing: CAI }, { transform: "translateY(300px) rotate(4deg)", opacity: 0, offset: k(3650) }, { transform: "translateY(300px)", opacity: 0 }];
+  s.animate(chegada, o); tras.animate(chegada, o);
+  // puxou o barbante: o laço sai voando e os fios somem
+  q(".cx-laco").animate([{ transform: "rotateY(36deg) rotateX(22deg)", opacity: 1 }, { transform: "rotateY(36deg) rotateX(22deg)", opacity: 1, offset: k(1200), easing: "ease-in-out" }, { transform: `translate3d(${10 * u}px,${-6 * u}px,0) rotateY(36deg) rotateX(22deg) rotate(10deg) scale(.92)`, opacity: 1, offset: k(1450), easing: "ease-in" },
+    { transform: `translate3d(${150 * u}px,${-60 * u}px,0) rotateY(36deg) rotateX(22deg) rotate(60deg) scale(.45)`, opacity: 0, offset: k(1750) }, { opacity: 0 }], o);
+  s.querySelectorAll(".cx-fio").forEach((fio, i) => fio.animate([{ opacity: 1 }, { opacity: 1, offset: k(1250 + i * 40) }, { opacity: 0, offset: k(1700) }, { opacity: 0 }], o));
+  // a tampa levanta pra trás e sai voando; a luz de dentro aparece
+  const LY = (-(140 / 2 + 4)) * u;
+  q(".cx-tampa").animate([{ transform: `translate3d(0,${LY}px,0)` }, { transform: `translate3d(0,${LY}px,0)`, offset: k(1780), easing: "ease-out" },
+    { transform: `translate3d(0,${LY - 34 * u}px,0) rotateX(28deg)`, offset: k(1980), easing: "ease-in" },
+    { transform: `translate3d(${-120 * u}px,${LY - 420 * u}px,${-80 * u}px) rotateX(80deg) rotateZ(-30deg)`, offset: k(2400) }, { transform: `translate3d(${-120 * u}px,${LY - 420 * u}px,${-80 * u}px) rotateX(80deg) rotateZ(-30deg)` }], o);
+  tras.querySelector(".cx-brilho").animate([{ opacity: 0 }, { opacity: 0, offset: k(1800) }, { opacity: 1, offset: k(2000) }, { opacity: .8, offset: k(2900) }, { opacity: 0, offset: k(3200) }, { opacity: 0 }], o);
+  q(".cx-luz").animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(.4)", opacity: 0, offset: k(1850), easing: "ease-out" }, { transform: "scale(1)", opacity: 1, offset: k(2080), easing: "ease-in" }, { transform: "scale(1.25)", opacity: 0, offset: k(2700) }, { opacity: 0 }], o);
+  // cartas: nascem dentro da caixa (entre a parede de trás e a da frente) e sobem pela abertura
+  const dentro = 20 * u;
   fundo.querySelectorAll(".voo").forEach((c, i) => {
-    const t = 1950 + i * 320, fim = 3150 + i * 110, x = -(i - 1) * passo;
-    const fora = `translate(${x + (i - 1) * 10}px,${-128 - i * 8}px) scale(.68) rotate(${(i - 1) * 4}deg)`;
-    c.animate([{ opacity: 0, transform: `translate(${x}px,10px) scale(.68)` }, { opacity: 0, transform: `translate(${x}px,10px) scale(.68)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,10px) scale(.68)`, offset: k(t - 10), easing: SUAVE },
+    const t = 2000 + i * 320, fim = 3150 + i * 110, x = -(i - 1) * passo;
+    const fora = `translate(${x + (i - 1) * 10}px,${-150 * u + 10 - i * 8}px) scale(.68) rotate(${(i - 1) * 4}deg)`;
+    c.animate([{ opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.5)` }, { opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.5)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,${dentro}px) scale(.5)`, offset: k(t - 10), easing: SUAVE },
       { opacity: 1, transform: fora, offset: k(t + 700) }, { opacity: 1, transform: fora, offset: k(fim), easing: VAI },
       { opacity: 1, transform: `translate(0,-6px) scale(1.03) rotate(${(i - 1) * -1.5}deg)`, offset: k(fim + 700), easing: "ease-out" },
       { opacity: 1, transform: "none", offset: k(fim + 900) }, { opacity: 1, transform: "none" }], o);
   });
-  // A pessoa rasga: a animação para antes do rasgo e o rasgo acompanha o dedo/mouse
-  const anims = [...s.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo")].flatMap(c => c.getAnimations())];
-  const INICIO = 1200, FIM_RASGO = 1750;
+  // A pessoa puxa o barbante: a animação para antes e o fio acompanha o dedo/mouse
+  const anims = [...s.getAnimations({ subtree: true }), ...tras.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo")].flatMap(c => c.getAnimations())];
+  const INICIO = 1200, FIM_PUXAO = 1750;
   const irPara = t => anims.forEach(a => { a.currentTime = t; });
-  let rasgado = false, arrastando = false, x0 = 0, maior = 0;
+  let aberto = false, arrastando = false, x0 = 0, maior = 0;
   const soltar = () => {
-    if (rasgado) return; rasgado = true;
-    s.classList.remove("esperando", "rasgando"); s.style.pointerEvents = "none"; // depois de rasgado, o saquinho não pode tampar os botões
+    if (aberto) return; aberto = true;
+    s.classList.remove("esperando", "puxando"); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
     anims.forEach(a => a.play());
     Promise.all(anims.map(a => a.finished)).then(aoTerminar, () => {});
   };
-  setTimeout(() => { if (rasgado) return; anims.forEach(a => a.pause()); irPara(INICIO); s.classList.add("esperando"); }, INICIO);
+  setTimeout(() => { if (aberto) return; anims.forEach(a => a.pause()); irPara(INICIO); s.classList.add("esperando"); }, INICIO);
   const progresso = e => { const r = s.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
   s.addEventListener("pointerdown", e => {
-    if (rasgado || !s.classList.contains("esperando")) return;
-    arrastando = true; x0 = e.clientX; s.setPointerCapture(e.pointerId); s.classList.add("rasgando");
+    if (aberto || !s.classList.contains("esperando")) return;
+    arrastando = true; x0 = e.clientX; s.setPointerCapture(e.pointerId); s.classList.add("puxando");
   });
   s.addEventListener("pointermove", e => {
-    if (!arrastando || rasgado) return;
+    if (!arrastando || aberto) return;
     const p = progresso(e); if (p <= maior) return; maior = p;
     s.classList.remove("esperando");
-    irPara(INICIO + maior * (FIM_RASGO - INICIO));
+    irPara(INICIO + maior * (FIM_PUXAO - INICIO));
     if (maior > .6) soltar();
   });
   s.addEventListener("pointerup", e => {
-    if (!arrastando || rasgado) return; arrastando = false; s.classList.remove("rasgando");
-    if (Math.abs(e.clientX - x0) < 6 || maior > .35) soltar(); // clique simples também rasga
+    if (!arrastando || aberto) return; arrastando = false; s.classList.remove("puxando");
+    if (Math.abs(e.clientX - x0) < 6 || maior > .35) soltar(); // clique simples também abre
     else s.classList.add("esperando");
   });
 }
@@ -8166,6 +8237,8 @@ let editorOcultas = null;           // Set de "tp-123" que a pessoa ocultou no e
 let editorOcultasCarregando = false;
 let editorVerOcultas = false;       // true quando a pessoa clicou no olho lá em cima para ver as peças ocultas
 let editorQtdMostrada = {};        // tipo -> quantos itens já exibidos (carregar mais)
+let editorGavetaCores = false;     // celular: gaveta de cores aberta
+let editorMiniAvatar = false;      // celular: avatar pequeno na barra fixa (quando o grande saiu da tela)
 let editorBusca = "", editorBuscaTimer = null, editorBuscaComFoco = false;   // busca de peças pelo nome
 
 const TIPOS_MANDATORIOS_EDITOR = ["hd", "ch", "lg"];
@@ -11419,11 +11492,27 @@ function telaEditor(){
   const botoesAcoes = ACOES.map(o => `
     <button class="opt opt-icone" data-campo="acao" data-valor="${o.id}" aria-pressed="${ed.acao === o.id}" data-dica="${o.rotulo}" aria-label="${o.rotulo}"><img class="pose-mini" data-pose="${o.id}" alt=""></button>`).join("");
 
+  // Celular: busca e botão "Cores" ficam na barra presa no topo; as cores abrem numa gaveta que sobe de baixo
+  const celularEd = matchMedia("(max-width:700px)").matches;
+  if (!painelCores) editorGavetaCores = false;
+  const selCores = editorTipoAtivo && editorSelecionados[editorTipoAtivo];
+  const paletaSel = FIGUREDATA_COMPLETO && editorTipoAtivo ? (FIGUREDATA_COMPLETO.palettes[FIGUREDATA_COMPLETO.settypes[editorTipoAtivo].paletteid] || []) : [];
+  const corAtualHex = selCores && selCores.colors.length ? ((paletaSel.find(c => c.id === selCores.colors[0]) || {}).hex || "") : "";
+  const buscaHTML = `
+            <div class="busca-editor">
+              <span class="busca-editor-campo">
+                <span class="lupa-editor">${icone("lupa", 16)}</span>
+                <input type="search" class="figura" id="buscaEditor" placeholder="Encontrar peça..." aria-label="Encontrar peça" value="${esc(editorBusca)}" autocomplete="off">
+                ${editorBusca ? `<button type="button" class="opt" id="limparBuscaEditor" title="Limpar busca" aria-label="Limpar busca">✕</button>` : ""}
+              </span>
+            </div>`;
+  const linhaCel = celularEd ? `<div class="linha-cel-editor">${buscaHTML}${painelCores ? `<button type="button" class="botao-cores-cel" id="abrirCoresEditor" aria-label="Trocar a cor da peça"><span class="bolinha-cor" style="background:${esc(corAtualHex)}"></span>Cores</button>` : ""}</div>` : "";
   app.innerHTML = `
     <div class="envoltorio envoltorio-editor">
       <button class="voltar" id="voltarEditor">&lt; Voltar ao catálogo</button>
       <h1 style="margin:0 0 6px">Editor de Visuais</h1>
-      <p class="dica" style="margin:0 0 16px">
+      <p class="dica dica-editor-curta" style="margin:0 0 12px">Monte, experimente e salve seus visuais.</p>
+      <p class="dica dica-editor-longa" style="margin:0 0 16px">
         Crie, experimente e salve seus visuais! Carregue seu avatar pelo nick do Habbo e combine cabelos, roupas, acessórios,
         NFTs e outras peças disponíveis no jogo. Teste diferentes composições diretamente no seu avatar e salve seus visuais
         favoritos para acessar novamente quando quiser.
@@ -11470,24 +11559,19 @@ function telaEditor(){
             <details class="pecas-visual" id="pecasVisual" hidden${matchMedia("(max-width:700px)").matches ? "" : " open"}></details>
           </div>
           <div class="controles">
-            <div class="campo categorias-fixas" id="categoriasEditor">
+            <div class="campo categorias-fixas${celularEd && editorMiniAvatar ? " com-mini" : ""}" id="categoriasEditor">
+              ${celularEd ? '<img class="mini-avatar-barra" id="miniAvatarBarra" alt="Seu avatar (toque para ver grande)">' : ""}
               ${FIGUREDATA_COMPLETO ? `<div class="linha-grupos-busca">
                 <div class="grupos-editor">${abasGrupo}</div>
                 ${grupoAtivo.tipos.length > 1 ? `<span class="separador-grupos"></span><div class="opcoes subcategorias-editor">${abasCategoria}</div>` : ""}
                 ${botaoVerOcultas}
               </div>` : '<p class="dica">Carregando categorias...</p>'}
+              ${linhaCel}
             </div>
             ${grade}
           </div>
-          <aside class="coluna-cores" aria-label="Busca e cores da peça">
-            <div class="busca-editor">
-              <span class="busca-editor-campo">
-                <span class="lupa-editor">${icone("lupa", 16)}</span>
-                <input type="search" class="figura" id="buscaEditor" placeholder="Encontrar peça..." aria-label="Encontrar peça" value="${esc(editorBusca)}" autocomplete="off">
-                ${editorBusca ? `<button type="button" class="opt" id="limparBuscaEditor" title="Limpar busca" aria-label="Limpar busca">✕</button>` : ""}
-              </span>
-            </div>
-            <h3 class="coluna-cores-titulo">Cores</h3>
+          <aside class="coluna-cores${celularEd ? " gaveta" + (editorGavetaCores ? " aberta" : "") : ""}" id="colunaCores" aria-label="Busca e cores da peça">
+            ${celularEd ? `<div class="gaveta-cab"><h3 class="coluna-cores-titulo">Cores</h3><button type="button" class="botao-pacote" id="fecharCoresEditor">Pronto</button></div>` : buscaHTML + '<h3 class="coluna-cores-titulo">Cores</h3>'}
             ${painelCores || '<p class="dica">Escolha uma peça que tenha cor para trocar a cor dela aqui.</p>'}
           </aside>
         </div>
@@ -11534,6 +11618,7 @@ function telaEditor(){
     document.getElementById("espelhoEditorImg").src = url;
     centralizarAvatarEditor(url);
     document.getElementById("avatarFlutuanteImg").src = url;
+    ["miniAvatarBarra", "avatarGaveta"].forEach(id => { const im = document.getElementById(id); if (im) im.src = url; });
     // Botões de pose: sempre o avatar padrão do gênero (sem chapéu), em miniatura fazendo cada pose
     const basePose = BASE_POR_GENERO[ed.genero] || BASE_POR_GENERO.M;
     document.querySelectorAll(".pose-mini").forEach(im => {
@@ -11580,14 +11665,20 @@ function telaEditor(){
   (function ligarAvatarFlutuante(){
     const grande = document.getElementById("espelhoEditorImg"), mini = document.getElementById("avatarFlutuante");
     const celular = matchMedia("(max-width:700px)");
-    let fora = false;
-    const atualizar = () => { mini.hidden = !(celular.matches && fora); };
-    if (window.IntersectionObserver) new IntersectionObserver(([e]) => { fora = !e.isIntersecting; atualizar(); }).observe(grande);
+    const barra = document.getElementById("categoriasEditor"), miniBarra = document.getElementById("miniAvatarBarra");
+    // celular: o avatar pequeno fica na barra presa no topo (junto das categorias), em vez de flutuar no canto
+    const atualizar = () => { mini.hidden = true; if (barra) barra.classList.toggle("com-mini", celular.matches && editorMiniAvatar); };
+    if (window.IntersectionObserver) new IntersectionObserver(([e]) => { editorMiniAvatar = !e.isIntersecting && e.boundingClientRect.top < 0; atualizar(); }).observe(grande);
+    if (miniBarra) miniBarra.onclick = () => grande.scrollIntoView({ behavior: "smooth", block: "center" });
     celular.addEventListener ? celular.addEventListener("change", atualizar) : celular.addListener(atualizar);
     mini.onclick = () => grande.scrollIntoView({ behavior: "smooth", block: "center" });
   })();
 
   document.getElementById("voltarEditor").onclick = () => { location.hash = ""; };
+  // gaveta de cores (celular)
+  const gaveta = document.getElementById("colunaCores"), abrirCores = document.getElementById("abrirCoresEditor"), fecharCores = document.getElementById("fecharCoresEditor");
+  if (abrirCores) abrirCores.onclick = () => { editorGavetaCores = true; gaveta.classList.add("aberta"); };
+  if (fecharCores) fecharCores.onclick = () => { editorGavetaCores = false; gaveta.classList.remove("aberta"); };
 
   app.querySelectorAll("[data-campo]").forEach(b => b.onclick = () => {
     const generoAntigo = ed.genero;
@@ -11654,6 +11745,18 @@ function telaEditor(){
       telaEditor();
     };
     caixaPecas.onscroll = verSeCarrega;
+    // celular: a lista não tem rolagem própria, então olha a rolagem da página
+    if (celularEd) {
+      const verPagina = () => {
+        if (!caixaPecas.isConnected) { removeEventListener("scroll", verPagina); return; }
+        if (+caixaPecas.dataset.restam <= 0 || caixaPecas.getBoundingClientRect().bottom > innerHeight + 400) return;
+        removeEventListener("scroll", verPagina);
+        const chave = editorBusca.trim() ? "__busca" : editorTipoAtivo;
+        editorQtdMostrada[chave] = (editorQtdMostrada[chave] || 55) + 56;
+        telaEditor();
+      };
+      addEventListener("scroll", verPagina, { passive: true });
+    }
     // tela alta: se a caixa ainda não encheu (sem barra para rolar), já mostra mais peças
     requestAnimationFrame(() => { if (caixaPecas.isConnected && caixaPecas.scrollHeight <= caixaPecas.clientHeight + 250) verSeCarrega(); });
   }
@@ -11736,8 +11839,10 @@ function telaEditor(){
     (editorUltimaCor[editorTipoAtivo] = editorUltimaCor[editorTipoAtivo] || [])[slot] = b.dataset.corval;
     // Redesenhar a tela faria as caixas de cores voltarem ao topo; guarda e devolve a rolagem.
     const rolagens = [...app.querySelectorAll(".cores-rolagem")].map(c => c.scrollTop);
+    const rolagemGaveta = (document.getElementById("colunaCores") || {}).scrollTop || 0;
     telaEditor();
     app.querySelectorAll(".cores-rolagem").forEach((c, i) => { c.scrollTop = rolagens[i] || 0; });
+    const gavetaNova = document.getElementById("colunaCores"); if (gavetaNova) gavetaNova.scrollTop = rolagemGaveta;
   });
 
   // setas de baixo: viram o corpo inteiro (a cabeça acompanha); de cima: só a cabeça
