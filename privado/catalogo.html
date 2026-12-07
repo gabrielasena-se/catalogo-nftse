@@ -1124,10 +1124,12 @@ body{background:#16122e}
 .conta-btn[aria-expanded="true"] .dica-topo{opacity:0!important}
 .item-cub-convite{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:rgba(138,107,255,.12);border:1px solid rgba(138,107,255,.32);font-size:13px;color:var(--texto);max-width:460px}
 .item-cub-convite img{width:28px;height:28px;flex:none;object-fit:contain}
-.botao-cub{position:relative;display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 6px;border-radius:999px;background:rgba(138,107,255,.14);border:1px solid rgba(138,107,255,.38);color:#fff;text-decoration:none;font:700 13px var(--corpo);line-height:1}
-.botao-cub:hover{background:rgba(138,107,255,.26);box-shadow:0 0 10px rgba(138,107,255,.45)}
+.botao-cub{position:relative;display:inline-flex;align-items:center;gap:5px;padding:6px 9px 6px 6px;border-radius:10px;background:none;border:0;color:#fff;text-decoration:none;font:700 13px var(--corpo);line-height:1}
+.botao-cub:hover{background:rgba(255,255,255,.1)}
+.botao-cub:hover img{filter:drop-shadow(0 0 6px #3fd8ff)}
 .botao-cub img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(63,216,255,.5))}
 .botao-cub b{min-width:8px}
+.botao-cub{margin-right:6px}
 .botao-cub:hover .dica-topo,.botao-cub:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
 .topo .link-editor svg{color:#3fd8ff}
 .cor-coracao{color:#ff5fae;text-shadow:0 0 8px rgba(255,95,174,.6)}
@@ -13525,12 +13527,12 @@ function renderAuthArea(){
       </button>
       <span class="sino-painel" id="sinoPainel" hidden></span>
     </span>
-    <a href="#cubinhos" class="botao-cub" aria-label="Meus Cubinhos"><img src="/cubinhos/acrilico-32.png?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubinhos</span></a>
     <a href="#sacola" class="auth-entrar botao-sacola" title="Sacola${qtdSacola ? ` (${qtdSacola})` : ""}" aria-label="Sacola, ${qtdSacola} ${qtdSacola === 1 ? "item" : "itens"}">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         <path fill="currentColor" fill-rule="evenodd" d="M5.2 7h13.6c.6 0 1 .4 1.1 1l1 12.3c.1.9-.6 1.7-1.5 1.7H4.6c-.9 0-1.6-.8-1.5-1.7l1-12.3c.1-.6.5-1 1.1-1zM8.5 10.3a1 1 0 1 0 0 .01zm7 0a1 1 0 1 0 0 .01z"/></svg>
       ${qtdSacola ? `<span class="sacola-qtd">${qtdSacola}</span>` : ""}</a>
+    <a href="#cubinhos" class="botao-cub" aria-label="Meus Cubinhos"><img src="/cubinhos/acrilico-32.png?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubinhos</span></a>
     <span class="menu-conta">
       <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
         <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=m&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
