@@ -1220,6 +1220,7 @@ body{background:#16122e}
 }
 @keyframes mexidinha{25%{rotate:-1.5deg}60%{rotate:1.2deg}100%{rotate:0deg}}
 .carta-leque.ativa,.carta-leque:focus-visible{transform:translateY(-60px) rotate(0deg) scale(1.12);z-index:99!important;outline:none;box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 40px color-mix(in srgb,var(--cor) 50%,transparent)}
+.leque.esperando{visibility:hidden}
 .carta-leque.f2{--cor:#4fc3f7}.carta-leque.f3{--cor:#ff2ee0}.carta-leque.f4{--cor:#ffc93c}
 .carta-leque .dentro{position:relative;height:100%;border-radius:10px;background:#111a24;overflow:hidden;display:flex;flex-direction:column}
 .carta-leque .foto{flex:1;position:relative;min-height:0;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--cor) 38%,transparent),transparent 66%)}
@@ -1246,6 +1247,8 @@ body{background:#16122e}
 .virar.aberta{transform:none}
 .virar>.card,.virar>.costas{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .virar>.card{transform:none!important}
+/* no celular a foto das cartas do pacote fica sempre do mesmo tamanho, mesmo quando o nome ocupa duas linhas */
+@media(max-width:700px){.mesa .virar>.card .palco{flex-shrink:0}.mesa .card-raro{font-size:7px;padding:2px 5px;border-radius:5px;top:7px;left:7px;letter-spacing:.3px}}
 /* carta aberta do pacote: moldura grossa na cor da raridade, com brilho ao virar */
 .mesa .virar>.card{border:3px solid transparent;border-radius:16px;
  background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 14%,#0e1630),#0e1630 60%) padding-box,
@@ -7352,6 +7355,8 @@ const FAIXAS_PRECO = [
   window.addEventListener("scroll", esconder, { passive: true });
 })();
 
+// Antes do catálogo completo chegar (itens novos e faixas), o leque fica escondido para não piscar cartas erradas
+let dadosProntos = false;
 // Leque de cartas da página inicial: os mobis mais novos (com a imagem recortada do quarto, quando tem)
 function lequeHTML(){
   const novos = [...CATALOGO].filter(it => !SO_TEMA.has(it.slug)).sort((a, b) => chaveRecente(b) - chaveRecente(a)).slice(0, 24);
@@ -7377,7 +7382,7 @@ function abrirPacote(){
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
     <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-corpo" src="/caixa/corpo.webp?v=1" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa/brilho.webp?v=1" alt="" draggable="false"></div>
-    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o barbante ou aperte Enter)"><img class="cx-img cx-frente" src="/caixa/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-tampa" src="/caixa/tampa.webp?v=1" alt="" draggable="false"><img class="cx-img cx-neon" src="/caixa/neon.webp?v=1" alt="" draggable="false"><img class="cx-img cx-barbante" src="/caixa/barbante.webp?v=1" alt="" draggable="false"><img class="cx-img cx-laco" src="/caixa/laco.webp?v=1" alt="" draggable="false"><svg class="cx-corda" viewBox="0 0 330 310" preserveAspectRatio="none" aria-hidden="true"><path d="" stroke="#8a5f28" stroke-width="8"/><path d="" stroke="#d7ab68" stroke-width="6"/><path d="" stroke="#f6e0ad" stroke-width="2.4" stroke-dasharray="3 3.6"/></svg>
+    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o barbante ou aperte Enter)"><img class="cx-img cx-frente" src="/caixa/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-tampa" src="/caixa/tampa.webp?v=1" alt="" draggable="false"><img class="cx-img cx-neon" src="/caixa/neon.webp?v=1" alt="" draggable="false"><img class="cx-img cx-barbante" src="/caixa/barbante.webp?v=1" alt="" draggable="false"><svg class="cx-corda" viewBox="0 0 330 310" preserveAspectRatio="none" aria-hidden="true"><path d="" stroke="#8a5f28" stroke-width="8"/><path d="" stroke="#d7ab68" stroke-width="6"/><path d="" stroke="#f6e0ad" stroke-width="2.4" stroke-dasharray="3 3.6"/></svg><img class="cx-img cx-laco" src="/caixa/laco.webp?v=1" alt="" draggable="false">
     <div class="cx-faiscas"><i class="cx-faisca" style="left:calc(var(--u)*136);top:calc(var(--u)*182);--c:#a6f0ff;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-26);--t:calc(var(--u)*3.2);animation-duration:1.96s;animation-delay:0.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*256);top:calc(var(--u)*162);--c:#ff2ee0;--dx:calc(var(--u)*40);--dy:calc(var(--u)*-51);--t:calc(var(--u)*4.0);animation-duration:1.31s;animation-delay:1.95s"></i><i class="cx-faisca" style="left:calc(var(--u)*43);top:calc(var(--u)*159);--c:#a6f0ff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-39);--t:calc(var(--u)*4.2);animation-duration:1.88s;animation-delay:0.89s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*150);--c:#ff2ee0;--dx:calc(var(--u)*-8);--dy:calc(var(--u)*-44);--t:calc(var(--u)*4.1);animation-duration:2.03s;animation-delay:0.90s"></i><i class="cx-faisca" style="left:calc(var(--u)*156);top:calc(var(--u)*187);--c:#a6f0ff;--dx:calc(var(--u)*-38);--dy:calc(var(--u)*-60);--t:calc(var(--u)*4.6);animation-duration:1.77s;animation-delay:1.14s"></i><i class="cx-faisca" style="left:calc(var(--u)*268);top:calc(var(--u)*155);--c:#ff2ee0;--dx:calc(var(--u)*-17);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.9);animation-duration:1.49s;animation-delay:0.43s"></i><i class="cx-faisca" style="left:calc(var(--u)*142);top:calc(var(--u)*183);--c:#3fd8ff;--dx:calc(var(--u)*-35);--dy:calc(var(--u)*-22);--t:calc(var(--u)*4.7);animation-duration:1.41s;animation-delay:0.16s"></i><i class="cx-faisca" style="left:calc(var(--u)*241);top:calc(var(--u)*171);--c:#ff2ee0;--dx:calc(var(--u)*39);--dy:calc(var(--u)*9);--t:calc(var(--u)*3.7);animation-duration:1.81s;animation-delay:1.64s"></i><i class="cx-faisca" style="left:calc(var(--u)*105);top:calc(var(--u)*174);--c:#3fd8ff;--dx:calc(var(--u)*-10);--dy:calc(var(--u)*-47);--t:calc(var(--u)*4.5);animation-duration:1.76s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*279);top:calc(var(--u)*149);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-59);--t:calc(var(--u)*3.9);animation-duration:2.12s;animation-delay:0.20s"></i><i class="cx-faisca" style="left:calc(var(--u)*87);top:calc(var(--u)*170);--c:#3fd8ff;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-37);--t:calc(var(--u)*3.0);animation-duration:1.05s;animation-delay:0.25s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*43);--dy:calc(var(--u)*-71);--t:calc(var(--u)*5.1);animation-duration:1.08s;animation-delay:1.83s"></i><i class="cx-faisca" style="left:calc(var(--u)*25);top:calc(var(--u)*154);--c:#ffffff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-76);--t:calc(var(--u)*3.7);animation-duration:1.34s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*212);top:calc(var(--u)*188);--c:#ff8af2;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-24);--t:calc(var(--u)*4.6);animation-duration:1.48s;animation-delay:0.97s"></i><i class="cx-faisca" style="left:calc(var(--u)*179);top:calc(var(--u)*193);--c:#a6f0ff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*16);--t:calc(var(--u)*2.7);animation-duration:1.46s;animation-delay:2.10s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*151);--c:#ff8af2;--dx:calc(var(--u)*34);--dy:calc(var(--u)*-52);--t:calc(var(--u)*3.2);animation-duration:1.10s;animation-delay:1.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*108);top:calc(var(--u)*175);--c:#3fd8ff;--dx:calc(var(--u)*16);--dy:calc(var(--u)*-25);--t:calc(var(--u)*4.5);animation-duration:1.49s;animation-delay:0.60s"></i><i class="cx-faisca" style="left:calc(var(--u)*286);top:calc(var(--u)*145);--c:#ff2ee0;--dx:calc(var(--u)*13);--dy:calc(var(--u)*-56);--t:calc(var(--u)*2.3);animation-duration:1.29s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*192);top:calc(var(--u)*196);--c:#a6f0ff;--dx:calc(var(--u)*-15);--dy:calc(var(--u)*-27);--t:calc(var(--u)*4.3);animation-duration:2.17s;animation-delay:1.78s"></i><i class="cx-faisca" style="left:calc(var(--u)*200);top:calc(var(--u)*195);--c:#ff2ee0;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-78);--t:calc(var(--u)*4.7);animation-duration:1.89s;animation-delay:0.74s"></i><i class="cx-faisca" style="left:calc(var(--u)*151);top:calc(var(--u)*186);--c:#3fd8ff;--dx:calc(var(--u)*-44);--dy:calc(var(--u)*-38);--t:calc(var(--u)*2.9);animation-duration:1.38s;animation-delay:0.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*207);top:calc(var(--u)*191);--c:#ff8af2;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-42);--t:calc(var(--u)*3.1);animation-duration:1.76s;animation-delay:1.73s"></i><i class="cx-faisca" style="left:calc(var(--u)*103);top:calc(var(--u)*174);--c:#a6f0ff;--dx:calc(var(--u)*-43);--dy:calc(var(--u)*-43);--t:calc(var(--u)*4.2);animation-duration:1.08s;animation-delay:0.59s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*-22);--dy:calc(var(--u)*10);--t:calc(var(--u)*3.4);animation-duration:1.32s;animation-delay:1.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*178);top:calc(var(--u)*192);--c:#3fd8ff;--dx:calc(var(--u)*-30);--dy:calc(var(--u)*-76);--t:calc(var(--u)*4.5);animation-duration:1.88s;animation-delay:0.86s"></i><i class="cx-faisca" style="left:calc(var(--u)*238);top:calc(var(--u)*173);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-22);--t:calc(var(--u)*5.1);animation-duration:1.07s;animation-delay:1.76s"></i><i class="cx-faisca" style="left:calc(var(--u)*77);top:calc(var(--u)*167);--c:#3fd8ff;--dx:calc(var(--u)*-13);--dy:calc(var(--u)*-59);--t:calc(var(--u)*2.9);animation-duration:1.92s;animation-delay:0.02s"></i><i class="cx-faisca" style="left:calc(var(--u)*198);top:calc(var(--u)*197);--c:#ffffff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.5);animation-duration:2.12s;animation-delay:0.77s"></i></div><div class="cx-luz"></div><div class="dica">Puxe o barbante ➜</div></div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
   document.body.appendChild(fundo);
@@ -7442,7 +7447,12 @@ function animarCaixa(fundo, aoTerminar){
   const INICIO = 1200, FIM_PUXAO = 1750, NO_X = 167, NO_Y = 48;   // NO = onde o laço está amarrado (em --u)
   const irPara = t => anims.forEach(a => { a.currentTime = t; });
   const corda = q(".cx-corda"), fios = [...corda.querySelectorAll("path")];
-  const desenharCorda = (x, y, p) => { const mx = (NO_X + x) / 2, my = (NO_Y + y) / 2 + 30 * (1 - p) + 6; fios.forEach(f => f.setAttribute("d", `M${NO_X} ${NO_Y}Q${mx} ${my} ${x} ${y}`)); };
+  const laco = q(".cx-laco");
+  const desenharCorda = (x, y, p) => {
+    const m = new DOMMatrixReadOnly(getComputedStyle(laco).transform), nx = NO_X + m.e / u, ny = NO_Y + m.f / u;   // onde o nó está agora
+    const mx = (nx + x) / 2, my = (ny + y) / 2 + 30 * (1 - p) + 6;
+    fios.forEach(f => f.setAttribute("d", `M${nx} ${ny}Q${mx} ${my} ${x} ${y}`));
+  };
   const sumirCorda = () => corda.animate([{ opacity: getComputedStyle(corda).opacity }, { opacity: 0 }], { duration: 220, fill: "forwards" });
   let aberto = false, arrastando = false, x0 = 0, y0 = 0, p = 0, voltando = 0;
   const soltar = () => {
@@ -7471,8 +7481,8 @@ function animarCaixa(fundo, aoTerminar){
     if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
     s.classList.remove("esperando");
     p = Math.max(0, Math.min(1, (e.clientX - x0) / (r.width * .5)));
-    corda.getAnimations().forEach(a => a.cancel()); corda.style.opacity = 1; desenharCorda(x, y, p);
-    irPara(INICIO + p * (FIM_PUXAO - INICIO));
+    corda.getAnimations().forEach(a => a.cancel()); corda.style.opacity = 1;
+    irPara(INICIO + p * (FIM_PUXAO - INICIO)); desenharCorda(x, y, p);
     if (p > .6) { arrastando = false; soltar(); }
   });
   const fimArraste = e => {
@@ -7838,7 +7848,7 @@ function telaGrade(){
           <h2>${ABA_TEMA ? "Novos de " + esc(ABA_TEMA.rotulo) : "Novidades"}</h2>
           <p>Clique numa carta para destacar.<br class="br-cel"> Clique de novo para ver o item.</p>
         </div>
-        <div class="leque">${lequeHTML()}</div>
+        <div class="leque${dadosProntos ? "" : " esperando"}">${lequeHTML()}</div>
         <div class="novos-lado">
           <div class="pacote">
             <span class="novos-pix">★ sem saber o que procurar?</span><h3>Abra um pacote surpresa</h3>
@@ -15208,12 +15218,13 @@ window.addEventListener("hashchange", render);
 })();
 
 (async () => {
-  if (VISITANTE) { renderAuthArea(); render(); ligarConviteVisitante(); return; }
+  if (VISITANTE) { dadosProntos = true; renderAuthArea(); render(); ligarConviteVisitante(); return; }
   if (estadoSessao !== "ATIVA") { encerrarNaTela("EXPIRADA"); return; }
   renderAuthArea();
   render();
-  await Promise.all([carregarCatalogoExtra(), carregarFavoritos(), carregarSacola(), verificarAdmin()]);
+  await Promise.all([carregarCatalogoExtra(), carregarFavoritos(), carregarSacola(), verificarAdmin()]).catch(() => {});
   if (estadoSessao !== "ATIVA") return;
+  dadosProntos = true;
   render();
   checarFavoritos();
   checarVendas();
