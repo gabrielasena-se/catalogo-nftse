@@ -470,6 +470,33 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .sacola-ok p{margin:0}
 .sacola-ok textarea{width:100%;margin-top:10px;box-sizing:border-box;resize:vertical}
 .sacola-ok .cta{margin-top:12px}
+/* compra direta com Pix */
+.sacola-preco{flex:none;font-weight:800;font-size:14px;color:#7ee9ff;white-space:nowrap}
+.sacola-preco .card-preco{font-size:14px}
+.pix-resumo{margin-top:16px;max-width:720px;padding:16px;border-radius:12px;background:var(--painel);border:1px solid var(--linha)}
+.pix-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
+.pix-total b{font-size:24px;color:#fff}
+.pix-fora{margin:6px 0 0;font-size:12.5px;color:var(--mudo)}
+.pix-carteira{display:block;margin:14px 0 0;font-size:13px;color:var(--mudo)}
+.pix-carteira input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px 12px;border-radius:8px;border:1px solid var(--linha);background:rgba(0,0,0,.25);color:var(--texto);font:600 13px ui-monospace,Consolas,monospace}
+.pix-carteira small{display:block;margin-top:5px;font-size:11.5px}
+.pix-botoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.pix-botoes .cta{margin-top:0}
+.cta.cta-pix{background:linear-gradient(180deg,#5ff0c8,#19b38a);border-bottom-color:#0f7f60;color:#062a20}
+.cta.cta-leve{background:none;border:1px solid var(--linha);color:var(--texto)}
+.pix-caixa{max-width:420px;text-align:center}
+.pix-caixa .pix-teste{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:20px;background:#ffcc4d;color:#2a1a00;font-size:11.5px;font-weight:800}
+.pix-qr{width:220px;height:220px;margin:8px auto 10px;padding:10px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
+.pix-qr img{width:100%;height:100%;image-rendering:pixelated}
+.pix-qr span{color:#555;font-size:12px}
+.pix-copia{width:100%;box-sizing:border-box;height:64px;resize:none;padding:8px;border-radius:8px;border:1px solid var(--linha);background:rgba(0,0,0,.3);color:var(--texto);font:11px ui-monospace,Consolas,monospace}
+.pix-estado{margin:12px 0 0;font-size:14px;color:var(--texto)}
+.pix-estado.ok{color:#5ff0c8;font-weight:800}
+.pix-estado.ruim{color:#ff8a9a}
+.pix-tempo{font-size:12px;color:var(--mudo)}
+.pix-espera{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#5ff0c8;animation:pixPisca 1.2s ease-in-out infinite;vertical-align:middle}
+@keyframes pixPisca{0%,100%{opacity:.25}50%{opacity:1}}
+.pix-cancelar{background:none;border:0;color:var(--mudo);text-decoration:underline;cursor:pointer;font-size:12px;margin-top:10px}
 
 .secao{margin-top:34px}
 .secao h2{font-family:var(--pixel);font-size:12px;color:var(--mudo);margin:0 0 12px}
@@ -8219,7 +8246,7 @@ function telaSacola(){
     <div class="envoltorio">
       <button class="voltar" id="voltarSacola">&lt; Voltar ao catálogo</button>
       <h1 style="margin:0 0 6px">Minha sacola</h1>
-      <p class="dica" style="margin:0 0 16px">Marque os itens que você quer e clique em <b>Perguntar o preço</b>: você será redirecionado para o atendimento da NFT-SE, que receberá sua lista.</p>
+      ${PIX_MODO ? `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e <b>pague com Pix</b> aqui mesmo, ou clique em <b>Perguntar o preço</b> para falar com o atendimento da NFT-SE.</p>` : `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e clique em <b>Perguntar o preço</b>: você será redirecionado para o atendimento da NFT-SE, que receberá sua lista.</p>`}
       ${!itens.length ? `<p style="color:var(--mudo)">Sua sacola está vazia. Abra um item e clique em <b>Adicionar à sacola</b>.</p>` : `
         <label class="sacola-todos"><input type="checkbox" id="sacolaTodos"> Marcar todos</label>
         <div class="sacola-lista">
@@ -8228,10 +8255,23 @@ function telaSacola(){
               <label class="sacola-marca"><input type="checkbox" data-marca="${esc(it.slug)}" ${desmarcadosSacola.has(it.slug) ? "" : "checked"}></label>
               <a href="#item/${esc(it.slug)}" class="sacola-arte">${cardArte(it)}</a>
               <a href="#item/${esc(it.slug)}" class="sacola-nome"><b>${esc(it.pt)}</b><span>${esc(it.en)} · ${esc(rotuloTipo(it.tipo))}</span></a>
+              ${PIX_MODO ? `<span class="sacola-preco">${precoOuFaixaHTML(it)}</span>` : ""}
               <button type="button" class="opt sacola-tirar" data-tirar="${esc(it.slug)}" title="Remover da sacola">Remover</button>
             </div>`).join("")}
         </div>
-        <button type="button" class="cta" id="perguntarPreco" style="margin-top:16px"></button>
+        ${PIX_MODO ? `
+        <div class="pix-resumo">
+          <div class="pix-total"><span id="pixRotulo">Total no Pix</span><b id="pixTotal">R$ 0,00</b></div>
+          <p class="pix-fora" id="pixFora" hidden></p>
+          <label class="pix-carteira">Carteira que vai receber os itens
+            <input id="pixCarteira" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="0x..." maxlength="42" value="${esc(ULTIMA_CARTEIRA)}">
+            <small>É o endereço da sua carteira do Habbo (começa com 0x). Confira com cuidado: os itens vão para ela.</small>
+          </label>
+          <div class="pix-botoes">
+            <button type="button" class="cta cta-pix" id="pagarPix"></button>
+            <button type="button" class="cta cta-leve" id="perguntarPreco"></button>
+          </div>
+        </div>` : `<button type="button" class="cta" id="perguntarPreco" style="margin-top:16px"></button>`}
         <div id="sacolaResultado"></div>`}
     </div>`;
 
@@ -8240,11 +8280,24 @@ function telaSacola(){
 
   const botao = document.getElementById("perguntarPreco");
   const todos = document.getElementById("sacolaTodos");
+  const botaoPix = document.getElementById("pagarPix");
+  const comPreco = it => it.preco > 0 && !it.consulte;
   const atualizarBotao = () => {
     const n = marcados().length;
     botao.textContent = n ? `Perguntar o preço (${n} ${n === 1 ? "item" : "itens"})` : "Marque pelo menos um item";
     botao.disabled = !n;
     todos.checked = n === itens.length;
+    if (botaoPix) {
+      const pagaveis = marcados().filter(comPreco), fora = marcados().filter(it => !comPreco(it));
+      const total = Math.round(pagaveis.reduce((t, it) => t + it.preco, 0) * 100) / 100;
+      document.getElementById("pixTotal").textContent = fmtPreco(total);
+      document.getElementById("pixRotulo").textContent = `Total no Pix (${pagaveis.length} ${pagaveis.length === 1 ? "item" : "itens"})`;
+      const avisoFora = document.getElementById("pixFora");
+      avisoFora.hidden = !fora.length;
+      avisoFora.textContent = fora.length ? `${fora.length === 1 ? "1 item marcado não tem" : fora.length + " itens marcados não têm"} preço fixo agora e fica${fora.length === 1 ? "" : "m"} fora do Pix. Para ${fora.length === 1 ? "ele" : "eles"}, use Perguntar o preço.` : "";
+      botaoPix.textContent = pagaveis.length ? `Pagar ${fmtPreco(total)} com Pix` : "Nenhum item com preço marcado";
+      botaoPix.disabled = !pagaveis.length;
+    }
   };
   atualizarBotao();
 
@@ -8258,6 +8311,33 @@ function telaSacola(){
     atualizarBotao();
   };
   app.querySelectorAll("[data-tirar]").forEach(b => b.onclick = () => toggleSacola(b.dataset.tirar));
+
+  if (botaoPix) botaoPix.onclick = async () => {
+    const lista = marcados().filter(comPreco);
+    const campo = document.getElementById("pixCarteira");
+    const carteira = campo.value.trim();
+    const resultado = document.getElementById("sacolaResultado");
+    if (!/^0x[0-9a-fA-F]{40}$/.test(carteira)) {
+      resultado.innerHTML = `<p class="aviso-sem-imagem">Confira a carteira: ela começa com 0x e tem 42 caracteres.</p>`;
+      campo.focus(); return;
+    }
+    resultado.innerHTML = "";
+    botaoPix.disabled = true; botaoPix.textContent = "Gerando o Pix...";
+    try {
+      const r = await apiFetch(API_BASE + "/api/sacola", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ acao: "pix", carteira, slugs: lista.map(it => it.slug), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) })
+      });
+      const dados = await r.json();
+      if (!r.ok) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui gerar o Pix agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
+      ULTIMA_CARTEIRA = carteira;
+      atualizarBotao();
+      abrirPix(dados, carteira);
+    } catch (e) {
+      resultado.innerHTML = `<p class="aviso-sem-imagem">Não consegui gerar o Pix agora. Tente de novo em instantes.</p>`;
+      atualizarBotao();
+    }
+  };
 
   botao.onclick = async () => {
     const lista = marcados();
@@ -13414,12 +13494,16 @@ async function toggleFavorito(slug){
 /* ------------------------------ sacola ---------------------------------- */
 // Itens que a pessoa quer perguntar o preço; ficam guardados na conta do Discord (api/sacola.js).
 let minhaSacola = new Set();
+let PIX_MODO = null;          // "teste" (só admin, Pix de mentira) | "producao" | null (sem Pix)
+let ULTIMA_CARTEIRA = "";
 
 async function carregarSacola(){
   try {
     const r = await apiFetch(API_BASE + "/api/sacola");
     const dados = await r.json();
     minhaSacola = new Set(dados.itens || []);
+    PIX_MODO = dados.pix || null;
+    if (dados.carteira && !ULTIMA_CARTEIRA) ULTIMA_CARTEIRA = dados.carteira;
     renderAuthArea();
   } catch (e) {
     // sem servidor da sacola: o site continua funcionando
@@ -13441,6 +13525,78 @@ async function toggleSacola(slug, redesenhar = true){
   } catch (e) {
     if (estadoSessao === "ATIVA") alert("Não consegui falar com o servidor da sacola agora.");
   }
+}
+
+/* ---------- Janela do Pix (compra direta, veja api/sacola.js e lib/pix.js) ---------- */
+let pixAcompanhando = null;   // intervalo que pergunta ao servidor se o Pix foi pago
+function fecharPix(){
+  clearInterval(pixAcompanhando); pixAcompanhando = null;
+  const f = document.getElementById("pixFundo"); if (f) f.remove();
+}
+function abrirPix(dados, carteira){
+  fecharPix();
+  const p = dados.pedido;
+  const fundo = document.createElement("div");
+  fundo.className = "convite-fundo"; fundo.id = "pixFundo";
+  fundo.innerHTML = `
+    <div class="convite-caixa pix-caixa" role="dialog" aria-modal="true" aria-label="Pagar com Pix">
+      <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
+      ${dados.teste ? `<span class="pix-teste">MODO TESTE · Pix de mentira, aprovado sozinho</span>` : ""}
+      <h2 id="pixTitulo">Pague ${fmtPreco(p.total)} com Pix</h2>
+      <p id="pixInstrucao">Abra o app do seu banco, escolha <b>Pix</b> e leia o QR code ou use o <b>copia e cola</b>.</p>
+      <div class="pix-qr">${dados.qrImagem ? `<img alt="QR code do Pix" src="data:image/png;base64,${esc(dados.qrImagem)}">` : `<span>Use o código copia e cola abaixo</span>`}</div>
+      <textarea class="pix-copia" id="pixCopia" readonly>${esc(dados.qr || "")}</textarea>
+      <button type="button" class="cta" id="pixCopiar" style="margin-top:10px">Copiar código Pix</button>
+      <p class="pix-estado" id="pixEstado"><span class="pix-espera"></span>Esperando o pagamento...</p>
+      <p class="pix-tempo" id="pixTempo"></p>
+      <p class="pix-tempo">${p.itens.length} ${p.itens.length === 1 ? "item" : "itens"} · entrega na carteira <b>${esc(carteira.slice(0, 6))}...${esc(carteira.slice(-4))}</b></p>
+      <button type="button" class="pix-cancelar" id="pixCancelar">Cancelar este Pix</button>
+    </div>`;
+  document.body.appendChild(fundo);
+  const estado = document.getElementById("pixEstado"), tempo = document.getElementById("pixTempo");
+  document.getElementById("pixFechar").onclick = fecharPix;
+  document.getElementById("pixCopiar").onclick = async () => {
+    const b = document.getElementById("pixCopiar");
+    try { await navigator.clipboard.writeText(dados.qr || ""); b.textContent = "Código copiado ✓"; }
+    catch (e) { document.getElementById("pixCopia").select(); b.textContent = "Selecionei o código: copie com Ctrl+C"; }
+  };
+  const terminar = (situacao) => {
+    clearInterval(pixAcompanhando); pixAcompanhando = null;
+    document.querySelectorAll("#pixFundo .pix-qr, #pixCopia, #pixCopiar, #pixCancelar, #pixTempo, #pixInstrucao").forEach(e => e.remove());
+    if (situacao === "pago") {
+      document.getElementById("pixTitulo").textContent = "Pagamento confirmado! 🎉";
+      estado.className = "pix-estado ok";
+      estado.textContent = `${fmtPreco(p.total)} recebidos pelo Pix.`;
+      tempo && tempo.remove();
+      estado.insertAdjacentHTML("afterend", `<p>Recebemos o seu pedido <b>${esc(p.id)}</b>. A equipe da NFT-SE vai enviar ${p.itens.length === 1 ? "o item" : "os itens"} para a sua carteira e te avisa no Discord.</p><button type="button" class="cta" id="pixOk">Fechar</button>`);
+      document.getElementById("pixOk").onclick = () => { fecharPix(); carregarSacola().then(() => { if (location.hash === "#sacola") render(); }); };
+    } else {
+      estado.className = "pix-estado ruim";
+      estado.textContent = situacao === "cancelado" ? "Pix cancelado." : "Este Pix expirou ou não foi aprovado. Gere um novo quando quiser.";
+    }
+  };
+  const perguntar = async () => {
+    try {
+      const r = await apiFetch(API_BASE + "/api/sacola", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pix-status", id: p.id }) });
+      const d = await r.json();
+      if (r.ok && d.situacao && d.situacao !== "aguardando") terminar(d.situacao);
+    } catch (e) {}
+  };
+  const relogio = () => {
+    const falta = Math.max(0, p.expira - Date.now());
+    if (tempo.isConnected) tempo.textContent = falta ? `O código vale por mais ${Math.floor(falta / 60000)}:${String(Math.floor(falta / 1000) % 60).padStart(2, "0")}` : "O código expirou.";
+  };
+  relogio();
+  let voltas = 0;
+  pixAcompanhando = setInterval(() => { relogio(); if (++voltas % 4 === 0 && document.visibilityState === "visible") perguntar(); }, 1000);
+  document.getElementById("pixCancelar").onclick = async () => {
+    if (!confirm("Cancelar este Pix? Se você já pagou, não cancele: espere a confirmação.")) return;
+    try {
+      const r = await apiFetch(API_BASE + "/api/sacola", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pix-cancelar", id: p.id }) });
+      const d = await r.json();
+      terminar(d.situacao === "pago" ? "pago" : "cancelado");
+    } catch (e) {}
+  };
 }
 
 /* ---------- Convite para visitantes (modo prévia) ---------- */

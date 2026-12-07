@@ -11,12 +11,26 @@
 //        (veja BOT-TICKET.md). Se o ticket não estiver configurado ou der erro, manda
 //        a lista para o canal da equipe pelo webhook e devolve o link do canal de tickets.
 //
+// COMPRA DIRETA COM PIX (Mercado Pago, veja lib/pix.js)
+//   GET  /api/sacola  também devolve  pix: "teste" | "producao" | null  e a última carteira usada
+//   POST /api/sacola { acao:"pix", slugs:[...], carteira:"0x...", nomes:{ slug: nome } }
+//        O PREÇO É CALCULADO AQUI (lib/precos.js), nunca vem do navegador. Só entram itens com
+//        preço no site (nem "Consulte", nem sem preço). Cria o pedido (pedido:<id>) e o Pix.
+//        -> { pedido:{ id, total, itens, expira }, qr, qrImagem, teste }
+//   POST /api/sacola { acao:"pix-status", id }    -> { situacao: "aguardando"|"pago"|"expirado"|... }
+//        Quando vira "pago": avisa a equipe no Discord (uma vez só) e tira os itens da sacola.
+//        A entrega por enquanto é manual; o robô comprador vem depois.
+//   POST /api/sacola { acao:"pix-cancelar", id }  -> a pessoa desistiu do Pix
+//
 // Variáveis de ambiente: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
 // DISCORD_GUILD_ID + TICKET_STAFF_ROLE_IDS + TICKET_CATEGORY_ID (ticket pelo bot) e
 // DISCORD_WEBHOOK_PEDIDOS (plano B; sem ela, o aviso vai para DISCORD_WEBHOOK_URL).
 
 import { abrirTicket } from "../lib/bot/ticket/abrir.js";
 import { exigirSessao } from "./_sessao.js";
+import { ehAdmin } from "./_admin.js";
+import { lerPrecos } from "../lib/precos.js";
+import { PIX_ATIVO, PIX_TESTE, criarPix, situacaoPix, cancelarPix } from "../lib/pix.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -28,6 +42,12 @@ const CANAL_TICKETS = "https://discord.com/channels/1551324519845855333/15513371
 const MAX_ITENS = 50;               // itens na sacola
 const MAX_POR_PEDIDO = 30;          // itens num mesmo "perguntar o preço"
 const SEGUNDOS_ENTRE_PEDIDOS = 60;  // evita cliques repetidos abrindo vários tickets
+const MAX_ITENS_PIX = 20;           // itens num mesmo Pix
+const MAX_TOTAL_PIX = 3000;         // R$ por Pix
+const MINUTOS_PIX = 30;             // validade do Pix (o mínimo do Mercado Pago)
+const DIAS_PEDIDO = 400;            // quanto tempo o pedido fica guardado
+const carteiraValida = c => typeof c === "string" && /^0x[0-9a-fA-F]{40}$/.test(c);
+const reaisBR = v => "R$ " + v.toFixed(2).replace(".", ",");
 
 async function redis(...args) {
   const r = await fetch(REDIS_URL, {
@@ -84,15 +104,154 @@ async function avisarEquipe(sessao, itens) {
   }
 }
 
+// Quem pode ver o botão do Pix: no modo teste, só admin; em produção, todo mundo logado
+async function pixLiberado(sessao) {
+  if (!PIX_ATIVO()) return null;
+  if (!PIX_TESTE()) return "producao";
+  return (await ehAdmin(sessao)) ? "teste" : null;
+}
+
+async function lerPedido(id) {
+  if (typeof id !== "string" || !/^P[0-9a-z]{6,30}$/.test(id)) return null;
+  try { return JSON.parse((await redis("GET", "pedido:" + id)) || "null"); } catch { return null; }
+}
+const gravarPedido = p => redis("SET", "pedido:" + p.id, JSON.stringify(p), "EX", DIAS_PEDIDO * 86400);
+
+async function avisarPagamento(p) {
+  if (!WEBHOOK_PEDIDOS) return;
+  const nick = semMarkdown(limpar(p.nick, 40) || "Alguém");
+  const linhas = p.itens.map(i => `• ${semMarkdown(i.nome)} — ${reaisBR(i.rs)} — ${SITE}/#item/${i.slug}`);
+  let content = (p.teste ? "🧪 **TESTE** (Pix de mentira, não entregar) — " : "") +
+    `💸 **Pix pago!** Pedido \`${p.id}\` de **${nick}** (<@${p.discord}>)\n` +
+    `Total: **${reaisBR(p.total)}** · Carteira: \`${p.carteira}\`\n` + linhas.join("\n");
+  if (content.length > 1900) content = content.slice(0, 1890) + "\n…";
+  try {
+    await fetch(WEBHOOK_PEDIDOS, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "Catálogo NFT-SE", content, allowed_mentions: { parse: [] } })
+    });
+  } catch (e) { console.error("[pix] aviso no Discord falhou:", e); }
+}
+
+async function criarPedidoPix(sessao, corpo, res) {
+  const modo = await pixLiberado(sessao);
+  if (!modo) return res.status(403).json({ erro: "O pagamento por Pix ainda não está liberado." });
+  const carteira = String(corpo.carteira || "").trim();
+  if (!carteiraValida(carteira)) return res.status(400).json({ erro: "Confira a carteira: ela começa com 0x e tem 42 caracteres." });
+  const slugs = [...new Set((Array.isArray(corpo.slugs) ? corpo.slugs : []).filter(slugValido))].slice(0, MAX_ITENS_PIX);
+  if (!slugs.length) return res.status(400).json({ erro: "Escolha pelo menos um item." });
+
+  const precos = await lerPrecos();
+  if (!precos) return res.status(503).json({ erro: "Os preços estão sendo atualizados. Tente de novo em alguns minutos." });
+  const nomes = corpo.nomes && typeof corpo.nomes === "object" ? corpo.nomes : {};
+  const semPreco = slugs.filter(sl => !(precos.rs[sl] > 0));
+  if (semPreco.length) return res.status(400).json({ erro: "Algum item escolhido está sem preço agora (ou é \"Consulte\"). Tire ele da seleção ou pergunte o preço no atendimento.", semPreco });
+  const itens = slugs.map(sl => ({ slug: sl, nome: limpar(nomes[sl], 80) || sl, rs: precos.rs[sl] }));
+  const total = Math.round(itens.reduce((t, i) => t + i.rs, 0) * 100) / 100;
+  if (total > MAX_TOTAL_PIX) return res.status(400).json({ erro: `Por Pix, o limite é R$ ${MAX_TOTAL_PIX} por pedido. Divida em mais de um pedido ou fale com o atendimento.` });
+
+  const liberado = await redis("SET", `pix:espera:${sessao.discordUserId}`, "1", "NX", "EX", 10);
+  if (liberado !== "OK") return res.status(429).json({ erro: "Espere alguns segundos antes de gerar outro Pix." });
+
+  // um Pix aberto por pessoa: o anterior é cancelado
+  const anteriorId = await redis("GET", `pix:aberto:${sessao.discordUserId}`);
+  const anterior = anteriorId && await lerPedido(anteriorId);
+  if (anterior && anterior.situacao === "aguardando") {
+    await cancelarPix(anterior.mpId);
+    anterior.situacao = "cancelado"; await gravarPedido(anterior);
+  }
+
+  const id = "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  let cobranca;
+  try {
+    cobranca = await criarPix({ pedidoId: id, total, discordUserId: String(sessao.discordUserId), minutos: MINUTOS_PIX });
+  } catch (e) {
+    console.error("[pix] não criou o Pix:", e);
+    return res.status(502).json({ erro: "Não consegui gerar o Pix agora. Tente de novo em instantes." });
+  }
+  const pedido = {
+    id, teste: modo === "teste", discord: String(sessao.discordUserId), nick: limpar(sessao.habboName, 40),
+    carteira, itens, total, criado: Date.now(), expira: Date.now() + MINUTOS_PIX * 60e3,
+    mpId: cobranca.mpId, situacao: "aguardando", dolar: precos.dolar
+  };
+  await gravarPedido(pedido);
+  await redis("SET", `pix:aberto:${sessao.discordUserId}`, id, "EX", (MINUTOS_PIX + 5) * 60);
+  await redis("SET", `carteira:discord:${sessao.discordUserId}`, carteira);
+  try {
+    await redis("LPUSH", `pedidos:discord:${sessao.discordUserId}`, id);
+    await redis("LPUSH", "pedidos:pix", id);
+    await redis("LTRIM", "pedidos:pix", 0, 4999);
+  } catch {}
+  return res.status(200).json({
+    ok: true, teste: pedido.teste,
+    pedido: { id, total, itens, expira: pedido.expira },
+    qr: cobranca.qr, qrImagem: cobranca.qrImagem
+  });
+}
+
+async function statusPedidoPix(sessao, corpo, res, chaveSacola) {
+  const p = await lerPedido(corpo.id);
+  if (!p || p.discord !== String(sessao.discordUserId)) return res.status(404).json({ erro: "Pedido não encontrado." });
+  if (p.situacao === "aguardando") {
+    try {
+      const s = await situacaoPix(p.mpId);
+      if (s.situacao !== "aguardando") {
+        p.situacao = s.situacao;
+        if (s.situacao === "pago") p.pago = Date.now();
+        await gravarPedido(p);
+      }
+    } catch (e) {
+      console.error("[pix] não consultei o Mercado Pago:", e);
+    }
+  }
+  if (p.situacao === "pago") {
+    // avisa a equipe uma vez só, mesmo com várias abas perguntando ao mesmo tempo
+    const primeiro = await redis("SET", `pix:avisado:${p.id}`, "1", "NX", "EX", DIAS_PEDIDO * 86400);
+    if (primeiro === "OK") {
+      await avisarPagamento(p);
+      try { await redis("SREM", chaveSacola, ...p.itens.map(i => i.slug)); } catch {}
+      try { await redis("DEL", `pix:aberto:${p.discord}`); } catch {}
+    }
+  }
+  return res.status(200).json({ ok: true, situacao: p.situacao, id: p.id, total: p.total });
+}
+
+async function cancelarPedidoPix(sessao, corpo, res, chaveSacola) {
+  const p = await lerPedido(corpo.id);
+  if (!p || p.discord !== String(sessao.discordUserId)) return res.status(404).json({ erro: "Pedido não encontrado." });
+  if (p.situacao === "aguardando") {
+    await cancelarPix(p.mpId);
+    // confere: se o pagamento entrou no último segundo, não marca como cancelado
+    try {
+      const s = await situacaoPix(p.mpId);
+      if (s.situacao === "pago") return statusPedidoPix(sessao, corpo, res, chaveSacola);
+    } catch {}
+    p.situacao = "cancelado"; await gravarPedido(p);
+  }
+  return res.status(200).json({ ok: true, situacao: p.situacao });
+}
+
 export default async function handler(req, res) {
   const sessao = await exigirSessao(req, res);
   if (!sessao) return;
   const chave = `sacola:discord:${sessao.discordUserId}`;
 
-  if (req.method === "GET") return res.status(200).json({ itens: await lerSacola(chave) });
+  if (req.method === "GET") {
+    const [itens, pix, carteira] = await Promise.all([
+      lerSacola(chave),
+      pixLiberado(sessao).catch(() => null),
+      redis("GET", `carteira:discord:${sessao.discordUserId}`).catch(() => null)
+    ]);
+    return res.status(200).json({ itens, pix, carteira: carteira || "" });
+  }
   if (req.method !== "POST") return res.status(405).json({ erro: "Método não permitido." });
 
   const corpo = req.body || {};
+
+  if (corpo.acao === "pix") return criarPedidoPix(sessao, corpo, res);
+  if (corpo.acao === "pix-status") return statusPedidoPix(sessao, corpo, res, chave);
+  if (corpo.acao === "pix-cancelar") return cancelarPedidoPix(sessao, corpo, res, chave);
 
   if (corpo.acao === "remover") {
     const slugs = (Array.isArray(corpo.slugs) ? corpo.slugs : []).filter(slugValido).slice(0, MAX_ITENS);
