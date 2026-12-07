@@ -1311,7 +1311,7 @@ html,body{overflow-x:clip}
 .carta-leque .card-raro{top:13px;left:13px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .carta-leque .novo{top:13px;right:13px}
 /* celular: carta pequena -> moldura mais fina e nome menor */
-@media(max-width:640px){.carta-leque{padding:5px;border-radius:14px}.carta-leque .foto{margin:5px 5px 0}.carta-leque .nome{margin:5px;padding:6px 7px;font-size:10px}.carta-leque .nome small{font-size:8.5px;margin-top:2px}.carta-leque .card-raro{top:9px;left:9px}.carta-leque .novo{top:9px;right:9px}}
+@media(max-width:640px){.carta-leque{padding:5px;border-radius:14px}.carta-leque .foto{margin:5px 5px 0}.carta-leque .nome{margin:5px;padding:6px 7px;font-size:10px}.carta-leque .nome small{font-size:8.5px;margin-top:2px}.carta-leque .card-raro{top:9px;left:9px;font-size:7px;padding:2px 5px;border-radius:5px;letter-spacing:.3px}.carta-leque .novo{top:9px;right:9px;font-size:7px;padding:2px 5px;border-radius:5px}}
 /* cubo do logo em 3D: cada face usa a propria arte da logo (public/logo-cubo.png?v=2);
    gira de vez em quando (e ao passar o mouse); a face virada p/ esquerda ganha o lado rosado */
 @property --giro{syntax:'<angle>';inherits:true;initial-value:45deg}
@@ -1368,6 +1368,7 @@ html,body{overflow-x:clip}
 .novos{display:grid;grid-template-columns:1.3fr 1fr;column-gap:40px;row-gap:0;align-items:start}
 .novos .pacote{display:block;margin:60px 0 0;max-width:440px;padding:28px 30px}
 .novos .pacote h3{font-size:24px}
+@media(max-width:640px){.novos .pacote{padding:22px 22px}.novos .pacote h3{font-size:20px}.novos .pacote p{font-size:14px}.novos .pacote .botao-pacote{padding:12px 20px;font-size:14px;border-radius:12px}}
 .novos .pacote p{margin:0 0 18px}
 .novos .leque{margin-top:0;width:460px;max-width:100%}
 @media(max-width:900px){.novos .leque{margin-inline:auto}}
