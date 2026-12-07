@@ -13602,7 +13602,7 @@ function renderAuthArea(){
         <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         <path fill="currentColor" fill-rule="evenodd" d="M5.2 7h13.6c.6 0 1 .4 1.1 1l1 12.3c.1.9-.6 1.7-1.5 1.7H4.6c-.9 0-1.6-.8-1.5-1.7l1-12.3c.1-.6.5-1 1.1-1zM8.5 10.3a1 1 0 1 0 0 .01zm7 0a1 1 0 1 0 0 .01z"/></svg>
       ${qtdSacola ? `<span class="sacola-qtd">${qtdSacola}</span>` : ""}</a>
-    <a href="#cubos" class="botao-cub" aria-label="Meus Cubos"><img src="/cubinhos/acrilico-128.png?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubos</span></a>
+    <a href="#cubos" class="botao-cub" aria-label="Meus Cubos"><img src="/cubinhos/virada-128.webp?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubos</span></a>
     <span class="menu-conta">
       <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
         <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=m&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
