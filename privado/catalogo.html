@@ -1277,9 +1277,11 @@ body{background:#16122e}
 .cx-neon{mix-blend-mode:screen;animation:neonPulsa 1.5s ease-in-out infinite alternate}
 @keyframes neonPulsa{from{filter:brightness(.85)}to{filter:brightness(1.6) drop-shadow(0 0 calc(var(--u)*4) rgba(150,230,255,.8))}}
 .cx-tampa{transform-origin:calc(var(--u)*165) calc(var(--u)*90)}
-.cx-laco{transform-origin:calc(var(--u)*167) calc(var(--u)*48)}
-.caixa.esperando .cx-laco{animation:lacoPulsa 1.4s ease-in-out infinite}
-.caixa:focus-visible .cx-laco{filter:drop-shadow(0 0 calc(var(--u)*6) #3fd8ff)}
+.cx-lacos{position:absolute;inset:0;pointer-events:none;transform-origin:calc(var(--u)*167) calc(var(--u)*57)}
+.cx-lacos .cx-img{visibility:hidden}.cx-lacos .cx-img.ativo{visibility:visible}
+.cx-corda-l,.cx-corda-f{opacity:0}
+.caixa.esperando .cx-lacos{animation:lacoPulsa 1.4s ease-in-out infinite}
+.caixa:focus-visible .cx-lacos{filter:drop-shadow(0 0 calc(var(--u)*6) #3fd8ff)}
 @keyframes lacoPulsa{50%{filter:drop-shadow(0 0 calc(var(--u)*7) rgba(255,230,160,.9))}}
 /* pedaço do barbante que segue o dedo enquanto a pessoa puxa */
 .cx-corda{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
@@ -7384,8 +7386,8 @@ function abrirPacote(){
   const fundo = document.createElement("div");
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
-    <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-corpo" src="/caixa/corpo.webp?v=1" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa/brilho.webp?v=1" alt="" draggable="false"></div>
-    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o barbante ou aperte Enter)"><img class="cx-img cx-frente" src="/caixa/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-tampa" src="/caixa/tampa.webp?v=1" alt="" draggable="false"><img class="cx-img cx-neon" src="/caixa/neon.webp?v=1" alt="" draggable="false"><img class="cx-img cx-barbante" src="/caixa/barbante.webp?v=1" alt="" draggable="false"><svg class="cx-corda" viewBox="0 0 330 310" preserveAspectRatio="none" aria-hidden="true"><path d="" stroke="#8a5f28" stroke-width="8"/><path d="" stroke="#d7ab68" stroke-width="6"/><path d="" stroke="#f6e0ad" stroke-width="2.4" stroke-dasharray="3 3.6"/></svg><img class="cx-img cx-laco" src="/caixa/laco.webp?v=1" alt="" draggable="false">
+    <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-corpo" src="/caixa/corpo.webp?v=3" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa/brilho.webp?v=3" alt="" draggable="false"></div>
+    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o barbante ou aperte Enter)"><img class="cx-img cx-frente" src="/caixa/frente.webp?v=3" alt="" draggable="false"><img class="cx-img cx-tampa" src="/caixa/tampa.webp?v=3" alt="" draggable="false"><img class="cx-img cx-neon" src="/caixa/neon.webp?v=3" alt="" draggable="false"><img class="cx-img cx-cruzado" src="/caixa/cruzado.webp?v=3" alt="" draggable="false"><img class="cx-img cx-corda-l" src="/caixa/corda-lateral.webp?v=3" alt="" draggable="false"><img class="cx-img cx-corda-f" src="/caixa/corda-frente.webp?v=3" alt="" draggable="false"><svg class="cx-corda" viewBox="0 0 330 310" preserveAspectRatio="none" aria-hidden="true"><path d="" stroke="#8a5f28" stroke-width="8"/><path d="" stroke="#d7ab68" stroke-width="6"/><path d="" stroke="#f6e0ad" stroke-width="2.4" stroke-dasharray="3 3.6"/></svg><div class="cx-lacos"><img class="cx-img ativo" src="/caixa/laco1.webp?v=3" alt="" draggable="false"><img class="cx-img" src="/caixa/laco2.webp?v=3" alt="" draggable="false"><img class="cx-img" src="/caixa/laco3.webp?v=3" alt="" draggable="false"><img class="cx-img" src="/caixa/laco4.webp?v=3" alt="" draggable="false"><img class="cx-img" src="/caixa/laco5.webp?v=3" alt="" draggable="false"><img class="cx-img" src="/caixa/laco6.webp?v=3" alt="" draggable="false"></div>
     <div class="cx-faiscas"><i class="cx-faisca" style="left:calc(var(--u)*136);top:calc(var(--u)*182);--c:#a6f0ff;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-26);--t:calc(var(--u)*3.2);animation-duration:1.96s;animation-delay:0.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*256);top:calc(var(--u)*162);--c:#ff2ee0;--dx:calc(var(--u)*40);--dy:calc(var(--u)*-51);--t:calc(var(--u)*4.0);animation-duration:1.31s;animation-delay:1.95s"></i><i class="cx-faisca" style="left:calc(var(--u)*43);top:calc(var(--u)*159);--c:#a6f0ff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-39);--t:calc(var(--u)*4.2);animation-duration:1.88s;animation-delay:0.89s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*150);--c:#ff2ee0;--dx:calc(var(--u)*-8);--dy:calc(var(--u)*-44);--t:calc(var(--u)*4.1);animation-duration:2.03s;animation-delay:0.90s"></i><i class="cx-faisca" style="left:calc(var(--u)*156);top:calc(var(--u)*187);--c:#a6f0ff;--dx:calc(var(--u)*-38);--dy:calc(var(--u)*-60);--t:calc(var(--u)*4.6);animation-duration:1.77s;animation-delay:1.14s"></i><i class="cx-faisca" style="left:calc(var(--u)*268);top:calc(var(--u)*155);--c:#ff2ee0;--dx:calc(var(--u)*-17);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.9);animation-duration:1.49s;animation-delay:0.43s"></i><i class="cx-faisca" style="left:calc(var(--u)*142);top:calc(var(--u)*183);--c:#3fd8ff;--dx:calc(var(--u)*-35);--dy:calc(var(--u)*-22);--t:calc(var(--u)*4.7);animation-duration:1.41s;animation-delay:0.16s"></i><i class="cx-faisca" style="left:calc(var(--u)*241);top:calc(var(--u)*171);--c:#ff2ee0;--dx:calc(var(--u)*39);--dy:calc(var(--u)*9);--t:calc(var(--u)*3.7);animation-duration:1.81s;animation-delay:1.64s"></i><i class="cx-faisca" style="left:calc(var(--u)*105);top:calc(var(--u)*174);--c:#3fd8ff;--dx:calc(var(--u)*-10);--dy:calc(var(--u)*-47);--t:calc(var(--u)*4.5);animation-duration:1.76s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*279);top:calc(var(--u)*149);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-59);--t:calc(var(--u)*3.9);animation-duration:2.12s;animation-delay:0.20s"></i><i class="cx-faisca" style="left:calc(var(--u)*87);top:calc(var(--u)*170);--c:#3fd8ff;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-37);--t:calc(var(--u)*3.0);animation-duration:1.05s;animation-delay:0.25s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*43);--dy:calc(var(--u)*-71);--t:calc(var(--u)*5.1);animation-duration:1.08s;animation-delay:1.83s"></i><i class="cx-faisca" style="left:calc(var(--u)*25);top:calc(var(--u)*154);--c:#ffffff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-76);--t:calc(var(--u)*3.7);animation-duration:1.34s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*212);top:calc(var(--u)*188);--c:#ff8af2;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-24);--t:calc(var(--u)*4.6);animation-duration:1.48s;animation-delay:0.97s"></i><i class="cx-faisca" style="left:calc(var(--u)*179);top:calc(var(--u)*193);--c:#a6f0ff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*16);--t:calc(var(--u)*2.7);animation-duration:1.46s;animation-delay:2.10s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*151);--c:#ff8af2;--dx:calc(var(--u)*34);--dy:calc(var(--u)*-52);--t:calc(var(--u)*3.2);animation-duration:1.10s;animation-delay:1.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*108);top:calc(var(--u)*175);--c:#3fd8ff;--dx:calc(var(--u)*16);--dy:calc(var(--u)*-25);--t:calc(var(--u)*4.5);animation-duration:1.49s;animation-delay:0.60s"></i><i class="cx-faisca" style="left:calc(var(--u)*286);top:calc(var(--u)*145);--c:#ff2ee0;--dx:calc(var(--u)*13);--dy:calc(var(--u)*-56);--t:calc(var(--u)*2.3);animation-duration:1.29s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*192);top:calc(var(--u)*196);--c:#a6f0ff;--dx:calc(var(--u)*-15);--dy:calc(var(--u)*-27);--t:calc(var(--u)*4.3);animation-duration:2.17s;animation-delay:1.78s"></i><i class="cx-faisca" style="left:calc(var(--u)*200);top:calc(var(--u)*195);--c:#ff2ee0;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-78);--t:calc(var(--u)*4.7);animation-duration:1.89s;animation-delay:0.74s"></i><i class="cx-faisca" style="left:calc(var(--u)*151);top:calc(var(--u)*186);--c:#3fd8ff;--dx:calc(var(--u)*-44);--dy:calc(var(--u)*-38);--t:calc(var(--u)*2.9);animation-duration:1.38s;animation-delay:0.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*207);top:calc(var(--u)*191);--c:#ff8af2;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-42);--t:calc(var(--u)*3.1);animation-duration:1.76s;animation-delay:1.73s"></i><i class="cx-faisca" style="left:calc(var(--u)*103);top:calc(var(--u)*174);--c:#a6f0ff;--dx:calc(var(--u)*-43);--dy:calc(var(--u)*-43);--t:calc(var(--u)*4.2);animation-duration:1.08s;animation-delay:0.59s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*-22);--dy:calc(var(--u)*10);--t:calc(var(--u)*3.4);animation-duration:1.32s;animation-delay:1.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*178);top:calc(var(--u)*192);--c:#3fd8ff;--dx:calc(var(--u)*-30);--dy:calc(var(--u)*-76);--t:calc(var(--u)*4.5);animation-duration:1.88s;animation-delay:0.86s"></i><i class="cx-faisca" style="left:calc(var(--u)*238);top:calc(var(--u)*173);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-22);--t:calc(var(--u)*5.1);animation-duration:1.07s;animation-delay:1.76s"></i><i class="cx-faisca" style="left:calc(var(--u)*77);top:calc(var(--u)*167);--c:#3fd8ff;--dx:calc(var(--u)*-13);--dy:calc(var(--u)*-59);--t:calc(var(--u)*2.9);animation-duration:1.92s;animation-delay:0.02s"></i><i class="cx-faisca" style="left:calc(var(--u)*198);top:calc(var(--u)*197);--c:#ffffff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.5);animation-duration:2.12s;animation-delay:0.77s"></i></div><div class="cx-luz"></div><div class="dica">Puxe o barbante ➜</div></div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
   document.body.appendChild(fundo);
@@ -7419,12 +7421,13 @@ function animarCaixa(fundo, aoTerminar){
     { transform: "rotate(0)", offset: k(780), easing: "ease-in-out" }, { transform: "rotate(-2deg)", offset: k(870), easing: "ease-in-out" }, { transform: "rotate(1.5deg)", offset: k(960), easing: "ease-in-out" }, { transform: "rotate(-.6deg)", offset: k(1050), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(1120) },
     { transform: "translateY(0)", opacity: 1, offset: k(3050), easing: CAI }, { transform: "translateY(300px) rotate(4deg)", opacity: 0, offset: k(3650) }, { transform: "translateY(300px)", opacity: 0 }];
   s.animate(chegada, o); tras.animate(chegada, o);
-  // puxando o barbante (trecho 1200→1750, que acompanha o dedo): o laço desfaz e o cordão sai pela direita
-  const lacoFim = `translate(${80 * u}px,${-34 * u}px) rotate(55deg) scale(.35)`;
-  q(".cx-laco").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1200) }, { transform: `translate(${16 * u}px,${-5 * u}px) rotate(14deg) scale(.82)`, opacity: 1, offset: k(1460) },
-    { transform: lacoFim, opacity: 0, offset: k(1750) }, { transform: lacoFim, opacity: 0 }], o);
-  const fioFim = `translate(${18 * u}px,${-6 * u}px)`;
-  q(".cx-barbante").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1250) }, { transform: `translateX(${5 * u}px)`, opacity: .9, offset: k(1500) }, { transform: fioFim, opacity: 0, offset: k(1750) }, { transform: fioFim, opacity: 0 }], o);
+  // o laço se desfaz (quadros trocados no JS) e some para a direita; depois as duas cordas caem, uma de cada vez
+  const lacoFim = `translate(${14 * u}px,${-6 * u}px) scale(.96)`;
+  q(".cx-lacos").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1400) }, { transform: lacoFim, opacity: 0, offset: k(1520) }, { transform: lacoFim, opacity: 0 }], o);
+  q(".cx-cruzado").animate([{ opacity: 1 }, { opacity: 1, offset: k(1480) }, { opacity: 0, offset: k(1481) }, { opacity: 0 }], o);
+  const cair = (sel, t) => q(sel).animate([{ opacity: 0, transform: "none" }, { opacity: 0, transform: "none", offset: k(1480) }, { opacity: 1, transform: "none", offset: k(1481) }, { opacity: 1, transform: "none", offset: k(t), easing: "cubic-bezier(.5,0,.9,.5)" },
+    { opacity: 0, transform: `translate(${6 * u}px,${70 * u}px) rotate(3deg)`, offset: k(t + 220) }, { opacity: 0, transform: `translate(${6 * u}px,${70 * u}px)` }], o);
+  cair(".cx-corda-l", 1500); cair(".cx-corda-f", 1580);
   // a tampa sobe, inclina e sai voando; a luz de dentro aumenta
   const tampaFim = `translate(${-70 * u}px,${-340 * u}px) rotate(-28deg) scale(.9)`;
   q(".cx-tampa").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1780), easing: "ease-out" },
@@ -7447,35 +7450,39 @@ function animarCaixa(fundo, aoTerminar){
   // A pessoa puxa o barbante: a animação para antes e o trecho do puxão acompanha o dedo/mouse
   // (só as animações feitas aqui; as de CSS que repetem sem parar, como as faíscas, ficam de fora)
   const anims = [...s.getAnimations({ subtree: true }), ...tras.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo")].flatMap(c => c.getAnimations())].filter(a => !(window.CSSAnimation && a instanceof CSSAnimation));
-  const INICIO = 1200, FIM_PUXAO = 1750, NO_X = 167, NO_Y = 48;   // NO = onde o laço está amarrado (em --u)
+  const INICIO = 1200;
   const irPara = t => anims.forEach(a => { a.currentTime = t; });
   const corda = q(".cx-corda"), fios = [...corda.querySelectorAll("path")];
-  const laco = q(".cx-laco");
+  // 6 quadros do laço se desfazendo; PONTA = de onde sai a corda puxada em cada quadro (em --u)
+  const quadros = [...q(".cx-lacos").children], PONTA = [[195.6, 82.5], [221.3, 80.1], [247.9, 76.9], [274.5, 73.6], [301, 70.4], [327.6, 65.4]];
+  let quadro = 0;
+  const mostrarQuadro = n => { if (n === quadro) return; quadros[quadro].classList.remove("ativo"); quadro = n; quadros[n].classList.add("ativo"); };
+  let correndo = 0;   // passa os quadros um a um até o destino
+  const correrQuadros = (ate, cada, depois) => { clearInterval(correndo); if (quadro === ate) { if (depois) depois(); return; }
+    correndo = setInterval(() => { mostrarQuadro(quadro + (ate > quadro ? 1 : -1)); if (quadro === ate) { clearInterval(correndo); if (depois) depois(); } }, cada); };
   const desenharCorda = (x, y, p) => {
-    const m = new DOMMatrixReadOnly(getComputedStyle(laco).transform), nx = NO_X + m.e / u, ny = NO_Y + m.f / u;   // onde o nó está agora
+    const [nx, ny] = PONTA[quadro];
     const mx = (nx + x) / 2, my = (ny + y) / 2 + 30 * (1 - p) + 6;
     fios.forEach(f => f.setAttribute("d", `M${nx} ${ny}Q${mx} ${my} ${x} ${y}`));
   };
   const sumirCorda = () => corda.animate([{ opacity: getComputedStyle(corda).opacity }, { opacity: 0 }], { duration: 220, fill: "forwards" });
-  let aberto = false, arrastando = false, x0 = 0, y0 = 0, p = 0, voltando = 0;
+  let aberto = false, arrastando = false, x0 = 0, y0 = 0, p = 0;
   const soltar = () => {
-    if (aberto) return; aberto = true; cancelAnimationFrame(voltando);
+    if (aberto) return; aberto = true;
     s.classList.remove("esperando", "puxando"); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
     sumirCorda();
-    anims.forEach(a => a.play());
+    correrQuadros(5, 45, () => anims.forEach(a => a.play()));   // termina de desfazer o laço e segue a animação
     Promise.all(anims.map(a => a.finished)).then(aoTerminar, () => {});
   };
   // soltou antes da hora: o laço e o cordão voltam devagar para o lugar
   const voltar = () => {
-    const de = INICIO + p * (FIM_PUXAO - INICIO), t0 = performance.now(); p = 0; sumirCorda(); s.classList.add("esperando");
-    const passoVolta = agora => { const e = Math.min(1, (agora - t0) / 320); irPara(de + (INICIO - de) * (1 - Math.pow(1 - e, 3))); if (e < 1) voltando = requestAnimationFrame(passoVolta); };
-    voltando = requestAnimationFrame(passoVolta);
+    p = 0; sumirCorda(); s.classList.add("esperando"); correrQuadros(0, 60);
   };
   setTimeout(() => { if (aberto) return; anims.forEach(a => a.pause()); irPara(INICIO); s.classList.add("esperando"); }, INICIO);
   const ponto = e => { const r = s.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 330, y: (e.clientY - r.top) / r.height * 310, r }; };
   s.addEventListener("pointerdown", e => {
     if (aberto || !s.classList.contains("esperando")) return;
-    cancelAnimationFrame(voltando); arrastando = true; x0 = e.clientX; y0 = e.clientY; p = 0;
+    clearInterval(correndo); arrastando = true; x0 = e.clientX; y0 = e.clientY; p = 0;
     s.setPointerCapture(e.pointerId); s.classList.add("puxando");
   });
   s.addEventListener("pointermove", e => {
@@ -7485,12 +7492,14 @@ function animarCaixa(fundo, aoTerminar){
     s.classList.remove("esperando");
     p = Math.max(0, Math.min(1, (e.clientX - x0) / (r.width * .5)));
     corda.getAnimations().forEach(a => a.cancel()); corda.style.opacity = 1;
-    irPara(INICIO + p * (FIM_PUXAO - INICIO)); desenharCorda(x, y, p);
-    if (p > .6) { arrastando = false; soltar(); }
+    // o laço só desfaz até onde o dedo já passou da ponta da corda (assim a corda nunca fica para trás do dedo)
+    let ate = 0; while (ate < 5 && x > PONTA[ate + 1][0] + 12) ate++;
+    mostrarQuadro(Math.min(ate, Math.floor(p * 6))); desenharCorda(x, y, p);
+    if (p > .95) { arrastando = false; soltar(); }
   });
   const fimArraste = e => {
     if (!arrastando || aberto) return; arrastando = false; s.classList.remove("puxando");
-    if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6 || p > .35) soltar(); // um toque/clique simples também abre
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6 || p > .5) soltar(); // um toque/clique simples também abre
     else voltar();
   };
   s.addEventListener("pointerup", fimArraste);
@@ -7498,7 +7507,7 @@ function animarCaixa(fundo, aoTerminar){
   s.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !aberto && s.classList.contains("esperando")) { e.preventDefault(); soltar(); } });
 }
 // deixa as imagens da caixa já baixadas, para ela não aparecer pela metade na primeira vez
-setTimeout(() => ["corpo", "brilho", "frente", "tampa", "neon", "barbante", "laco"].forEach(n => { new Image().src = "/caixa/" + n + ".webp?v=1"; }), 2500);
+setTimeout(() => { ["corpo", "brilho", "frente", "tampa", "neon"].forEach(n => { new Image().src = "/caixa/" + n + ".webp?v=3"; }); ["cruzado", "corda-lateral", "corda-frente", "laco1", "laco2", "laco3", "laco4", "laco5", "laco6"].forEach(n => { new Image().src = "/caixa/" + n + ".webp?v=3"; }); }, 2500);
 // Nome da raridade pela faixa de preço (só para a moldura das cartas)
 const RARIDADE = ["", "COMUM", "RARO", "ÉPICO", "LENDÁRIO"];
 function cardsHTML(lista, msgVazio){
