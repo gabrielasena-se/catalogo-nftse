@@ -13,7 +13,7 @@
 //   POST /api/admin { acao:"sala-padrao" }               -> apaga o quarto salvo (volta ao padrão do catálogo)
 //   POST /api/admin { acao:"cubinhos" }                  -> compradores do Finanças com vínculo, saldo e nível (veja lib/cubinhos.js)
 //   POST /api/admin { acao:"cubinhos-vincular", nome, id, nick } -> liga (ou desliga, id vazio) um comprador a uma conta do Discord
-//   POST /api/admin { acao:"cubinhos-bonus", id, cubinhos, dourados, motivo } -> dá (ou tira, negativo) Cubinhos para uma conta
+//   POST /api/admin { acao:"cubinhos-bonus", id, cubinhos, dourados, motivo } -> dá (ou tira, negativo) Cubos para uma conta
 //   POST /api/admin { acao:"cubinhos-bonus-apagar", id, mov } -> desfaz um bônus
 //
 // Admin = cargo "Administrador" no Discord (veja _admin.js).
@@ -136,7 +136,7 @@ function limparRegistro(r) {
   };
 }
 
-// ----- Cubinhos: compradores do Finanças, vínculo com o Discord, saldo e bônus -----
+// ----- Cubos: compradores do Finanças, vínculo com o Discord, saldo e bônus -----
 async function painelCubinhos() {
   const [vendas, vinculos, acessos] = await Promise.all([lerVendas(), lerVinculos(), lerLista("acessos:log", 4999)]);
   // compradores = nomes escritos nas vendas do Finanças (mesmo nome = mesma pessoa, sem diferença de maiúsculas)
@@ -301,7 +301,7 @@ export default async function handler(req, res) {
     if (!idDiscordValido(corpo.id)) return res.status(400).json({ erro: "Conta inválida." });
     const inteiro = (v, max) => { const n = Math.trunc(Number(v) || 0); return Math.max(-max, Math.min(max, n)); };
     const mov = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), cubinhos: inteiro(corpo.cubinhos, 100000), dourados: inteiro(corpo.dourados, 100), motivo: texto(corpo.motivo, 120) || "Bônus" };
-    if (!mov.cubinhos && !mov.dourados) return res.status(400).json({ erro: "Coloque quantos Cubinhos (ou Dourados)." });
+    if (!mov.cubinhos && !mov.dourados) return res.status(400).json({ erro: "Coloque quantos Cubos (ou Dourados)." });
     await redis("HSET", chaveMov(corpo.id), mov.id, JSON.stringify(mov));
     return res.status(200).json({ ok: true, mov });
   }
