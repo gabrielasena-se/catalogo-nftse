@@ -8087,13 +8087,13 @@ async function telaCubinhos(){
   const pct = prox ? Math.max(2, Math.min(100, (c.totalGasto - nv.min) / (prox.min - nv.min) * 100)) : 100;
   alvo.innerHTML = `
     <section class="cub-saldo">
-      <img src="/cubinhos/acrilico-128.png" alt="" class="cub-moeda">
+      <img src="/cubinhos/acrilico-128.png?v=2" alt="" class="cub-moeda">
       <div>
         <span class="cub-rotulo">Seu saldo</span>
         <b class="cub-numero">${fmtCub(c.saldo)}</b>
         <span class="cub-rotulo">${c.saldo === 1 ? "Cubinho" : "Cubinhos"}</span>
       </div>
-      ${c.dourados ? `<div class="cub-dourado"><img src="/cubinhos/dourado-128.png" alt=""><span><b>${fmtCub(c.dourados)}</b> ${c.dourados === 1 ? "Cubinho Dourado" : "Cubinhos Dourados"}</span></div>` : ""}
+      ${c.dourados ? `<div class="cub-dourado"><img src="/cubinhos/dourado-128.png?v=2" alt=""><span><b>${fmtCub(c.dourados)}</b> ${c.dourados === 1 ? "Cubinho Dourado" : "Cubinhos Dourados"}</span></div>` : ""}
     </section>
 
     <section class="cub-bloco">
@@ -8112,8 +8112,8 @@ async function telaCubinhos(){
           <span class="cub-data">${dataBR(x.data)}</span>
           <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>Presente da NFT-SE</small>`}</span>
           <span class="cub-valor">
-            ${x.cubinhos ? `<b class="${x.cubinhos < 0 ? "neg" : ""}">${x.cubinhos > 0 ? "+" : ""}${fmtCub(x.cubinhos)}</b><img src="/cubinhos/acrilico-32.png" alt="Cubinhos">` : ""}
-            ${x.dourados ? `<b class="ouro">${x.dourados > 0 ? "+" : ""}${fmtCub(x.dourados)}</b><img src="/cubinhos/dourado-32.png" alt="Cubinhos Dourados">` : ""}
+            ${x.cubinhos ? `<b class="${x.cubinhos < 0 ? "neg" : ""}">${x.cubinhos > 0 ? "+" : ""}${fmtCub(x.cubinhos)}</b><img src="/cubinhos/acrilico-32.png?v=2" alt="Cubinhos">` : ""}
+            ${x.dourados ? `<b class="ouro">${x.dourados > 0 ? "+" : ""}${fmtCub(x.dourados)}</b><img src="/cubinhos/dourado-32.png?v=2" alt="Cubinhos Dourados">` : ""}
           </span>
         </div>`).join("")}</div>`
       : `<p class="dica" style="margin:0">Ainda não há compras ligadas à sua conta. Se você já comprou com a NFT-SE, chame a gente no atendimento que ligamos suas compras a você, e os Cubinhos aparecem aqui.</p>`}
@@ -13499,7 +13499,7 @@ function renderAuthArea(){
         <span class="conta-nome">${esc(sessao.habboName)}</span>
         <a href="#visuais" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M7 19.5V21M17 19.5V21"/></svg>Meus visuais</a>
         <a href="#favoritos" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>Favoritos</a>
-        <a href="#cubinhos" class="conta-item"><img src="/cubinhos/acrilico-32.png" alt="">Meus Cubinhos</a>
+        <a href="#cubinhos" class="conta-item"><img src="/cubinhos/acrilico-32.png?v=2" alt="">Meus Cubinhos</a>
         ${souAdmin ? `<a href="#admin" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.3"/></svg>Admin</a>` : ""}
         <button type="button" class="conta-sair" id="sairBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M10.5 12h9.5M16.5 8.5 20 12l-3.5 3.5"/></svg>Sair da conta</button>
       </span>
@@ -13836,7 +13836,7 @@ async function adminCubinhos(alvo){
       <section class="admin-bloco cub-adm" data-cub="${esc(c.chave)}">
         <div class="cub-adm-topo">
           <div><b>${esc(c.nome)}</b><span class="dica"> · ${c.vendas} ${c.vendas === 1 ? "venda" : "vendas"} · ${fmtRs(c.total)}</span></div>
-          ${k ? `<div class="cub-adm-saldo">${seloNivel(nivelPorNome(k.nivel))}<b>${fmtCub(k.saldo)}</b><img src="/cubinhos/acrilico-32.png" alt="Cubinhos">${k.dourados ? `<b class="ouro">${fmtCub(k.dourados)}</b><img src="/cubinhos/dourado-32.png" alt="Dourados">` : ""}</div>` : `<span class="cub-adm-sem">não ligado</span>`}
+          ${k ? `<div class="cub-adm-saldo">${seloNivel(nivelPorNome(k.nivel))}<b>${fmtCub(k.saldo)}</b><img src="/cubinhos/acrilico-32.png?v=2" alt="Cubinhos">${k.dourados ? `<b class="ouro">${fmtCub(k.dourados)}</b><img src="/cubinhos/dourado-32.png?v=2" alt="Dourados">` : ""}</div>` : `<span class="cub-adm-sem">não ligado</span>`}
         </div>
         ${v ? `
           <div class="cub-adm-vinc">Ligado a <b>${esc(v.nick || nomeConta(v.id) || "(sem nick)")}</b> <span class="dica">(${esc(v.id)})</span>
