@@ -1293,6 +1293,52 @@ body{background:#16122e}
 .carta-leque .card-holo{border-radius:10px}
 .carta-leque.ativa .card-holo{opacity:.5}
 @media(max-width:640px){.leque{height:300px}.carta-leque{width:124px;height:182px;margin-left:-62px;top:46px;padding:6px;border-radius:14px}.carta-leque .nome{font-size:11.5px;padding:7px 9px;min-height:48px}.carta-leque .nome small{font-size:10px}.carta-leque .novo{font-size:8px}}
+/* grade "chegou agora": seis quadradinhos com os itens mais novos */
+.grade-novos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px;min-width:0;max-width:620px}
+.grade-novos.esperando{visibility:hidden}
+.gn-item{--cor:#9aa3b5;position:relative;display:flex;flex-direction:column;text-decoration:none;color:#fff;border-radius:16px;overflow:hidden;outline:none;
+  border:1.5px solid color-mix(in srgb,var(--cor) 60%,transparent);background:#0d1424;
+  box-shadow:0 0 14px color-mix(in srgb,var(--cor) 22%,transparent);transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+.gn-item.f2{--cor:#4fc3f7}.gn-item.f3{--cor:#ff2ee0}.gn-item.f4{--cor:#ffc93c}
+.gn-foto{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--cor) 30%,transparent),transparent 68%)}
+.gn-foto img{position:absolute;inset:0;margin:auto;width:72%;height:72%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:scale .25s}
+/* fitinha "NOVO" atravessando o canto */
+.gn-fita{position:absolute;top:12px;right:-30px;width:110px;transform:rotate(45deg);text-align:center;font:8px var(--pixel);padding:4px 0;letter-spacing:.08em;
+  background:linear-gradient(90deg,#ff2ee0,#ff5fa8);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.gn-txt{padding:9px 11px 11px;background:rgba(0,0,0,.3);border-top:1px solid rgba(255,255,255,.06)}
+.gn-nome{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-weight:800;font-size:13px;line-height:1.3}
+.gn-preco{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:#aab}
+.gn-preco .card-preco{position:static}
+.gn-item:hover,.gn-item:focus-visible{transform:translateY(-5px);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--cor) 50%,transparent)}
+.gn-item:hover img,.gn-item:focus-visible img{scale:1.08}
+@media(max-width:900px){.grade-novos{margin-inline:auto}}
+@media(max-width:640px){.grade-novos{gap:9px}.gn-txt{padding:7px 8px 8px}.gn-nome{font-size:11.5px}.gn-preco{font-size:11px}.gn-preco .gn-cat{display:none}.gn-fita{top:8px;right:-34px;font-size:7px;padding:3px 0}}
+/* anúncio dos Cubos na página inicial, antes dos novos (sem moldura) */
+.cub-anuncio{position:relative;display:flex;align-items:center;gap:18px;margin:0 0 40px;max-width:620px}
+/* arte: pilha parada, apoiada no chão, com reflexo e a luz neon vazando na superfície */
+.cub-anuncio-arte{position:relative;flex:none;width:200px;height:200px;margin:-18px 0 -18px -20px}
+.cub-anuncio-moeda{position:absolute;left:16px;top:4px;width:168px;height:168px;z-index:2;filter:drop-shadow(0 0 12px rgba(160,110,255,.45))}
+/* reflexo: a mesma imagem de cabeça para baixo, sumindo para baixo */
+.cub-anuncio-reflexo{position:absolute;left:16px;top:124px;width:168px;height:168px;z-index:1;transform:scaleY(-1);opacity:.5;filter:blur(1px) saturate(1.3);
+  -webkit-mask-image:linear-gradient(to top,#000 8%,transparent 38%);mask-image:linear-gradient(to top,#000 8%,transparent 38%);pointer-events:none}
+/* poça de luz no chão */
+.cub-anuncio-chao{position:absolute;left:4px;right:4px;top:146px;height:28px;z-index:0;border-radius:50%;
+  background:radial-gradient(ellipse at 40% 50%,rgba(170,90,255,.75),rgba(63,216,255,.35) 45%,transparent 72%);filter:blur(7px)}
+.cub-anuncio-faisca{position:absolute;z-index:3;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  filter:drop-shadow(0 0 5px #c9a6ff);opacity:0;animation:cubFaisca 3.2s ease-in-out infinite}
+.cub-anuncio-faisca:nth-of-type(1){left:34px;top:30px}
+.cub-anuncio-faisca:nth-of-type(2){right:22px;top:62px;width:10px;height:10px;animation-delay:1.1s}
+@keyframes cubFaisca{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:0;transform:scale(.6) rotate(90deg)}}
+.cub-anuncio > div{position:relative}
+.cub-anuncio .novos-pix{color:#c7a6ff}
+.cub-anuncio h3{font-size:28px;margin:6px 0 6px;letter-spacing:-.5px}
+.cub-anuncio p{color:#c9d6ee;margin:0 0 14px;font-size:15px}
+.botao-cub-anuncio{display:inline-block;font:800 14px var(--corpo);padding:11px 20px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;
+  background:linear-gradient(90deg,#9b6bff,#3fd8ff);color:#0a0820;box-shadow:0 8px 24px rgba(140,100,255,.35)}
+.botao-cub-anuncio:hover{filter:brightness(1.1)}
+@media(prefers-reduced-motion:reduce){.cub-anuncio-faisca{animation:none}}
+@media(max-width:900px){.cub-anuncio{margin-inline:auto}}
+@media(max-width:640px){.grade-novos{grid-template-columns:repeat(2,minmax(0,1fr))}.cub-anuncio{gap:8px;margin-bottom:30px}.cub-anuncio-arte{width:140px;height:140px;margin:-12px -6px -12px -14px}.cub-anuncio-moeda,.cub-anuncio-reflexo{left:11px;width:118px;height:118px}.cub-anuncio-moeda{top:3px}.cub-anuncio-reflexo{top:88px}.cub-anuncio-chao{top:103px;height:20px}.cub-anuncio-faisca:nth-of-type(1){left:22px;top:20px}.cub-anuncio-faisca:nth-of-type(2){right:14px;top:44px}}.cub-anuncio h3{font-size:20px}.cub-anuncio p{font-size:14px;margin-bottom:10px}.botao-cub-anuncio{padding:9px 16px;font-size:13px}}
 /* pacote surpresa */
 .pacote{display:flex;align-items:center;gap:30px;justify-content:space-between;flex-wrap:wrap;margin:40px auto 0;max-width:1084px;background:linear-gradient(120deg,rgba(255,201,60,.14),rgba(63,216,255,.10));border:1px solid rgba(255,255,255,.15);border-radius:26px;padding:30px 34px}
 .pacote .novos-pix{color:#ffc93c}
@@ -1436,14 +1482,15 @@ html,body{overflow-x:clip}
 .rank-qtd{font-weight:800;font-size:13px;color:#8fe6ff;flex:none}
 @media(max-width:900px){.novos-lado{margin-top:28px;max-width:none}}
 /* novos: texto + pacote à esquerda, leque à direita */
-.novos{grid-template-areas:"txt lado" "leque lado";row-gap:0}
+.novos{grid-template-areas:"cub lado" "txt lado" "leque lado";grid-template-rows:auto auto 1fr;row-gap:0}
+.novos > .cub-anuncio{grid-area:cub;align-self:start}
 .novos .novos-txt{grid-area:txt}
-.novos > .leque{grid-area:leque;align-self:start}
+.novos > .leque,.novos > .grade-novos{grid-area:leque;align-self:start}
 /* a coluna da direita começa na altura das letras do título "Novos de..." (abaixo do "acabou de chegar") */
 .novos .novos-lado{grid-area:lado;align-self:start}
-.novos .novos-lado .pacote{margin-top:34px}
+.novos .novos-lado .pacote{margin-top:4px}
 @media(max-width:900px){.novos .novos-lado .pacote{margin-top:0}}
-@media(max-width:900px){.novos{grid-template-areas:"txt" "leque" "lado"}.novos .novos-lado{top:0;transform:none}}
+@media(max-width:900px){.novos{grid-template-areas:"cub" "txt" "leque" "lado";grid-template-rows:none}.novos .novos-lado{top:0;transform:none}}
 .novos{display:grid;grid-template-columns:1.3fr 1fr;column-gap:40px;row-gap:0;align-items:start}
 .novos .pacote{display:block;margin:60px 0 0;max-width:440px;padding:28px 30px}
 .novos .pacote h3{font-size:24px}
@@ -7430,6 +7477,16 @@ const FAIXAS_PRECO = [
 // Antes do catálogo completo chegar (itens novos e faixas), o leque fica escondido para não piscar cartas erradas
 let dadosProntos = false;
 // Leque de cartas da página inicial: os mobis mais novos (com a imagem recortada do quarto, quando tem)
+function gradeNovosHTML(){
+  const novos = [...CATALOGO].filter(it => !SO_TEMA.has(it.slug)).sort((a, b) => chaveRecente(b) - chaveRecente(a)).slice(0, 4);
+  return novos.map(it => {
+    const f = Math.max(0, Math.min(4, parseInt(it.faixa, 10) || 0));
+    const src = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
+    return `<a class="gn-item f${f}" href="#item/${esc(it.slug)}">
+      <span class="gn-foto"><span class="gn-fita">NOVO</span>${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ""}</span>
+      <span class="gn-txt"><span class="gn-nome" title="${esc(it.pt)}">${esc(it.pt)}</span><span class="gn-preco"><span class="gn-cat">${esc(categoriaDoItem(it) || (ABAS.find(a => a.id === it.tipo) || {}).rotulo || "")}</span>${precoOuFaixaHTML(it)}</span></span></a>`;
+  }).join("");
+}
 function lequeHTML(){
   const novos = [...CATALOGO].filter(it => !SO_TEMA.has(it.slug)).sort((a, b) => chaveRecente(b) - chaveRecente(a)).slice(0, 24);
   const comRecorte = novos.filter(it => it.tipo === "furni" && MEDIDAS_MOBIS[it.slug]);
@@ -7951,14 +8008,22 @@ function telaGrade(){
         </div>
         <div class="heroi-arte">${salaHTML}</div>
       </section>
-      <button type="button" class="heroi-desce" data-ir-novos>▼ role para ver as cartas</button>
       <section class="novos" id="novos">
+        <div class="cub-anuncio">
+          <span class="cub-anuncio-arte" aria-hidden="true"><span class="cub-anuncio-chao"></span><img class="cub-anuncio-reflexo" src="/cubinhos/pilha-320.webp?v=1" alt=""><img class="cub-anuncio-moeda" src="/cubinhos/pilha-320.webp?v=1" alt=""><i class="cub-anuncio-faisca"></i><i class="cub-anuncio-faisca"></i></span>
+          <div>
+            <span class="novos-pix">✦ novo: programa de fidelidade</span>
+            <h3>Ganhe Cubos em toda compra</h3>
+            <p>Junte Cubos, suba de nível e troque por prêmios.</p>
+            ${VISITANTE ? `<button type="button" class="botao-cub-anuncio" data-convite="cubinhos">Conhecer os Cubos</button>` : `<a class="botao-cub-anuncio" href="#cubos">Conhecer os Cubos</a>`}
+          </div>
+        </div>
         <div class="novos-txt">
           <span class="novos-pix">✦ acabou de chegar</span>
           <h2>${ABA_TEMA ? "Novos de " + esc(ABA_TEMA.rotulo) : "Novidades"}</h2>
-          <p>Clique numa carta para destacar.<br class="br-cel"> Clique de novo para ver o item.</p>
+          <p>Os últimos que chegaram na loja.<br class="br-cel"> Clique num item para ver os detalhes.</p>
         </div>
-        <div class="leque${dadosProntos ? "" : " esperando"}">${lequeHTML()}</div>
+        <div class="grade-novos${dadosProntos ? "" : " esperando"}">${gradeNovosHTML()}</div>
         <div class="novos-lado">
           <div class="pacote">
             <span class="novos-pix">★ sem saber o que procurar?</span><h3>Abra um pacote surpresa</h3>
@@ -15534,6 +15599,7 @@ window.addEventListener("hashchange", render);
     if (dadosProntos || estadoSessao !== "ATIVA") return;
     dadosProntos = true;
     document.querySelectorAll(".leque.esperando").forEach(l => { l.innerHTML = lequeHTML(); l.classList.remove("esperando"); });
+    document.querySelectorAll(".grade-novos.esperando").forEach(l => { l.innerHTML = gradeNovosHTML(); l.classList.remove("esperando"); });
   });
   await Promise.all([catalogoPronto, carregarFavoritos(), carregarSacola(), verificarAdmin()]).catch(() => {});
   if (estadoSessao !== "ATIVA") return;
