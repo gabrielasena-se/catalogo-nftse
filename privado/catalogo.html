@@ -133,6 +133,8 @@ a{color:var(--ouro)}
 .perfil-sug span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .perfil-sug a{color:#3fd8ff;font-size:11px;text-decoration:none}
 .pet-sug-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-width:520px}
+.pet-sugestoes .perfil-sug-tit{font-size:16px;margin:0 0 12px;line-height:inherit}
+@media(min-width:901px){.pet-sug-grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:none}.pet-sug-grade .pet-sug{padding:16px 10px 14px;font-size:12.5px}.pet-sug-grade .pet-sug img{width:104px;height:104px}}
 .pet-sug{padding:12px 8px 10px}
 .pet-sug img{width:72px;height:72px;border-radius:8px}
 .pet-sug em{font-style:normal;font-size:11px;color:#c9a6ff}
@@ -1316,7 +1318,7 @@ body{background:#16122e}
 /* anúncio dos Cubos na página inicial, antes dos novos (sem moldura) */
 .cub-anuncio{position:relative;display:flex;align-items:center;gap:18px;margin:0 0 40px;max-width:620px}
 /* arte: pilha parada, apoiada no chão, com reflexo e a luz neon vazando na superfície */
-.cub-anuncio-arte{position:relative;flex:none;width:200px;height:200px;margin:-18px 0 -18px -20px}
+.cub-anuncio-arte{position:relative;flex:none;width:200px;height:176px;margin:-8px 0 -8px -20px}
 .cub-anuncio-moeda{position:absolute;left:16px;top:4px;width:168px;height:168px;z-index:2;filter:drop-shadow(0 0 12px rgba(160,110,255,.45))}
 /* reflexo: a mesma imagem de cabeça para baixo, sumindo para baixo */
 .cub-anuncio-reflexo{position:absolute;left:16px;top:124px;width:168px;height:168px;z-index:1;transform:scaleY(-1);opacity:.5;filter:blur(1px) saturate(1.3);
@@ -1338,7 +1340,7 @@ body{background:#16122e}
 .botao-cub-anuncio:hover{filter:brightness(1.1)}
 @media(prefers-reduced-motion:reduce){.cub-anuncio-faisca{animation:none}}
 @media(max-width:900px){.cub-anuncio{margin-inline:auto}}
-@media(max-width:640px){.grade-novos{grid-template-columns:repeat(2,minmax(0,1fr))}.cub-anuncio{gap:8px;margin-bottom:30px}.cub-anuncio-arte{width:140px;height:140px;margin:-12px -6px -12px -14px}.cub-anuncio-moeda,.cub-anuncio-reflexo{left:11px;width:118px;height:118px}.cub-anuncio-moeda{top:3px}.cub-anuncio-reflexo{top:88px}.cub-anuncio-chao{top:103px;height:20px}.cub-anuncio-faisca:nth-of-type(1){left:22px;top:20px}.cub-anuncio-faisca:nth-of-type(2){right:14px;top:44px}}.cub-anuncio h3{font-size:20px}.cub-anuncio p{font-size:14px;margin-bottom:10px}.botao-cub-anuncio{padding:9px 16px;font-size:13px}}
+@media(max-width:640px){.grade-novos{grid-template-columns:repeat(2,minmax(0,1fr))}.cub-anuncio{gap:8px;margin-bottom:30px}.cub-anuncio-arte{width:140px;height:124px;margin:-6px -6px -6px -14px}.cub-anuncio-moeda,.cub-anuncio-reflexo{left:11px;width:118px;height:118px}.cub-anuncio-moeda{top:3px}.cub-anuncio-reflexo{top:88px}.cub-anuncio-chao{top:103px;height:20px}.cub-anuncio-faisca:nth-of-type(1){left:22px;top:20px}.cub-anuncio-faisca:nth-of-type(2){right:14px;top:44px}}.cub-anuncio h3{font-size:20px}.cub-anuncio p{font-size:14px;margin-bottom:10px}.botao-cub-anuncio{padding:9px 16px;font-size:13px}}
 /* pacote surpresa */
 .pacote{display:flex;align-items:center;gap:30px;justify-content:space-between;flex-wrap:wrap;margin:40px auto 0;max-width:1084px;background:linear-gradient(120deg,rgba(255,201,60,.14),rgba(63,216,255,.10));border:1px solid rgba(255,255,255,.15);border-radius:26px;padding:30px 34px}
 .pacote .novos-pix{color:#ffc93c}
@@ -1487,8 +1489,8 @@ html,body{overflow-x:clip}
 .novos .novos-txt{grid-area:txt}
 .novos > .leque,.novos > .grade-novos{grid-area:leque;align-self:start}
 /* a coluna da direita começa na altura das letras do título "Novos de..." (abaixo do "acabou de chegar") */
-.novos .novos-lado{grid-area:lado;align-self:start}
-.novos .novos-lado .pacote{margin-top:4px}
+.novos .novos-lado{grid-area:lado;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.novos .novos-lado .pacote{margin-top:-11px}
 @media(max-width:900px){.novos .novos-lado .pacote{margin-top:0}}
 @media(max-width:900px){.novos{grid-template-areas:"cub" "txt" "leque" "lado";grid-template-rows:none}.novos .novos-lado{top:0;transform:none}}
 .novos{display:grid;grid-template-columns:1.3fr 1fr;column-gap:40px;row-gap:0;align-items:start}
@@ -7603,11 +7605,11 @@ function animarCaixa(fundo, aoTerminar){
   q(".cx-luz").animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(.4)", opacity: 0, offset: k(TAMPA + 70), easing: "ease-out" }, { transform: "scale(1)", opacity: 1, offset: k(TAMPA + 300), easing: "ease-in" }, { transform: "scale(1.25)", opacity: 0, offset: k(TAMPA + 920) }, { opacity: 0 }], o);
   // cartas: nascem dentro da caixa (entre o fundo e a parede da frente) e sobem pela abertura
   const sobe = (parseFloat(getComputedStyle(s).marginTop) || 0) + 168.5 * u;   // no celular a caixa fica um pouco mais para cima
-  const dentro = 72 * u + sobe;
+  const dentro = 80 * u + sobe;   // fundo o bastante para a base da carta ficar escondida atrás da parede da frente
   fundo.querySelectorAll(".voo").forEach((c, i) => {
-    const t = TAMPA + 220 + i * 320, fim = 3150 + i * 110, x = -(i - 1) * passo;
+    const t = TAMPA + 400 + i * 270, fim = 3150 + i * 110, x = -(i - 1) * passo;
     const fora = `translate(${x + (i - 1) * 10}px,${-165 * u + sobe + 10 - i * 8}px) scale(.68) rotate(${(i - 1) * 4}deg)`;
-    c.animate([{ opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.42)` }, { opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.42)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,${dentro}px) scale(.42)`, offset: k(t - 10), easing: SUAVE },
+    c.animate([{ opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.36)` }, { opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.36)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,${dentro}px) scale(.36)`, offset: k(t - 10), easing: SUAVE },
       { opacity: 1, transform: fora, offset: k(t + 700) }, { opacity: 1, transform: fora, offset: k(fim), easing: VAI },
       { opacity: 1, transform: `translate(0,-6px) scale(1.03) rotate(${(i - 1) * -1.5}deg)`, offset: k(fim + 700), easing: "ease-out" },
       { opacity: 1, transform: "none", offset: k(fim + 900) }, { opacity: 1, transform: "none" }], o);
