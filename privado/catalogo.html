@@ -6779,7 +6779,7 @@ function explosaoTema(botao){
     const r = () => 40 + Math.round(Math.random() * 20) + "%";
     return `position:fixed;left:${x}px;top:${y}px;z-index:9999;pointer-events:none;width:${tam}px;height:${tam * (.8 + Math.random() * .35)}px;
       border-radius:${r()} ${r()} ${r()} ${r()};background:radial-gradient(circle at 45% 40%,#fff 0 35%,rgba(225,245,255,.85) 60%,rgba(200,235,255,0) 100%);
-      box-shadow:0 0 ${tam}px rgba(200,235,255,.55);${desfocado ? "filter:blur(1.2px);" : ""}transform:translate(-50%,-50%)`;
+      box-shadow:0 0 ${tam}px rgba(200,235,255,.55);${desfocado ? `filter:blur(${(tam * .38).toFixed(1)}px);` : ""}transform:translate(-50%,-50%)`;
   };
   const aneis = [{ n: 18, dist: 95 }, { n: 12, dist: 58 }];
   let i = 0;
@@ -6789,7 +6789,7 @@ function explosaoTema(botao){
       const p = document.createElement("span"), forma = natal ? (i % 10 === 0 ? "❄" : "•") : formas[i % formas.length];
       const ang = giro + j / anel.n * Math.PI * 2 + (Math.random() - .5) * .25, dist = anel.dist * (.88 + Math.random() * .24);
       const tam = forma === "•" ? (natal ? 6 + Math.random() * 6 : 7 + Math.random() * 5) : 12 + Math.random() * 5;
-      if (natal && forma === "•") p.style.cssText = estiloFloco(2.5 + Math.random() * 4.5, Math.random() < .25);
+      if (natal && forma === "•") { const t = 1.8 + Math.random() * 2.4; p.style.cssText = estiloFloco(t, t >= 3); }
       else {
         p.textContent = forma;
         p.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;z-index:9999;pointer-events:none;font-size:${tam}px;line-height:1;
@@ -6808,7 +6808,7 @@ function explosaoTema(botao){
   // Poeira de neve: floquinhos miúdos espalhados entre os anéis, que abrem mais devagar e caem um pouquinho
   if (natal) for (let k = 0; k < 34; k++) {
     const p = document.createElement("span"), ang = Math.random() * Math.PI * 2, dist = 15 + Math.random() * 105;
-    p.style.cssText = estiloFloco(1.2 + Math.random() * 2.3, false);
+    p.style.cssText = estiloFloco(1 + Math.random() * 1.8, false);
     p.style.opacity = 0;
     document.body.appendChild(p);
     const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist, lado = (Math.random() - .5) * 16, desce = 22 + Math.random() * 26, alvo = .45 + Math.random() * .55;
