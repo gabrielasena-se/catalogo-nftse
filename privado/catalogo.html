@@ -1325,9 +1325,9 @@ body{background:#16122e}
 .costas::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 45%,rgba(160,240,255,.12) 50%,transparent 60%)}
 .costas .halo{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;background:radial-gradient(circle,rgba(120,200,255,.35),rgba(255,46,224,.12) 45%,transparent 70%)}
 .costas .cb{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;background:url(/logo-cubo.png?v=2) center/124% no-repeat;filter:drop-shadow(0 0 10px rgba(95,200,240,.55)) drop-shadow(0 0 22px rgba(63,216,255,.35))}
-/* caixa surpresa em 2.5D: camadas de imagem do kit NFT-SE, todas com a mesma origem (660x620 → 330x310 em --u).
-   Atrás das cartas: corpo aberto e a luz de dentro. Na frente: parede da frente, tampa, neon da fresta, barbante e laço */
-.caixa,.caixa-tras,.cx-magica{--u:1px;position:absolute;left:50%;top:50%;width:calc(var(--u)*330);height:calc(var(--u)*310);margin:calc(var(--u)*-155) 0 0 calc(var(--u)*-165);pointer-events:none}
+/* caixa surpresa holográfica em 2.5D: camadas de imagem do kit NFT-SE (1254x1254, recorte 1074x1096 → 330x337 em --u).
+   Atrás das cartas: sombra, fundo de dentro e a luz de dentro. Na frente: corpo da frente, lacre de baixo, tampa (com o lacre de cima) e o lacre inteiro */
+.caixa,.caixa-tras,.cx-magica{--u:1px;position:absolute;left:50%;top:50%;width:calc(var(--u)*330);height:calc(var(--u)*337);margin:calc(var(--u)*-168.5) 0 0 calc(var(--u)*-165);pointer-events:none}
 .caixa{z-index:2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;pointer-events:auto;outline:none;-webkit-tap-highlight-color:transparent}
 .caixa-tras{z-index:0}
 /* fumaça mágica saindo da caixa aberta (atrás das cartas e da parede da frente), em tons de ciano */
@@ -1341,29 +1341,31 @@ body{background:#16122e}
 .cx-magica .es{width:calc(var(--u)*9);height:calc(var(--u)*9);margin:calc(var(--u)*-4.5) 0 0 calc(var(--u)*-4.5);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 .caixa.puxando{cursor:grabbing}
 .cx-img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none}
-.caixa-tras .cx-corpo{filter:drop-shadow(0 calc(var(--u)*10) calc(var(--u)*12) rgba(0,0,0,.45))}
 .cx-brilho{opacity:0;mix-blend-mode:screen}
-.cx-neon{mix-blend-mode:screen;animation:neonPulsa 1.5s ease-in-out infinite alternate}
-@keyframes neonPulsa{from{filter:brightness(.85)}to{filter:brightness(1.6) drop-shadow(0 0 calc(var(--u)*4) rgba(150,230,255,.8))}}
-.cx-tampa{transform-origin:calc(var(--u)*165) calc(var(--u)*90)}
-.cx-lacos{position:absolute;inset:0;pointer-events:none;transform-origin:calc(var(--u)*167) calc(var(--u)*57)}
-.cx-lacos .cx-img{visibility:hidden}.cx-lacos .cx-img.ativo{visibility:visible}
-.cx-corda-l,.cx-corda-f{opacity:0}
-.caixa.esperando .cx-lacos{animation:lacoPulsa 1.4s ease-in-out infinite}
-.caixa:focus-visible .cx-lacos{filter:drop-shadow(0 0 calc(var(--u)*6) #3fd8ff)}
-@keyframes lacoPulsa{50%{filter:drop-shadow(0 0 calc(var(--u)*7) rgba(255,230,160,.9))}}
-/* pedaço do barbante que segue o dedo enquanto a pessoa puxa */
-.cx-corda{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
-.cx-corda path{fill:none;stroke-linecap:round}
-/* brilho no chão e faísquinhas saindo pela fresta */
-.cx-chao{position:absolute;left:50%;top:calc(var(--u)*262);width:calc(var(--u)*310);height:calc(var(--u)*76);margin-left:calc(var(--u)*-155);border-radius:50%;background:radial-gradient(closest-side,rgba(190,70,255,.55),rgba(255,46,224,.2) 55%,transparent);filter:blur(calc(var(--u)*8))}
-.cx-faiscas{position:absolute;inset:0;pointer-events:none;transform:translate(calc(var(--u)*6),calc(var(--u)*-37))}.cx-faisca{position:absolute;width:var(--t,calc(var(--u)*3));height:var(--t,calc(var(--u)*3));margin:calc(var(--t,calc(var(--u)*3))/-2) 0 0 calc(var(--t,calc(var(--u)*3))/-2);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*5) calc(var(--u)*1) var(--c,#3fd8ff),0 0 calc(var(--u)*10) var(--c,#3fd8ff);opacity:0;animation:faiscaSai 1.6s cubic-bezier(.2,.7,.4,1) infinite}
-@keyframes faiscaSai{0%{opacity:0;transform:translate(0,0) scale(.4)}12%{opacity:1;transform:translate(calc(var(--dx)*.15),calc(var(--dy)*.15)) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
-.caixa .cx-luz{position:absolute;left:50%;top:calc(var(--u)*105);width:calc(var(--u)*380);height:calc(var(--u)*380);margin:calc(var(--u)*-190) 0 0 calc(var(--u)*-190);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(220,250,255,.9),rgba(63,216,255,.5) 22%,rgba(255,46,224,.2) 45%,transparent 68%);mix-blend-mode:screen}
-.caixa .dica{position:absolute;left:50%;top:calc(var(--u)*-30);transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--u)*15) Sora,var(--corpo);color:#ffe08a;text-shadow:0 0 10px rgba(255,200,80,.6);opacity:0;transition:opacity .3s;pointer-events:none}
+/* a parede da frente é de acrílico: uma cópia escura por trás esconde as cartas enquanto ainda estão dentro da caixa */
+.cx-frente-fundo{filter:brightness(0);opacity:0}
+.cx-tampa{position:absolute;inset:0;pointer-events:none;transform-origin:calc(var(--u)*164) calc(var(--u)*96)}
+.cx-tampa .cx-img:first-child{animation:neonPulsa 1.5s ease-in-out infinite alternate}
+@keyframes neonPulsa{from{filter:brightness(.92)}to{filter:brightness(1.18) drop-shadow(0 0 calc(var(--u)*5) rgba(190,120,255,.55))}}
+.cx-lacre-sup,.cx-lacre-inf{opacity:0}
+.cx-lacre-sup{transform-origin:calc(var(--u)*200) calc(var(--u)*90)}
+.cx-lacre-inf{transform-origin:calc(var(--u)*213) calc(var(--u)*155)}
+/* o lacre inteiro estica quando a pessoa puxa (o JS muda --puxe de 0 a 1) e brilha cada vez mais */
+.cx-lacre{--puxe:0;transform-origin:calc(var(--u)*200) calc(var(--u)*89);transform:scaleY(calc(1 + var(--puxe)*.16));filter:brightness(calc(1 + var(--puxe)*.6)) drop-shadow(0 0 calc(var(--u)*(2 + var(--puxe)*9)) rgba(200,140,255,calc(.4 + var(--puxe)*.5)))}
+.caixa.esperando .cx-lacre{animation:lacrePulsa 1.4s ease-in-out infinite}
+.caixa:focus-visible .cx-lacre{filter:drop-shadow(0 0 calc(var(--u)*6) #3fd8ff)}
+@keyframes lacrePulsa{50%{filter:brightness(1.25) drop-shadow(0 0 calc(var(--u)*7) rgba(220,170,255,.95))}}
+.caixa.tremendo{animation:caixaTreme .09s linear infinite}
+@keyframes caixaTreme{0%,100%{translate:0 0}25%{translate:calc(var(--u)*-1) 0}75%{translate:calc(var(--u)*1) 0}}
+.cx-part{mix-blend-mode:screen;animation:partPisca 2.2s ease-in-out infinite alternate}
+@keyframes partPisca{from{opacity:.35}to{opacity:1}}
+/* brilho no chão */
+.cx-chao{position:absolute;left:50%;top:calc(var(--u)*282);width:calc(var(--u)*300);height:calc(var(--u)*62);margin-left:calc(var(--u)*-150);border-radius:50%;background:radial-gradient(closest-side,rgba(190,70,255,.45),rgba(255,46,224,.15) 55%,transparent);filter:blur(calc(var(--u)*8))}
+.caixa .cx-luz{position:absolute;left:50%;top:calc(var(--u)*125);width:calc(var(--u)*380);height:calc(var(--u)*380);margin:calc(var(--u)*-190) 0 0 calc(var(--u)*-190);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(240,225,255,.9),rgba(170,110,255,.5) 22%,rgba(63,216,255,.2) 45%,transparent 68%);mix-blend-mode:screen}
+.caixa .dica{position:absolute;left:50%;top:calc(var(--u)*-22);transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--u)*15) Sora,var(--corpo);color:#e6d4ff;text-shadow:0 0 10px rgba(190,120,255,.7);opacity:0;transition:opacity .3s;pointer-events:none}
 .caixa.esperando .dica{opacity:1}
 .mesa-botoes{margin-top:26px;display:flex;gap:12px;justify-content:center}
-@media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa .caixa,.mesa .caixa-tras,.mesa .cx-magica{--u:1.4px;margin-top:calc(var(--u)*-180)}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
+@media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa .caixa,.mesa .caixa-tras,.mesa .cx-magica{--u:1.4px;margin-top:calc(var(--u)*-193)}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
 /* celular: as cartas do pacote ficam pequenas, então mostram só a foto, o nome e o + (sem o nome em inglês e sem o preço) */
 @media(max-width:700px){.mesa .card-preco-bloco,.mesa .card-rodape>.card-preco,.mesa .card-rodape>.card-faixa{display:none}.mesa .card-rodape{justify-content:flex-end}}
 /* toda a coleção */
@@ -7454,9 +7456,8 @@ function abrirPacote(){
   const fundo = document.createElement("div");
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
-    <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-corpo" src="/caixa/corpo.webp?v=5" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa/brilho.webp?v=5" alt="" draggable="false"><div class="cx-fumaca"></div></div>
-    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o barbante ou aperte Enter)"><img class="cx-img cx-frente" src="/caixa/frente.webp?v=5" alt="" draggable="false"><img class="cx-img cx-tampa" src="/caixa/tampa.webp?v=5" alt="" draggable="false"><img class="cx-img cx-neon" src="/caixa/neon.webp?v=5" alt="" draggable="false"><img class="cx-img cx-cruzado" src="/caixa/cruzado.webp?v=5" alt="" draggable="false"><img class="cx-img cx-corda-l" src="/caixa/corda-lateral.webp?v=5" alt="" draggable="false"><img class="cx-img cx-corda-f" src="/caixa/corda-frente.webp?v=5" alt="" draggable="false"><svg class="cx-corda" viewBox="0 0 330 310" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="cxCordaTex" patternUnits="userSpaceOnUse" width="132" height="21"><image href="/caixa/corda-textura.png?v=1" width="132" height="21"/></pattern></defs><path d="" stroke="#7a4416" stroke-opacity=".45" stroke-width="9.8"/><path d="" stroke="url(#cxCordaTex)" stroke-width="9"/></svg><div class="cx-lacos"><img class="cx-img ativo" src="/caixa/laco1.webp?v=5" alt="" draggable="false"><img class="cx-img" src="/caixa/laco2.webp?v=5" alt="" draggable="false"><img class="cx-img" src="/caixa/laco3.webp?v=5" alt="" draggable="false"><img class="cx-img" src="/caixa/laco4.webp?v=5" alt="" draggable="false"><img class="cx-img" src="/caixa/laco5.webp?v=5" alt="" draggable="false"><img class="cx-img" src="/caixa/laco6.webp?v=5" alt="" draggable="false"></div>
-    <div class="cx-faiscas"><i class="cx-faisca" style="left:calc(var(--u)*136);top:calc(var(--u)*182);--c:#a6f0ff;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-26);--t:calc(var(--u)*3.2);animation-duration:1.96s;animation-delay:0.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*256);top:calc(var(--u)*162);--c:#ff2ee0;--dx:calc(var(--u)*40);--dy:calc(var(--u)*-51);--t:calc(var(--u)*4.0);animation-duration:1.31s;animation-delay:1.95s"></i><i class="cx-faisca" style="left:calc(var(--u)*43);top:calc(var(--u)*159);--c:#a6f0ff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-39);--t:calc(var(--u)*4.2);animation-duration:1.88s;animation-delay:0.89s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*150);--c:#ff2ee0;--dx:calc(var(--u)*-8);--dy:calc(var(--u)*-44);--t:calc(var(--u)*4.1);animation-duration:2.03s;animation-delay:0.90s"></i><i class="cx-faisca" style="left:calc(var(--u)*156);top:calc(var(--u)*187);--c:#a6f0ff;--dx:calc(var(--u)*-38);--dy:calc(var(--u)*-60);--t:calc(var(--u)*4.6);animation-duration:1.77s;animation-delay:1.14s"></i><i class="cx-faisca" style="left:calc(var(--u)*268);top:calc(var(--u)*155);--c:#ff2ee0;--dx:calc(var(--u)*-17);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.9);animation-duration:1.49s;animation-delay:0.43s"></i><i class="cx-faisca" style="left:calc(var(--u)*142);top:calc(var(--u)*183);--c:#3fd8ff;--dx:calc(var(--u)*-35);--dy:calc(var(--u)*-22);--t:calc(var(--u)*4.7);animation-duration:1.41s;animation-delay:0.16s"></i><i class="cx-faisca" style="left:calc(var(--u)*241);top:calc(var(--u)*171);--c:#ff2ee0;--dx:calc(var(--u)*39);--dy:calc(var(--u)*9);--t:calc(var(--u)*3.7);animation-duration:1.81s;animation-delay:1.64s"></i><i class="cx-faisca" style="left:calc(var(--u)*105);top:calc(var(--u)*174);--c:#3fd8ff;--dx:calc(var(--u)*-10);--dy:calc(var(--u)*-47);--t:calc(var(--u)*4.5);animation-duration:1.76s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*279);top:calc(var(--u)*149);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-59);--t:calc(var(--u)*3.9);animation-duration:2.12s;animation-delay:0.20s"></i><i class="cx-faisca" style="left:calc(var(--u)*87);top:calc(var(--u)*170);--c:#3fd8ff;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-37);--t:calc(var(--u)*3.0);animation-duration:1.05s;animation-delay:0.25s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*43);--dy:calc(var(--u)*-71);--t:calc(var(--u)*5.1);animation-duration:1.08s;animation-delay:1.83s"></i><i class="cx-faisca" style="left:calc(var(--u)*25);top:calc(var(--u)*154);--c:#ffffff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-76);--t:calc(var(--u)*3.7);animation-duration:1.34s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*212);top:calc(var(--u)*188);--c:#ff8af2;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-24);--t:calc(var(--u)*4.6);animation-duration:1.48s;animation-delay:0.97s"></i><i class="cx-faisca" style="left:calc(var(--u)*179);top:calc(var(--u)*193);--c:#a6f0ff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*16);--t:calc(var(--u)*2.7);animation-duration:1.46s;animation-delay:2.10s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*151);--c:#ff8af2;--dx:calc(var(--u)*34);--dy:calc(var(--u)*-52);--t:calc(var(--u)*3.2);animation-duration:1.10s;animation-delay:1.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*108);top:calc(var(--u)*175);--c:#3fd8ff;--dx:calc(var(--u)*16);--dy:calc(var(--u)*-25);--t:calc(var(--u)*4.5);animation-duration:1.49s;animation-delay:0.60s"></i><i class="cx-faisca" style="left:calc(var(--u)*286);top:calc(var(--u)*145);--c:#ff2ee0;--dx:calc(var(--u)*13);--dy:calc(var(--u)*-56);--t:calc(var(--u)*2.3);animation-duration:1.29s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*192);top:calc(var(--u)*196);--c:#a6f0ff;--dx:calc(var(--u)*-15);--dy:calc(var(--u)*-27);--t:calc(var(--u)*4.3);animation-duration:2.17s;animation-delay:1.78s"></i><i class="cx-faisca" style="left:calc(var(--u)*200);top:calc(var(--u)*195);--c:#ff2ee0;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-78);--t:calc(var(--u)*4.7);animation-duration:1.89s;animation-delay:0.74s"></i><i class="cx-faisca" style="left:calc(var(--u)*151);top:calc(var(--u)*186);--c:#3fd8ff;--dx:calc(var(--u)*-44);--dy:calc(var(--u)*-38);--t:calc(var(--u)*2.9);animation-duration:1.38s;animation-delay:0.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*207);top:calc(var(--u)*191);--c:#ff8af2;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-42);--t:calc(var(--u)*3.1);animation-duration:1.76s;animation-delay:1.73s"></i><i class="cx-faisca" style="left:calc(var(--u)*103);top:calc(var(--u)*174);--c:#a6f0ff;--dx:calc(var(--u)*-43);--dy:calc(var(--u)*-43);--t:calc(var(--u)*4.2);animation-duration:1.08s;animation-delay:0.59s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*-22);--dy:calc(var(--u)*10);--t:calc(var(--u)*3.4);animation-duration:1.32s;animation-delay:1.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*178);top:calc(var(--u)*192);--c:#3fd8ff;--dx:calc(var(--u)*-30);--dy:calc(var(--u)*-76);--t:calc(var(--u)*4.5);animation-duration:1.88s;animation-delay:0.86s"></i><i class="cx-faisca" style="left:calc(var(--u)*238);top:calc(var(--u)*173);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-22);--t:calc(var(--u)*5.1);animation-duration:1.07s;animation-delay:1.76s"></i><i class="cx-faisca" style="left:calc(var(--u)*77);top:calc(var(--u)*167);--c:#3fd8ff;--dx:calc(var(--u)*-13);--dy:calc(var(--u)*-59);--t:calc(var(--u)*2.9);animation-duration:1.92s;animation-delay:0.02s"></i><i class="cx-faisca" style="left:calc(var(--u)*198);top:calc(var(--u)*197);--c:#ffffff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.5);animation-duration:2.12s;animation-delay:0.77s"></i></div><div class="cx-luz"></div><div class="dica">Puxe o barbante</div></div></div>
+    <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-sombra" src="/caixa-neon/sombra.webp?v=1" alt="" draggable="false"><img class="cx-img cx-interior" src="/caixa-neon/interior.webp?v=1" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa-neon/brilho.webp?v=1" alt="" draggable="false"><div class="cx-fumaca"></div></div>
+    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o lacre ou aperte Enter)"><img class="cx-img cx-frente-fundo" src="/caixa-neon/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-frente" src="/caixa-neon/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-lacre-inf" src="/caixa-neon/lacre-inf.webp?v=1" alt="" draggable="false"><div class="cx-tampa"><img class="cx-img " src="/caixa-neon/tampa.webp?v=1" alt="" draggable="false"><img class="cx-img cx-lacre-sup" src="/caixa-neon/lacre-sup.webp?v=1" alt="" draggable="false"></div><img class="cx-img cx-lacre" src="/caixa-neon/lacre.webp?v=1" alt="" draggable="false"><img class="cx-img cx-part" src="/caixa-neon/particulas.webp?v=1" alt="" draggable="false"><div class="cx-luz"></div><div class="dica">Puxe o lacre</div></div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
   document.body.appendChild(fundo);
   const fechar = () => { fundo.remove(); removeEventListener("hashchange", fechar); };
@@ -7476,143 +7477,134 @@ function abrirPacote(){
   animarCaixa(fundo, () => virar(150));
 }
 
-// Animação da caixa: chega, quica, a pessoa puxa o barbante (o laço desfaz e o cordão sai), a luz de dentro aumenta,
-// a tampa sobe e voa, as cartas saem de dentro uma a uma e a caixa cai
+// Animação da caixa: chega, quica, a pessoa puxa o lacre (ele estica, brilha e rompe em dois), a caixa treme,
+// a tampa sobe, gira e voa, o corpo inclina para o outro lado, as cartas saem de dentro uma a uma e a caixa cai
 function animarCaixa(fundo, aoTerminar){
   const mesa = fundo.querySelector(".mesa"), s = fundo.querySelector(".caixa"), tras = fundo.querySelector(".caixa-tras"), q = c => s.querySelector(c);
   const u = parseFloat(getComputedStyle(s).getPropertyValue("--u")) || 1;   // 1 no computador, maior no celular
   const passo = 220 + (parseFloat(getComputedStyle(mesa).columnGap) || 26); // distância entre o centro das cartas
   const D = 4500, o = { duration: D, fill: "both" }, k = ms => Math.min(1, ms / D);
   const SUAVE = "cubic-bezier(.22,.9,.3,1)", VAI = "cubic-bezier(.45,0,.2,1)", CAI = "cubic-bezier(.5,0,.9,.5)";
-  // as duas metades (atrás e na frente das cartas) chegam, quicam, balançam e caem juntas
+  const ROMPE = 1480, TAMPA = 1700;   // quando o lacre rompe e quando a tampa começa a subir
+  // as duas metades (atrás e na frente das cartas) chegam, quicam, tremem antes de abrir, inclinam quando a tampa sai e caem juntas
   const chegada = [{ transform: "translateY(-60px) scale(.8) rotate(-4deg)", opacity: 0, easing: "cubic-bezier(.5,0,.8,.6)" }, { transform: "translateY(0) scale(1.03,.95)", opacity: 1, offset: k(420), easing: "ease-out" }, { transform: "translateY(-8px) scale(.99,1.02)", offset: k(560), easing: "ease-in" }, { transform: "none", offset: k(700) },
-    { transform: "rotate(0)", offset: k(780), easing: "ease-in-out" }, { transform: "rotate(-2deg)", offset: k(870), easing: "ease-in-out" }, { transform: "rotate(1.5deg)", offset: k(960), easing: "ease-in-out" }, { transform: "rotate(-.6deg)", offset: k(1050), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(1120) },
+    { transform: "rotate(0)", offset: k(780), easing: "ease-in-out" }, { transform: "rotate(-2deg)", offset: k(870), easing: "ease-in-out" }, { transform: "rotate(1.5deg)", offset: k(960), easing: "ease-in-out" }, { transform: "rotate(-.6deg)", offset: k(1050), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(1200) },
+    { transform: "rotate(-1.6deg)", offset: k(1260) }, { transform: "rotate(1.6deg)", offset: k(1320) }, { transform: "rotate(-1.4deg)", offset: k(1380) }, { transform: "rotate(1.2deg)", offset: k(1430) }, { transform: "rotate(0) scale(1.02,.98)", offset: k(ROMPE), easing: "ease-out" },
+    { transform: "rotate(0) scale(1)", offset: k(TAMPA + 120), easing: "ease-out" }, { transform: "rotate(3deg) translateX(4px)", offset: k(TAMPA + 380), easing: "ease-in-out" }, { transform: "rotate(-1deg)", offset: k(TAMPA + 700), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(TAMPA + 950) },
     { transform: "translateY(0)", opacity: 1, offset: k(3050), easing: CAI }, { transform: "translateY(300px) rotate(4deg)", opacity: 0, offset: k(3650) }, { transform: "translateY(300px)", opacity: 0 }];
   s.animate(chegada, o); tras.animate(chegada, o);
-  // o laço se desfaz (quadros trocados no JS) e some para a direita; depois as duas cordas caem, uma de cada vez
-  const lacoFim = `translate(${14 * u}px,${-6 * u}px) scale(.96)`;
-  q(".cx-lacos").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1400) }, { transform: lacoFim, opacity: 0, offset: k(1520) }, { transform: lacoFim, opacity: 0 }], o);
-  q(".cx-cruzado").animate([{ opacity: 1 }, { opacity: 1, offset: k(1480) }, { opacity: 0, offset: k(1481) }, { opacity: 0 }], o);
-  const cair = (sel, t) => q(sel).animate([{ opacity: 0, transform: "none" }, { opacity: 0, transform: "none", offset: k(1480) }, { opacity: 1, transform: "none", offset: k(1481) }, { opacity: 1, transform: "none", offset: k(t), easing: "cubic-bezier(.5,0,.9,.5)" },
-    { opacity: 0, transform: `translate(${6 * u}px,${70 * u}px) rotate(3deg)`, offset: k(t + 220) }, { opacity: 0, transform: `translate(${6 * u}px,${70 * u}px)` }], o);
-  cair(".cx-corda-l", 1500); cair(".cx-corda-f", 1580);
-  // a tampa sobe, inclina e sai voando; a luz de dentro aumenta
-  const tampaFim = `translate(${-70 * u}px,${-340 * u}px) rotate(-28deg) scale(.9)`;
-  q(".cx-tampa").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1780), easing: "ease-out" },
-    { transform: `translateY(${-36 * u}px) rotate(-5deg)`, opacity: 1, offset: k(1990), easing: "ease-in" }, { transform: tampaFim, opacity: 0, offset: k(2420) }, { transform: tampaFim, opacity: 0 }], o);
-  s.querySelectorAll(".cx-neon,.cx-faiscas").forEach(n => n.animate([{ opacity: 1 }, { opacity: 1, offset: k(1800) }, { opacity: 0, offset: k(2000) }, { opacity: 0 }], o));
+  // o lacre rompe: o inteiro some e as duas partes aparecem; a de cima dá um tranco para cima (e sai junto com a tampa), a de baixo cai um pouco
+  q(".cx-lacre").animate([{ opacity: 1 }, { opacity: 1, offset: k(ROMPE) }, { opacity: 0, offset: k(ROMPE + 1) }, { opacity: 0 }], o);
+  q(".cx-lacre-sup").animate([{ opacity: 0, transform: "none" }, { opacity: 0, transform: "none", offset: k(ROMPE) }, { opacity: 1, transform: "none", offset: k(ROMPE + 1), easing: "ease-out" },
+    { opacity: 1, transform: `translate(${3 * u}px,${-12 * u}px) rotate(-16deg)`, offset: k(ROMPE + 120), easing: "ease-in-out" }, { opacity: 1, transform: `translate(${1 * u}px,${-5 * u}px) rotate(-9deg)`, offset: k(ROMPE + 280) }, { opacity: 1, transform: `translate(${1 * u}px,${-5 * u}px) rotate(-9deg)` }], o);
+  q(".cx-lacre-inf").animate([{ opacity: 0, transform: "none" }, { opacity: 0, transform: "none", offset: k(ROMPE) }, { opacity: 1, transform: "none", offset: k(ROMPE + 1), easing: "ease-out" },
+    { opacity: 1, transform: `translate(${2 * u}px,${16 * u}px) rotate(22deg)`, offset: k(ROMPE + 150), easing: "ease-in-out" }, { opacity: 1, transform: `translate(${2 * u}px,${11 * u}px) rotate(15deg)`, offset: k(ROMPE + 320) }, { opacity: 1, transform: `translate(${2 * u}px,${11 * u}px) rotate(15deg)` }], o);
+  // a tampa sobe um pouco, gira e sai voando; a luz de dentro aumenta
+  const tampaFim = `translate(${-80 * u}px,${-340 * u}px) rotate(-44deg) scale(.88)`;
+  q(".cx-tampa").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(TAMPA), easing: "ease-out" },
+    { transform: `translateY(${-30 * u}px) rotate(-6deg)`, opacity: 1, offset: k(TAMPA + 210), easing: "ease-in" }, { transform: tampaFim, opacity: 0, offset: k(TAMPA + 640) }, { transform: tampaFim, opacity: 0 }], o);
+  q(".cx-frente-fundo").animate([{ opacity: 0 }, { opacity: 0, offset: k(TAMPA + 120) }, { opacity: .9, offset: k(TAMPA + 220) }, { opacity: .9 }], o);
+  q(".cx-part").animate([{ opacity: 1 }, { opacity: 1, offset: k(TAMPA) }, { opacity: 0, offset: k(TAMPA + 200) }, { opacity: 0 }], o);
   tras.querySelector(".cx-chao").animate([{ opacity: 0 }, { opacity: 1, offset: k(450) }, { opacity: 1, offset: k(3050) }, { opacity: 0, offset: k(3500) }, { opacity: 0 }], o);
-  tras.querySelector(".cx-brilho").animate([{ opacity: 0 }, { opacity: .35, offset: k(1750) }, { opacity: 1, offset: k(2050) }, { opacity: .85, offset: k(2900) }, { opacity: 0, offset: k(3200) }, { opacity: 0 }], o);
-  // feixes de luz: abrem junto com a tampa, giram devagar e apagam quando as cartas chegam na mesa
-  // fumaça: nuvenzinhas coloridas sobem de dentro da caixa quando a tampa sai, crescem, se espalham e somem
+  tras.querySelector(".cx-brilho").animate([{ opacity: 0 }, { opacity: 0, offset: k(TAMPA) }, { opacity: 1, offset: k(TAMPA + 300) }, { opacity: .85, offset: k(2900) }, { opacity: 0, offset: k(3200) }, { opacity: 0 }], o);
+  // fumaça: nuvenzinhas ciano sobem de dentro da caixa quando a tampa sai, crescem, se espalham e somem
   const fumaca = tras.querySelector(".cx-fumaca"), TONS = ["rgba(110,225,255,.58)", "rgba(63,216,255,.5)", "rgba(160,240,255,.5)", "rgba(215,248,255,.4)"];
   for (let n = 0; n < 16; n++) {
     const f = document.createElement("i"); f.style.setProperty("--c", TONS[n % TONS.length]); fumaca.appendChild(f);
-    const rnd = (x, y) => x + Math.random() * (y - x), t0 = 1820 + rnd(0, 520), dur = rnd(1300, 1900);
-    const x0 = 165 + rnd(-55, 55), y0 = 112 + rnd(-6, 6), x1 = x0 + (x0 - 165) * rnd(.4, 1.1) + rnd(-30, 30), y1 = y0 - rnd(120, 230), cresce = rnd(1.6, 2.6), gira = rnd(-40, 40);
+    const rnd = (x, y) => x + Math.random() * (y - x), t0 = TAMPA + 40 + rnd(0, 520), dur = rnd(1300, 1900);
+    const x0 = 164 + rnd(-70, 70), y0 = 128 + rnd(-8, 8), x1 = x0 + (x0 - 164) * rnd(.4, 1.1) + rnd(-30, 30), y1 = y0 - rnd(120, 230), cresce = rnd(1.6, 2.6), gira = rnd(-40, 40);
     const em = (x, y, s, r) => `translate(${x * u}px,${y * u}px) scale(${s}) rotate(${r}deg)`;
     f.animate([{ opacity: 0, transform: em(x0, y0, .3, 0) }, { opacity: 0, transform: em(x0, y0, .3, 0), offset: k(t0), easing: "cubic-bezier(.2,.7,.4,1)" },
       { opacity: .95, transform: em((x0 * 2 + x1) / 3, y0 - (y0 - y1) * .3, cresce * .55, gira * .3), offset: k(t0 + dur * .25), easing: "linear" },
       { opacity: 0, transform: em(x1, y1, cresce, gira), offset: k(t0 + dur) }, { opacity: 0, transform: em(x1, y1, cresce, gira) }], o);
   }
-  // estouro de mágica (só nas cores do neon da borda da caixa): quando a tampa sai, confetes, purpurina e estrelinhas pulam da caixa e caem com a gravidade
+  // estouro de mágica (nas cores do neon da caixa): faíscas no lacre quando ele rompe e, quando a tampa sai,
+  // confetes, purpurina e estrelinhas pulam da caixa e caem com a gravidade
   const magica = document.createElement("div"); magica.className = "cx-magica"; s.after(magica);
-  const CORES = ["#3fd8ff", "#8a6bff", "#ff2ee0", "#7ee9ff", "#ff7ef0"], sorte = (a, b) => a + Math.random() * (b - a);
-  for (let n = 0; n < 150; n++) {
-    const tipo = n < 80 ? "cf" : n < 136 ? "gl" : "es", c = CORES[n % CORES.length], p = document.createElement("i");
+  const CORES = ["#3fd8ff", "#8a6bff", "#ff2ee0", "#b98bff", "#ff7ef0"], sorte = (a, b) => a + Math.random() * (b - a);
+  const particula = (n, tipo, t0, x0, y0, vx, vy, vida, escala, g) => {
+    const c = CORES[n % CORES.length], p = document.createElement("i"), gira = sorte(-720, 720);
     p.className = tipo; p.style.setProperty("--c", c);
     if (tipo !== "gl") p.style.background = tipo === "es" ? (n % 2 ? "#c4f5ff" : "#ffc6f7") : c;
     magica.appendChild(p);
-    const t0 = 1860 + sorte(0, 200), vida = sorte(1.1, 1.7), x0 = 165 + sorte(-70, 70), y0 = 100 + sorte(-8, 8);
-    const vx = (x0 - 165) * sorte(1.2, 2.6) + sorte(-60, 60), vy = -sorte(240, 430), g = 620, gira = sorte(-720, 720), escala = sorte(.6, 1.15);
     const quadros = [{ opacity: 0, transform: `translate(${x0 * u}px,${y0 * u}px) scale(0)` }, { opacity: 0, transform: `translate(${x0 * u}px,${y0 * u}px) scale(0)`, offset: k(t0 - 1) }];
     for (let j = 0; j <= 8; j++) {
       const t = vida * j / 8, ar = Math.min(1, t * 3);   // no ar a velocidade cai (confete desacelera) e depois desce flutuando
-      const x = x0 + vx * t * (1 - t / (vida * 2.2)), y = y0 + vy * t + g * t * t / 2 - (tipo === "cf" ? 0 : 0);
+      const x = x0 + vx * t * (1 - t / (vida * 2.2)), y = y0 + vy * t + g * t * t / 2;
       const giro = tipo === "cf" ? ` rotate(${gira * t}deg) scaleY(${Math.cos(t * 9 + n).toFixed(2)})` : tipo === "es" ? ` rotate(${gira * t * .3}deg)` : "";
       quadros.push({ opacity: j === 8 ? 0 : j > 5 ? .75 : 1, transform: `translate(${x * u}px,${y * u}px) scale(${(escala * ar).toFixed(2)})${giro}`, offset: k(t0 + t * 1000), easing: "linear" });
     }
     quadros.push({ opacity: 0, transform: quadros[quadros.length - 1].transform });
     p.animate(quadros, o);
+  };
+  for (let n = 0; n < 34; n++) particula(n, n < 24 ? "gl" : "es", ROMPE + sorte(0, 50), 212 + sorte(-6, 6), 158 + sorte(-6, 6), sorte(-150, 150), -sorte(60, 220), sorte(.5, .8), sorte(.8, 1.3), 520);
+  for (let n = 0; n < 150; n++) {
+    const tipo = n < 80 ? "cf" : n < 136 ? "gl" : "es", x0 = 164 + sorte(-80, 80);
+    particula(n, tipo, TAMPA + 80 + sorte(0, 200), x0, 118 + sorte(-8, 8), (x0 - 164) * sorte(1.2, 2.6) + sorte(-60, 60), -sorte(240, 430), sorte(1.1, 1.7), sorte(.6, 1.15), 620);
   }
-  q(".cx-luz").animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(.4)", opacity: 0, offset: k(1850), easing: "ease-out" }, { transform: "scale(1)", opacity: 1, offset: k(2080), easing: "ease-in" }, { transform: "scale(1.25)", opacity: 0, offset: k(2700) }, { opacity: 0 }], o);
+  q(".cx-luz").animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(.4)", opacity: 0, offset: k(TAMPA + 70), easing: "ease-out" }, { transform: "scale(1)", opacity: 1, offset: k(TAMPA + 300), easing: "ease-in" }, { transform: "scale(1.25)", opacity: 0, offset: k(TAMPA + 920) }, { opacity: 0 }], o);
   // cartas: nascem dentro da caixa (entre o fundo e a parede da frente) e sobem pela abertura
-  const sobe = (parseFloat(getComputedStyle(s).marginTop) || 0) + 155 * u;   // no celular a caixa fica um pouco mais para cima
-  const dentro = 52 * u + sobe;
+  const sobe = (parseFloat(getComputedStyle(s).marginTop) || 0) + 168.5 * u;   // no celular a caixa fica um pouco mais para cima
+  const dentro = 72 * u + sobe;
   fundo.querySelectorAll(".voo").forEach((c, i) => {
-    const t = 2000 + i * 320, fim = 3150 + i * 110, x = -(i - 1) * passo;
+    const t = TAMPA + 220 + i * 320, fim = 3150 + i * 110, x = -(i - 1) * passo;
     const fora = `translate(${x + (i - 1) * 10}px,${-165 * u + sobe + 10 - i * 8}px) scale(.68) rotate(${(i - 1) * 4}deg)`;
     c.animate([{ opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.42)` }, { opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.42)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,${dentro}px) scale(.42)`, offset: k(t - 10), easing: SUAVE },
       { opacity: 1, transform: fora, offset: k(t + 700) }, { opacity: 1, transform: fora, offset: k(fim), easing: VAI },
       { opacity: 1, transform: `translate(0,-6px) scale(1.03) rotate(${(i - 1) * -1.5}deg)`, offset: k(fim + 700), easing: "ease-out" },
       { opacity: 1, transform: "none", offset: k(fim + 900) }, { opacity: 1, transform: "none" }], o);
   });
-  // A pessoa puxa o barbante: a animação para antes e o trecho do puxão acompanha o dedo/mouse
-  // (só as animações feitas aqui; as de CSS que repetem sem parar, como as faíscas, ficam de fora)
+  // A pessoa puxa o lacre para baixo: a animação espera parada e o lacre acompanha o dedo/mouse
+  // (só as animações feitas aqui; as de CSS que repetem sem parar, como o brilho da tampa, ficam de fora)
   const anims = [...s.getAnimations({ subtree: true }), ...tras.getAnimations({ subtree: true }), ...magica.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo")].flatMap(c => c.getAnimations())].filter(a => !(window.CSSAnimation && a instanceof CSSAnimation));
   const INICIO = 1200;
   const irPara = t => anims.forEach(a => { a.currentTime = t; });
-  const corda = q(".cx-corda"), fios = [...corda.querySelectorAll("path")], textura = corda.querySelector("pattern");
-  // 6 quadros do laço se desfazendo; PONTA = de onde sai a corda puxada em cada quadro (em --u)
-  const quadros = [...q(".cx-lacos").children], PONTA = [[195.6, 82.5], [221.3, 80.1], [247.9, 76.9], [274.5, 73.6], [301, 70.4], [327.6, 65.4]];
-  let quadro = 0;
-  const mostrarQuadro = n => { if (n === quadro) return; quadros[quadro].classList.remove("ativo"); quadro = n; quadros[n].classList.add("ativo"); };
-  let correndo = 0;   // passa os quadros um a um até o destino
-  const correrQuadros = (ate, cada, depois) => { clearInterval(correndo); if (quadro === ate) { if (depois) depois(); return; }
-    correndo = setInterval(() => { mostrarQuadro(quadro + (ate > quadro ? 1 : -1)); if (quadro === ate) { clearInterval(correndo); if (depois) depois(); } }, cada); };
-  const desenharCorda = (x, y, p) => {
-    const [nx, ny] = PONTA[quadro];
-    // a corda só sai na direção em que a ponta do laço já aponta (para a direita, subindo um pouquinho), como uma continuação dela;
-    // o dedo só decide o comprimento, então puxar para baixo ou para os lados não entorta a corda
-    const dx = .993, dy = -.12, L = Math.max(0, (x - nx) * dx + (y - ny) * dy);
-    const ex = nx + dx * L, ey = ny + dy * L, cx = nx + dx * L / 2, cy = ny + dy * L / 2 + Math.min(4, L * .04);
-    fios.forEach(f => f.setAttribute("d", `M${nx} ${ny}Q${cx} ${cy} ${ex} ${ey}`));
-    // textura trançada da corda do kit (132 × 21), girada e alinhada com a corda e na mesma grossura (9 --u)
-    textura.setAttribute("patternTransform", `translate(${nx} ${ny}) rotate(-6.9) scale(${9 / 21}) translate(0 -10.5)`);
-  };
-  const sumirCorda = () => corda.animate([{ opacity: getComputedStyle(corda).opacity }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+  const lacre = q(".cx-lacre");
+  const puxe = v => lacre.style.setProperty("--puxe", v.toFixed(3));
   let aberto = false, arrastando = false, x0 = 0, y0 = 0, p = 0;
-  const soltar = () => {
+  const soltar = puxado => {
     if (aberto) return; aberto = true;
-    s.classList.remove("esperando", "puxando"); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
-    sumirCorda();
-    correrQuadros(5, 45, () => anims.forEach(a => a.play()));   // termina de desfazer o laço e segue a animação
+    s.classList.remove("esperando", "puxando", "tremendo"); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
+    // quem já puxou o lacre até o fim não precisa ver a caixa tremer: rompe na hora
+    if (puxado) irPara(ROMPE - 20);
+    anims.forEach(a => a.play());
+    setTimeout(() => puxe(0), puxado ? 30 : (ROMPE - INICIO));
     Promise.all(anims.map(a => a.finished)).then(aoTerminar, () => {});
   };
-  // soltou antes da hora: o laço e o cordão voltam devagar para o lugar
+  // soltou antes da hora: o lacre volta devagar para o lugar
   const voltar = () => {
-    p = 0; sumirCorda(); s.classList.add("esperando"); correrQuadros(0, 60);
+    s.classList.remove("tremendo");
+    const de = p; p = 0; const t0 = performance.now();
+    const passo = agora => { const f = Math.min(1, (agora - t0) / 260); puxe(de * (1 - f) * (1 - f)); if (f < 1 && !aberto && !arrastando) requestAnimationFrame(passo); else if (!arrastando) s.classList.add("esperando"); };
+    requestAnimationFrame(passo);
   };
   setTimeout(() => { if (aberto) return; anims.forEach(a => a.pause()); irPara(INICIO); s.classList.add("esperando"); }, INICIO);
-  const ponto = e => { const r = s.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 330, y: (e.clientY - r.top) / r.height * 310, r }; };
   s.addEventListener("pointerdown", e => {
     if (aberto || !s.classList.contains("esperando")) return;
-    clearInterval(correndo); arrastando = true; x0 = e.clientX; y0 = e.clientY; p = 0;
+    arrastando = true; x0 = e.clientX; y0 = e.clientY; p = 0;
     s.setPointerCapture(e.pointerId); s.classList.add("puxando");
   });
   s.addEventListener("pointermove", e => {
     if (!arrastando || aberto) return;
-    const { x, y, r } = ponto(e);
     if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
     s.classList.remove("esperando");
-    p = Math.max(0, Math.min(1, (e.clientX - x0) / (r.width * .5)));
-    corda.getAnimations().forEach(a => a.cancel()); corda.style.opacity = 1;
-    // o laço só desfaz até onde o dedo já passou da ponta da corda (assim a corda nunca fica para trás do dedo)
-    let ate = 0; while (ate < 5 && x > PONTA[ate + 1][0] + 12) ate++;
-    mostrarQuadro(Math.min(ate, Math.floor(p * 6))); desenharCorda(x, y, p);
-    if (p > .95) { arrastando = false; soltar(); }
+    const r = s.getBoundingClientRect();
+    p = Math.max(0, Math.min(1, (e.clientY - y0) / (r.height * .3)));
+    puxe(p); s.classList.toggle("tremendo", p > .6);
+    if (p > .97) { arrastando = false; soltar(true); }
   });
   const fimArraste = e => {
     if (!arrastando || aberto) return; arrastando = false; s.classList.remove("puxando");
-    if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6 || p > .5) soltar(); // um toque/clique simples também abre
+    const toque = Math.hypot(e.clientX - x0, e.clientY - y0) < 6;
+    if (toque || p > .5) soltar(!toque); // um toque/clique simples também abre
     else voltar();
   };
   s.addEventListener("pointerup", fimArraste);
-  s.addEventListener("pointercancel", e => { if (arrastando && !aberto) { arrastando = false; s.classList.remove("puxando"); voltar(); } });
-  s.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !aberto && s.classList.contains("esperando")) { e.preventDefault(); soltar(); } });
+  s.addEventListener("pointercancel", () => { if (arrastando && !aberto) { arrastando = false; s.classList.remove("puxando"); voltar(); } });
+  s.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !aberto && s.classList.contains("esperando")) { e.preventDefault(); soltar(false); } });
 }
 // deixa as imagens da caixa já baixadas, para ela não aparecer pela metade na primeira vez
-setTimeout(() => { new Image().src = "/caixa/corda-textura.png?v=1"; ["corpo", "brilho", "frente", "tampa", "neon"].forEach(n => { new Image().src = "/caixa/" + n + ".webp?v=5"; }); ["cruzado", "corda-lateral", "corda-frente", "laco1", "laco2", "laco3", "laco4", "laco5", "laco6"].forEach(n => { new Image().src = "/caixa/" + n + ".webp?v=5"; }); }, 2500);
+setTimeout(() => { ["sombra", "interior", "brilho", "frente", "tampa", "lacre", "lacre-sup", "lacre-inf", "particulas"].forEach(n => { new Image().src = "/caixa-neon/" + n + ".webp?v=1"; }); }, 2500);
 // Nome da raridade pela faixa de preço (só para a moldura das cartas)
 const RARIDADE = ["", "COMUM", "RARO", "ÉPICO", "LENDÁRIO"];
 function cardsHTML(lista, msgVazio){
