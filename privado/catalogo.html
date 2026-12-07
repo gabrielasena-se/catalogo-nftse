@@ -1262,69 +1262,34 @@ body{background:#16122e}
 .costas::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 45%,rgba(160,240,255,.12) 50%,transparent 60%)}
 .costas .halo{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;background:radial-gradient(circle,rgba(120,200,255,.35),rgba(255,46,224,.12) 45%,transparent 70%)}
 .costas .cb{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;background:url(/logo-cubo.png?v=2) center/124% no-repeat;filter:drop-shadow(0 0 10px rgba(95,200,240,.55)) drop-shadow(0 0 22px rgba(63,216,255,.35))}
-/* caixa de encomenda em 3D: papel pardo amarrado com corda e uma linha de neon escapando pela tampa. São duas cenas iguais,
-   uma atrás e outra na frente das cartas (assim as cartas aparecem DENTRO da caixa quando a tampa sai). Medidas em --u */
-.caixa,.caixa-tras{--u:1px;position:absolute;left:50%;top:50%;width:calc(var(--u)*320);height:calc(var(--u)*310);margin:calc(var(--u)*-160) 0 0 calc(var(--u)*-160);perspective:calc(var(--u)*1100);pointer-events:none}
-.caixa{z-index:2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;pointer-events:auto}
+/* caixa surpresa em 2.5D: camadas de imagem do kit NFT-SE, todas com a mesma origem (660x620 → 330x310 em --u).
+   Atrás das cartas: corpo aberto e a luz de dentro. Na frente: parede da frente, tampa, neon da fresta, barbante e laço */
+.caixa,.caixa-tras{--u:1px;position:absolute;left:50%;top:50%;width:calc(var(--u)*330);height:calc(var(--u)*310);margin:calc(var(--u)*-155) 0 0 calc(var(--u)*-165);pointer-events:none}
+.caixa{z-index:2;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;pointer-events:auto;outline:none;-webkit-tap-highlight-color:transparent}
 .caixa-tras{z-index:0}
 .caixa.puxando{cursor:grabbing}
-.cx-cena{position:absolute;left:50%;top:calc(var(--u)*185);width:0;height:0;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(-34deg)}
-.cx-cena *{pointer-events:none}
-.cx-cena>div,.cx-tampa>div{position:absolute;left:0;top:0;box-sizing:border-box;backface-visibility:visible}
-.cx-tampa{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:translate3d(0,calc(var(--u)*-89),0);transform-origin:0 0 calc(var(--u)*-97)}
-/* papel pardo: fibras, dobras em X de embrulho e um degradê de luz; cada lado num tom (luz vindo de cima/esquerda) */
-.cx-papel{border-radius:calc(var(--u)*3);box-shadow:inset 0 0 0 calc(var(--u)*1.2) rgba(110,60,15,.4),inset 0 0 calc(var(--u)*18) rgba(110,55,10,.25);background:
-  linear-gradient(to top right,transparent calc(50% - 1px),rgba(255,235,200,.28) 50%,transparent calc(50% + 1px)),
-  linear-gradient(to bottom right,transparent calc(50% - 1px),rgba(120,65,15,.22) 50%,transparent calc(50% + 1px)),
-  linear-gradient(to top right,transparent calc(18% - 1px),rgba(120,65,15,.14) 18%,transparent calc(18% + 1px)),
-  repeating-linear-gradient(80deg,rgba(110,60,15,.05) 0 1px,transparent 1px calc(var(--u)*5)),
-  radial-gradient(circle at 30% 25%,rgba(255,240,210,.18),transparent 60%),var(--tom)}
-.cx-frente{--tom:linear-gradient(180deg,#e0a560,#d4914a)}
-.cx-lado{--tom:linear-gradient(180deg,#bf7d3a,#a9692c)}
-.cx-topo{--tom:linear-gradient(135deg,#f0bf7c,#e3a961)}
-.cx-aba-f{--tom:linear-gradient(180deg,#e6ac68,#d99a53)}
-.cx-aba-d{--tom:linear-gradient(180deg,#c48342,#b07134)}
-.cx-dentro{background:linear-gradient(180deg,#5a3818,#3a230c);box-shadow:inset 0 0 calc(var(--u)*30) rgba(0,0,0,.5)}
-.cx-fundo{background:#2c1a08}
-.caixa .cx-frente,.caixa-tras .cx-frente{width:calc(var(--u)*200);height:calc(var(--u)*170);margin:calc(var(--u)*-85) 0 0 calc(var(--u)*-100);transform:translate3d(0,0,calc(var(--u)*90))}
-.caixa .cx-lado,.caixa-tras .cx-lado{width:calc(var(--u)*180);height:calc(var(--u)*170);margin:calc(var(--u)*-85) 0 0 calc(var(--u)*-90);transform:translate3d(calc(var(--u)*100),0,0) rotateY(90deg)}
-.caixa .cx-tras-f,.caixa-tras .cx-tras-f{width:calc(var(--u)*200);height:calc(var(--u)*170);margin:calc(var(--u)*-85) 0 0 calc(var(--u)*-100);transform:translate3d(0,0,calc(var(--u)*-90))}
-.caixa .cx-tras-l,.caixa-tras .cx-tras-l{width:calc(var(--u)*180);height:calc(var(--u)*170);margin:calc(var(--u)*-85) 0 0 calc(var(--u)*-90);transform:translate3d(calc(var(--u)*-100),0,0) rotateY(90deg)}
-.caixa .cx-fundo,.caixa-tras .cx-fundo{width:calc(var(--u)*200);height:calc(var(--u)*180);margin:calc(var(--u)*-90) 0 0 calc(var(--u)*-100);transform:translate3d(0,calc(var(--u)*85),0) rotateX(90deg)}
-.caixa .cx-brilho,.caixa-tras .cx-brilho{width:calc(var(--u)*200);height:calc(var(--u)*180);margin:calc(var(--u)*-90) 0 0 calc(var(--u)*-100);transform:translate3d(0,calc(var(--u)*-83),0) rotateX(90deg)}
-.caixa .cx-topo,.caixa-tras .cx-topo{width:calc(var(--u)*214);height:calc(var(--u)*194);margin:calc(var(--u)*-97) 0 0 calc(var(--u)*-107);transform:rotateX(90deg)}
-.caixa .cx-aba-f,.caixa-tras .cx-aba-f{width:calc(var(--u)*214);height:calc(var(--u)*48);margin:calc(var(--u)*-24) 0 0 calc(var(--u)*-107);transform:translate3d(0,calc(var(--u)*24),calc(var(--u)*97))}
-.caixa .cx-aba-d,.caixa-tras .cx-aba-d{width:calc(var(--u)*194);height:calc(var(--u)*48);margin:calc(var(--u)*-24) 0 0 calc(var(--u)*-97);transform:translate3d(calc(var(--u)*107),calc(var(--u)*24),0) rotateY(90deg)}
-.cx-brilho{background:radial-gradient(closest-side,rgba(230,252,255,.95),rgba(63,216,255,.7) 45%,rgba(255,46,224,.25) 80%,transparent);opacity:0}
-/* linha de neon na fresta da tampa (ciano → rosa) */
-.cx-neon{position:absolute;left:0;right:0;top:calc(var(--u)*45);height:calc(var(--u)*5);border-radius:calc(var(--u)*3);background:linear-gradient(90deg,#5ee4ff,#ffffff 12%,#a59bff 30%,#ff3fe6 50%,#5ee4ff 70%,#ffffff 82%,#ff3fe6) 0 0/300% 100%;animation:neonCorre 2.6s linear infinite,neonVivo 1.9s steps(1) infinite;
-  box-shadow:0 0 calc(var(--u)*5) #bdf3ff,0 0 calc(var(--u)*12) rgba(63,216,255,.9),0 0 calc(var(--u)*26) rgba(255,46,224,.6)}
-.cx-lado .cx-neon{background:linear-gradient(90deg,#ff2ee0,#ffffff 15%,#d94bff 35%,#ff2ee0 55%,#ffffff 75%,#d94bff) 0 0/300% 100%;animation-delay:-.9s;box-shadow:0 0 calc(var(--u)*5) #ffd0f7,0 0 calc(var(--u)*12) rgba(255,46,224,.9),0 0 calc(var(--u)*26) rgba(180,80,255,.55)}
-.cx-neon::after{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*4);height:calc(var(--u)*30);background:linear-gradient(180deg,rgba(90,220,255,.55),rgba(90,220,255,.12) 40%,transparent);mix-blend-mode:screen}
-.cx-lado .cx-neon::after{background:linear-gradient(180deg,rgba(255,80,230,.55),rgba(255,80,230,.12) 40%,transparent)}
-@keyframes neonCorre{to{background-position:-300% 0}}
-@keyframes neonVivo{0%{filter:brightness(1)}18%{filter:brightness(1.45)}24%{filter:brightness(.85)}31%{filter:brightness(1.3)}52%{filter:brightness(1.05)}67%{filter:brightness(1.55)}73%{filter:brightness(.95)}88%{filter:brightness(1.25)}}
-.cx-neon::after{animation:neonEscapa 1.3s ease-in-out infinite alternate}
-@keyframes neonEscapa{from{opacity:.55;transform:scaleY(.8)}to{opacity:1;transform:scaleY(1.25)}}
-.cx-neon::after{transform-origin:50% 0}
-/* corda grossa e torcida */
-.cx-fio{position:absolute;box-shadow:calc(var(--u)*1.5) calc(var(--u)*2.5) calc(var(--u)*3) rgba(60,30,5,.45);border-radius:calc(var(--u)*5)}
-.cx-fio.v{left:50%;top:0;bottom:0;width:calc(var(--u)*10);margin-left:calc(var(--u)*-5);background:linear-gradient(90deg,rgba(80,45,10,.55),rgba(80,45,10,0) 28%,rgba(255,248,225,.35) 50%,rgba(80,45,10,0) 72%,rgba(80,45,10,.55)),repeating-linear-gradient(62deg,#f3d9a2 0 calc(var(--u)*3),#c99a58 calc(var(--u)*3) calc(var(--u)*5.5))}
-.cx-fio.h{top:50%;left:0;right:0;height:calc(var(--u)*10);margin-top:calc(var(--u)*-5);background:linear-gradient(180deg,rgba(80,45,10,.55),rgba(80,45,10,0) 28%,rgba(255,248,225,.35) 50%,rgba(80,45,10,0) 72%,rgba(80,45,10,.55)),repeating-linear-gradient(152deg,#f3d9a2 0 calc(var(--u)*3),#c99a58 calc(var(--u)*3) calc(var(--u)*5.5))}
-.cx-laco{position:absolute;left:0;top:0;width:calc(var(--u)*130);height:calc(var(--u)*86);margin:calc(var(--u)*-74) 0 0 calc(var(--u)*-65);overflow:visible;transform:rotateY(34deg) rotateX(20deg);filter:drop-shadow(0 calc(var(--u)*3) calc(var(--u)*2) rgba(60,30,5,.55))}
+.cx-img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.caixa-tras .cx-corpo{filter:drop-shadow(0 calc(var(--u)*10) calc(var(--u)*12) rgba(0,0,0,.45))}
+.cx-brilho{opacity:0;mix-blend-mode:screen}
+.cx-neon{mix-blend-mode:screen;animation:neonPulsa 1.5s ease-in-out infinite alternate}
+@keyframes neonPulsa{from{filter:brightness(.85)}to{filter:brightness(1.6) drop-shadow(0 0 calc(var(--u)*4) rgba(150,230,255,.8))}}
+.cx-tampa{transform-origin:calc(var(--u)*165) calc(var(--u)*90)}
+.cx-laco{transform-origin:calc(var(--u)*167) calc(var(--u)*48)}
 .caixa.esperando .cx-laco{animation:lacoPulsa 1.4s ease-in-out infinite}
-@keyframes lacoPulsa{50%{filter:drop-shadow(0 0 calc(var(--u)*8) rgba(255,230,160,.9))}}
-.cx-carimbo{position:absolute;left:calc(var(--u)*12);bottom:calc(var(--u)*28);transform:rotate(-8deg);border:calc(var(--u)*3) solid rgba(196,38,50,.85);border-radius:calc(var(--u)*8);padding:calc(var(--u)*5) calc(var(--u)*8);
-  font:900 calc(var(--u)*15)/1 Sora,var(--corpo);letter-spacing:.5px;color:rgba(196,38,50,.88);box-shadow:inset 0 0 0 calc(var(--u)*1) rgba(196,38,50,.3)}
-/* brilho no chão e faísquinhas em volta da fresta */
-.cx-chao{position:absolute;left:50%;top:calc(var(--u)*262);width:calc(var(--u)*300);height:calc(var(--u)*70);margin-left:calc(var(--u)*-150);border-radius:50%;background:radial-gradient(closest-side,rgba(190,70,255,.55),rgba(255,46,224,.2) 55%,transparent);filter:blur(calc(var(--u)*8))}
-.cx-faiscas{position:absolute;inset:0;pointer-events:none}.cx-faisca{position:absolute;width:var(--t,calc(var(--u)*3));height:var(--t,calc(var(--u)*3));margin:calc(var(--t,calc(var(--u)*3))/-2) 0 0 calc(var(--t,calc(var(--u)*3))/-2);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*5) calc(var(--u)*1) var(--c,#3fd8ff),0 0 calc(var(--u)*10) var(--c,#3fd8ff);opacity:0;animation:faiscaSai 1.6s cubic-bezier(.2,.7,.4,1) infinite}
+.caixa:focus-visible .cx-laco{filter:drop-shadow(0 0 calc(var(--u)*6) #3fd8ff)}
+@keyframes lacoPulsa{50%{filter:drop-shadow(0 0 calc(var(--u)*7) rgba(255,230,160,.9))}}
+/* pedaço do barbante que segue o dedo enquanto a pessoa puxa */
+.cx-corda{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;opacity:0}
+.cx-corda path{fill:none;stroke-linecap:round}
+/* brilho no chão e faísquinhas saindo pela fresta */
+.cx-chao{position:absolute;left:50%;top:calc(var(--u)*262);width:calc(var(--u)*310);height:calc(var(--u)*76);margin-left:calc(var(--u)*-155);border-radius:50%;background:radial-gradient(closest-side,rgba(190,70,255,.55),rgba(255,46,224,.2) 55%,transparent);filter:blur(calc(var(--u)*8))}
+.cx-faiscas{position:absolute;inset:0;pointer-events:none;transform:translate(calc(var(--u)*6),calc(var(--u)*-37))}.cx-faisca{position:absolute;width:var(--t,calc(var(--u)*3));height:var(--t,calc(var(--u)*3));margin:calc(var(--t,calc(var(--u)*3))/-2) 0 0 calc(var(--t,calc(var(--u)*3))/-2);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*5) calc(var(--u)*1) var(--c,#3fd8ff),0 0 calc(var(--u)*10) var(--c,#3fd8ff);opacity:0;animation:faiscaSai 1.6s cubic-bezier(.2,.7,.4,1) infinite}
 @keyframes faiscaSai{0%{opacity:0;transform:translate(0,0) scale(.4)}12%{opacity:1;transform:translate(calc(var(--dx)*.15),calc(var(--dy)*.15)) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
-.caixa .cx-luz{position:absolute;left:50%;top:calc(var(--u)*110);width:calc(var(--u)*360);height:calc(var(--u)*360);margin:calc(var(--u)*-180) 0 0 calc(var(--u)*-180);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(220,250,255,.9),rgba(63,216,255,.5) 22%,rgba(255,46,224,.2) 45%,transparent 68%);mix-blend-mode:screen}
-.caixa .dica{position:absolute;left:50%;top:calc(var(--u)*0);transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--u)*15) Sora,var(--corpo);color:#ffe08a;text-shadow:0 0 10px rgba(255,200,80,.6);opacity:0;transition:opacity .3s;pointer-events:none}
+.caixa .cx-luz{position:absolute;left:50%;top:calc(var(--u)*105);width:calc(var(--u)*380);height:calc(var(--u)*380);margin:calc(var(--u)*-190) 0 0 calc(var(--u)*-190);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(220,250,255,.9),rgba(63,216,255,.5) 22%,rgba(255,46,224,.2) 45%,transparent 68%);mix-blend-mode:screen}
+.caixa .dica{position:absolute;left:50%;top:calc(var(--u)*-30);transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--u)*15) Sora,var(--corpo);color:#ffe08a;text-shadow:0 0 10px rgba(255,200,80,.6);opacity:0;transition:opacity .3s;pointer-events:none}
 .caixa.esperando .dica{opacity:1}
 .mesa-botoes{margin-top:26px;display:flex;gap:12px;justify-content:center}
-@media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa .caixa,.mesa .caixa-tras{--u:1.4px;margin-top:calc(var(--u)*-185)}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
+@media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa .caixa,.mesa .caixa-tras{--u:1.4px;margin-top:calc(var(--u)*-180)}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
 /* celular: as cartas do pacote ficam pequenas, então mostram só a foto, o nome e o + (sem o nome em inglês e sem o preço) */
 @media(max-width:700px){.mesa .card-en,.mesa .card-preco-bloco,.mesa .card-rodape>.card-preco,.mesa .card-rodape>.card-faixa{display:none}.mesa .card-rodape{justify-content:flex-end}}
 /* toda a coleção */
@@ -7411,16 +7376,9 @@ function abrirPacote(){
   const fundo = document.createElement("div");
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
-    <div class="caixa-tras"><div class="cx-chao"></div><div class="cx-cena"><div class="cx-fundo"></div><div class="cx-tras-f cx-dentro"></div><div class="cx-tras-l cx-dentro"></div><div class="cx-brilho"></div></div></div>
-    <div class="caixa"><div class="cx-cena">
-      <div class="cx-frente cx-papel"><div class="cx-carimbo">NFT-SE</div><i class="cx-neon"></i><i class="cx-fio v"></i></div>
-      <div class="cx-lado cx-papel"><i class="cx-neon"></i><i class="cx-fio v"></i></div>
-      <div class="cx-tampa"><div class="cx-topo cx-papel"><i class="cx-fio v"></i><i class="cx-fio h"></i></div><div class="cx-aba-f cx-papel"><i class="cx-fio v"></i></div><div class="cx-aba-d cx-papel"><i class="cx-fio v"></i></div><svg class="cx-laco" viewBox="0 0 130 86" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M65 44C50 10 14 6 12 26c-2 18 30 22 53 18M65 44c15-34 51-38 53-18 2 18-30 22-53 18M62 50 46 80M68 50l18 28" stroke="#8a5f28" stroke-width="13"/>
-        <path d="M65 44C50 10 14 6 12 26c-2 18 30 22 53 18M65 44c15-34 51-38 53-18 2 18-30 22-53 18M62 50 46 80M68 50l18 28" stroke="#d7ab68" stroke-width="10"/>
-        <path d="M65 44C50 10 14 6 12 26c-2 18 30 22 53 18M65 44c15-34 51-38 53-18 2 18-30 22-53 18M62 50 46 80M68 50l18 28" stroke="#f6e0ad" stroke-width="5" stroke-dasharray="3.5 4.5"/></g>
-        <circle cx="65" cy="45" r="11" fill="#d9ae6c" stroke="#8a5f28" stroke-width="2.5"/><path d="M57 40c5 3 11 3 16 0M56 47c6 3 12 3 18 0" stroke="#f6e0ad" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
-    </div><div class="cx-faiscas"><i class="cx-faisca" style="left:calc(var(--u)*136);top:calc(var(--u)*182);--c:#a6f0ff;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-26);--t:calc(var(--u)*3.2);animation-duration:1.96s;animation-delay:0.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*256);top:calc(var(--u)*162);--c:#ff2ee0;--dx:calc(var(--u)*40);--dy:calc(var(--u)*-51);--t:calc(var(--u)*4.0);animation-duration:1.31s;animation-delay:1.95s"></i><i class="cx-faisca" style="left:calc(var(--u)*43);top:calc(var(--u)*159);--c:#a6f0ff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-39);--t:calc(var(--u)*4.2);animation-duration:1.88s;animation-delay:0.89s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*150);--c:#ff2ee0;--dx:calc(var(--u)*-8);--dy:calc(var(--u)*-44);--t:calc(var(--u)*4.1);animation-duration:2.03s;animation-delay:0.90s"></i><i class="cx-faisca" style="left:calc(var(--u)*156);top:calc(var(--u)*187);--c:#a6f0ff;--dx:calc(var(--u)*-38);--dy:calc(var(--u)*-60);--t:calc(var(--u)*4.6);animation-duration:1.77s;animation-delay:1.14s"></i><i class="cx-faisca" style="left:calc(var(--u)*268);top:calc(var(--u)*155);--c:#ff2ee0;--dx:calc(var(--u)*-17);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.9);animation-duration:1.49s;animation-delay:0.43s"></i><i class="cx-faisca" style="left:calc(var(--u)*142);top:calc(var(--u)*183);--c:#3fd8ff;--dx:calc(var(--u)*-35);--dy:calc(var(--u)*-22);--t:calc(var(--u)*4.7);animation-duration:1.41s;animation-delay:0.16s"></i><i class="cx-faisca" style="left:calc(var(--u)*241);top:calc(var(--u)*171);--c:#ff2ee0;--dx:calc(var(--u)*39);--dy:calc(var(--u)*9);--t:calc(var(--u)*3.7);animation-duration:1.81s;animation-delay:1.64s"></i><i class="cx-faisca" style="left:calc(var(--u)*105);top:calc(var(--u)*174);--c:#3fd8ff;--dx:calc(var(--u)*-10);--dy:calc(var(--u)*-47);--t:calc(var(--u)*4.5);animation-duration:1.76s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*279);top:calc(var(--u)*149);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-59);--t:calc(var(--u)*3.9);animation-duration:2.12s;animation-delay:0.20s"></i><i class="cx-faisca" style="left:calc(var(--u)*87);top:calc(var(--u)*170);--c:#3fd8ff;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-37);--t:calc(var(--u)*3.0);animation-duration:1.05s;animation-delay:0.25s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*43);--dy:calc(var(--u)*-71);--t:calc(var(--u)*5.1);animation-duration:1.08s;animation-delay:1.83s"></i><i class="cx-faisca" style="left:calc(var(--u)*25);top:calc(var(--u)*154);--c:#ffffff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-76);--t:calc(var(--u)*3.7);animation-duration:1.34s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*212);top:calc(var(--u)*188);--c:#ff8af2;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-24);--t:calc(var(--u)*4.6);animation-duration:1.48s;animation-delay:0.97s"></i><i class="cx-faisca" style="left:calc(var(--u)*179);top:calc(var(--u)*193);--c:#a6f0ff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*16);--t:calc(var(--u)*2.7);animation-duration:1.46s;animation-delay:2.10s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*151);--c:#ff8af2;--dx:calc(var(--u)*34);--dy:calc(var(--u)*-52);--t:calc(var(--u)*3.2);animation-duration:1.10s;animation-delay:1.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*108);top:calc(var(--u)*175);--c:#3fd8ff;--dx:calc(var(--u)*16);--dy:calc(var(--u)*-25);--t:calc(var(--u)*4.5);animation-duration:1.49s;animation-delay:0.60s"></i><i class="cx-faisca" style="left:calc(var(--u)*286);top:calc(var(--u)*145);--c:#ff2ee0;--dx:calc(var(--u)*13);--dy:calc(var(--u)*-56);--t:calc(var(--u)*2.3);animation-duration:1.29s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*192);top:calc(var(--u)*196);--c:#a6f0ff;--dx:calc(var(--u)*-15);--dy:calc(var(--u)*-27);--t:calc(var(--u)*4.3);animation-duration:2.17s;animation-delay:1.78s"></i><i class="cx-faisca" style="left:calc(var(--u)*200);top:calc(var(--u)*195);--c:#ff2ee0;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-78);--t:calc(var(--u)*4.7);animation-duration:1.89s;animation-delay:0.74s"></i><i class="cx-faisca" style="left:calc(var(--u)*151);top:calc(var(--u)*186);--c:#3fd8ff;--dx:calc(var(--u)*-44);--dy:calc(var(--u)*-38);--t:calc(var(--u)*2.9);animation-duration:1.38s;animation-delay:0.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*207);top:calc(var(--u)*191);--c:#ff8af2;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-42);--t:calc(var(--u)*3.1);animation-duration:1.76s;animation-delay:1.73s"></i><i class="cx-faisca" style="left:calc(var(--u)*103);top:calc(var(--u)*174);--c:#a6f0ff;--dx:calc(var(--u)*-43);--dy:calc(var(--u)*-43);--t:calc(var(--u)*4.2);animation-duration:1.08s;animation-delay:0.59s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*-22);--dy:calc(var(--u)*10);--t:calc(var(--u)*3.4);animation-duration:1.32s;animation-delay:1.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*178);top:calc(var(--u)*192);--c:#3fd8ff;--dx:calc(var(--u)*-30);--dy:calc(var(--u)*-76);--t:calc(var(--u)*4.5);animation-duration:1.88s;animation-delay:0.86s"></i><i class="cx-faisca" style="left:calc(var(--u)*238);top:calc(var(--u)*173);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-22);--t:calc(var(--u)*5.1);animation-duration:1.07s;animation-delay:1.76s"></i><i class="cx-faisca" style="left:calc(var(--u)*77);top:calc(var(--u)*167);--c:#3fd8ff;--dx:calc(var(--u)*-13);--dy:calc(var(--u)*-59);--t:calc(var(--u)*2.9);animation-duration:1.92s;animation-delay:0.02s"></i><i class="cx-faisca" style="left:calc(var(--u)*198);top:calc(var(--u)*197);--c:#ffffff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.5);animation-duration:2.12s;animation-delay:0.77s"></i></div><div class="cx-luz"></div><div class="dica">Puxe o barbante ➜</div></div></div>
+    <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-corpo" src="/caixa/corpo.webp?v=1" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa/brilho.webp?v=1" alt="" draggable="false"></div>
+    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o barbante ou aperte Enter)"><img class="cx-img cx-frente" src="/caixa/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-tampa" src="/caixa/tampa.webp?v=1" alt="" draggable="false"><img class="cx-img cx-neon" src="/caixa/neon.webp?v=1" alt="" draggable="false"><img class="cx-img cx-barbante" src="/caixa/barbante.webp?v=1" alt="" draggable="false"><img class="cx-img cx-laco" src="/caixa/laco.webp?v=1" alt="" draggable="false"><svg class="cx-corda" viewBox="0 0 330 310" preserveAspectRatio="none" aria-hidden="true"><path d="" stroke="#8a5f28" stroke-width="8"/><path d="" stroke="#d7ab68" stroke-width="6"/><path d="" stroke="#f6e0ad" stroke-width="2.4" stroke-dasharray="3 3.6"/></svg>
+    <div class="cx-faiscas"><i class="cx-faisca" style="left:calc(var(--u)*136);top:calc(var(--u)*182);--c:#a6f0ff;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-26);--t:calc(var(--u)*3.2);animation-duration:1.96s;animation-delay:0.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*256);top:calc(var(--u)*162);--c:#ff2ee0;--dx:calc(var(--u)*40);--dy:calc(var(--u)*-51);--t:calc(var(--u)*4.0);animation-duration:1.31s;animation-delay:1.95s"></i><i class="cx-faisca" style="left:calc(var(--u)*43);top:calc(var(--u)*159);--c:#a6f0ff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-39);--t:calc(var(--u)*4.2);animation-duration:1.88s;animation-delay:0.89s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*150);--c:#ff2ee0;--dx:calc(var(--u)*-8);--dy:calc(var(--u)*-44);--t:calc(var(--u)*4.1);animation-duration:2.03s;animation-delay:0.90s"></i><i class="cx-faisca" style="left:calc(var(--u)*156);top:calc(var(--u)*187);--c:#a6f0ff;--dx:calc(var(--u)*-38);--dy:calc(var(--u)*-60);--t:calc(var(--u)*4.6);animation-duration:1.77s;animation-delay:1.14s"></i><i class="cx-faisca" style="left:calc(var(--u)*268);top:calc(var(--u)*155);--c:#ff2ee0;--dx:calc(var(--u)*-17);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.9);animation-duration:1.49s;animation-delay:0.43s"></i><i class="cx-faisca" style="left:calc(var(--u)*142);top:calc(var(--u)*183);--c:#3fd8ff;--dx:calc(var(--u)*-35);--dy:calc(var(--u)*-22);--t:calc(var(--u)*4.7);animation-duration:1.41s;animation-delay:0.16s"></i><i class="cx-faisca" style="left:calc(var(--u)*241);top:calc(var(--u)*171);--c:#ff2ee0;--dx:calc(var(--u)*39);--dy:calc(var(--u)*9);--t:calc(var(--u)*3.7);animation-duration:1.81s;animation-delay:1.64s"></i><i class="cx-faisca" style="left:calc(var(--u)*105);top:calc(var(--u)*174);--c:#3fd8ff;--dx:calc(var(--u)*-10);--dy:calc(var(--u)*-47);--t:calc(var(--u)*4.5);animation-duration:1.76s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*279);top:calc(var(--u)*149);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-59);--t:calc(var(--u)*3.9);animation-duration:2.12s;animation-delay:0.20s"></i><i class="cx-faisca" style="left:calc(var(--u)*87);top:calc(var(--u)*170);--c:#3fd8ff;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-37);--t:calc(var(--u)*3.0);animation-duration:1.05s;animation-delay:0.25s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*43);--dy:calc(var(--u)*-71);--t:calc(var(--u)*5.1);animation-duration:1.08s;animation-delay:1.83s"></i><i class="cx-faisca" style="left:calc(var(--u)*25);top:calc(var(--u)*154);--c:#ffffff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-76);--t:calc(var(--u)*3.7);animation-duration:1.34s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*212);top:calc(var(--u)*188);--c:#ff8af2;--dx:calc(var(--u)*-42);--dy:calc(var(--u)*-24);--t:calc(var(--u)*4.6);animation-duration:1.48s;animation-delay:0.97s"></i><i class="cx-faisca" style="left:calc(var(--u)*179);top:calc(var(--u)*193);--c:#a6f0ff;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*16);--t:calc(var(--u)*2.7);animation-duration:1.46s;animation-delay:2.10s"></i><i class="cx-faisca" style="left:calc(var(--u)*277);top:calc(var(--u)*151);--c:#ff8af2;--dx:calc(var(--u)*34);--dy:calc(var(--u)*-52);--t:calc(var(--u)*3.2);animation-duration:1.10s;animation-delay:1.81s"></i><i class="cx-faisca" style="left:calc(var(--u)*108);top:calc(var(--u)*175);--c:#3fd8ff;--dx:calc(var(--u)*16);--dy:calc(var(--u)*-25);--t:calc(var(--u)*4.5);animation-duration:1.49s;animation-delay:0.60s"></i><i class="cx-faisca" style="left:calc(var(--u)*286);top:calc(var(--u)*145);--c:#ff2ee0;--dx:calc(var(--u)*13);--dy:calc(var(--u)*-56);--t:calc(var(--u)*2.3);animation-duration:1.29s;animation-delay:0.21s"></i><i class="cx-faisca" style="left:calc(var(--u)*192);top:calc(var(--u)*196);--c:#a6f0ff;--dx:calc(var(--u)*-15);--dy:calc(var(--u)*-27);--t:calc(var(--u)*4.3);animation-duration:2.17s;animation-delay:1.78s"></i><i class="cx-faisca" style="left:calc(var(--u)*200);top:calc(var(--u)*195);--c:#ff2ee0;--dx:calc(var(--u)*-21);--dy:calc(var(--u)*-78);--t:calc(var(--u)*4.7);animation-duration:1.89s;animation-delay:0.74s"></i><i class="cx-faisca" style="left:calc(var(--u)*151);top:calc(var(--u)*186);--c:#3fd8ff;--dx:calc(var(--u)*-44);--dy:calc(var(--u)*-38);--t:calc(var(--u)*2.9);animation-duration:1.38s;animation-delay:0.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*207);top:calc(var(--u)*191);--c:#ff8af2;--dx:calc(var(--u)*-32);--dy:calc(var(--u)*-42);--t:calc(var(--u)*3.1);animation-duration:1.76s;animation-delay:1.73s"></i><i class="cx-faisca" style="left:calc(var(--u)*103);top:calc(var(--u)*174);--c:#a6f0ff;--dx:calc(var(--u)*-43);--dy:calc(var(--u)*-43);--t:calc(var(--u)*4.2);animation-duration:1.08s;animation-delay:0.59s"></i><i class="cx-faisca" style="left:calc(var(--u)*290);top:calc(var(--u)*143);--c:#ff2ee0;--dx:calc(var(--u)*-22);--dy:calc(var(--u)*10);--t:calc(var(--u)*3.4);animation-duration:1.32s;animation-delay:1.17s"></i><i class="cx-faisca" style="left:calc(var(--u)*178);top:calc(var(--u)*192);--c:#3fd8ff;--dx:calc(var(--u)*-30);--dy:calc(var(--u)*-76);--t:calc(var(--u)*4.5);animation-duration:1.88s;animation-delay:0.86s"></i><i class="cx-faisca" style="left:calc(var(--u)*238);top:calc(var(--u)*173);--c:#ff8af2;--dx:calc(var(--u)*30);--dy:calc(var(--u)*-22);--t:calc(var(--u)*5.1);animation-duration:1.07s;animation-delay:1.76s"></i><i class="cx-faisca" style="left:calc(var(--u)*77);top:calc(var(--u)*167);--c:#3fd8ff;--dx:calc(var(--u)*-13);--dy:calc(var(--u)*-59);--t:calc(var(--u)*2.9);animation-duration:1.92s;animation-delay:0.02s"></i><i class="cx-faisca" style="left:calc(var(--u)*198);top:calc(var(--u)*197);--c:#ffffff;--dx:calc(var(--u)*37);--dy:calc(var(--u)*-50);--t:calc(var(--u)*4.5);animation-duration:2.12s;animation-delay:0.77s"></i></div><div class="cx-luz"></div><div class="dica">Puxe o barbante ➜</div></div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
   document.body.appendChild(fundo);
   const fechar = () => { fundo.remove(); removeEventListener("hashchange", fechar); };
@@ -7440,75 +7398,94 @@ function abrirPacote(){
   animarCaixa(fundo, () => virar(150));
 }
 
-// Animação da caixa: chega, balança, a pessoa puxa o barbante (o laço desfaz e o fio sai), a luz escapa pela fresta,
-// a tampa voa, as cartas saem de dentro uma a uma e a caixa cai
+// Animação da caixa: chega, quica, a pessoa puxa o barbante (o laço desfaz e o cordão sai), a luz de dentro aumenta,
+// a tampa sobe e voa, as cartas saem de dentro uma a uma e a caixa cai
 function animarCaixa(fundo, aoTerminar){
   const mesa = fundo.querySelector(".mesa"), s = fundo.querySelector(".caixa"), tras = fundo.querySelector(".caixa-tras"), q = c => s.querySelector(c);
   const u = parseFloat(getComputedStyle(s).getPropertyValue("--u")) || 1;   // 1 no computador, maior no celular
   const passo = 220 + (parseFloat(getComputedStyle(mesa).columnGap) || 26); // distância entre o centro das cartas
   const D = 4500, o = { duration: D, fill: "both" }, k = ms => Math.min(1, ms / D);
   const SUAVE = "cubic-bezier(.22,.9,.3,1)", VAI = "cubic-bezier(.45,0,.2,1)", CAI = "cubic-bezier(.5,0,.9,.5)";
-  // as duas cenas (atrás e na frente das cartas) chegam, quicam, balançam e caem juntas
+  // as duas metades (atrás e na frente das cartas) chegam, quicam, balançam e caem juntas
   const chegada = [{ transform: "translateY(-60px) scale(.8) rotate(-4deg)", opacity: 0, easing: "cubic-bezier(.5,0,.8,.6)" }, { transform: "translateY(0) scale(1.03,.95)", opacity: 1, offset: k(420), easing: "ease-out" }, { transform: "translateY(-8px) scale(.99,1.02)", offset: k(560), easing: "ease-in" }, { transform: "none", offset: k(700) },
     { transform: "rotate(0)", offset: k(780), easing: "ease-in-out" }, { transform: "rotate(-2deg)", offset: k(870), easing: "ease-in-out" }, { transform: "rotate(1.5deg)", offset: k(960), easing: "ease-in-out" }, { transform: "rotate(-.6deg)", offset: k(1050), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(1120) },
     { transform: "translateY(0)", opacity: 1, offset: k(3050), easing: CAI }, { transform: "translateY(300px) rotate(4deg)", opacity: 0, offset: k(3650) }, { transform: "translateY(300px)", opacity: 0 }];
   s.animate(chegada, o); tras.animate(chegada, o);
-  // puxou o barbante: o laço sai voando e os fios somem
-  q(".cx-laco").animate([{ transform: "rotateY(34deg) rotateX(20deg)", opacity: 1 }, { transform: "rotateY(34deg) rotateX(20deg)", opacity: 1, offset: k(1200), easing: "ease-in-out" }, { transform: `translate3d(${10 * u}px,${-6 * u}px,0) rotateY(34deg) rotateX(20deg) rotate(10deg) scale(.92)`, opacity: 1, offset: k(1450), easing: "ease-in" },
-    { transform: `translate3d(${150 * u}px,${-60 * u}px,0) rotateY(34deg) rotateX(20deg) rotate(60deg) scale(.45)`, opacity: 0, offset: k(1750) }, { opacity: 0 }], o);
-  s.querySelectorAll(".cx-fio").forEach((fio, i) => fio.animate([{ opacity: 1 }, { opacity: 1, offset: k(1250 + i * 40) }, { opacity: 0, offset: k(1700) }, { opacity: 0 }], o));
-  // a tampa levanta pra trás e sai voando; a luz de dentro aparece
-  const LY = (-(170 / 2 + 4)) * u;
-  q(".cx-tampa").animate([{ transform: `translate3d(0,${LY}px,0)` }, { transform: `translate3d(0,${LY}px,0)`, offset: k(1780), easing: "ease-out" },
-    { transform: `translate3d(0,${LY - 34 * u}px,0) rotateX(28deg)`, offset: k(1980), easing: "ease-in" },
-    { transform: `translate3d(${-120 * u}px,${LY - 420 * u}px,${-80 * u}px) rotateX(80deg) rotateZ(-30deg)`, offset: k(2400) }, { transform: `translate3d(${-120 * u}px,${LY - 420 * u}px,${-80 * u}px) rotateX(80deg) rotateZ(-30deg)` }], o);
+  // puxando o barbante (trecho 1200→1750, que acompanha o dedo): o laço desfaz e o cordão sai pela direita
+  const lacoFim = `translate(${80 * u}px,${-34 * u}px) rotate(55deg) scale(.35)`;
+  q(".cx-laco").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1200) }, { transform: `translate(${16 * u}px,${-5 * u}px) rotate(14deg) scale(.82)`, opacity: 1, offset: k(1460) },
+    { transform: lacoFim, opacity: 0, offset: k(1750) }, { transform: lacoFim, opacity: 0 }], o);
+  const fioFim = `translate(${18 * u}px,${-6 * u}px)`;
+  q(".cx-barbante").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1250) }, { transform: `translateX(${5 * u}px)`, opacity: .9, offset: k(1500) }, { transform: fioFim, opacity: 0, offset: k(1750) }, { transform: fioFim, opacity: 0 }], o);
+  // a tampa sobe, inclina e sai voando; a luz de dentro aumenta
+  const tampaFim = `translate(${-70 * u}px,${-340 * u}px) rotate(-28deg) scale(.9)`;
+  q(".cx-tampa").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(1780), easing: "ease-out" },
+    { transform: `translateY(${-36 * u}px) rotate(-5deg)`, opacity: 1, offset: k(1990), easing: "ease-in" }, { transform: tampaFim, opacity: 0, offset: k(2420) }, { transform: tampaFim, opacity: 0 }], o);
   s.querySelectorAll(".cx-neon,.cx-faiscas").forEach(n => n.animate([{ opacity: 1 }, { opacity: 1, offset: k(1800) }, { opacity: 0, offset: k(2000) }, { opacity: 0 }], o));
   tras.querySelector(".cx-chao").animate([{ opacity: 0 }, { opacity: 1, offset: k(450) }, { opacity: 1, offset: k(3050) }, { opacity: 0, offset: k(3500) }, { opacity: 0 }], o);
-  tras.querySelector(".cx-brilho").animate([{ opacity: 0 }, { opacity: 0, offset: k(1800) }, { opacity: 1, offset: k(2000) }, { opacity: .8, offset: k(2900) }, { opacity: 0, offset: k(3200) }, { opacity: 0 }], o);
+  tras.querySelector(".cx-brilho").animate([{ opacity: 0 }, { opacity: .35, offset: k(1750) }, { opacity: 1, offset: k(2050) }, { opacity: .85, offset: k(2900) }, { opacity: 0, offset: k(3200) }, { opacity: 0 }], o);
   q(".cx-luz").animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(.4)", opacity: 0, offset: k(1850), easing: "ease-out" }, { transform: "scale(1)", opacity: 1, offset: k(2080), easing: "ease-in" }, { transform: "scale(1.25)", opacity: 0, offset: k(2700) }, { opacity: 0 }], o);
-  // cartas: nascem dentro da caixa (entre a parede de trás e a da frente) e sobem pela abertura
-  const sobe = (parseFloat(getComputedStyle(s).marginTop) || 0) + 160 * u;   // no celular a caixa fica um pouco mais para cima
-  const dentro = 20 * u + sobe;
+  // cartas: nascem dentro da caixa (entre o fundo e a parede da frente) e sobem pela abertura
+  const sobe = (parseFloat(getComputedStyle(s).marginTop) || 0) + 155 * u;   // no celular a caixa fica um pouco mais para cima
+  const dentro = 52 * u + sobe;
   fundo.querySelectorAll(".voo").forEach((c, i) => {
     const t = 2000 + i * 320, fim = 3150 + i * 110, x = -(i - 1) * passo;
     const fora = `translate(${x + (i - 1) * 10}px,${-165 * u + sobe + 10 - i * 8}px) scale(.68) rotate(${(i - 1) * 4}deg)`;
-    c.animate([{ opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.5)` }, { opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.5)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,${dentro}px) scale(.5)`, offset: k(t - 10), easing: SUAVE },
+    c.animate([{ opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.42)` }, { opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.42)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,${dentro}px) scale(.42)`, offset: k(t - 10), easing: SUAVE },
       { opacity: 1, transform: fora, offset: k(t + 700) }, { opacity: 1, transform: fora, offset: k(fim), easing: VAI },
       { opacity: 1, transform: `translate(0,-6px) scale(1.03) rotate(${(i - 1) * -1.5}deg)`, offset: k(fim + 700), easing: "ease-out" },
       { opacity: 1, transform: "none", offset: k(fim + 900) }, { opacity: 1, transform: "none" }], o);
   });
-  // A pessoa puxa o barbante: a animação para antes e o fio acompanha o dedo/mouse
+  // A pessoa puxa o barbante: a animação para antes e o trecho do puxão acompanha o dedo/mouse
   // (só as animações feitas aqui; as de CSS que repetem sem parar, como as faíscas, ficam de fora)
   const anims = [...s.getAnimations({ subtree: true }), ...tras.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo")].flatMap(c => c.getAnimations())].filter(a => !(window.CSSAnimation && a instanceof CSSAnimation));
-  const INICIO = 1200, FIM_PUXAO = 1750;
+  const INICIO = 1200, FIM_PUXAO = 1750, NO_X = 167, NO_Y = 48;   // NO = onde o laço está amarrado (em --u)
   const irPara = t => anims.forEach(a => { a.currentTime = t; });
-  let aberto = false, arrastando = false, x0 = 0, maior = 0;
+  const corda = q(".cx-corda"), fios = [...corda.querySelectorAll("path")];
+  const desenharCorda = (x, y, p) => { const mx = (NO_X + x) / 2, my = (NO_Y + y) / 2 + 30 * (1 - p) + 6; fios.forEach(f => f.setAttribute("d", `M${NO_X} ${NO_Y}Q${mx} ${my} ${x} ${y}`)); };
+  const sumirCorda = () => corda.animate([{ opacity: getComputedStyle(corda).opacity }, { opacity: 0 }], { duration: 220, fill: "forwards" });
+  let aberto = false, arrastando = false, x0 = 0, y0 = 0, p = 0, voltando = 0;
   const soltar = () => {
-    if (aberto) return; aberto = true;
+    if (aberto) return; aberto = true; cancelAnimationFrame(voltando);
     s.classList.remove("esperando", "puxando"); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
+    sumirCorda();
     anims.forEach(a => a.play());
     Promise.all(anims.map(a => a.finished)).then(aoTerminar, () => {});
   };
+  // soltou antes da hora: o laço e o cordão voltam devagar para o lugar
+  const voltar = () => {
+    const de = INICIO + p * (FIM_PUXAO - INICIO), t0 = performance.now(); p = 0; sumirCorda(); s.classList.add("esperando");
+    const passoVolta = agora => { const e = Math.min(1, (agora - t0) / 320); irPara(de + (INICIO - de) * (1 - Math.pow(1 - e, 3))); if (e < 1) voltando = requestAnimationFrame(passoVolta); };
+    voltando = requestAnimationFrame(passoVolta);
+  };
   setTimeout(() => { if (aberto) return; anims.forEach(a => a.pause()); irPara(INICIO); s.classList.add("esperando"); }, INICIO);
-  const progresso = e => { const r = s.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  const ponto = e => { const r = s.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 330, y: (e.clientY - r.top) / r.height * 310, r }; };
   s.addEventListener("pointerdown", e => {
     if (aberto || !s.classList.contains("esperando")) return;
-    arrastando = true; x0 = e.clientX; s.setPointerCapture(e.pointerId); s.classList.add("puxando");
+    cancelAnimationFrame(voltando); arrastando = true; x0 = e.clientX; y0 = e.clientY; p = 0;
+    s.setPointerCapture(e.pointerId); s.classList.add("puxando");
   });
   s.addEventListener("pointermove", e => {
     if (!arrastando || aberto) return;
-    const p = progresso(e); if (p <= maior) return; maior = p;
+    const { x, y, r } = ponto(e);
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return;
     s.classList.remove("esperando");
-    irPara(INICIO + maior * (FIM_PUXAO - INICIO));
-    if (maior > .6) soltar();
+    p = Math.max(0, Math.min(1, (e.clientX - x0) / (r.width * .5)));
+    corda.getAnimations().forEach(a => a.cancel()); corda.style.opacity = 1; desenharCorda(x, y, p);
+    irPara(INICIO + p * (FIM_PUXAO - INICIO));
+    if (p > .6) { arrastando = false; soltar(); }
   });
-  s.addEventListener("pointerup", e => {
+  const fimArraste = e => {
     if (!arrastando || aberto) return; arrastando = false; s.classList.remove("puxando");
-    if (Math.abs(e.clientX - x0) < 6 || maior > .35) soltar(); // clique simples também abre
-    else s.classList.add("esperando");
-  });
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) < 6 || p > .35) soltar(); // um toque/clique simples também abre
+    else voltar();
+  };
+  s.addEventListener("pointerup", fimArraste);
+  s.addEventListener("pointercancel", e => { if (arrastando && !aberto) { arrastando = false; s.classList.remove("puxando"); voltar(); } });
+  s.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !aberto && s.classList.contains("esperando")) { e.preventDefault(); soltar(); } });
 }
-
+// deixa as imagens da caixa já baixadas, para ela não aparecer pela metade na primeira vez
+setTimeout(() => ["corpo", "brilho", "frente", "tampa", "neon", "barbante", "laco"].forEach(n => { new Image().src = "/caixa/" + n + ".webp?v=1"; }), 2500);
 // Nome da raridade pela faixa de preço (só para a moldura das cartas)
 const RARIDADE = ["", "COMUM", "RARO", "ÉPICO", "LENDÁRIO"];
 function cardsHTML(lista, msgVazio){
