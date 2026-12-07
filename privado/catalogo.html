@@ -15234,7 +15234,13 @@ window.addEventListener("hashchange", render);
   if (estadoSessao !== "ATIVA") { encerrarNaTela("EXPIRADA"); return; }
   renderAuthArea();
   render();
-  await Promise.all([carregarCatalogoExtra(), carregarFavoritos(), carregarSacola(), verificarAdmin()]).catch(() => {});
+  // o leque de cartas só depende do catálogo: aparece assim que ele chega, sem esperar favoritos, sacola e admin
+  const catalogoPronto = carregarCatalogoExtra().then(() => {
+    if (dadosProntos || estadoSessao !== "ATIVA") return;
+    dadosProntos = true;
+    document.querySelectorAll(".leque.esperando").forEach(l => { l.innerHTML = lequeHTML(); l.classList.remove("esperando"); });
+  });
+  await Promise.all([catalogoPronto, carregarFavoritos(), carregarSacola(), verificarAdmin()]).catch(() => {});
   if (estadoSessao !== "ATIVA") return;
   dadosProntos = true;
   render();
