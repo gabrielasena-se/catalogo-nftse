@@ -7377,7 +7377,10 @@ function lequeHTML(){
 function abrirPacote(){
   document.querySelectorAll(".mesa-fundo").forEach(m => m.remove());
   const base = CATALOGO.filter(it => !SO_TEMA.has(it.slug) && arteDoItem(it));
-  const sorteio = [...base].sort(() => Math.random() - .5).slice(0, 3);
+  const embaralhado = [...base].sort(() => Math.random() - .5), cor = it => parseInt(it.faixa, 10) || 0;
+  const sorteio = embaralhado.slice(0, 3);
+  // nunca três cartas da mesma cor: se vierem iguais, uma delas é trocada por uma peça de outra cor
+  if (new Set(sorteio.map(cor)).size < 2) { const outra = embaralhado.find(it => cor(it) !== cor(sorteio[0])); if (outra) sorteio[Math.floor(Math.random() * 3)] = outra; }
   const fundo = document.createElement("div");
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
