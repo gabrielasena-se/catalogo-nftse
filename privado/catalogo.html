@@ -1352,9 +1352,11 @@ body{background:#16122e}
 .cx-lacre-inf{transform-origin:calc(var(--u)*213) calc(var(--u)*155)}
 /* o lacre inteiro estica quando a pessoa puxa (o JS muda --puxe de 0 a 1) e brilha cada vez mais */
 .cx-lacre{--puxe:0;transform-origin:calc(var(--u)*200) calc(var(--u)*89);transform:scaleY(calc(1 + var(--puxe)*.16));filter:brightness(calc(1 + var(--puxe)*.6)) drop-shadow(0 0 calc(var(--u)*(2 + var(--puxe)*9)) rgba(200,140,255,calc(.4 + var(--puxe)*.5)))}
-.caixa.esperando .cx-lacre{animation:lacrePulsa 1.4s ease-in-out infinite}
+/* sem frase: enquanto espera, o lacre dá um puxãozinho sozinho de tempos em tempos (a dica de que é para puxar) */
+@property --puxe{syntax:"<number>";inherits:false;initial-value:0}
+.caixa.esperando .cx-lacre{animation:lacreDica 2.2s ease-in-out infinite}
+@keyframes lacreDica{0%,52%,100%{--puxe:0}64%{--puxe:.5}74%{--puxe:.08}82%{--puxe:.3}92%{--puxe:0}}
 .caixa:focus-visible .cx-lacre{filter:drop-shadow(0 0 calc(var(--u)*6) #3fd8ff)}
-@keyframes lacrePulsa{50%{filter:brightness(1.25) drop-shadow(0 0 calc(var(--u)*7) rgba(220,170,255,.95))}}
 .caixa.tremendo{animation:caixaTreme .09s linear infinite}
 @keyframes caixaTreme{0%,100%{translate:0 0}25%{translate:calc(var(--u)*-1) 0}75%{translate:calc(var(--u)*1) 0}}
 .cx-part{mix-blend-mode:screen;animation:partPisca 2.2s ease-in-out infinite alternate}
@@ -1362,8 +1364,6 @@ body{background:#16122e}
 /* brilho no chão */
 .cx-chao{position:absolute;left:50%;top:calc(var(--u)*282);width:calc(var(--u)*300);height:calc(var(--u)*62);margin-left:calc(var(--u)*-150);border-radius:50%;background:radial-gradient(closest-side,rgba(190,70,255,.45),rgba(255,46,224,.15) 55%,transparent);filter:blur(calc(var(--u)*8))}
 .caixa .cx-luz{position:absolute;left:50%;top:calc(var(--u)*125);width:calc(var(--u)*380);height:calc(var(--u)*380);margin:calc(var(--u)*-190) 0 0 calc(var(--u)*-190);border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(240,225,255,.9),rgba(170,110,255,.5) 22%,rgba(63,216,255,.2) 45%,transparent 68%);mix-blend-mode:screen}
-.caixa .dica{position:absolute;left:50%;top:calc(var(--u)*-22);transform:translateX(-50%);white-space:nowrap;font:700 calc(var(--u)*15) Sora,var(--corpo);color:#e6d4ff;text-shadow:0 0 10px rgba(190,120,255,.7);opacity:0;transition:opacity .3s;pointer-events:none}
-.caixa.esperando .dica{opacity:1}
 .mesa-botoes{margin-top:26px;display:flex;gap:12px;justify-content:center}
 @media(max-width:700px){.mesa{gap:10px;zoom:.5}.mesa .caixa,.mesa .caixa-tras,.mesa .cx-magica{--u:1.4px;margin-top:calc(var(--u)*-193)}.mesa-botoes .botao-pacote{padding:12px 16px;font-size:13px}}
 /* celular: as cartas do pacote ficam pequenas, então mostram só a foto, o nome e o + (sem o nome em inglês e sem o preço) */
@@ -7457,7 +7457,7 @@ function abrirPacote(){
   fundo.className = "mesa-fundo";
   fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
     <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-sombra" src="/caixa-neon/sombra.webp?v=1" alt="" draggable="false"><img class="cx-img cx-interior" src="/caixa-neon/interior.webp?v=1" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa-neon/brilho.webp?v=1" alt="" draggable="false"><div class="cx-fumaca"></div></div>
-    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o lacre ou aperte Enter)"><img class="cx-img cx-frente-fundo" src="/caixa-neon/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-frente" src="/caixa-neon/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-lacre-inf" src="/caixa-neon/lacre-inf.webp?v=1" alt="" draggable="false"><div class="cx-tampa"><img class="cx-img " src="/caixa-neon/tampa.webp?v=1" alt="" draggable="false"><img class="cx-img cx-lacre-sup" src="/caixa-neon/lacre-sup.webp?v=1" alt="" draggable="false"></div><img class="cx-img cx-lacre" src="/caixa-neon/lacre.webp?v=1" alt="" draggable="false"><img class="cx-img cx-part" src="/caixa-neon/particulas.webp?v=1" alt="" draggable="false"><div class="cx-luz"></div><div class="dica">Puxe o lacre</div></div></div>
+    <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o lacre ou aperte Enter)"><img class="cx-img cx-frente-fundo" src="/caixa-neon/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-frente" src="/caixa-neon/frente.webp?v=1" alt="" draggable="false"><img class="cx-img cx-lacre-inf" src="/caixa-neon/lacre-inf.webp?v=1" alt="" draggable="false"><div class="cx-tampa"><img class="cx-img " src="/caixa-neon/tampa.webp?v=1" alt="" draggable="false"><img class="cx-img cx-lacre-sup" src="/caixa-neon/lacre-sup.webp?v=1" alt="" draggable="false"></div><img class="cx-img cx-lacre" src="/caixa-neon/lacre.webp?v=1" alt="" draggable="false"><img class="cx-img cx-part" src="/caixa-neon/particulas.webp?v=1" alt="" draggable="false"><div class="cx-luz"></div></div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
   document.body.appendChild(fundo);
   const fechar = () => { fundo.remove(); removeEventListener("hashchange", fechar); };
@@ -7503,7 +7503,8 @@ function animarCaixa(fundo, aoTerminar){
   const tampaFim = `translate(${-80 * u}px,${-340 * u}px) rotate(-44deg) scale(.88)`;
   q(".cx-tampa").animate([{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: k(TAMPA), easing: "ease-out" },
     { transform: `translateY(${-30 * u}px) rotate(-6deg)`, opacity: 1, offset: k(TAMPA + 210), easing: "ease-in" }, { transform: tampaFim, opacity: 0, offset: k(TAMPA + 640) }, { transform: tampaFim, opacity: 0 }], o);
-  q(".cx-frente-fundo").animate([{ opacity: 0 }, { opacity: 0, offset: k(TAMPA + 120) }, { opacity: .9, offset: k(TAMPA + 220) }, { opacity: .9 }], o);
+  // liga antes de as cartas aparecerem lá dentro (elas surgem em TAMPA + 160)
+  q(".cx-frente-fundo").animate([{ opacity: 0 }, { opacity: 0, offset: k(TAMPA - 40) }, { opacity: .96, offset: k(TAMPA + 100) }, { opacity: .96 }], o);
   q(".cx-part").animate([{ opacity: 1 }, { opacity: 1, offset: k(TAMPA) }, { opacity: 0, offset: k(TAMPA + 200) }, { opacity: 0 }], o);
   tras.querySelector(".cx-chao").animate([{ opacity: 0 }, { opacity: 1, offset: k(450) }, { opacity: 1, offset: k(3050) }, { opacity: 0, offset: k(3500) }, { opacity: 0 }], o);
   tras.querySelector(".cx-brilho").animate([{ opacity: 0 }, { opacity: 0, offset: k(TAMPA) }, { opacity: 1, offset: k(TAMPA + 300) }, { opacity: .85, offset: k(2900) }, { opacity: 0, offset: k(3200) }, { opacity: 0 }], o);
