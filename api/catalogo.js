@@ -25,8 +25,8 @@ const CHAVE_TAGS = "catalogo:tags";
 const CHAVE_PRECOS = "catalogo:precos-vivo";   // gravado pelo robô dos preços (scripts/precos-robo.mjs)
 
 // Regra do preço em reais mostrado no site (a mesma da Calculadora do admin):
-// NFT + 2% da compra de ETH + US$ 0,09 a cada R$ 100 + taxa NFT-SE (15%, mínimo de US$ 0,80), tudo vezes o dólar.
-const REGRA_PRECO = { compraEth: 0.02, fixo: 0.09, porReais: 100, taxa: 0.15, minimo: 0.80 };
+// NFT + 2% da compra de ETH + US$ 0,09 a cada R$ 100 + taxa NFT-SE (15%, mínimo de US$ 0,60), tudo vezes o dólar.
+const REGRA_PRECO = { compraEth: 0.02, fixo: 0.09, porReais: 100, taxa: 0.15, minimo: 0.60 };
 // Preço que não dá para confiar vira "Consulte": acima deste valor em reais, ou item com só 1 anúncio à venda
 const CONSULTE_ACIMA_RS = 3000;
 const PRECO_VALIDO_POR_MS = 3 * 60 * 60e3;   // se o robô parar por mais de 3 h, o site volta a mostrar só as faixas

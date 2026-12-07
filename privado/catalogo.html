@@ -13951,8 +13951,8 @@ async function adminQuarto(alvo){
 // Taxas da compra de ETH: a cada compra (ex.: R$ 100) paga-se um % (reserva) e taxas fixas em dólar (fixo: Coinbase +
 // LayerSwap). Cada item paga o % sobre o seu valor e a parte das taxas fixas proporcional ao seu valor em reais.
 // A variação do ETH fica de fora. Os números ficam salvos neste navegador.
-const CHAVE_CALC = "nftse_calc_v5";
-const CALC_PADRAO = { cotacao: 5.20, cotacaoAuto: true, negocio: 0, reserva: 2, fixo: 0.09, compra: 100, taxa: 15, minimo: 0.80, arredondar: false };
+const CHAVE_CALC = "nftse_calc_v6";
+const CALC_PADRAO = { cotacao: 5.20, cotacaoAuto: true, negocio: 0, reserva: 2, fixo: 0.09, compra: 100, taxa: 15, minimo: 0.60, arredondar: false };
 // Dólar de agora (venda), da AwesomeAPI. Devolve null se não der para buscar.
 async function cotacaoDeAgora(){
   try {
@@ -13967,8 +13967,10 @@ function lerCfgCalc(){
   try {
     const salvo = localStorage.getItem(CHAVE_CALC);
     if (salvo) Object.assign(cfg, JSON.parse(salvo));
-    else {   // versão anterior: mantém o resto, mas a taxa, o mínimo e os custos do negócio passam para o novo padrão
-      const { taxa, minimo, negocio, ...resto } = JSON.parse(localStorage.getItem("nftse_calc_v4") || "{}");
+    else {   // versão anterior: mantém o resto, mas o mínimo (e, vindo da v4, a taxa e os custos do negócio) passa para o novo padrão
+      const v5 = localStorage.getItem("nftse_calc_v5");   // v5 → v6: só o mínimo passa para o novo padrão (US$ 0,60)
+      const { taxa, minimo, negocio, ...resto } = JSON.parse(v5 || localStorage.getItem("nftse_calc_v4") || "{}");
+      if (v5) { if (taxa != null) resto.taxa = taxa; if (negocio != null) resto.negocio = negocio; }
       Object.assign(cfg, resto);
     }
   } catch (e) {}
