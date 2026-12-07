@@ -64,8 +64,8 @@ function lerPagina() {
 
 // ---------- Visitantes (sem login) ----------
 // GET /api/app?visitante=1 entrega o catálogo inteiro para quem não entrou, já com os itens
-// extras, as faixas de preço e as tags (lidos do Redis). Os PREÇOS não vão: ficam só em
-// /api/catalogo, que exige login. Favoritos, sacola, visuais etc. continuam pedindo login.
+// extras, as faixas de preço e as tags (lidos do Redis). Os preços o navegador busca à parte, em
+// /api/catalogo?publico=1 (mudam a cada 15 min). Favoritos, sacola, visuais etc. continuam pedindo login.
 const MINUTOS_CACHE_VISITANTE = 5;   // faixas, tags e itens mudam pelo admin: refaz de vez em quando
 let visitanteEmMemoria = null, visitanteFeitoEm = 0;
 

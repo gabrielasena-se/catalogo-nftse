@@ -110,6 +110,13 @@ function gerarSlug(texto) {
 }
 
 export default async function handler(req, res) {
+  // GET /api/catalogo?publico=1: só os preços, para quem ainda não entrou (os preços são abertos a todos;
+  // itens, faixas e tags dos visitantes já vêm na página, veja api/app.js)
+  if (req.method === "GET" && req.query && req.query.publico) {
+    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
+    return res.status(200).json({ precos: await lerPrecos() });
+  }
+
   const sessao = await exigirSessao(req, res);
   if (!sessao) return;
 

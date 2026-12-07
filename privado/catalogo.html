@@ -1122,6 +1122,8 @@ body{background:#16122e}
 .dica-topo{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(-4px);white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;background:#141c3a;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;color:#fff;font:700 12px var(--corpo);box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:70}
 .conta-btn:hover .dica-topo,.conta-btn:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
 .conta-btn[aria-expanded="true"] .dica-topo{opacity:0!important}
+.item-cub-convite{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:10px;background:rgba(138,107,255,.12);border:1px solid rgba(138,107,255,.32);font-size:13px;color:var(--texto);max-width:460px}
+.item-cub-convite img{width:28px;height:28px;flex:none;object-fit:contain}
 .botao-cub{position:relative;display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 6px;border-radius:999px;background:rgba(138,107,255,.14);border:1px solid rgba(138,107,255,.38);color:#fff;text-decoration:none;font:700 13px var(--corpo);line-height:1}
 .botao-cub:hover{background:rgba(138,107,255,.26);box-shadow:0 0 10px rgba(138,107,255,.45)}
 .botao-cub img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(63,216,255,.5))}
@@ -7153,7 +7155,6 @@ function coracaoHTML(slug, grande){
 let PRECOS_ATUALIZADO = null;
 const fmtPreco = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function precoOuFaixaHTML(it){
-  if (VISITANTE) return `<span class="card-preco-bloco"><span class="card-preco-rot">🔒 Entre para ver o preço</span>${faixaHTML(it.faixa)}</span>`;
   if (it.consulte) return `<span class="card-preco" title="Item raro ou com poucos anúncios: o preço é combinado no atendimento">Consulte</span>`;
   return it.preco ? `<span class="card-preco" title="Preço de referência; o valor final é confirmado no atendimento">${fmtPreco(it.preco)}</span>` : faixaHTML(it.faixa);
 }
@@ -7254,7 +7255,7 @@ async function carregarVendas(it){
   if (!caixa) return;
   if (VISITANTE) {
     caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2>
-      <p class="dica">🔒 O histórico de vendas aparece para quem entra com o Discord. <button type="button" class="link-convite" data-convite="preco">Entrar</button></p>`;
+      <p class="dica">🔒 O histórico de vendas aparece para quem entra com o Discord. <button type="button" class="link-convite" data-convite="vendas">Entrar</button></p>`;
     caixa.hidden = false;
     return;
   }
@@ -7626,7 +7627,7 @@ function cardsHTML(lista, msgVazio){
         </span>
         <span class="card-en">${esc(it.en)}</span>
         <span class="card-rodape">
-          ${!VISITANTE && (it.preco || it.consulte) ? `<span class="card-preco-bloco"><span class="card-preco-rot">${it.consulte ? "Preço" : "Preço de referência"}</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
+          ${(it.preco || it.consulte) ? `<span class="card-preco-bloco"><span class="card-preco-rot">${it.consulte ? "Preço" : "Preço de referência"}</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
           <button type="button" class="card-mais${minhaSacola.has(it.slug) ? " na-sacola" : ""}" data-sacola-card="${esc(it.slug)}"
             title="${minhaSacola.has(it.slug) ? "Na sacola (clique para tirar)" : "Adicionar à sacola"}" aria-label="${minhaSacola.has(it.slug) ? "Tirar da sacola" : "Adicionar à sacola"}">${minhaSacola.has(it.slug) ? "✓" : "+"}</button>
         </span>
@@ -12769,10 +12770,6 @@ function telaItem(it){
           ${tagsDoItem(it).length ? `<div class="tags-item">${tagsDoItem(it).map(t =>
             `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
           <p class="desc">${esc(it.desc || "")}</p>
-          ${VISITANTE ? `<div class="item-preco item-preco-trancado">
-            <div class="item-preco-valor">${faixaHTML(it.faixa)}</div>
-            <p class="item-preco-nota">A faixa mostra a ideia de valor. <button type="button" class="link-convite" data-convite="preco">🔒 Entre com o Discord para ver o preço</button></p>
-          </div>` : ""}
           ${it.consulte ? `<div class="item-preco">
             <div class="item-preco-valor">Consulte</div>
             <p class="item-preco-nota">Item raro ou com poucos anúncios à venda agora: o preço é combinado no atendimento.</p>
@@ -12783,6 +12780,8 @@ function telaItem(it){
             <p class="item-preco-nota">Preço de referência, atualizado ${haQuantoTempo(PRECOS_ATUALIZADO)}. O valor final é confirmado no atendimento.</p>
             ${ofertasHTML(it)}
           </div>` : ""}
+          ${!it.preco && !it.consulte && it.faixa ? `<div class="item-preco"><div class="item-preco-valor">${faixaHTML(it.faixa)}</div><p class="item-preco-nota">O preço é confirmado no atendimento.</p></div>` : ""}
+          ${VISITANTE ? `<p class="item-cub-convite"><img src="/cubinhos/acrilico-32.png?v=2" alt=""><span>Entre com o Discord e ganhe <b>Cubinhos</b> em todas as suas compras. <button type="button" class="link-convite" data-convite="cubinhos">Saiba como</button></span></p>` : ""}
           <button type="button" class="cta${minhaSacola.has(it.slug) ? " cta-na-sacola" : ""}" data-sacola="${esc(it.slug)}"
             title="${minhaSacola.has(it.slug) ? "Clique para remover da sacola" : "Guarde na sacola para perguntar o preço"}">
             ${minhaSacola.has(it.slug) ? "✓ Na sacola" : "Adicionar à sacola"}</button>
@@ -13276,20 +13275,37 @@ async function carregarCatalogoExtra(){
     });
     tagsManuais = dados.tags || {};
     const faixas = dados.faixas || {};
-    const precos = dados.precos && dados.precos.rs ? dados.precos : null;
-    PRECOS_ATUALIZADO = precos ? precos.atualizado : null;
-    CATALOGO.forEach(it => {
-      if (faixas[it.slug]) it.faixa = faixas[it.slug];
-      if (precos && precos.rs[it.slug]) it.preco = precos.rs[it.slug]; else delete it.preco;
-      if (precos && (precos.consulte || []).includes(it.slug)) it.consulte = true; else delete it.consulte;
-      if (precos && precos.ofertas && precos.ofertas[it.slug]) it.ofertas = precos.ofertas[it.slug]; else delete it.ofertas;
-      if (precos && precos.proximos && precos.proximos[it.slug]) it.proximos = precos.proximos[it.slug]; else delete it.proximos;
-    });
+    CATALOGO.forEach(it => { if (faixas[it.slug]) it.faixa = faixas[it.slug]; });
+    aplicarPrecos(dados.precos);
     catalogoPorPeca = null;   // itens novos: refaz o índice peça -> item na próxima consulta
   } catch (e) {
     // Sem servidor de catálogo extra no ar ainda: o site continua funcionando,
     // só com os itens que já vêm prontos no arquivo.
   }
+}
+
+// Põe nos itens o preço em reais, o "Consulte" e as ofertas (vindos do robô dos preços)
+function aplicarPrecos(dadosPrecos){
+  const precos = dadosPrecos && dadosPrecos.rs ? dadosPrecos : null;
+  PRECOS_ATUALIZADO = precos ? precos.atualizado : null;
+  CATALOGO.forEach(it => {
+      if (precos && precos.rs[it.slug]) it.preco = precos.rs[it.slug]; else delete it.preco;
+      if (precos && (precos.consulte || []).includes(it.slug)) it.consulte = true; else delete it.consulte;
+      if (precos && precos.ofertas && precos.ofertas[it.slug]) it.ofertas = precos.ofertas[it.slug]; else delete it.ofertas;
+      if (precos && precos.proximos && precos.proximos[it.slug]) it.proximos = precos.proximos[it.slug]; else delete it.proximos;
+  });
+}
+
+// Visitante: os preços são abertos (rota sem login); chegam logo depois da página
+async function carregarPrecosVisitante(){
+  try {
+    const r = await fetch(API_BASE + "/api/catalogo?publico=1");
+    if (!r.ok) return false;
+    const d = await r.json();
+    if (!d.precos || !d.precos.rs) return false;
+    aplicarPrecos(d.precos);
+    return true;
+  } catch (e) { return false; }
 }
 
 async function carregarFavoritos(){
@@ -13363,7 +13379,8 @@ let conviteAberto = false;
 const CONVITE_PRIMEIRO_S = 60, CONVITE_DEPOIS_S = 240, CONVITE_MAX_SOZINHO = 3;
 let convitesSozinhos = 0, relogioConvite = null;
 const TITULOS_CONVITE = {
-  preco: "Entre para ver o preço",
+  vendas: "Entre para ver as vendas",
+  cubinhos: "Ganhe Cubinhos nas suas compras",
   favoritos: "Entre para favoritar",
   sacola: "Entre para usar a sacola",
   padrao: "Gostando do catálogo?"
@@ -13382,11 +13399,11 @@ function mostrarConvite(motivo){
       <h2 id="conviteTitulo">${TITULOS_CONVITE[motivo] || TITULOS_CONVITE.padrao}</h2>
       <p>Faça parte da comunidade NFT-SE no Discord e entre no site com a sua conta para liberar:</p>
       <ul class="convite-vantagens">
-        <li><b>Preços</b> de todos os itens, atualizados a cada 15 minutos</li>
+        <li><b>Cubinhos</b>: a cada R$ 1 em compras você ganha 1 Cubinho, e sobe de nível</li>
         <li><b>Sacola</b> para pedir o orçamento de vários itens de uma vez</li>
         <li><b>Favoritos</b> para guardar os itens que você quer</li>
         <li><b>Meus visuais</b>: salve os visuais que montar no Editor</li>
-        <li><b>Em breve:</b> programa de fidelidade com recompensas</li>
+        <li><b>Histórico de vendas</b> de cada item nos últimos 7 dias</li>
       </ul>
       <p class="convite-gratis">É grátis e leva menos de um minuto.</p>
       <div class="convite-botoes">
@@ -15504,7 +15521,16 @@ window.addEventListener("hashchange", render);
 })();
 
 (async () => {
-  if (VISITANTE) { dadosProntos = true; renderAuthArea(); render(); ligarConviteVisitante(); return; }
+  if (VISITANTE) {
+    dadosProntos = true; renderAuthArea(); render(); ligarConviteVisitante();
+    carregarPrecosVisitante().then(ok => {
+      if (!ok) return;
+      const y = window.scrollY;
+      render();
+      window.scrollTo(0, y);
+    });
+    return;
+  }
   if (estadoSessao !== "ATIVA") { encerrarNaTela("EXPIRADA"); return; }
   renderAuthArea();
   render();
