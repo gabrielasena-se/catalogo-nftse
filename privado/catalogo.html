@@ -1122,6 +1122,11 @@ body{background:#16122e}
 .dica-topo{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(-4px);white-space:nowrap;pointer-events:none;opacity:0;transition:.15s;background:#141c3a;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;color:#fff;font:700 12px var(--corpo);box-shadow:0 8px 20px rgba(0,0,0,.35);z-index:70}
 .conta-btn:hover .dica-topo,.conta-btn:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
 .conta-btn[aria-expanded="true"] .dica-topo{opacity:0!important}
+.botao-cub{position:relative;display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 6px;border-radius:999px;background:rgba(138,107,255,.14);border:1px solid rgba(138,107,255,.38);color:#fff;text-decoration:none;font:700 13px var(--corpo);line-height:1}
+.botao-cub:hover{background:rgba(138,107,255,.26);box-shadow:0 0 10px rgba(138,107,255,.45)}
+.botao-cub img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(63,216,255,.5))}
+.botao-cub b{min-width:8px}
+.botao-cub:hover .dica-topo,.botao-cub:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
 .topo .link-editor svg{color:#3fd8ff}
 .cor-coracao{color:#ff5fae;text-shadow:0 0 8px rgba(255,95,174,.6)}
 /* conta: cabecinha do Habbo num círculo; ao clicar abre o menu (meus visuais, favoritos, admin, sair) */
@@ -8081,6 +8086,7 @@ async function telaCubinhos(){
     c = await r.json();
     if (!r.ok || !c.ok) throw new Error(c.erro || "erro");
   } catch (e) { if (alvo.isConnected) alvo.innerHTML = `<p class="dica">Não consegui carregar seus Cubinhos agora. Tente de novo em instantes.</p>`; return; }
+  saldoCubinhos = c.saldo; mostrarSaldoCubinhos();
   if (!alvo.isConnected) return;
 
   const nv = c.nivel, prox = nv.proximo;
@@ -13468,6 +13474,23 @@ function contarPrevia(evento){
   fetch(API_BASE + "/api/registro", { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo, keepalive: true }).catch(() => {});
 }
 
+// saldo de Cubinhos da moedinha do topo: busca uma vez por visita (a página Meus Cubinhos atualiza)
+let saldoCubinhos = null, buscandoCubinhos = false;
+function mostrarSaldoCubinhos(){
+  const el = document.getElementById("cubTopoNum");
+  if (el) el.textContent = saldoCubinhos == null ? "" : fmtCub(saldoCubinhos);
+}
+async function buscarSaldoCubinhos(){
+  if (buscandoCubinhos || saldoCubinhos != null) return;
+  buscandoCubinhos = true;
+  try {
+    const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
+    const c = await r.json();
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); }
+  } catch (e) {}
+  buscandoCubinhos = false;
+}
+
 function renderAuthArea(){
   const el = document.getElementById("authArea");
   if (VISITANTE) {
@@ -13485,6 +13508,7 @@ function renderAuthArea(){
       </button>
       <span class="sino-painel" id="sinoPainel" hidden></span>
     </span>
+    <a href="#cubinhos" class="botao-cub" aria-label="Meus Cubinhos"><img src="/cubinhos/acrilico-32.png?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubinhos</span></a>
     <a href="#sacola" class="auth-entrar botao-sacola" title="Sacola${qtdSacola ? ` (${qtdSacola})` : ""}" aria-label="Sacola, ${qtdSacola} ${qtdSacola === 1 ? "item" : "itens"}">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -13505,6 +13529,7 @@ function renderAuthArea(){
       </span>
     </span>`;
   document.getElementById("sairBtn").onclick = fazerLogout;
+  buscarSaldoCubinhos();
   document.getElementById("contaMenu").onclick = e => { if (e.target.closest("a")) { e.currentTarget.hidden = true; document.getElementById("contaBtn").setAttribute("aria-expanded", "false"); } };
   // o "sair" fica escondido: aparece ao clicar no nick (e some ao clicar fora ou com Esc)
   const contaBtn = document.getElementById("contaBtn"), contaMenu = document.getElementById("contaMenu");
