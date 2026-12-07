@@ -1127,7 +1127,7 @@ body{background:#16122e}
 .botao-cub{position:relative;display:inline-flex;align-items:center;gap:5px;padding:6px 9px 6px 6px;border-radius:10px;background:none;border:0;color:#fff;text-decoration:none;font:700 13px var(--corpo);line-height:1}
 .botao-cub:hover{background:rgba(255,255,255,.1)}
 .botao-cub:hover img{filter:drop-shadow(0 0 6px #3fd8ff)}
-.botao-cub img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 0 4px rgba(63,216,255,.5))}
+.botao-cub img{width:28px;height:28px;margin:-3px 0;object-fit:contain;filter:drop-shadow(0 0 4px rgba(63,216,255,.5))}
 .botao-cub b{min-width:8px}
 .botao-cub{margin-right:6px}
 .botao-cub:hover .dica-topo,.botao-cub:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
@@ -13532,7 +13532,7 @@ function renderAuthArea(){
         <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         <path fill="currentColor" fill-rule="evenodd" d="M5.2 7h13.6c.6 0 1 .4 1.1 1l1 12.3c.1.9-.6 1.7-1.5 1.7H4.6c-.9 0-1.6-.8-1.5-1.7l1-12.3c.1-.6.5-1 1.1-1zM8.5 10.3a1 1 0 1 0 0 .01zm7 0a1 1 0 1 0 0 .01z"/></svg>
       ${qtdSacola ? `<span class="sacola-qtd">${qtdSacola}</span>` : ""}</a>
-    <a href="#cubinhos" class="botao-cub" aria-label="Meus Cubinhos"><img src="/cubinhos/acrilico-32.png?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubinhos</span></a>
+    <a href="#cubinhos" class="botao-cub" aria-label="Meus Cubinhos"><img src="/cubinhos/acrilico-128.png?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubinhos</span></a>
     <span class="menu-conta">
       <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
         <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=m&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
