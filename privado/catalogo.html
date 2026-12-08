@@ -304,6 +304,9 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 }
 .etiqueta-uso svg{width:16px;height:16px;flex:none;color:var(--ouro)}
 .tags-item{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+/* página do item com o aviso verde "Você já tem": as #tags sobem para a linha das etiquetas, para não empurrar tudo */
+.tags-item.tags-na-linha{display:inline-flex;margin:12px 0 0;vertical-align:top}
+.tags-item.tags-na-linha .tag-item{font-size:12px;padding:3px 11px;line-height:inherit}
 .tag-item{
   background:transparent;border:1px solid #1593d6;color:#8fe6ff;border-radius:999px;
   padding:3px 10px;font-size:11px;cursor:pointer;
@@ -586,7 +589,7 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .carrossel > .dica{margin:0;max-width:522px}
 .carrossel-trilho{
   display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;min-width:0;
-  flex:0 1 auto;width:max-content;max-width:522px;padding-bottom:6px;   /* até 3 caixas de 166px + 2 espaços de 12px */
+  flex:0 1 auto;width:max-content;max-width:878px;padding-bottom:6px;   /* até 5 caixas de 166px + 4 espaços de 12px */
   scrollbar-width:thin;scrollbar-color:#5fc8f0 transparent;
 }
 .carrossel-trilho::-webkit-scrollbar{height:6px}
@@ -819,6 +822,7 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .admin-campo[hidden]{display:none}
 .est-venda{display:flex;gap:12px;flex-wrap:wrap}
 .est-item{display:flex;align-items:center;gap:10px}
+.est-item-mini .est-foto,.est-item-mini .est-sem-foto{width:36px;height:36px}
 .est-foto,.est-sem-foto{width:56px;height:56px;flex:none;border-radius:6px;overflow:hidden;background:var(--tile-alto)}
 /* a imagem oficial tem bastante fundo em volta: amplia o centro, onde fica o item */
 .est-foto img{width:100%;height:100%;object-fit:cover;transform:scale(1.8);image-rendering:pixelated}
@@ -13755,7 +13759,7 @@ function telaItem(it){
           ${it.tipo === "furni" ? etiquetasMobiHTML(it) : ""}
           <span class="selo">${ABAS.find(a => a.id === it.tipo).rotulo}</span>
           ${categoriaDoItem(it) ? `<span class="selo">${esc(categoriaDoItem(it))}</span>` : ""}
-          ${tagsDoItem(it).length ? `<div class="tags-item">${tagsDoItem(it).map(t =>
+          ${tagsDoItem(it).length ? `<div class="tags-item${COLECAO && (COLECAO.tenho[it.slug] || COLECAO.comprei[it.slug]) ? " tags-na-linha" : ""}">${tagsDoItem(it).map(t =>
             `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
           <p class="desc">${esc(it.desc || "")}</p>
           ${it.consulte ? `<div class="item-preco">
@@ -13893,7 +13897,7 @@ async function carregarCarrosselVisuais(it){
     </div>
     <button type="button" class="mini carrossel-seta" data-seta="1" aria-label="Próximos">&#8594;</button>`;
   const trilho = caixa.querySelector(".carrossel-trilho");
-  // Mostra só caixas inteiras (3, 2 ou 1, conforme o espaço ao lado de "Em movimento")
+  // Mostra só caixas inteiras (até 5, conforme o espaço da tela)
   // e as setas só quando há visuais escondidos para o lado.
   const setas = [...caixa.querySelectorAll("[data-seta]")];
   const LARGURA_CAIXA = 166, ESPACO = 12;
@@ -13902,7 +13906,7 @@ async function carregarCarrosselVisuais(it){
     const larguraSetas = setas.filter(b => getComputedStyle(b).display !== "none")
       .reduce((soma, b) => soma + b.offsetWidth + 8, 0);
     const cabem = Math.floor((caixa.clientWidth - larguraSetas + ESPACO) / (LARGURA_CAIXA + ESPACO));
-    const qtd = Math.max(1, Math.min(3, cabem));
+    const qtd = Math.max(1, Math.min(5, cabem));
     trilho.style.maxWidth = (qtd * (LARGURA_CAIXA + ESPACO) - ESPACO) + "px";
     const cabeTudo = trilho.scrollWidth <= trilho.clientWidth + 1;
     setas.forEach(b => b.hidden = cabeTudo);
@@ -16188,7 +16192,7 @@ async function adminFinancas(alvo){
 // O valor de hoje vem do preço da TokenTrove gravado na última atualização do catálogo (catalogo:precos),
 // convertido pelo dólar da Calculadora. Item fora do catálogo: o valor de hoje é digitado.
 // Fica no servidor (Redis, estoque:registros), então aparece em qualquer aparelho do admin.
-let estEditando = null, estFiltroConta = "";   // estFiltroConta: "" = todas as contas
+let estEditando = null, estFiltroConta = "", estCarteira = null;   // estCarteira: NFTs lidos da carteira da loja (para comparar)   // estFiltroConta: "" = todas as contas
 
 // Câmbios (moeda do jogo): pacotes e preços em R$. A quantidade é montada com os pacotes,
 // do maior para o menor; o que sobrar (menos de 50c) sai pelo preço do menor pacote.
@@ -16304,7 +16308,7 @@ async function adminEstoque(alvo){
         ${semConta ? `<p class="dica" style="margin:6px 0 0">${semConta} ${semConta === 1 ? "item está" : "itens estão"} sem conta.</p>` : ""}` : ""}
       </section>
       <section class="admin-bloco">
-        <h3>${estEditando ? "Editar item" : "Adicionar ao estoque"}</h3>
+        <h3>${estEditando && estEditando.id ? "Editar item" : "Adicionar ao estoque"}</h3>
         <datalist id="estNomes">${opcoesNomesItens()}</datalist>
         <label class="admin-campo">Item<input id="estNome" class="figura" list="estNomes" maxlength="120" value="${esc(form.nome)}" placeholder="Digite o nome..."></label>
         <span class="dica" id="estPrecoHoje" style="display:block;margin-top:2px"></span>
@@ -16333,11 +16337,12 @@ async function adminEstoque(alvo){
           <label class="admin-campo" style="flex:1;min-width:150px">Data da venda<input id="estDataVenda" type="date" class="figura" value="${esc(form.dataVenda || hojeISO())}"></label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
-          <button type="button" class="opt" id="estSalvar">${estEditando ? "Salvar alterações" : "Adicionar"}</button>
+          <button type="button" class="opt" id="estSalvar">${estEditando && estEditando.id ? "Salvar alterações" : "Adicionar"}</button>
           ${estEditando ? `<button type="button" class="opt" id="estCancelar">Cancelar</button>` : ""}
           <span class="dica" id="estAviso"></span>
         </div>
       </section>
+      <section class="admin-bloco admin-bloco-largo" id="estCompara"></section>
       <section class="admin-bloco admin-bloco-largo">
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
           <h3 style="margin:0">Itens (${linhas.length})</h3>
@@ -16475,6 +16480,102 @@ Se você vendeu, use "Vendi" para guardar o registro.`)) return;
     if (estEditando && estEditando.id === x.id) estEditando = null;
     adminEstoque(alvo);
   });
+
+  // ----- comparar com a carteira -----
+  const caixa = document.getElementById("estCompara");
+  const fotoMini = slug => { const it = porSlug.get(slug), src = it ? arteDoItem(it) : ""; return src ? `<span class="est-foto"><img src="${esc(src)}" alt="" loading="lazy"></span>` : `<span class="est-sem-foto" aria-hidden="true">?</span>`; };
+  const desenharCompara = (msg = "") => {
+    const c = estCarteira;
+    let corpo = "";
+    if (c && c.carteira && !c.erro) {
+      const tenho = montarColecao({ itens: c.itens }).tenho, soltos = montarColecao({ itens: c.itens }).soltos;
+      const est = {}; let semSlug = 0;
+      for (const x of linhas) { if (x.slug) est[x.slug] = (est[x.slug] || 0) + x.qtd; else semSlug++; }
+      const slugs = [...new Set([...Object.keys(tenho), ...Object.keys(est)])];
+      const nomeDe = s => (porSlug.get(s) || {}).pt || s;
+      const falta = [], sobra = []; let batem = 0;
+      for (const s of slugs) {
+        const t = tenho[s] || 0, e = est[s] || 0;
+        if (t > e) falta.push({ s, d: t - e, t, e }); else if (e > t) sobra.push({ s, d: e - t, t, e }); else batem++;
+      }
+      const ordem = (a, b) => nomeDe(a.s).localeCompare(nomeDe(b.s), "pt-BR");
+      falta.sort(ordem); sobra.sort(ordem);
+      const MOSTRA = 6;   // o resto fica escondido atrás do "Ver todos"
+      const linhaItem = (x, botoes, i) => `<tr${i >= MOSTRA ? ` class="cmp-mais" hidden` : ""}>
+          <td style="text-align:left;white-space:normal"><div class="est-item est-item-mini">${fotoMini(x.s)}<span><a href="#item/${esc(x.s)}">${esc(nomeDe(x.s))}</a></span></div></td>
+          <td>${x.t}</td><td>${x.e}</td><td><b>${x.d}</b></td><td style="white-space:nowrap">${botoes}</td></tr>`;
+      const verTodos = n => n > MOSTRA ? `<button type="button" class="opt" data-cmp-todos style="margin-top:8px;padding:4px 10px">Ver todos (${n})</button>` : "";
+      const cab = ult => `<tr class="dica"><td>Item</td><td>Na carteira</td><td>No Estoque</td><td>${ult}</td><td></td></tr>`;
+      corpo = `
+        <p style="margin:10px 0">✅ <b>${batem}</b> ${batem === 1 ? "item bate" : "itens batem"} certinho
+          · 🟡 <b>${falta.length}</b> na carteira e não no Estoque · 🔴 <b>${sobra.length}</b> no Estoque e não na carteira</p>
+        ${falta.length ? `<h3 style="margin:14px 0 4px;font-size:14px">Na carteira, mas não no Estoque (${falta.length})</h3>
+        <p class="dica" style="margin:0 0 6px">"Adicionar" abre o formulário já com o item e a quantidade; você só coloca quanto pagou.</p>
+        <div style="overflow-x:auto"><table class="calc-tabela">${cab("Faltam")}
+          ${falta.map((x, i) => linhaItem(x, `<button type="button" class="opt" data-cmp-add="${esc(x.s)}" data-cmp-q="${x.d}" style="padding:4px 8px">Adicionar</button>`, i)).join("")}
+        </table></div>${verTodos(falta.length)}` : ""}
+        ${sobra.length ? `<h3 style="margin:14px 0 4px;font-size:14px">No Estoque, mas não está mais na carteira (${sobra.length})</h3>
+        <p class="dica" style="margin:0 0 6px">Pode ter sido vendido ou estar em outra carteira. Se vendeu, use "Vendi" para guardar o valor da venda.</p>
+        <div style="overflow-x:auto"><table class="calc-tabela">${cab("Sobram")}
+          ${sobra.map((x, i) => {
+            const regs = linhas.filter(y => y.slug === x.s);
+            const vendi = regs.length === 1 ? `<button type="button" class="opt" data-est-vender="${regs[0].id}" style="padding:4px 8px">Vendi</button> ` : "";
+            return linhaItem(x, vendi + `<button type="button" class="opt" data-cmp-ver="${esc(nomeDe(x.s))}" style="padding:4px 8px">Ver no Estoque</button>`, i);
+          }).join("")}
+        </table></div>${verTodos(sobra.length)}` : ""}
+        ${!falta.length && !sobra.length ? `<p>Tudo certo: o Estoque${estFiltroConta ? ` da conta ${esc(estFiltroConta)}` : ""} bate com a carteira. 🎉</p>` : ""}
+        <p class="dica" style="margin:10px 0 0">Comparando com ${estFiltroConta ? `a conta <b>${esc(estFiltroConta)}</b>` : "<b>todas as contas</b>"} (troque lá em cima) · só itens que ainda não foram vendidos.
+          ${semSlug ? `<br>${semSlug} ${semSlug === 1 ? "registro do Estoque não está" : "registros do Estoque não estão"} no catálogo e ficaram de fora.` : ""}
+          ${soltos ? `<br>${soltos} NFT${soltos === 1 ? "" : "s"} da carteira não ${soltos === 1 ? "está" : "estão"} no catálogo e ficaram de fora.` : ""}
+          ${c.atualizado ? `<br>Carteira lida às ${new Date(c.atualizado).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} de ${new Date(c.atualizado).toLocaleDateString("pt-BR")}.` : ""}</p>`;
+    }
+    caixa.innerHTML = `
+      <h3>Comparar com a carteira</h3>
+      <p class="dica" style="margin:0 0 8px">Puxa os NFTs que estão na carteira agora e mostra o que não bate com o Estoque.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input id="cmpCarteira" class="figura" style="margin:0;flex:1;min-width:260px;max-width:440px;height:42px" maxlength="42" placeholder="Endereço da carteira (0x...)" value="${esc((c && c.carteira) || "")}" autocomplete="off" spellcheck="false">
+        <button type="button" class="opt" id="cmpPuxar">${c && c.carteira ? "Puxar de novo" : "Puxar carteira"}</button>
+      </div>
+      <p class="dica" id="cmpAviso" style="margin:6px 0 0">${esc(msg || (c && c.erro) || "")}</p>
+      ${corpo}`;
+    document.getElementById("cmpPuxar").onclick = () => puxar(true);
+    caixa.querySelectorAll("[data-cmp-todos]").forEach(b => b.onclick = () => {
+      const tabela = b.previousElementSibling, abrir = b.textContent.startsWith("Ver todos");
+      tabela.querySelectorAll(".cmp-mais").forEach(tr => tr.hidden = !abrir);
+      b.textContent = abrir ? "Mostrar menos" : `Ver todos (${tabela.querySelectorAll("tr").length - 1})`;
+    });
+    caixa.querySelectorAll("[data-cmp-add]").forEach(b => b.onclick = () => {
+      const it = porSlug.get(b.dataset.cmpAdd);
+      estEditando = { nome: it ? it.pt : "", slug: b.dataset.cmpAdd, conta: estFiltroConta || ultimaConta, qtd: parseInt(b.dataset.cmpQ, 10) || 1, data: hojeISO(),
+        pago: "", cambios: "", comprado: "", atualManual: "", obs: "", vendido: false, venda: "", dataVenda: "" };
+      adminEstoque(alvo).then(() => { const v = document.getElementById("estPago"); if (v) { v.scrollIntoView({ block: "center" }); v.focus(); } });
+    });
+    caixa.querySelectorAll("[data-est-vender]").forEach(b => b.onclick = () => {
+      const x = registros.find(y => y.id === b.dataset.estVender);
+      if (!x) return;
+      estEditando = { ...x, vendido: true, dataVenda: x.dataVenda || hojeISO() };
+      adminEstoque(alvo).then(() => { const v = document.getElementById("estVenda"); if (v) { v.scrollIntoView({ block: "center" }); v.focus(); } });
+    });
+    caixa.querySelectorAll("[data-cmp-ver]").forEach(b => b.onclick = () => {
+      const busca = document.getElementById("estBusca");
+      if (!busca) return;
+      busca.value = b.dataset.cmpVer; busca.oninput(); busca.scrollIntoView({ block: "center" });
+    });
+  };
+  const puxar = async (manual) => {
+    const campo = document.getElementById("cmpCarteira"), digitada = campo ? campo.value.trim() : "";
+    if (manual && !digitada) { desenharCompara("Cole o endereço da carteira (começa com 0x)."); return; }
+    if (manual) { const a = document.getElementById("cmpAviso"); if (a) a.textContent = "Lendo a carteira... (pode levar alguns segundos)"; }
+    try {
+      const r = await postAdmin("/api/admin", { acao: "estoque-carteira", carteira: digitada, atualizar: !!manual });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erro || "Não deu certo agora. Tente de novo em instantes.");
+      estCarteira = d;
+      if (document.body.contains(caixa)) desenharCompara();
+    } catch (e) { if (document.body.contains(caixa)) desenharCompara(e.message); }
+  };
+  desenharCompara();
+  if (!estCarteira) puxar(false);   // na primeira vez, busca a carteira guardada (se tiver)
 }
 
 /* ----- 📊 Painel ----- */

@@ -26,6 +26,7 @@ import { exigirSessao } from "./_sessao.js";
 import { exigirAdmin, temCargoAdmin } from "./_admin.js";
 import { lerFunil } from "../lib/funil.js";
 import { adminRecompensas } from "../lib/recompensas.js";
+import { carteiraValida, lerCarteira } from "../lib/colecao.js";
 import { CHAVE_VINCULOS, chaveMov, contaCubinhos, idDiscordValido, lerVendas, lerVinculos, normalizarNome, NIVEIS } from "../lib/cubinhos.js";
 
 const MINUTOS_ENTRE_VISITAS = 30;      // mais que isso sem abrir página = visita nova
@@ -320,6 +321,22 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
   if (corpo.acao === "estoque") return res.status(200).json(await listarEstoque());
+  // Estoque × carteira: lê os NFTs da carteira da loja (guardada em estoque:carteira) para comparar
+  if (corpo.acao === "estoque-carteira") {
+    let carteira = String(corpo.carteira || "").trim();
+    if (carteira) {
+      if (!carteiraValida(carteira)) return res.status(400).json({ erro: "Confira a carteira: ela começa com 0x e tem 42 caracteres." });
+      await redis("SET", "estoque:carteira", carteira);
+    } else carteira = (await redis("GET", "estoque:carteira")) || "";
+    if (!carteiraValida(carteira)) return res.status(200).json({ carteira: "", itens: [] });
+    try {
+      const l = await lerCarteira(carteira, { atualizar: !!corpo.atualizar });
+      return res.status(200).json({ carteira, itens: l.itens, atualizado: l.t });
+    } catch (e) {
+      console.error("[estoque-carteira]", e);
+      return res.status(502).json({ erro: "Não consegui ler a carteira agora. Tente de novo em instantes." });
+    }
+  }
   if (corpo.acao === "estoque-salvar") {
     const reg = limparEstoque(corpo.registro);
     if (!reg) return res.status(400).json({ erro: "Coloque o nome do item." });
