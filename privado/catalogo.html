@@ -8390,7 +8390,7 @@ async function telaCubinhos(){
     </section>
 
     <section class="cub-bloco">
-      <h2 class="cub-titulo">Extrato</h2>
+      <h2 class="cub-titulo">Histórico</h2>
       ${c.extrato.length ? `<div class="cub-extrato">${c.extrato.map(x => `
         <div class="cub-linha">
           <span class="cub-data">${dataBR(x.data)}</span>
@@ -8469,7 +8469,7 @@ async function telaRecompensas(recarregar = true){
       <div class="rec-saldo">
         <img src="/cubinhos/virada-64.webp?v=2" alt="">
         <div><span class="cub-rotulo">Seu saldo</span><b>${fmtCub(d.saldo)} ${plural(d.saldo, "Cubo", "Cubos")}</b>
-        ${d.esperando ? `<small>${fmtCub(d.esperando)} de compras recentes liberam ${d.liberaEm ? "em " + quandoRec(d.liberaEm - d.diferenca) : "em breve"}</small>` : `<a href="#cubos">Ver extrato</a>`}</div>
+        ${d.esperando ? `<small>${fmtCub(d.esperando)} de compras recentes liberam ${d.liberaEm ? "em " + quandoRec(d.liberaEm - d.diferenca) : "em breve"}</small>` : `<a href="#cubos">Ver histórico</a>`}</div>
       </div>` : `
       <div class="rec-saldo rec-saldo-vis"><div><span class="cub-rotulo">Seus Cubos</span><a href="/api/login-discord" class="cta">Entrar com Discord</a></div></div>`;
 
@@ -14950,7 +14950,7 @@ async function adminCubinhos(alvo){
             <label class="admin-campo">Dourados<input type="number" step="1" class="figura" data-b-dou value="0"></label>
             <label class="admin-campo cub-adm-motivo">Motivo<input class="figura" data-b-mot maxlength="120" placeholder="Ex.: Boas-vindas aos Cubos"></label>
             <button type="button" class="cta" data-b-dar style="margin-top:10px">Dar</button>
-            <p class="dica" style="margin:6px 0 0;grid-column:1/-1">Número negativo tira. O bônus aparece no extrato da pessoa como "Presente da NFT-SE".</p>
+            <p class="dica" style="margin:6px 0 0;grid-column:1/-1">Número negativo tira. O bônus aparece no histórico da pessoa como "Presente da NFT-SE".</p>
           </div>
           ${k.bonus.length ? `<div class="cub-adm-hist">${k.bonus.map(b => `<div><span>${dataBR(b.data)} · ${esc(b.descricao)}</span><span>${b.cubinhos ? `${b.cubinhos > 0 ? "+" : ""}${fmtCub(b.cubinhos)} Cubos ` : ""}${b.dourados ? `${b.dourados > 0 ? "+" : ""}${fmtCub(b.dourados)} Dourados` : ""}</span><button type="button" class="opt" data-b-apagar="${esc(b.id)}">Desfazer</button></div>`).join("")}</div>` : ""}` : ""}`
         : `
@@ -15072,7 +15072,7 @@ async function adminRecompensas(alvo){
         <label class="admin-campo">Cubos<input class="figura" type="number" min="1" data-c="cubos" value="20"></label>
         <label class="admin-campo">Quantas pessoas (0 = livre)<input class="figura" type="number" min="0" data-c="max" value="0"></label>
         <label class="admin-campo">Vale até (opcional)<input class="figura" type="datetime-local" data-c="validade"></label>
-        <label class="admin-campo">Aparece no extrato como<input class="figura" data-c="motivo" maxlength="80" placeholder="Ex.: Campanha de Natal"></label>
+        <label class="admin-campo">Aparece no histórico como<input class="figura" data-c="motivo" maxlength="80" placeholder="Ex.: Campanha de Natal"></label>
         <div class="rec-adm-botoes"><button type="button" class="cta" data-c-salvar>Criar código</button></div>
         <p class="dica rec-adm-msg" data-c-msg></p>
       </div>
