@@ -497,8 +497,18 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .pix-caixa{max-width:420px;text-align:center}
 .pix-botoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .cubos-ganhos-moeda{width:96px;height:96px;margin:-6px auto 4px;display:block;filter:drop-shadow(0 0 16px rgba(160,110,255,.6));animation:cubosPulo .7s cubic-bezier(.3,1.6,.5,1) both}
-.cubos-ganhos-rot{margin:0;color:var(--mudo);font-weight:700;letter-spacing:.5px}
-.cubos-ganhos-num{margin:2px 0 6px;font-size:34px;background:linear-gradient(90deg,#b56cff,#4fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.recomp{position:relative;width:240px;aspect-ratio:512/640;margin:-104px auto -66px;pointer-events:none;transform:translateX(-6%)}   /* -6%: a moeda em pé puxa o desenho para a direita; assim o montinho fica no meio */
+.recomp-c{position:absolute;max-width:none}
+.recomp-moeda img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none}
+.recomp-chao-a,.recomp-chao-b,.recomp-m1,.recomp-m2,.recomp-m3,.recomp-m4{opacity:0}
+.recomp-poeira{position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,rgba(225,190,255,.8),rgba(170,120,255,.4) 40%,rgba(120,200,255,.12) 60%,transparent 72%);filter:blur(1.5px);z-index:5}
+.recomp-faisca{position:absolute;border-radius:50%;z-index:6}
+.cubos-ganhos .cubos-ganhos-rot{margin:0;color:#fff;font-weight:800;font-size:17px}
+.cubos-ganhos .cubos-ganhos-txt{margin:6px 0 12px;color:#fff;font-size:14px;line-height:1.5;text-wrap:balance}
+.cubos-ganhos .cubos-ganhos-saldo{margin:0 0 16px;font-size:14.5px;color:#fff;font-weight:800}
+.cubos-ganhos .cubos-ganhos-saldo b{color:#5fe6ff}
+.cubos-ganhos .pix-botoes{flex-wrap:nowrap}.cubos-ganhos .pix-botoes > *{flex:1;padding:9px 14px;font-size:14px}
+.cubos-ganhos-num{margin:2px 0 2px;font-size:34px;color:#5fe6ff;text-shadow:0 0 14px rgba(79,216,255,.45)}
 @keyframes cubosPulo{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .pix-caixa .pix-teste{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:20px;background:#ffcc4d;color:#2a1a00;font-size:11.5px;font-weight:800}
 .pix-qr{width:220px;height:220px;margin:8px auto 10px;padding:10px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -13679,27 +13689,209 @@ function fimDoPedidoPago(d){
   if (d && d.cubos > 0) mostrarCubosGanhos(d.cubos, d.saldoCubos);
 }
 function mostrarCubosGanhos(cubos, saldo){
+  fecharPix();   // nunca duas janelas uma em cima da outra
   if (typeof saldo === "number") { saldoCubinhos = saldo; mostrarSaldoCubinhos(); }
   const fundo = document.createElement("div");
   fundo.className = "convite-fundo"; fundo.id = "pixFundo";
   fundo.innerHTML = `
     <div class="convite-caixa pix-caixa cubos-ganhos" role="dialog" aria-modal="true" aria-label="Cubos ganhos">
       <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
-      <img class="cubos-ganhos-moeda" src="/cubinhos/virada-128.webp?v=2" alt="">
-      <p class="cubos-ganhos-rot">Você ganhou</p>
-      <h2 class="cubos-ganhos-num">+${fmtCub(cubos)} ${cubos === 1 ? "Cubo" : "Cubos"}</h2>
-      <p>Cada R$ 1 em compras vira 1 Cubo.${typeof saldo === "number" ? ` Seu saldo agora é de <b>${fmtCub(saldo)} Cubos</b>.` : ""}</p>
+      <div class="recomp" id="recomp" aria-hidden="true"></div>
+      <h2 class="cubos-ganhos-num">+<span id="recompNum">${fmtCub(cubos)}</span> ${cubos === 1 ? "Cubo" : "Cubos"}</h2>
+      <p class="cubos-ganhos-rot">Sua compra rendeu recompensas!</p>
+      <p class="cubos-ganhos-txt">Acumule Cubos e desbloqueie prêmios exclusivos.</p>
+      ${typeof saldo === "number" ? `<p class="cubos-ganhos-saldo">Seu novo saldo é de <b>${fmtCub(saldo)} ${saldo === 1 ? "Cubo" : "Cubos"}</b>.</p>` : ""}
       <div class="pix-botoes"><a class="cta cta-leve" href="#cubos" id="cubosVer">Ver meus Cubos</a><button type="button" class="cta" id="cubosOk">Oba!</button></div>
     </div>`;
   document.body.appendChild(fundo);
   document.getElementById("pixFechar").onclick = document.getElementById("cubosOk").onclick = document.getElementById("cubosVer").onclick = fecharPix;
+  animarRecompensa(fundo.querySelector("#recomp"), cubos, fundo.querySelector("#recompNum"));
+}
+
+// Animação dos Cubos ganhos (kit do GPT em public/cubinhos/recompensa, quadro de 512×640 com o chão fixo):
+// 4 moedas caem uma a uma e viram o montinho; a cada pouso troca o estágio, e o número sobe junto até o total. É só enfeite: os Cubos já foram
+// creditados pelo servidor, fechar a janela não muda nada.
+const RECOMP_DIR = "/cubinhos/recompensa/";
+const RECOMP_ETAPAS = [   // caixa onde a moeda pousa [x, y, largura, altura] e quando (ms)
+  { caixa: [85, 325, 270, 142], moeda: "deitada", t: 420 },
+  { caixa: [79, 288, 270, 142], moeda: "deitada", t: 820 },
+  { caixa: [91, 251, 270, 142], moeda: "deitada", t: 1220 },
+  { caixa: [250, 227, 245, 259], moeda: "inclinada", t: 1620 }   // moeda em pé um pouco maior que no kit (montinho-4 remontado)
+];
+const RECOMP_ARTE = { deitada: [41, 143, 430, 225], inclinada: [41, 29, 429, 454] };   // onde está a moeda dentro do quadro de 512
+const RECOMP_FIM = 1620;   // pouso da última moeda: daí o número aparece e dispara
+// Poeira mágica no pouso de cada moeda: uma nuvenzinha lilás que se espalha rente ao chão
+// e pontinhos de luz que saltam para os lados e sobem apagando. Tudo por código (x, y no quadro de 512×640).
+const RECOMP_CORES = ["#7ff3ff", "#ff7ae6", "#ffffff", "#c79bff"];
+function poeiraMagica(alvo, x, y, n){
+  const W = alvo.clientWidth, H = alvo.clientHeight, px = x / 512 * W, py = y / 640 * H;
+  [[1, 0], [.7, 70]].forEach(([tam, atraso]) => {
+    const nuvem = document.createElement("span");
+    nuvem.className = "recomp-poeira";
+    nuvem.style.cssText = `left:${px}px;top:${py}px;width:${W * .5 * tam}px;height:${W * .13 * tam}px`;
+    alvo.appendChild(nuvem);
+    nuvem.animate([
+      { transform: "translate(-50%,-50%) scale(.25,.4)", opacity: 0 },
+      { transform: "translate(-50%,-55%) scale(.8,.85)", opacity: .85, offset: .3 },
+      { transform: "translate(-50%,-70%) scale(1.15,1)", opacity: 0 }
+    ], { duration: 760, delay: atraso, easing: "ease-out", fill: "both" }).onfinish = () => nuvem.remove();
+  });
+  for (let k = 0; k < 14; k++) {
+    const p = document.createElement("span"), cor = RECOMP_CORES[(k + n) % RECOMP_CORES.length];
+    const lado = k % 2 ? 1 : -1, d = 5 + Math.random() * 4;
+    p.className = "recomp-faisca";
+    p.style.cssText = `left:${px + (Math.random() - .5) * W * .25}px;top:${py}px;width:${d}px;height:${d}px;background:${cor};box-shadow:0 0 ${d * 2}px ${cor},0 0 ${d}px #fff`;
+    alvo.appendChild(p);
+    const dx = lado * (W * .08 + Math.random() * W * .2), dy = -(H * .05 + Math.random() * H * .16);
+    p.animate([
+      { transform: "translate(-50%,-50%) scale(.4)", opacity: 0 },
+      { transform: `translate(calc(-50% + ${dx * .45}px), calc(-50% + ${dy * .35}px)) scale(1)`, opacity: 1, offset: .25 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.3)`, opacity: 0 }
+    ], { duration: 700 + Math.random() * 450, delay: Math.random() * 90, easing: "cubic-bezier(.2,.7,.3,1)", fill: "both" }).onfinish = () => p.remove();
+  }
+  // glitter: grãozinhos bem finos que vão mais longe, piscando, e somem devagar
+  for (let k = 0; k < 24; k++) {
+    const g = document.createElement("span"), cor = RECOMP_CORES[(k * 3 + n) % RECOMP_CORES.length];
+    const d = 1.4 + Math.random() * 1.4, ang = Math.PI * (1.05 + Math.random() * .9);   // leque para cima
+    const dist = W * (.22 + Math.random() * .3), dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist * .75;
+    g.className = "recomp-faisca";
+    g.style.cssText = `left:${px + (Math.random() - .5) * W * .2}px;top:${py}px;width:${d}px;height:${d}px;background:${cor};box-shadow:0 0 ${d * 2.5}px ${cor}`;
+    alvo.appendChild(g);
+    const pisca = [];
+    for (let f = 0; f <= 8; f++) {
+      const t = f / 8, vis = f === 0 ? 0 : f === 8 ? 0 : (f % 2 ? 1 : .35) * (1 - t * .5);
+      pisca.push({ transform: `translate(calc(-50% + ${dx * (1 - Math.pow(1 - t, 2.2))}px), calc(-50% + ${dy * (1 - Math.pow(1 - t, 2.2)) + H * .05 * t * t}px))`, opacity: vis, offset: t });
+    }
+    g.animate(pisca, { duration: 1100 + Math.random() * 600, delay: 40 + Math.random() * 160, easing: "linear", fill: "both" }).onfinish = () => g.remove();
+  }
+  somDeMoeda(n);
+}
+
+// Tilintar de moeda feito na hora (sem arquivo de som): duas notas agudas de cristal que somem rápido.
+// Cada moeda soa um pouco mais aguda que a anterior. Volume baixo; se o navegador não deixar tocar, fica em silêncio.
+let recompAudio = null;
+function somDeMoeda(n){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    recompAudio = recompAudio || new AC();
+    const ctx = recompAudio, t0 = ctx.currentTime + .005, base = 1320 * Math.pow(1.12, n);
+    if (ctx.state === "suspended") ctx.resume();
+    const saida = ctx.createGain(); saida.gain.value = .11; saida.connect(ctx.destination);
+    [[1, .9, .32], [2.76, .45, .2], [5.4, .18, .09]].forEach(([mult, vol, dura], j) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = base * mult;
+      g.gain.setValueAtTime(0, t0 + j * .03);
+      g.gain.linearRampToValueAtTime(vol, t0 + j * .03 + .004);
+      g.gain.exponentialRampToValueAtTime(.0008, t0 + j * .03 + dura);
+      o.connect(g); g.connect(saida);
+      o.start(t0 + j * .03); o.stop(t0 + j * .03 + dura + .02);
+    });
+  } catch (e) {}
+}
+// Depois que tudo caiu: faisquinhas bem discretas flutuando no ar em volta da pilha, piscando,
+// até a pessoa fechar a janela (para sozinho quando a janela some).
+function brilhoNoAr(alvo){
+  const W = alvo.clientWidth, H = alvo.clientHeight;
+  const cx = 285 / 512 * W, cy = 370 / 640 * H;   // meio do montinho
+  const soltar = () => {
+    if (!alvo.isConnected) return;
+    const g = document.createElement("span"), cor = RECOMP_CORES[Math.floor(Math.random() * RECOMP_CORES.length)];
+    const ang = Math.random() * Math.PI * 2, r = .75 + Math.random() * .45;
+    const x = cx + Math.cos(ang) * W * .42 * r, y = cy + Math.sin(ang) * H * .2 * r - H * .04;
+    const d = 1.3 + Math.random() * 1.8, sobe = H * (.04 + Math.random() * .07), vai = (Math.random() - .5) * W * .08;
+    g.className = "recomp-faisca";
+    g.style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${d}px;background:${cor};box-shadow:0 0 ${d * 3}px ${cor}`;
+    alvo.appendChild(g);
+    g.animate([
+      { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+      { opacity: .9, offset: .25 },
+      { opacity: .35, offset: .5 },
+      { opacity: .85, offset: .72 },
+      { transform: `translate(calc(-50% + ${vai}px), calc(-50% - ${sobe}px)) scale(.5)`, opacity: 0 }
+    ], { duration: 1800 + Math.random() * 1200, easing: "ease-in-out", fill: "both" }).onfinish = () => g.remove();
+    setTimeout(soltar, 140 + Math.random() * 160);
+  };
+  soltar();
+}
+function animarRecompensa(alvo, cubos, numEl){
+  if (!alvo) return;
+  const lugar = (x, y, w, h) => `left:${x / 5.12}%;top:${y / 6.4}%;width:${w / 5.12}%;height:${h / 6.4}%`;
+  const img = (nome, estilo, cls = "") => `<img class="recomp-c ${cls}" src="${RECOMP_DIR}${nome}.webp" style="${estilo}" alt="">`;
+  const cheio = lugar(0, 0, 512, 640);
+  alvo.innerHTML =
+    img("chao-a", cheio, "recomp-chao-a") + img("chao-b", cheio, "recomp-chao-b") +
+    [1, 2, 3, 4].map(n => img("montinho-" + n, cheio, "recomp-m" + n)).join("");
+  const el = s => alvo.querySelector(s);
+  const mostrar = (s, sim = true) => { const e = el(s); if (e) e.style.opacity = sim ? 1 : 0; };
+  const acender = s => { const e = el(s); e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); e.style.opacity = 1; };
+  const final = () => {
+    [1, 2, 3].forEach(n => mostrar(".recomp-m" + n, false)); mostrar(".recomp-m4"); mostrar(".recomp-chao-b");
+    if (numEl) numEl.textContent = fmtCub(cubos);
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !alvo.animate) { final(); return; }
+  if (numEl) { numEl.textContent = "0"; numEl.parentElement.style.opacity = 0; const sd = numEl.closest(".cubos-ganhos")?.querySelector(".cubos-ganhos-saldo"); if (sd) sd.style.opacity = 0; }   // o número só aparece depois que tudo cai; o saldo, depois que o número para
+
+  // espera as imagens (no máximo 1,5 s) para a queda não começar com moeda faltando
+  const imagens = [...alvo.querySelectorAll("img")];
+  ["moeda-deitada", "moeda-inclinada"].forEach(n => { const i = new Image(); i.src = RECOMP_DIR + n + ".webp"; imagens.push(i); });
+  Promise.race([Promise.all(imagens.map(i => i.decode().catch(() => {}))), new Promise(r => setTimeout(r, 1500))]).then(() => {
+    if (!alvo.isConnected) return;
+    const inicio = performance.now();
+    RECOMP_ETAPAS.forEach((e, i) => {
+      const [bx, by, bw, bh] = e.caixa, [ax, ay, aw] = RECOMP_ARTE[e.moeda];
+      const s = bw / aw, L = bx - ax * s, T = by - ay * s, lado = 512 * s;
+      const queda = 380, alto = (T + lado + 40) / lado * 100;   // começa acima do quadro
+      const moeda = document.createElement("div");
+      moeda.className = "recomp-c recomp-moeda"; moeda.style.cssText = lugar(L, T, lado, lado);
+      moeda.innerHTML = `<img src="${RECOMP_DIR}moeda-${e.moeda}.webp" alt="">`;
+      alvo.appendChild(moeda);
+      moeda.animate([
+        { transform: `translateY(-${alto}%) rotate(${i % 2 ? 28 : -28}deg) scale(.85)`, opacity: 0 },
+        { opacity: 1, offset: .15 },
+        { transform: "translateY(0) rotate(0) scale(1)", opacity: 1 }
+      ], { duration: queda, delay: e.t - queda, easing: "cubic-bezier(.55,0,.95,.55)", fill: "both" });
+      setTimeout(() => {
+        if (!alvo.isConnected) return;
+        moeda.remove();   // no mesmo quadro em que o montinho ganha a moeda
+        if (i) mostrar(".recomp-m" + i, false);
+        mostrar(".recomp-m" + (i + 1));
+        if (i === 0) acender(".recomp-chao-a");
+        if (i === 3) { acender(".recomp-chao-b"); mostrar(".recomp-chao-a", false); setTimeout(() => brilhoNoAr(alvo), 500); }
+        el(".recomp-m" + (i + 1)).animate([{ transform: "translateY(0)" }, { transform: "translateY(-1.6%)", offset: .35 }, { transform: "translateY(0)" }], { duration: 240, easing: "ease-out" });
+        poeiraMagica(alvo, bx + bw / 2, by + bh * (e.moeda === "inclinada" ? .97 : .8), i);
+      }, Math.max(0, e.t - (performance.now() - inicio)));
+    });
+    // contador: escondido durante a queda; quando a última moeda pousa, aparece com um pulinho,
+    // sobe de 0 até o total (devagar o bastante para ver) e dá outro pulinho ao parar; aí aparece o saldo
+    if (numEl) {
+      const titulo = numEl.parentElement, comeco = inicio + RECOMP_FIM, DURA = 1600;
+      setTimeout(() => {
+        if (!numEl.isConnected) return;
+        titulo.style.opacity = 1;
+        titulo.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: .6 }, { transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
+        const passo = agora => {
+          if (!numEl.isConnected) return;
+          const p = Math.min(1, Math.max(0, (agora - comeco) / DURA));
+          numEl.textContent = fmtCub(Math.round(cubos * (1 - Math.pow(1 - p, 2))));
+          if (p < 1) requestAnimationFrame(passo);
+          else {
+            titulo.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)", offset: .4 }, { transform: "scale(1)" }], { duration: 300, easing: "ease-out" });
+            const sd = titulo.closest(".cubos-ganhos")?.querySelector(".cubos-ganhos-saldo");
+            if (sd) setTimeout(() => { sd.style.opacity = 1; sd.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.08)", offset: .6 }, { transform: "scale(1)" }], { duration: 300, easing: "ease-out" }); }, 250);
+          }
+        };
+        requestAnimationFrame(passo);
+      }, Math.max(0, comeco - performance.now()));
+    }
+  });
 }
 
 /* ---------- Janela do Pix (compra direta, veja api/sacola.js e lib/pix.js) ---------- */
 let pixAcompanhando = null;   // intervalo que pergunta ao servidor se o Pix foi pago
 function fecharPix(){
   clearInterval(pixAcompanhando); pixAcompanhando = null;
-  const f = document.getElementById("pixFundo"); if (f) f.remove();
+  document.querySelectorAll("#pixFundo").forEach(f => f.remove());
 }
 function abrirPix(dados, carteira){
   fecharPix();
