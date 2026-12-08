@@ -3,12 +3,17 @@
 // POST /api/sessao/validar  — o navegador manda { token } e recebe de quem é.
 //                             Devolve só habboName, discordUserId e o estado; nunca o IP nem o token.
 // POST /api/sessao/cubinhos — saldo, nível e extrato de Cubinhos de quem está logado (lib/cubinhos.js).
+// POST /api/sessao/recompensas — loja, sorteio e vencedores (aberto a visitantes; logado vem com o saldo).
+// POST /api/sessao/resgatar  { codigo }          — código de campanha vira Cubos.
+// POST /api/sessao/trocar    { item }            — troca Cubos por um item da loja (abre ticket).
+// POST /api/sessao/bilhetes  { sorteio, qtd }    — compra bilhetes do sorteio com Cubos.
 //
 // As rotas ficam num arquivo só ([acao] = "sair" ou "validar") porque o plano da Vercel
 // aceita no máximo 12 funções em /api.
 
-import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao } from "../_sessao.js";
+import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessao } from "../_sessao.js";
 import { contaCubinhos } from "../../lib/cubinhos.js";
+import { comprarBilhetes, paginaRecompensas, resgatarCodigo, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
 
 export default async function handler(req, res) {
   semCache(res);
@@ -37,9 +42,30 @@ export default async function handler(req, res) {
   if (acao === "cubinhos") {
     const sessao = await exigirSessao(req, res);
     if (!sessao) return;
+    await verificarSorteios();   // quem ganhou um sorteio em Cubos já vê o prêmio no saldo
     const conta = await contaCubinhos(String(sessao.discordUserId));
     conta.extrato = conta.extrato.map(({ id, ...x }) => x);   // o id interno do bônus fica só no admin
     return res.status(200).json({ ok: true, ...conta });
+  }
+
+  if (acao === "recompensas") {
+    const s = tokenDaRequisicao(req) ? await validarSessao(req) : null;
+    return res.status(200).json(await paginaRecompensas(s && s.estado === "ATIVA" ? s : null));
+  }
+
+  if (acao === "resgatar" || acao === "trocar" || acao === "bilhetes") {
+    const sessao = await exigirSessao(req, res);
+    if (!sessao) return;
+    const corpo = req.body || {};
+    try {
+      if (acao === "resgatar") return res.status(200).json(await resgatarCodigo(sessao, corpo.codigo));
+      if (acao === "trocar") return res.status(200).json(await trocarItem(sessao, corpo.item));
+      return res.status(200).json(await comprarBilhetes(sessao, corpo.sorteio, corpo.qtd));
+    } catch (e) {
+      if (e.publico) return res.status(400).json({ ok: false, erro: e.message });
+      console.error("[recompensas]", e);
+      return res.status(500).json({ ok: false, erro: "Não deu certo agora. Tente de novo em instantes." });
+    }
   }
 
   return res.status(404).json({ ok: false, erro: "Rota não encontrada." });

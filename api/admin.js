@@ -15,6 +15,7 @@
 //   POST /api/admin { acao:"cubinhos-vincular", nome, id, nick } -> liga (ou desliga, id vazio) um comprador a uma conta do Discord
 //   POST /api/admin { acao:"cubinhos-bonus", id, cubinhos, dourados, motivo } -> dá (ou tira, negativo) Cubos para uma conta
 //   POST /api/admin { acao:"cubinhos-bonus-apagar", id, mov } -> desfaz um bônus
+//   POST /api/admin { acao:"recompensas…" } -> loja, códigos e sorteios das Recompensas (lib/recompensas.js)
 //
 // Admin = cargo "Administrador" no Discord (veja _admin.js).
 // Os números saem do que o site já guarda no Redis: acessos:log (páginas abertas),
@@ -24,6 +25,7 @@ import { redis } from "../lib/redis.js";
 import { exigirSessao } from "./_sessao.js";
 import { exigirAdmin, temCargoAdmin } from "./_admin.js";
 import { lerFunil } from "../lib/funil.js";
+import { adminRecompensas } from "../lib/recompensas.js";
 import { CHAVE_VINCULOS, chaveMov, contaCubinhos, idDiscordValido, lerVendas, lerVinculos, normalizarNome, NIVEIS } from "../lib/cubinhos.js";
 
 const MINUTOS_ENTRE_VISITAS = 30;      // mais que isso sem abrir página = visita nova
@@ -155,7 +157,7 @@ async function painelCubinhos() {
   for (const c of Object.values(porNome)) {
     c.vinculo = vinculos[c.chave] || (c.chave.startsWith("discord:") ? { id: c.chave.slice(8), nick: c.nome, site: true } : null);
     if (c.vinculo && !contas[c.vinculo.id]) contas[c.vinculo.id] = await contaCubinhos(c.vinculo.id, vendas, vinculos);
-    if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo === "bonus") }; }
+    if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo !== "compra") }; }
   }
   // pessoas que já entraram no site (para escolher a conta sem precisar do ID): a mais recente primeiro
   const conhecidos = [], vistos = new Set();
@@ -292,6 +294,10 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
   if (corpo.acao === "cubinhos") return res.status(200).json(await painelCubinhos());
+  if (String(corpo.acao || "").startsWith("recompensas")) {
+    try { return res.status(200).json(await adminRecompensas(corpo)); }
+    catch (e) { if (e.publico) return res.status(400).json({ erro: e.message }); throw e; }
+  }
   if (corpo.acao === "cubinhos-vincular") {
     const nome = normalizarNome(corpo.nome);
     if (!nome || nome.length > 80) return res.status(400).json({ erro: "Nome inválido." });

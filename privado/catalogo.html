@@ -1258,6 +1258,129 @@ body{background:#16122e}
 .cub-adm-saldo{display:flex;align-items:center;gap:6px}
 .cub-adm-saldo .cub-nivel{font-size:12px;padding:2px 10px;margin-right:4px}
 .cub-adm-sem{font-size:12px;color:#ffb36b}
+/* ----- 🎁 Recompensas ----- */
+.rec-tela{max-width:980px}
+.rec-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
+.rec-topo h1{margin:2px 0 4px;font-size:28px}
+.rec-topo .dica{margin:0}
+.rec-sobre{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5fe6ff}
+.rec-saldo{display:flex;align-items:center;gap:10px;background:radial-gradient(circle at 20% 50%,rgba(63,216,255,.16),transparent 70%),var(--painel);border:1px solid rgba(95,230,255,.4);border-radius:14px;padding:10px 16px}
+.rec-saldo img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(95,230,255,.5))}
+.rec-saldo div{display:flex;flex-direction:column;gap:2px}
+.rec-saldo b{font-size:20px;color:#fff}
+.rec-saldo small{font-size:11.5px;color:var(--mudo);max-width:220px}
+.rec-saldo a{font-size:12.5px;color:#5fe6ff}
+.rec-saldo-vis .cta{margin-top:4px;padding:8px 14px;font:800 13px var(--corpo)}
+.rec-passos{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rec-passos li{display:flex;align-items:center;gap:10px;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mudo)}
+.rec-passos li > b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3fd8ff,#b56cff);color:#10131c;font-weight:800}
+.rec-passos strong{display:block;color:var(--texto);font-size:13.5px}
+.rec-secao{margin:0 0 18px}
+.rec-titulo{font-size:18px;margin:0 0 10px}
+.rec-rot{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo)}
+.rec-cubos{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.rec-cubos b{color:#7ee9ff;font-size:16px}
+.rec-cubos img{width:20px;height:20px;object-fit:contain}
+.rec-msg{min-height:0;margin:8px 0 0}
+.rec-msg.ok{color:#7dffb3}
+/* sorteio */
+.rec-sorteio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border:1.5px solid transparent;border-radius:16px;background:linear-gradient(var(--painel),var(--painel)) padding-box,linear-gradient(120deg,#3fd8ff,#b56cff,#ff4fd8) border-box;overflow:hidden;margin:0 0 18px;box-shadow:0 0 24px rgba(181,108,255,.18)}
+.rec-sorteio-premio{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 18px 20px;background:radial-gradient(circle at 50% 42%,rgba(181,108,255,.28),transparent 62%),rgba(10,6,30,.45)}
+.rec-selo{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:linear-gradient(135deg,#ff4fd8,#b56cff);color:#fff}
+.rec-premio-arte{width:150px;height:150px;display:grid;place-items:center;margin:8px 0 10px}
+.rec-premio-arte img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 18px rgba(181,108,255,.55))}
+.rec-premio-cubos{width:200px}
+.rec-sorteio-premio h2{margin:4px 0 2px;font-size:22px}
+.rec-sorteio-premio .dica{margin:2px 0 0}
+.rec-sorteio-info{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.rec-contagem{display:flex;gap:6px;margin-top:6px}
+.rec-contagem span{display:flex;align-items:baseline;gap:2px;background:rgba(255,255,255,.06);border:1px solid var(--linha);border-radius:10px;padding:6px 10px;color:var(--mudo);font-size:12px}
+.rec-contagem b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.rec-ganhou{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.45);color:#f7d98a}
+.rec-ganhou > span{font-size:24px}
+.rec-ganhou b{color:#fff}
+.rec-ganhou small{display:block;color:#f7d98a}
+.rec-numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.rec-numeros > div{background:rgba(255,255,255,.04);border:1px solid var(--linha);border-radius:10px;padding:8px 10px}
+.rec-numeros b{font-size:18px;color:#fff}
+.rec-numeros small{display:block;color:#7ee9ff;font-size:11.5px}
+.rec-comprar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rec-comprar .cta{margin:0;flex:1;font:800 14px var(--corpo);padding:11px 14px}
+.rec-qtd{display:inline-flex}
+.rec-entrar{margin:0;font:800 14px var(--corpo)}
+.rec-aviso{margin:0;color:#7dffb3}
+.rec-letra{margin:0;font-size:12px}
+.rec-participantes summary{cursor:pointer;color:var(--texto);font-size:13.5px;font-weight:700}
+.rec-participantes ol{list-style:none;margin:8px 0 0;padding:0;max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.rec-participantes li{display:grid;grid-template-columns:minmax(0,1fr) 90px 46px 34px;gap:8px;align-items:center;font-size:13px;padding:3px 4px;border-radius:6px}
+.rec-participantes li.eu{background:rgba(95,230,255,.1)}
+.rec-participantes li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-participantes i{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.rec-participantes u{display:block;height:100%;background:linear-gradient(90deg,#3fd8ff,#b56cff)}
+.rec-participantes small{color:var(--mudo);text-align:right}
+.rec-participantes li b{text-align:right;color:#fff}
+/* loja */
+.rec-loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.rec-item{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:14px 12px 12px;transition:border-color .2s,box-shadow .2s}
+.rec-item:hover{border-color:rgba(95,230,255,.55);box-shadow:0 0 16px rgba(95,230,255,.15)}
+.rec-item.esgotado{opacity:.55}
+.rec-estoque{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--linha);color:var(--mudo)}
+.rec-item-arte{width:96px;height:96px;display:grid;place-items:center;margin:10px auto 4px}
+.rec-item-arte img{max-width:100%;max-height:100%;object-fit:contain}
+.rec-item h3{margin:2px 0 0;font-size:15px}
+.rec-item .dica{margin:0;font-size:12.5px}
+.rec-limite{font-size:11.5px;color:#c79bff}
+.rec-item-fim{margin-top:auto;width:100%;padding-top:8px}
+.rec-item-pe{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.rec-item-pe .cta{margin:0;padding:8px 14px;font:800 13px var(--corpo)}
+.rec-item-pe .cta[disabled]{opacity:.5;cursor:default}
+.rec-falta{display:block;font-size:11.5px;color:var(--mudo);margin-bottom:4px}
+/* código */
+.rec-codigo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;align-items:center}
+.rec-cod-form{display:flex;gap:8px}
+.rec-cod-form .figura{margin:0;flex:1;text-transform:uppercase;letter-spacing:.06em}
+.rec-cod-form .cta{margin:0;font:800 14px var(--corpo);padding:10px 16px}
+.rec-codigo .rec-msg{grid-column:1/-1;margin:0}
+.rec-codigo .rec-msg:empty{display:none}
+/* vencedores */
+.rec-vencedores{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.rec-venc{flex:none;display:flex;align-items:center;gap:10px;min-width:220px;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
+.rec-venc img{width:44px;height:44px;object-fit:contain}
+.rec-venc div{display:flex;flex-direction:column;font-size:13px}
+.rec-venc b{color:#f7d98a}
+.rec-venc small{color:var(--mudo);font-size:11.5px}
+/* janela de troca */
+.rec-confirma .rec-item-arte{width:110px;height:110px}
+.rec-confirma h2{margin:6px 0 4px}
+.rec-confirma-preco{display:flex;justify-content:center}
+.rec-confirma-preco .rec-cubos b{font-size:22px}
+.rec-confirma-preco .rec-cubos img{width:28px;height:28px}
+.rec-confirma p{color:#dfe7ff}
+.rec-confirma .pix-botoes{flex-wrap:nowrap}.rec-confirma .pix-botoes > *{flex:1;box-sizing:border-box;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;font:800 14px var(--corpo);margin:0}
+.rec-confirma .pix-botoes .cta:not(.cta-leve){border-bottom-width:2px}
+@media (max-width:700px){
+  .rec-sorteio{grid-template-columns:1fr}
+  .rec-passos{grid-template-columns:1fr}
+  .rec-codigo{grid-template-columns:1fr}
+  .rec-topo h1{font-size:23px}
+  .rec-saldo{flex:1 1 100%}
+}
+/* admin */
+.rec-adm h3{margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.rec-adm-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;align-items:end;margin-bottom:12px}
+.rec-adm-form [hidden]{display:none}
+.rec-adm-botoes{display:flex;gap:8px;align-items:center}
+.rec-adm-botoes .cta{margin:0}
+.rec-adm-msg{grid-column:1/-1;margin:0}
+.rec-adm-lista{display:flex;flex-direction:column;gap:6px}
+.rec-adm-linha{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--linha);border-radius:10px;background:rgba(255,255,255,.03)}
+.rec-adm-linha > img{width:40px;height:40px;object-fit:contain;flex:none}
+.rec-adm-linha > div:not(.rec-adm-acoes){flex:1;min-width:0;display:flex;flex-direction:column;font-size:13.5px}
+.rec-adm-linha.apagado{opacity:.55}
+.rec-adm-acoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rec-adm-cod{font:700 14px ui-monospace,monospace;color:#5fe6ff;background:rgba(95,230,255,.08);padding:4px 8px;border-radius:6px}
+.rec-adm-troca{cursor:pointer}
+.rec-adm-pend{font-size:12px;background:#ff4fd8;color:#fff;border-radius:99px;padding:1px 8px}
 .cub-adm-vinc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
 .cub-adm-ligar{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
 .cub-adm-ligar .figura{margin-top:0}
@@ -8256,7 +8379,7 @@ async function telaCubinhos(){
       ${c.extrato.length ? `<div class="cub-extrato">${c.extrato.map(x => `
         <div class="cub-linha">
           <span class="cub-data">${dataBR(x.data)}</span>
-          <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>Presente da NFT-SE</small>`}</span>
+          <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>${({ troca: "Troca nas Recompensas", bilhete: "Sorteio", codigo: "Código de campanha", premio: "Prêmio de sorteio", reembolso: "Devolução" })[x.tipo] || "Presente da NFT-SE"}</small>`}</span>
           <span class="cub-valor">
             ${x.cubinhos ? `<b class="${x.cubinhos < 0 ? "neg" : ""}">${x.cubinhos > 0 ? "+" : ""}${fmtCub(x.cubinhos)}</b><img src="/cubinhos/virada-64.webp?v=2" alt="Cubos">` : ""}
             ${x.dourados ? `<b class="ouro">${x.dourados > 0 ? "+" : ""}${fmtCub(x.dourados)}</b><img src="/cubinhos/dourada-virada-64.webp?v=1" alt="Cubos Dourados">` : ""}
@@ -8271,9 +8394,282 @@ async function telaCubinhos(){
         <li>A cada <b>R$ 1</b> em compras com a NFT-SE, você ganha <b>1 Cubo</b>. Compras antigas também contam.</li>
         <li>O seu <b>nível</b> sobe com o total que você já comprou, e nunca desce.</li>
         <li>O <b>Cubo Dourado</b> é um presente especial, que aparece em ocasiões únicas.</li>
-        <li>Em breve: troque seus Cubos por prêmios na lojinha.</li>
+        <li>Troque seus Cubos por prêmios e bilhetes de sorteio em <a href="#recompensas">Recompensas</a>. Cubos de compras ficam disponíveis 24 h depois da compra.</li>
       </ul>
     </section>`;
+}
+
+/* ----- 🎁 Recompensas: onde os Cubos são gastos (lib/recompensas.js) -----
+   Sorteio da semana (bilhetes com Cubos), loja de itens e resgate de códigos de campanha.
+   Visitante vê tudo; para trocar, comprar bilhete ou resgatar, pede o login. */
+let recDados = null, recQtd = 1, recRelogio = null;
+const ARTE_PILHA = "/cubinhos/pilha-chao-336.webp";
+const moedaRec = (n, cls = "") => `<span class="rec-cubos ${cls}"><b>${fmtCub(n)}</b><img src="/cubinhos/virada-64.webp?v=2" alt="Cubos"></span>`;
+const plural = (n, um, varios) => n === 1 ? um : varios;
+function arteRecompensa(x){
+  if (x.tipo === "cubos") return ARTE_PILHA;
+  const it = x.slug ? itemPorSlug(x.slug) : null;
+  return x.imagem || (it ? arteDoItem(it) : "") || "/cubinhos/recompensa/moeda-notif.webp";
+}
+function quandoRec(ms){
+  const d = new Date(ms);
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+function contagemHTML(ms){
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const partes = [[Math.floor(s / 86400), "d"], [Math.floor(s % 86400 / 3600), "h"], [Math.floor(s % 3600 / 60), "m"], [s % 60, "s"]];
+  return partes.map(([n, u]) => `<span><b>${String(n).padStart(2, "0")}</b>${u}</span>`).join("");
+}
+
+async function carregarRecompensas(){
+  const r = await apiFetch(API_BASE + "/api/sessao/recompensas", { method: "POST" });
+  const d = await r.json();
+  if (!r.ok || !d.ok) throw new Error(d.erro || "erro");
+  d.diferenca = d.agora - Date.now();   // relógio do servidor (a contagem não depende do relógio do aparelho)
+  if (typeof d.saldo === "number") { saldoCubinhos = d.saldo; mostrarSaldoCubinhos(); }
+  return d;
+}
+
+async function telaRecompensas(recarregar = true){
+  if (recarregar || !recDados) {
+    app.innerHTML = `
+      <div class="envoltorio rec-tela">
+        <button class="voltar" id="voltarRec">&lt; Voltar ao catálogo</button>
+        <p class="dica">Carregando as recompensas...</p>
+      </div>`;
+    document.getElementById("voltarRec").onclick = () => { location.hash = ""; };
+    try { recDados = await carregarRecompensas(); }
+    catch (e) { if (location.hash === "#recompensas") app.querySelector(".dica").textContent = "Não consegui carregar as recompensas agora. Tente de novo em instantes."; return; }
+    if (location.hash !== "#recompensas") return;
+  }
+  const d = recDados, logado = !VISITANTE, s = d.sorteio;
+  const saldoHTML = logado ? `
+      <div class="rec-saldo">
+        <img src="/cubinhos/virada-64.webp?v=2" alt="">
+        <div><span class="cub-rotulo">Seu saldo</span><b>${fmtCub(d.saldo)} ${plural(d.saldo, "Cubo", "Cubos")}</b>
+        ${d.esperando ? `<small>${fmtCub(d.esperando)} de compras recentes liberam ${d.liberaEm ? "em " + quandoRec(d.liberaEm - d.diferenca) : "em breve"}</small>` : `<a href="#cubos">Ver extrato</a>`}</div>
+      </div>` : `
+      <div class="rec-saldo rec-saldo-vis"><div><span class="cub-rotulo">Seus Cubos</span><a href="/api/login-discord" class="cta">Entrar com Discord</a></div></div>`;
+
+  app.innerHTML = `
+    <div class="envoltorio rec-tela">
+      <button class="voltar" id="voltarRec">&lt; Voltar ao catálogo</button>
+      <header class="rec-topo">
+        <div>
+          <span class="rec-sobre">Recompensas</span>
+          <h1>Troque seus Cubos por prêmios</h1>
+          <p class="dica">Participe do sorteio, escolha itens na loja ou resgate um código de campanha.</p>
+        </div>
+        ${saldoHTML}
+      </header>
+
+      <ol class="rec-passos">
+        <li><b>1</b><span><strong>Compre com a NFT-SE</strong>Cada R$ 1 vira 1 Cubo.</span></li>
+        <li><b>2</b><span><strong>Participe das campanhas</strong>Códigos e bônus no nosso Discord.</span></li>
+        <li><b>3</b><span><strong>Troque aqui</strong>Bilhetes de sorteio e itens da loja.</span></li>
+      </ol>
+
+      ${s ? sorteioHTML(s, d, logado) : `<section class="cub-bloco rec-vazio"><h2 class="cub-titulo">Sorteio</h2><p class="dica" style="margin:0">Nenhum sorteio aberto agora. Fique de olho no nosso Discord!</p></section>`}
+
+      <section class="rec-secao">
+        <h2 class="rec-titulo">Loja de recompensas</h2>
+        ${d.loja.length ? `<div class="rec-loja">${d.loja.map(x => itemRecHTML(x, d, logado)).join("")}</div>`
+          : `<p class="dica">Os primeiros prêmios chegam em breve. 👀</p>`}
+      </section>
+
+      <section class="cub-bloco rec-codigo">
+        <div><h2 class="cub-titulo">Resgatar código</h2><p class="dica" style="margin:0">Ganhou um código numa campanha? Coloque aqui e os Cubos caem na hora.</p></div>
+        <form id="recCodForm" class="rec-cod-form">
+          <input id="recCod" class="figura" maxlength="30" placeholder="Digite o código" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="cta" type="submit">Resgatar</button>
+        </form>
+        <p class="dica rec-msg" id="recCodMsg"></p>
+      </section>
+
+      ${d.vencedores.length ? `
+      <section class="rec-secao">
+        <h2 class="rec-titulo">Últimos vencedores</h2>
+        <div class="rec-vencedores">${d.vencedores.map(v => `
+          <div class="rec-venc">
+            <img src="${esc(arteRecompensa(v))}" alt="">
+            <div><b>${esc(v.nick)}</b><span>ganhou ${esc(v.premio)}</span><small>${quandoRec(v.quando - d.diferenca)}</small></div>
+          </div>`).join("")}</div>
+      </section>` : ""}
+    </div>`;
+
+  document.getElementById("voltarRec").onclick = () => { location.hash = ""; };
+  ligarRecompensas();
+}
+
+function sorteioHTML(s, d, logado){
+  const fase = s.fase, chance = s.total && s.meus ? Math.round(s.meus / s.total * 1000) / 10 : 0;
+  const maxCompra = s.maxPorPessoa ? Math.max(0, s.maxPorPessoa - s.meus) : 500;
+  recQtd = Math.max(1, Math.min(recQtd, maxCompra || 1));
+  const premioValor = s.premio.tipo === "cubos" ? `${fmtCub(s.premio.cubos)} Cubos direto na sua conta` : s.premio.valor ? `Valor de mercado: ${esc(s.premio.valor)}` : "";
+  let acao = "";
+  if (fase === "aberto") {
+    if (!logado) acao = `<button type="button" class="cta rec-entrar" data-rec-login>Entrar para participar</button>`;
+    else if (!maxCompra) acao = `<p class="rec-aviso">Você já tem o máximo de ${s.maxPorPessoa} bilhetes neste sorteio. Boa sorte! 🍀</p>`;
+    else acao = `
+      <div class="rec-comprar">
+        <span class="sac-qtd rec-qtd"><button type="button" data-rec-menos aria-label="Menos um">−</button><b id="recQtd">${recQtd}</b><button type="button" data-rec-mais aria-label="Mais um">+</button></span>
+        <button type="button" class="cta" id="recBilhetes">Comprar ${recQtd} ${plural(recQtd, "bilhete", "bilhetes")} · ${fmtCub(recQtd * s.preco)} Cubos</button>
+      </div>`;
+  }
+  const cabecalho = fase === "embreve" ? `Começa em` : fase === "aberto" ? `Sorteio em` : fase === "sorteando" ? `Sorteando...` : s.vencedor ? `Sorteado em ${quandoRec(s.sorteadoEm - d.diferenca)}` : `Encerrado`;
+  return `
+    <section class="rec-sorteio">
+      <div class="rec-sorteio-premio">
+        <span class="rec-selo">Sorteio</span>
+        <div class="rec-premio-arte${s.premio.tipo === "cubos" ? " rec-premio-cubos" : ""}"><img src="${esc(arteRecompensa(s.premio))}" alt=""></div>
+        <span class="rec-rot">Prêmio · 1 vencedor</span>
+        <h2>${esc(s.premio.nome)}</h2>
+        ${premioValor ? `<p class="dica">${premioValor}</p>` : ""}
+      </div>
+      <div class="rec-sorteio-info">
+        <div class="rec-relogio">
+          <span class="rec-rot">${cabecalho}</span>
+          ${fase === "embreve" || fase === "aberto" ? `<div class="rec-contagem" data-contagem="${fase === "embreve" ? s.inicio : s.fim}">${contagemHTML((fase === "embreve" ? s.inicio : s.fim) - (Date.now() + d.diferenca))}</div>` : ""}
+        </div>
+        ${s.vencedor ? `<div class="rec-ganhou"><span>🏆</span><div><b>${esc(s.vencedor.nick)}</b> ganhou com ${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")}${s.vencedor.eu ? `<small>Parabéns, foi você! Abrimos um ticket no Discord para a entrega.</small>` : ""}</div></div>` : ""}
+        <div class="rec-numeros">
+          <div><span class="rec-rot">Bilhete</span>${moedaRec(s.preco)}</div>
+          <div><span class="rec-rot">Em jogo</span><b>${fmtCub(s.total)}</b></div>
+          <div><span class="rec-rot">Pessoas</span><b>${fmtCub(s.qtdParticipantes)}</b></div>
+          ${logado ? `<div><span class="rec-rot">Os seus</span><b>${fmtCub(s.meus)}</b>${s.meus ? `<small>${String(chance).replace(".", ",")}% de chance</small>` : ""}</div>` : ""}
+        </div>
+        ${acao}
+        <p class="rec-msg dica" id="recSortMsg"></p>
+        <p class="dica rec-letra">${s.maxPorPessoa ? `Até ${s.maxPorPessoa} bilhetes por pessoa. ` : ""}Quanto mais bilhetes, maior a chance. ${s.premio.tipo === "cubos" ? "O prêmio cai na conta na hora do sorteio." : `Entregamos o prêmio em até ${s.prazo} ${plural(s.prazo, "dia", "dias")}, pelo ticket no Discord.`}</p>
+        ${s.participantes.length ? `
+        <details class="rec-participantes"${s.participantes.length <= 6 ? " open" : ""}>
+          <summary>Quem está participando</summary>
+          <ol>${s.participantes.map(p => `<li class="${p.eu ? "eu" : ""}"><span>${esc(p.nick)}</span><i><u style="width:${Math.max(2, p.bilhetes / s.total * 100)}%"></u></i><small>${String(Math.round(p.bilhetes / s.total * 1000) / 10).replace(".", ",")}%</small><b>${p.bilhetes}</b></li>`).join("")}</ol>
+        </details>` : ""}
+      </div>
+    </section>`;
+}
+
+function itemRecHTML(x, d, logado){
+  const esgotado = x.restam <= 0, falta = logado ? Math.max(0, x.preco - d.saldo) : 0;
+  return `
+    <article class="rec-item${esgotado ? " esgotado" : ""}">
+      <span class="rec-estoque">${esgotado ? "Esgotado" : `Restam ${x.restam}`}</span>
+      <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}" alt="" loading="lazy"></div>
+      <h3>${esc(x.nome)}</h3>
+      ${x.descricao ? `<p class="dica">${esc(x.descricao)}</p>` : ""}
+      ${x.limite ? `<small class="rec-limite">${x.limite === 1 ? "1 por pessoa" : `Até ${x.limite} por pessoa`}</small>` : ""}
+      <div class="rec-item-fim">
+        ${!esgotado && falta ? `<small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
+        <div class="rec-item-pe">
+          ${moedaRec(x.preco)}
+          <button type="button" class="cta" data-rec-trocar="${esc(x.id)}" ${esgotado ? "disabled" : ""}>${esgotado ? "Esgotado" : "Trocar"}</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function ligarRecompensas(){
+  const d = recDados, s = d.sorteio;
+  const pedirLogin = () => mostrarConvite("recompensas");
+  app.querySelectorAll("[data-rec-login]").forEach(b => b.onclick = pedirLogin);
+
+  // contagem regressiva; quando zera, busca de novo (abre o sorteio ou mostra o vencedor)
+  clearInterval(recRelogio);
+  recRelogio = setInterval(() => {
+    const el = app.querySelector("[data-contagem]");
+    if (!el || location.hash !== "#recompensas") { clearInterval(recRelogio); return; }
+    const falta = Number(el.dataset.contagem) - (Date.now() + d.diferenca);
+    el.innerHTML = contagemHTML(falta);
+    if (falta <= 0) { clearInterval(recRelogio); setTimeout(() => { if (location.hash === "#recompensas") telaRecompensas(); }, 2500); }
+  }, 1000);
+
+  // bilhetes
+  if (s && document.getElementById("recBilhetes")) {
+    const max = s.maxPorPessoa ? s.maxPorPessoa - s.meus : 500;
+    const mudar = n => { recQtd = Math.max(1, Math.min(max, n)); telaRecompensas(false); };
+    app.querySelector("[data-rec-menos]").onclick = () => mudar(recQtd - 1);
+    app.querySelector("[data-rec-mais]").onclick = () => mudar(recQtd + 1);
+    document.getElementById("recBilhetes").onclick = async e => {
+      const msg = document.getElementById("recSortMsg"), custo = recQtd * s.preco;
+      if (custo > recDados.saldo) { msg.textContent = `Faltam ${fmtCub(custo - recDados.saldo)} Cubos para ${plural(recQtd, "esse bilhete", "esses bilhetes")}.`; return; }
+      e.currentTarget.disabled = true; msg.textContent = "Comprando...";
+      try {
+        const r = await apiFetch(API_BASE + "/api/sessao/bilhetes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sorteio: s.id, qtd: recQtd }) });
+        const x = await r.json().catch(() => ({}));
+        if (!r.ok || !x.ok) throw new Error(x.erro || "Não deu certo agora. Tente de novo.");
+        const comprou = recQtd; recQtd = 1;
+        await telaRecompensas();
+        const m = document.getElementById("recSortMsg");
+        if (m) { m.textContent = `🎟️ Pronto! ${plural(comprou, "Seu bilhete está", `Seus ${comprou} bilhetes estão`)} no sorteio. Boa sorte!`; m.classList.add("ok"); }
+      } catch (err) { msg.textContent = err.message; e.currentTarget.disabled = false; }
+    };
+  }
+
+  // loja
+  app.querySelectorAll("[data-rec-trocar]").forEach(b => b.onclick = () => {
+    if (VISITANTE) return pedirLogin();
+    const x = d.loja.find(i => i.id === b.dataset.recTrocar);
+    if (x) confirmarTroca(x);
+  });
+
+  // código
+  document.getElementById("recCodForm").onsubmit = async e => {
+    e.preventDefault();
+    if (VISITANTE) return pedirLogin();
+    const campo = document.getElementById("recCod"), msg = document.getElementById("recCodMsg");
+    const codigo = campo.value.trim();
+    if (!codigo) { msg.textContent = "Digite o código."; return; }
+    msg.classList.remove("ok"); msg.textContent = "Conferindo...";
+    try {
+      const r = await apiFetch(API_BASE + "/api/sessao/resgatar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codigo }) });
+      const x = await r.json().catch(() => ({}));
+      if (!r.ok || !x.ok) throw new Error(x.erro || "Não deu certo agora. Tente de novo.");
+      recDados.saldo = x.saldo; saldoCubinhos = x.saldo; mostrarSaldoCubinhos();
+      mostrarCubosGanhos(x.cubos, x.saldo, "Código resgatado!");
+      telaRecompensas();
+    } catch (err) { msg.textContent = err.message; }
+  };
+}
+
+function confirmarTroca(x){
+  fecharPix();
+  const saldo = recDados.saldo, livre = recDados.livre;
+  const fundo = document.createElement("div");
+  fundo.className = "convite-fundo"; fundo.id = "pixFundo";
+  const pode = livre >= x.preco;
+  fundo.innerHTML = `
+    <div class="convite-caixa pix-caixa rec-confirma" role="dialog" aria-modal="true" aria-label="Trocar Cubos">
+      <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
+      <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}" alt=""></div>
+      <h2>${esc(x.nome)}</h2>
+      <p class="rec-confirma-preco">${moedaRec(x.preco)}</p>
+      ${pode ? `<p>Seu saldo fica em <b>${fmtCub(saldo - x.preco)} Cubos</b>. Depois da troca, abrimos um ticket no Discord e entregamos o item na sua carteira em até <b>${x.prazo} ${plural(x.prazo, "dia", "dias")}</b>.</p>`
+        : saldo >= x.preco ? `<p>Seus Cubos de compras recentes ainda estão sendo liberados (leva 24 h depois da compra). Agora você pode usar <b>${fmtCub(livre)} Cubos</b>.</p>`
+        : `<p>Faltam <b>${fmtCub(x.preco - saldo)} Cubos</b> para esse item. Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
+      <p class="rec-msg" id="recTrocaMsg"></p>
+      <div class="pix-botoes">${pode ? `<button type="button" class="cta cta-leve" id="recTrocaNao">Voltar</button><button type="button" class="cta" id="recTrocaSim">Confirmar troca</button>` : `<button type="button" class="cta" id="recTrocaNao">Entendi</button>`}</div>
+    </div>`;
+  document.body.appendChild(fundo);
+  document.getElementById("pixFechar").onclick = document.getElementById("recTrocaNao").onclick = fecharPix;
+  const sim = document.getElementById("recTrocaSim");
+  if (sim) sim.onclick = async () => {
+    const msg = document.getElementById("recTrocaMsg");
+    sim.disabled = true; msg.textContent = "Trocando...";
+    try {
+      const r = await apiFetch(API_BASE + "/api/sessao/trocar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item: x.id }) });
+      const y = await r.json().catch(() => ({}));
+      if (!r.ok || !y.ok) throw new Error(y.erro || "Não deu certo agora. Tente de novo.");
+      saldoCubinhos = y.saldo; mostrarSaldoCubinhos();
+      fundo.querySelector(".convite-caixa").innerHTML = `
+        <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
+        <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}" alt=""></div>
+        <h2>Troca feita! 🎉</h2>
+        <p><b>${esc(x.nome)}</b> é seu. ${y.ticket ? "Abrimos um ticket no Discord só seu para combinar a entrega" : "A nossa equipe vai te chamar no Discord para combinar a entrega"}, em até <b>${y.prazo} ${plural(y.prazo, "dia", "dias")}</b>.</p>
+        <div class="pix-botoes">${y.ticket ? `<a class="cta cta-leve" href="${esc(y.ticket)}" target="_blank" rel="noopener">Ver meu ticket</a>` : ""}<button type="button" class="cta" id="recTrocaOk">Continuar</button></div>`;
+      document.getElementById("pixFechar").onclick = document.getElementById("recTrocaOk").onclick = () => { fecharPix(); telaRecompensas(); };
+    } catch (err) { msg.textContent = err.message; sim.disabled = false; }
+  };
 }
 
 function telaSacola(){
@@ -13703,7 +14099,7 @@ function fimDoPedidoPago(d){
   carregarSacola().then(() => { if (location.hash === "#sacola") render(); });
   if (d && d.cubos > 0) mostrarCubosGanhos(d.cubos, d.saldoCubos);
 }
-function mostrarCubosGanhos(cubos, saldo){
+function mostrarCubosGanhos(cubos, saldo, rotulo = "Sua compra rendeu recompensas!"){
   fecharPix();   // nunca duas janelas uma em cima da outra
   if (typeof saldo === "number") { saldoCubinhos = saldo; mostrarSaldoCubinhos(); }
   const fundo = document.createElement("div");
@@ -13713,7 +14109,7 @@ function mostrarCubosGanhos(cubos, saldo){
       <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
       <div class="recomp" id="recomp" aria-hidden="true"></div>
       <h2 class="cubos-ganhos-num">+<span id="recompNum">${fmtCub(cubos)}</span> ${cubos === 1 ? "Cubo" : "Cubos"}</h2>
-      <p class="cubos-ganhos-rot">Sua compra rendeu recompensas!</p>
+      <p class="cubos-ganhos-rot">${esc(rotulo)}</p>
       <p class="cubos-ganhos-txt">Acumule Cubos e desbloqueie prêmios exclusivos</p>
       ${typeof saldo === "number" ? `<p class="cubos-ganhos-saldo">Seu novo saldo é de <b>${fmtCub(saldo)} ${saldo === 1 ? "Cubo" : "Cubos"}</b></p>` : ""}
       <div class="pix-botoes"><a class="cta cta-leve" href="#cubos" id="cubosVer">Ver meus Cubos</a><button type="button" class="cta" id="cubosOk">Oba!</button></div>
@@ -13985,6 +14381,7 @@ let convitesSozinhos = 0, relogioConvite = null;
 const TITULOS_CONVITE = {
   vendas: "Entre para ver as vendas",
   cubinhos: "Ganhe Cubos nas suas compras",
+  recompensas: "Entre para trocar seus Cubos",
   favoritos: "Entre para favoritar",
   sacola: "Entre para usar a sacola",
   padrao: "Gostando do catálogo?"
@@ -14145,6 +14542,7 @@ function renderAuthArea(){
         <a href="#visuais" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M7 19.5V21M17 19.5V21"/></svg>Meus visuais</a>
         <a href="#favoritos" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>Favoritos</a>
         <a href="#cubos" class="conta-item"><img src="/cubinhos/acrilico-32.png?v=2" alt="">Meus Cubos</a>
+        <a href="#recompensas" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7.5h14v-7.5M12 8.5V20M12 8.5c-1.2-2.8-5.5-3.6-5.5-1.2 0 1.6 3 1.2 5.5 1.2zM12 8.5c1.2-2.8 5.5-3.6 5.5-1.2 0 1.6-3 1.2-5.5 1.2z"/></svg>Recompensas</a>
         ${souAdmin ? `<a href="#admin" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="6.3"/></svg>Admin</a>` : ""}
         <button type="button" class="conta-sair" id="sairBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H14"/><path d="M10.5 12h9.5M16.5 8.5 20 12l-3.5 3.5"/></svg>Sair da conta</button>
       </span>
@@ -14235,7 +14633,7 @@ function checarCubosNovos(c){
   if (!Array.isArray(vistos)) return;
   const novas = c.extrato
     .filter(x => x.chave && !vistos.includes(x.chave) && (x.cubinhos > 0 || x.dourados > 0) && !notificacoes.some(n => n.id === "cub" + x.chave))
-    .map(x => ({ id: "cub" + x.chave, tipo: "cubos", origem: x.tipo, motivo: x.tipo === "bonus" ? String(x.descricao || "").slice(0, 120) : "", cubos: x.cubinhos || 0, dourados: x.dourados || 0, quando: Date.now() }));
+    .map(x => ({ id: "cub" + x.chave, tipo: "cubos", origem: x.tipo, motivo: x.tipo !== "compra" ? String(x.descricao || "").slice(0, 120) : "", cubos: x.cubinhos || 0, dourados: x.dourados || 0, quando: Date.now() }));
   adicionarNotif(novas, true);
 }
 async function atualizarCubos(){
@@ -14469,7 +14867,7 @@ function telaAdmin(){
     document.getElementById("adminSenhaEntrar").onkeydown = e => { if (e.key === "Enter") entrar(); };
     return;
   }
-  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"], ["cubinhos", "🧊 Cubos"]];
+  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"], ["cubinhos", "🧊 Cubos"], ["recompensas", "🎁 Recompensas"]];
   app.innerHTML = `
     <div class="envoltorio">
       <button class="voltar" id="voltarAdmin">&lt; Voltar ao catálogo</button>
@@ -14482,7 +14880,7 @@ function telaAdmin(){
   document.getElementById("voltarAdmin").onclick = () => { location.hash = ""; };
   app.querySelectorAll("[data-aba-admin]").forEach(b => b.onclick = () => { abaAdmin = b.dataset.abaAdmin; telaAdmin(); });
   const alvo = document.getElementById("adminConteudo");
-  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque, quarto: adminQuarto, cubinhos: adminCubinhos })[abaAdmin](alvo);
+  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque, quarto: adminQuarto, cubinhos: adminCubinhos, recompensas: adminRecompensas })[abaAdmin](alvo);
 }
 
 /* ----- 🧊 Cubos (admin): liga compradores do Finanças a contas do Discord, dá bônus ----- */
@@ -14559,6 +14957,185 @@ async function adminCubinhos(alvo){
     bloco.querySelectorAll("[data-b-apagar]").forEach(b => b.onclick = () => {
       if (confirm("Desfazer esse bônus?")) enviar(bloco, { acao: "cubinhos-bonus-apagar", id: c.vinculo.id, mov: b.dataset.bApagar });
     });
+  });
+}
+
+/* ----- 🎁 Recompensas (admin): sorteios, itens da loja, códigos de campanha e trocas para entregar ----- */
+let recAdmEdit = { sorteio: null, item: null };   // o que está sendo editado (null = formulário de novo)
+const VALOR_CUBO = 0.03;   // combinado: cada Cubo vale no máximo R$ 0,03 em prêmios (3% de volta)
+const paraInputData = ms => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+const deInputData = v => v ? new Date(v).getTime() : 0;
+function proximoDomingo20h(){ const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); d.setHours(20, 0, 0, 0); return d.getTime(); }
+
+async function adminRecompensas(alvo){
+  alvo.innerHTML = `<p class="dica">Carregando...</p>`;
+  let d;
+  try {
+    const r = await postAdmin("/api/admin", { acao: "recompensas" });
+    d = await r.json();
+    if (!r.ok) throw new Error(d.erro || "erro");
+  } catch (e) { alvo.innerHTML = `<p class="dica">Não consegui carregar agora. Tente de novo em instantes.</p>`; return; }
+  if (!document.body.contains(alvo)) return;
+  const nomesCatalogo = `<datalist id="recCatalogo">${CATALOGO.map(it => `<option value="${esc(it.pt)}">`).join("")}</datalist>`;
+  const s0 = recAdmEdit.sorteio ? d.sorteios.find(s => s.id === recAdmEdit.sorteio) : null;
+  const i0 = recAdmEdit.item ? d.itens.find(i => i.id === recAdmEdit.item) : null;
+  const nomeDoSlug = slug => (itemPorSlug(slug) || {}).pt || "";
+  const faseTxt = { aberto: "🟢 Aberto", embreve: "🕒 Começa depois", sorteando: "🎲 Sorteando", sorteado: "🏆 Sorteado", cancelado: "✖ Cancelado" };
+  const pendentes = d.trocas.filter(t => !t.entregue).length;
+
+  alvo.innerHTML = `${nomesCatalogo}
+    <p class="dica" style="margin:0 0 12px">Tudo o que aparece na página <a href="#recompensas">Recompensas</a>. Regra de preço: cada Cubo vale no máximo <b>R$ 0,03</b> em prêmios, então um prêmio que custou <b>R$ 10</b> sai por uns <b>330 Cubos</b>.</p>
+
+    <section class="admin-bloco rec-adm">
+      <h3>🎟️ Sorteios</h3>
+      <div class="rec-adm-form" id="recSortForm">
+        <label class="admin-campo">Prêmio<select class="figura" data-s="tipo"><option value="nft">Item (NFT)</option><option value="cubos" ${s0 && s0.premio.tipo === "cubos" ? "selected" : ""}>Cubos</option></select></label>
+        <label class="admin-campo rec-so-nft">Item do catálogo<input class="figura" data-s="item" list="recCatalogo" placeholder="Digite o nome" value="${esc(s0 ? nomeDoSlug(s0.premio.slug) : "")}"></label>
+        <label class="admin-campo">Nome do prêmio<input class="figura" data-s="nome" maxlength="80" value="${esc(s0 ? s0.premio.nome : "")}" placeholder="Ex.: Dragão de Fogo"></label>
+        <label class="admin-campo rec-so-nft">Valor (opcional)<input class="figura" data-s="valor" maxlength="30" value="${esc(s0 ? s0.premio.valor || "" : "")}" placeholder="Ex.: US$ 11"></label>
+        <label class="admin-campo rec-so-cubos">Quantos Cubos<input class="figura" type="number" min="1" data-s="cubos" value="${s0 ? s0.premio.cubos || "" : ""}"></label>
+        <label class="admin-campo">Preço do bilhete (Cubos)<input class="figura" type="number" min="1" data-s="preco" value="${s0 ? s0.preco : 10}" ${s0 && s0.total ? "disabled title='Já tem bilhetes vendidos'" : ""}></label>
+        <label class="admin-campo">Máx. por pessoa (0 = livre)<input class="figura" type="number" min="0" data-s="max" value="${s0 ? s0.maxPorPessoa || 0 : 100}"></label>
+        <label class="admin-campo rec-so-nft">Entrega em até (dias)<input class="figura" type="number" min="1" max="90" data-s="prazo" value="${s0 ? s0.prazo || 7 : 7}"></label>
+        <label class="admin-campo">Abre em<input class="figura" type="datetime-local" data-s="inicio" value="${paraInputData(s0 ? s0.inicio : Date.now())}"></label>
+        <label class="admin-campo">Sorteia em<input class="figura" type="datetime-local" data-s="fim" value="${paraInputData(s0 ? s0.fim : proximoDomingo20h())}"></label>
+        <div class="rec-adm-botoes"><button type="button" class="cta" data-s-salvar>${s0 ? "Salvar mudanças" : "Criar sorteio"}</button>${s0 ? `<button type="button" class="opt" data-s-novo>Cancelar edição</button>` : ""}</div>
+        <p class="dica rec-adm-msg" data-s-msg></p>
+      </div>
+      ${d.sorteios.length ? `<div class="rec-adm-lista">${d.sorteios.map(s => `
+        <div class="rec-adm-linha">
+          <img src="${esc(arteRecompensa(s.premio))}" alt="">
+          <div><b>${esc(s.premio.nome)}</b><span class="dica">${faseTxt[s.fase] || s.fase} · bilhete ${fmtCub(s.preco)} Cubos · ${fmtCub(s.total)} bilhetes de ${s.pessoas} ${plural(s.pessoas, "pessoa", "pessoas")}<br>${quandoRec(s.inicio)} → ${quandoRec(s.fim)}${s.vencedor ? ` · 🏆 <b>${esc(s.vencedor.nick || s.vencedor.discordId)}</b> (${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")})${s.ticket ? ` · <a href="${esc(s.ticket)}" target="_blank" rel="noopener">ticket</a>` : ""}` : s.status === "sorteado" ? " · ninguém participou" : ""}</span></div>
+          ${s.status === "aberto" ? `<div class="rec-adm-acoes"><button type="button" class="opt" data-s-editar="${esc(s.id)}">Editar</button><button type="button" class="opt" data-s-sortear="${esc(s.id)}">Sortear agora</button><button type="button" class="opt" data-s-cancelar="${esc(s.id)}">Cancelar</button></div>` : ""}
+        </div>`).join("")}</div>` : `<p class="dica">Nenhum sorteio ainda.</p>`}
+    </section>
+
+    <section class="admin-bloco rec-adm">
+      <h3>🛍️ Itens da loja</h3>
+      <div class="rec-adm-form" id="recItemForm">
+        <label class="admin-campo">Item do catálogo<input class="figura" data-i="item" list="recCatalogo" placeholder="Digite o nome" value="${esc(i0 ? nomeDoSlug(i0.slug) : "")}"></label>
+        <label class="admin-campo">Nome na loja<input class="figura" data-i="nome" maxlength="80" value="${esc(i0 ? i0.nome : "")}"></label>
+        <label class="admin-campo">Descrição (opcional)<input class="figura" data-i="desc" maxlength="200" value="${esc(i0 ? i0.descricao || "" : "")}"></label>
+        <label class="admin-campo">Imagem (opcional, link)<input class="figura" data-i="img" value="${esc(i0 ? i0.imagem || "" : "")}" placeholder="Usa a do catálogo"></label>
+        <label class="admin-campo">Quanto te custou (R$)<input class="figura" type="number" step="0.01" min="0" data-i="custo" placeholder="Só para a sugestão"></label>
+        <label class="admin-campo">Preço (Cubos)<input class="figura" type="number" min="1" data-i="preco" value="${i0 ? i0.preco : ""}"><small class="dica" data-i-sug></small></label>
+        <label class="admin-campo">Estoque<input class="figura" type="number" min="0" data-i="estoque" value="${i0 ? i0.estoque : 1}"></label>
+        <label class="admin-campo">Por pessoa (0 = livre)<input class="figura" type="number" min="0" data-i="limite" value="${i0 ? i0.limite || 0 : 1}"></label>
+        <label class="admin-campo">Entrega em até (dias)<input class="figura" type="number" min="1" max="90" data-i="prazo" value="${i0 ? i0.prazo || 7 : 7}"></label>
+        <div class="rec-adm-botoes"><button type="button" class="cta" data-i-salvar>${i0 ? "Salvar mudanças" : "Colocar na loja"}</button>${i0 ? `<button type="button" class="opt" data-i-novo>Cancelar edição</button>` : ""}</div>
+        <p class="dica rec-adm-msg" data-i-msg></p>
+      </div>
+      ${d.itens.length ? `<div class="rec-adm-lista">${d.itens.map(i => `
+        <div class="rec-adm-linha${i.ativo ? "" : " apagado"}">
+          <img src="${esc(arteRecompensa(i))}" alt="">
+          <div><b>${esc(i.nome)}</b><span class="dica">${fmtCub(i.preco)} Cubos · saíram ${i.vendidos} de ${i.estoque}${i.limite ? ` · ${i.limite} por pessoa` : ""}${i.ativo ? "" : " · escondido da loja"}</span></div>
+          <div class="rec-adm-acoes"><button type="button" class="opt" data-i-editar="${esc(i.id)}">Editar</button><button type="button" class="opt" data-i-ativo="${esc(i.id)}">${i.ativo ? "Esconder" : "Mostrar"}</button><button type="button" class="opt" data-i-apagar="${esc(i.id)}">Apagar</button></div>
+        </div>`).join("")}</div>` : `<p class="dica">Nenhum item na loja ainda.</p>`}
+    </section>
+
+    <section class="admin-bloco rec-adm">
+      <h3>🎫 Códigos de campanha</h3>
+      <div class="rec-adm-form">
+        <label class="admin-campo">Código<input class="figura" data-c="codigo" maxlength="30" placeholder="Ex.: NATAL2026" style="text-transform:uppercase"></label>
+        <label class="admin-campo">Cubos<input class="figura" type="number" min="1" data-c="cubos" value="20"></label>
+        <label class="admin-campo">Quantas pessoas (0 = livre)<input class="figura" type="number" min="0" data-c="max" value="0"></label>
+        <label class="admin-campo">Vale até (opcional)<input class="figura" type="datetime-local" data-c="validade"></label>
+        <label class="admin-campo">Aparece no extrato como<input class="figura" data-c="motivo" maxlength="80" placeholder="Ex.: Campanha de Natal"></label>
+        <div class="rec-adm-botoes"><button type="button" class="cta" data-c-salvar>Criar código</button></div>
+        <p class="dica rec-adm-msg" data-c-msg></p>
+      </div>
+      ${d.codigos.length ? `<div class="rec-adm-lista">${d.codigos.map(c => `
+        <div class="rec-adm-linha${c.desligado ? " apagado" : ""}">
+          <code class="rec-adm-cod">${esc(c.codigo)}</code>
+          <div><b>${fmtCub(c.cubos)} Cubos</b><span class="dica">usado ${c.usos}${c.maxUsos ? ` de ${c.maxUsos}` : ""} ${plural(c.usos, "vez", "vezes")}${c.validade ? ` · vale até ${quandoRec(c.validade)}` : ""}${c.motivo ? ` · "${esc(c.motivo)}"` : ""}${c.desligado ? " · desligado" : ""}</span></div>
+          <div class="rec-adm-acoes"><button type="button" class="opt" data-c-desligar="${esc(c.codigo)}">${c.desligado ? "Ligar" : "Desligar"}</button><button type="button" class="opt" data-c-apagar="${esc(c.codigo)}">Apagar</button></div>
+        </div>`).join("")}</div>` : `<p class="dica">Nenhum código ainda.</p>`}
+    </section>
+
+    <section class="admin-bloco rec-adm">
+      <h3>📦 Trocas para entregar ${pendentes ? `<span class="rec-adm-pend">${pendentes}</span>` : ""}</h3>
+      ${d.trocas.length ? `<div class="rec-adm-lista">${d.trocas.map(t => `
+        <label class="rec-adm-linha rec-adm-troca${t.entregue ? " apagado" : ""}">
+          <input type="checkbox" data-t-entregue="${esc(t.id)}" ${t.entregue ? "checked" : ""}>
+          <div><b>${esc(t.nome)}</b><span class="dica">${esc(t.nick || t.discordId)} · ${fmtCub(t.preco)} Cubos · ${quandoRec(t.t)}${t.ticket ? ` · <a href="${esc(t.ticket)}" target="_blank" rel="noopener">ticket</a>` : " · sem ticket (chamar no Discord)"}</span></div>
+        </label>`).join("")}</div>` : `<p class="dica">Nenhuma troca ainda.</p>`}
+    </section>`;
+
+  const q = s => alvo.querySelector(s);
+  const enviar = async (corpo, msgSel) => {
+    const msg = msgSel ? q(msgSel) : null;
+    if (msg) msg.textContent = "Salvando...";
+    try {
+      const r = await postAdmin("/api/admin", corpo);
+      const x = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(x.erro || "Não deu certo. Tente de novo.");
+      return x;
+    } catch (e) { if (msg) msg.textContent = e.message; else alert(e.message); return null; }
+  };
+  const recarregar = () => adminRecompensas(alvo);
+  const slugDoNome = nome => (CATALOGO.find(it => it.pt === nome) || {}).slug || "";
+
+  // sorteio: mostra os campos do tipo de prêmio
+  const tipoSel = q('[data-s="tipo"]');
+  const mostrarTipo = () => { const c = tipoSel.value === "cubos"; alvo.querySelectorAll("#recSortForm .rec-so-nft").forEach(e => e.hidden = c); alvo.querySelectorAll("#recSortForm .rec-so-cubos").forEach(e => e.hidden = !c); };
+  tipoSel.onchange = mostrarTipo; mostrarTipo();
+  q('[data-s="item"]').onchange = e => { if (slugDoNome(e.target.value)) q('[data-s="nome"]').value = e.target.value; };
+  q("[data-s-salvar]").onclick = async () => {
+    const v = k => q(`[data-s="${k}"]`).value;
+    const x = await enviar({ acao: "recompensas-sorteio-salvar", sorteio: { id: s0 ? s0.id : "", premio: { tipo: v("tipo"), nome: v("nome").trim(), slug: v("tipo") === "nft" ? slugDoNome(v("item")) : "", valor: v("valor"), cubos: v("cubos") }, preco: v("preco"), maxPorPessoa: v("max"), prazo: v("prazo"), inicio: deInputData(v("inicio")), fim: deInputData(v("fim")) } }, "[data-s-msg]");
+    if (x) { recAdmEdit.sorteio = null; recarregar(); }
+  };
+  if (q("[data-s-novo]")) q("[data-s-novo]").onclick = () => { recAdmEdit.sorteio = null; recarregar(); };
+  alvo.querySelectorAll("[data-s-editar]").forEach(b => b.onclick = () => { recAdmEdit.sorteio = b.dataset.sEditar; recarregar(); });
+  alvo.querySelectorAll("[data-s-sortear]").forEach(b => b.onclick = async () => {
+    if (!confirm("Sortear agora? As vendas de bilhete fecham e o vencedor é escolhido na hora.")) return;
+    if (await enviar({ acao: "recompensas-sorteio-sortear", id: b.dataset.sSortear })) recarregar();
+  });
+  alvo.querySelectorAll("[data-s-cancelar]").forEach(b => b.onclick = async () => {
+    if (!confirm("Cancelar esse sorteio? Todo mundo recebe de volta os Cubos dos bilhetes.")) return;
+    const x = await enviar({ acao: "recompensas-sorteio-cancelar", id: b.dataset.sCancelar });
+    if (x) { alert(x.devolvidos ? `Sorteio cancelado. Cubos devolvidos para ${x.devolvidos} ${plural(x.devolvidos, "pessoa", "pessoas")}.` : "Sorteio cancelado."); recarregar(); }
+  });
+
+  // itens
+  const sugerir = () => { const c = Number(q('[data-i="custo"]').value) || 0; q("[data-i-sug]").textContent = c ? `Sugestão: ${fmtCub(Math.ceil(c / VALOR_CUBO))} Cubos` : ""; };
+  q('[data-i="custo"]').oninput = sugerir;
+  q('[data-i="item"]').onchange = e => { if (slugDoNome(e.target.value) && !q('[data-i="nome"]').value) q('[data-i="nome"]').value = e.target.value; };
+  q("[data-i-salvar]").onclick = async () => {
+    const v = k => q(`[data-i="${k}"]`).value;
+    const slug = slugDoNome(v("item"));
+    const x = await enviar({ acao: "recompensas-item-salvar", item: { id: i0 ? i0.id : "", nome: v("nome").trim() || v("item").trim(), slug, imagem: v("img").trim(), descricao: v("desc"), preco: v("preco"), estoque: v("estoque"), limite: v("limite"), prazo: v("prazo"), ordem: i0 ? i0.ordem : 0, ativo: i0 ? i0.ativo : true } }, "[data-i-msg]");
+    if (x) { recAdmEdit.item = null; recarregar(); }
+  };
+  if (q("[data-i-novo]")) q("[data-i-novo]").onclick = () => { recAdmEdit.item = null; recarregar(); };
+  alvo.querySelectorAll("[data-i-editar]").forEach(b => b.onclick = () => { recAdmEdit.item = b.dataset.iEditar; recarregar(); });
+  alvo.querySelectorAll("[data-i-ativo]").forEach(b => b.onclick = async () => {
+    const i = d.itens.find(x => x.id === b.dataset.iAtivo);
+    if (await enviar({ acao: "recompensas-item-salvar", item: { ...i, ativo: !i.ativo } })) recarregar();
+  });
+  alvo.querySelectorAll("[data-i-apagar]").forEach(b => b.onclick = async () => {
+    if (!confirm("Apagar esse item da loja? (As trocas já feitas continuam na lista.)")) return;
+    if (await enviar({ acao: "recompensas-item-apagar", id: b.dataset.iApagar })) recarregar();
+  });
+
+  // códigos
+  q("[data-c-salvar]").onclick = async () => {
+    const v = k => q(`[data-c="${k}"]`).value;
+    const x = await enviar({ acao: "recompensas-codigo-salvar", codigo: v("codigo"), cubos: v("cubos"), maxUsos: v("max"), validade: deInputData(v("validade")), motivo: v("motivo").trim() }, "[data-c-msg]");
+    if (x) recarregar();
+  };
+  alvo.querySelectorAll("[data-c-desligar]").forEach(b => b.onclick = async () => {
+    const c = d.codigos.find(x => x.codigo === b.dataset.cDesligar);
+    if (await enviar({ acao: "recompensas-codigo-salvar", ...c, desligado: !c.desligado })) recarregar();
+  });
+  alvo.querySelectorAll("[data-c-apagar]").forEach(b => b.onclick = async () => {
+    if (!confirm(`Apagar o código ${b.dataset.cApagar}? Ele para de funcionar (os Cubos já resgatados continuam).`)) return;
+    if (await enviar({ acao: "recompensas-codigo-apagar", codigo: b.dataset.cApagar })) recarregar();
+  });
+
+  // trocas
+  alvo.querySelectorAll("[data-t-entregue]").forEach(c => c.onchange = async () => {
+    if (await enviar({ acao: "recompensas-troca-entregue", id: c.dataset.tEntregue, entregue: c.checked })) recarregar();
   });
 }
 
@@ -16046,6 +16623,7 @@ function registrarPagina(rota, entrada){
   else if (rota === "visuais") titulo = "Meus visuais";
   else if (rota === "sacola") titulo = "Sacola";
   else if (rota === "cubos" || rota === "cubinhos") titulo = "Meus Cubos";
+  else if (rota === "recompensas") titulo = "Recompensas";
   else if (rota === "editor") titulo = "Editor de Visuais";
   else if (rota === "admin") titulo = "Administração";
   apiFetch(API_BASE + "/api/registro", {
@@ -16075,6 +16653,8 @@ function render(){
       const it = CATALOGO.find(i => i.slug === rotaV.slice(5));
       if (it) { telaItem(it); window.scrollTo(0, 0); return; }
     }
+    // Recompensas: aberta para todos (trocar, bilhete e código pedem o login)
+    if (rotaV === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
     // favoritos, sacola, meus visuais, admin: pedem login
     if (rotaV) {
       history.replaceState(null, "", location.pathname + location.search);
@@ -16104,6 +16684,7 @@ function render(){
   if (rota === "visuais") { telaVisuais(); window.scrollTo(0, 0); return; }
   if (rota === "sacola") { telaSacola(); if (mudouDeTela) window.scrollTo(0, 0); return; }
   if (rota === "cubos" || rota === "cubinhos") { telaCubinhos(); window.scrollTo(0, 0); return; }
+  if (rota === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
   if (rota === "editor") { telaEditor(); window.scrollTo(0, 0); return; }
   if (rota === "admin") { telaAdmin(); if (mudouDeTela) window.scrollTo(0, 0); return; }
   telaGrade();
