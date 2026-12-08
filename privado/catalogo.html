@@ -1244,6 +1244,8 @@ body{background:#16122e}
 .col-mini i{position:absolute;right:2px;bottom:2px;width:15px;height:15px;border-radius:50%;background:#6ee7a8;color:#0b1220;font:900 10px/15px sans-serif;text-align:center;font-style:normal}
 .col-mini-x{opacity:.45;border-style:dashed;color:var(--mudo);font-weight:800}
 .item-col-premio{margin:10px 0 0;font-size:13.5px}
+.icone-presente{width:17px;height:17px;color:#3fd8ff;vertical-align:-3px;margin-right:6px;filter:drop-shadow(0 0 3px rgba(63,216,255,.55))}
+.item-col-aviso b,.col-aviso b{color:var(--texto)}
 .item-col-premio a{color:#7fe6ff}
 .item-col-meu{margin:6px 0 0}
 .item-col-meu a{color:#7fe6ff}
@@ -8495,7 +8497,9 @@ function carregarColecoesHabbo(){
   }).catch(() => { colecoesPedidas = null; return null; });
   return colecoesPedidas;
 }
-const AVISO_PRAZO_COLECAO = "O prêmio só sai se todos os itens estiverem na mesma carteira quando o prazo da coleção acabar. Consulte o prazo no site oficial dos Colecionáveis do Habbo (Collectibles). Algumas coleções antigas já encerraram.";
+const AVISO_PRAZO_COLECAO = "<b>Os prêmios por coleção completa são por tempo limitado.</b> O prêmio só é enviado se todos os itens estiverem na mesma carteira quando o prazo da coleção acabar. Consulte o prazo no site oficial dos Colecionáveis do Habbo (Collectibles). Coleções que já encerraram não dão mais o prêmio, mesmo completas.";
+// ícone de presente no mesmo traço dos outros ícones do site (linha ciano)
+const ICONE_PRESENTE = `<svg class="icone-presente" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/><path d="M12 8.5v12"/><path d="M12 8.5C10.8 6 9.6 4.5 8.2 4.5a1.9 1.9 0 0 0 0 4h3.8"/><path d="M12 8.5c1.2-2.5 2.4-4 3.8-4a1.9 1.9 0 0 1 0 4H12"/></svg>`;
 function miniItemHTML(x, marcado){
   if (x.startsWith("?")) return `<span class="col-mini col-mini-x" title="${esc(x.slice(1))} (ainda não está no catálogo)"><span>?</span></span>`;
   const it = itemPorSlug(x); if (!it) return "";
@@ -8527,7 +8531,7 @@ async function preencherColecaoItem(it){
         ${xp != null ? `<span class="item-xp" title="Pontos de colecionador que este item dá no Habbo">⭐ ${fmtCub(xp)} XP de colecionador</span>` : ""}
       </div>
       ${s ? `<div class="col-minis">${s.i.map(x => miniItemHTML(x, tenho(x))).join("")}</div>
-      ${!ehPremio && s.p.length ? `<p class="item-col-premio">🎁 Complete a coleção e ganhe: ${s.p.map(x => x.startsWith("?") ? `<b>${esc(nomePremio(x))}</b>` : `<a href="#item/${esc(x)}">${esc(nomePremio(x))}</a>`).join(", ")}</p>` : ""}
+      ${!ehPremio && s.p.length ? `<p class="item-col-premio">${ICONE_PRESENTE}Complete a coleção e ganhe: ${s.p.map(x => x.startsWith("?") ? `<b>${esc(nomePremio(x))}</b>` : `<a href="#item/${esc(x)}">${esc(nomePremio(x))}</a>`).join(", ")}</p>` : ""}
       ${COLECAO && COLECAO.carteira && !ehPremio ? `<p class="dica item-col-meu">Você tem <b>${qtd} de ${s.i.length}</b>${qtd === s.i.length ? " · coleção completa! 🎉" : ""} · <a href="#perfil">Minhas coleções</a></p>` : ""}
       ${s.p.length ? `<p class="dica item-col-aviso">${AVISO_PRAZO_COLECAO}</p>` : ""}` : ""}
     </div>`;
@@ -8551,7 +8555,7 @@ function minhasColecoesHTML(){
         <div class="col-topo"><b>${esc(x.s.n)}</b><span class="col-conta">${completa ? "Completa ✓" : `${x.tem} de ${x.s.i.length}`}</span></div>
         <i class="col-barra"><u style="width:${Math.max(4, pct)}%"></u></i>
         <div class="col-minis">${x.s.i.map(s => miniItemHTML(s, !!COLECAO.tenho[s])).join("")}</div>
-        ${x.s.p.length ? `<p class="col-premio">🎁 Prêmio: ${x.s.p.map(p => esc(nomePremio(p))).join(", ")}${x.premioMeu ? ` <span class="col-ja">✓ você já tem</span>` : ""}</p>` : `<p class="col-premio dica">Coleção sem prêmio (dá XP de colecionador)</p>`}
+        ${x.s.p.length ? `<p class="col-premio">${ICONE_PRESENTE}Prêmio: ${x.s.p.map(p => esc(nomePremio(p))).join(", ")}${x.premioMeu ? ` <span class="col-ja">✓ você já tem</span>` : ""}</p>` : `<p class="col-premio dica">Coleção sem prêmio (dá XP de colecionador)</p>`}
         ${completa ? "" : `<div class="col-pe"><span class="dica">${x.falta.length === 1 ? "Falta 1 item" : `Faltam ${x.falta.length} itens`}${x.custo ? ` · ~${fmtRs(x.custo)}` : ""}</span>${naSacola.length ? `<button type="button" class="opt" data-col-sacola="${esc(naSacola.join(","))}">Colocar o que falta na sacola</button>` : ""}</div>`}
       </article>`;
   };
