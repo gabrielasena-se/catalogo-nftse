@@ -35,7 +35,7 @@
 
 import { abrirTicket } from "../lib/bot/ticket/abrir.js";
 import { exigirSessao } from "./_sessao.js";
-import { ehAdmin } from "./_admin.js";
+import { ehAdmin, temCargoTestador } from "./_admin.js";
 import { lerPrecos } from "../lib/precos.js";
 import { PIX_ATIVO, PIX_TESTE, criarPix, situacaoPix, cancelarPix, criarCheckoutCartao } from "../lib/pix.js";
 
@@ -142,11 +142,11 @@ async function avisarEquipe(sessao, itens) {
   }
 }
 
-// Quem pode ver o botão do Pix: no modo teste, só admin; em produção, todo mundo logado
+// Quem pode ver o botão do Pix: no modo teste, só admin e cargo Testador; em produção, todo mundo logado
 async function pixLiberado(sessao) {
   if (!PIX_ATIVO()) return null;
   if (!PIX_TESTE()) return "producao";
-  return (await ehAdmin(sessao)) ? "teste" : null;
+  return ((await ehAdmin(sessao)) || (await temCargoTestador(sessao && sessao.discordUserId))) ? "teste" : null;
 }
 
 async function lerPedido(id) {

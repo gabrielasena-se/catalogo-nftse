@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { exigirSessao } from "./_sessao.js";
-import { ehAdmin } from "./_admin.js";
+import { ehAdmin, temCargoTestador } from "./_admin.js";
 import { redis } from "../lib/redis.js";
 
 // Marca no script do catálogo que recebe a pessoa logada.
@@ -182,7 +182,7 @@ export default async function handler(req, res) {
   const sessao = await exigirSessao(req, res);
   if (!sessao) return;
   const admin = await ehAdmin(sessao);
-  if (manutencao && !admin) return enviarManutencao(res);
+  if (manutencao && !admin && !(await temCargoTestador(sessao.discordUserId))) return enviarManutencao(res);
 
   const pagina = lerPagina();
   if (!pagina.includes(MARCA_SESSAO)) {

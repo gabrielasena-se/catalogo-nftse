@@ -27,29 +27,39 @@ async function discord(endpoint) {
   return r.json();
 }
 
-// IDs dos cargos com o nome de admin (normalmente um só)
-async function idsCargoAdmin(guildId) {
-  const chave = `admin:cargos:${guildId}`;
+// IDs dos cargos com esse nome (normalmente um só)
+async function idsCargo(guildId, nomeCargo) {
+  const nome = semAcento(nomeCargo);
+  const chave = nome === semAcento(process.env.ADMIN_ROLE_NAME || "Administrador") ? `admin:cargos:${guildId}` : `cargo:ids:${nome}:${guildId}`;
   const guardado = await redis("GET", chave);
   if (guardado) return JSON.parse(guardado);
-  const nome = semAcento(process.env.ADMIN_ROLE_NAME || "Administrador");
   const cargos = (await discord(`/guilds/${guildId}/roles`)) || [];
   const ids = cargos.filter(c => semAcento(c.name) === nome).map(c => c.id);
-  await redis("SET", chave, JSON.stringify(ids), "EX", 3600);
+  if (ids.length) await redis("SET", chave, JSON.stringify(ids), "EX", 3600);   // cargo ainda não criado: não guarda, para valer assim que criarem
   return ids;
 }
 
 export async function temCargoAdmin(discordUserId) {
+  return temCargo(discordUserId, process.env.ADMIN_ROLE_NAME || "Administrador", "admin:membro:");
+}
+
+// Testador = cargo "Testador" no Discord: entra no site trancado e vê o Pix/cartão de teste,
+// mas não vira admin. Para tirar, é só remover o cargo da pessoa (vale em até 5 minutos).
+export async function temCargoTestador(discordUserId) {
+  return temCargo(discordUserId, process.env.TESTER_ROLE_NAME || "Testador", "testador:membro:");
+}
+
+async function temCargo(discordUserId, nomeCargo, prefixo) {
   const guildId = process.env.DISCORD_GUILD_ID;
   if (!guildId || !discordUserId) return false;
-  const chave = `admin:membro:${discordUserId}`;
+  const chave = prefixo + discordUserId;
   const guardado = await redis("GET", chave);
   if (guardado === "1") return true;
   if (guardado === "0") return false;
   let admin = false;
   try {
     const [cargosAdmin, membro] = await Promise.all([
-      idsCargoAdmin(guildId),
+      idsCargo(guildId, nomeCargo),
       discord(`/guilds/${guildId}/members/${discordUserId}`)
     ]);
     admin = !!(membro && Array.isArray(membro.roles) && membro.roles.some(r => cargosAdmin.includes(r)));
