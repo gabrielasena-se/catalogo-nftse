@@ -13,6 +13,7 @@
 
 import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessao } from "../_sessao.js";
 import { contaCubinhos } from "../../lib/cubinhos.js";
+import { bonusAutomaticos } from "../../lib/bonus-auto.js";
 import { comprarBilhetes, paginaRecompensas, resgatarCodigo, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
 
 export default async function handler(req, res) {
@@ -42,6 +43,7 @@ export default async function handler(req, res) {
   if (acao === "cubinhos") {
     const sessao = await exigirSessao(req, res);
     if (!sessao) return;
+    await bonusAutomaticos(sessao.discordUserId);   // login, verificado, convidado, impulso (1x cada)
     await verificarSorteios();   // quem ganhou um sorteio em Cubos já vê o prêmio no saldo
     const conta = await contaCubinhos(String(sessao.discordUserId));
     conta.extrato = conta.extrato.map(({ id, ...x }) => x);   // o id interno do bônus fica só no admin
@@ -50,6 +52,7 @@ export default async function handler(req, res) {
 
   if (acao === "recompensas") {
     const s = tokenDaRequisicao(req) ? await validarSessao(req) : null;
+    if (s && s.estado === "ATIVA") await bonusAutomaticos(s.discordUserId);
     return res.status(200).json(await paginaRecompensas(s && s.estado === "ATIVA" ? s : null));
   }
 
