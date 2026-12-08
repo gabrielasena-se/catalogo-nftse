@@ -505,9 +505,11 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .recomp-faisca{position:absolute;border-radius:50%;z-index:6}
 .cubos-ganhos .cubos-ganhos-rot{margin:0;color:#fff;font-weight:800;font-size:17px}
 .cubos-ganhos .cubos-ganhos-txt{margin:6px 0 12px;color:#fff;font-size:14px;line-height:1.5;text-wrap:balance}
-.cubos-ganhos .cubos-ganhos-saldo{margin:0 0 16px;font-size:14.5px;color:#fff;font-weight:800}
+.cubos-ganhos .cubos-ganhos-saldo{margin:0 0 24px;font-size:14.5px;color:#fff;font-weight:800}
 .cubos-ganhos .cubos-ganhos-saldo b{color:#5fe6ff}
-.cubos-ganhos .pix-botoes{flex-wrap:nowrap}.cubos-ganhos .pix-botoes > *{flex:1;padding:9px 14px;font-size:14px}
+.pix-caixa.cubos-ganhos{max-width:368px;padding-bottom:31px}
+.cubos-ganhos .pix-botoes{flex-wrap:nowrap;gap:18px}.cubos-ganhos .pix-botoes > *{flex:0 0 140px;box-sizing:border-box;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;font-size:14px}
+.cubos-ganhos .pix-botoes .cta:not(.cta-leve){border-bottom-width:2px}
 .cubos-ganhos-num{margin:2px 0 2px;font-size:34px;color:#5fe6ff;text-shadow:0 0 14px rgba(79,216,255,.45)}
 @keyframes cubosPulo{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .pix-caixa .pix-teste{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:20px;background:#ffcc4d;color:#2a1a00;font-size:11.5px;font-weight:800}
@@ -13699,8 +13701,8 @@ function mostrarCubosGanhos(cubos, saldo){
       <div class="recomp" id="recomp" aria-hidden="true"></div>
       <h2 class="cubos-ganhos-num">+<span id="recompNum">${fmtCub(cubos)}</span> ${cubos === 1 ? "Cubo" : "Cubos"}</h2>
       <p class="cubos-ganhos-rot">Sua compra rendeu recompensas!</p>
-      <p class="cubos-ganhos-txt">Acumule Cubos e desbloqueie prêmios exclusivos.</p>
-      ${typeof saldo === "number" ? `<p class="cubos-ganhos-saldo">Seu novo saldo é de <b>${fmtCub(saldo)} ${saldo === 1 ? "Cubo" : "Cubos"}</b>.</p>` : ""}
+      <p class="cubos-ganhos-txt">Acumule Cubos e desbloqueie prêmios exclusivos</p>
+      ${typeof saldo === "number" ? `<p class="cubos-ganhos-saldo">Seu novo saldo é de <b>${fmtCub(saldo)} ${saldo === 1 ? "Cubo" : "Cubos"}</b></p>` : ""}
       <div class="pix-botoes"><a class="cta cta-leve" href="#cubos" id="cubosVer">Ver meus Cubos</a><button type="button" class="cta" id="cubosOk">Oba!</button></div>
     </div>`;
   document.body.appendChild(fundo);
