@@ -8412,15 +8412,16 @@ function telaSacola(){
       });
       const dados = await r.json();
       if (!r.ok) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui enviar agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
+      const totalUn = PIX_MODO ? lista.reduce((n, it) => n + (qtdNaSacola[it.slug] || 1), 0) : lista.length;
       if (dados.modo === "bot") {
         resultado.innerHTML = `
           <div class="sacola-ok">
-            <p><b>Pronto! Seu ticket foi aberto no Discord</b> com ${lista.length === 1 ? "o item" : `os ${lista.length} itens`} que você escolheu. A equipe vai te responder por lá.</p>
+            <p><b>Pronto! Seu ticket foi aberto no Discord</b> com ${totalUn === 1 ? "o item" : `os ${totalUn} itens`} que você escolheu. A equipe vai te responder por lá.</p>
             <a class="cta" href="${esc(dados.link)}" target="_blank" rel="noopener">Ir para o ticket</a>
           </div>`;
       } else {
         // o bot ainda não abre o ticket sozinho: a lista vai para a equipe e fica copiada para a pessoa colar no ticket
-        const texto = (PIX_MODO ? "Quero comprar:\n" : "Quero saber o preço de:\n") + lista.map(it => `• ${it.pt} (${it.en})`).join("\n");
+        const texto = (PIX_MODO ? "Quero comprar:\n" : "Quero saber o preço de:\n") + lista.map(it => `• ${PIX_MODO && (qtdNaSacola[it.slug] || 1) > 1 ? (qtdNaSacola[it.slug]) + "× " : ""}${it.pt} (${it.en})`).join("\n");
         let copiou = false;
         try { await navigator.clipboard.writeText(texto); copiou = true; } catch (e) {}
         resultado.innerHTML = `
