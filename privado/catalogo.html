@@ -13670,7 +13670,7 @@ function conferirVoltaDoMercadoPago(){
 
 /* ---------- Pedido pago: texto da janela, ticket no Discord e os Cubos ganhos ---------- */
 function textoPedidoPago(id, qtdItens, ticket){
-  return `<p>Recebemos o seu pedido <b>${esc(id)}</b>. A equipe da NFT-SE vai conferir e enviar ${qtdItens === 1 ? "o item" : "os itens"} para a sua carteira.${ticket ? " Abrimos um <b>ticket no Discord</b> com você para acompanhar a entrega." : " Te avisamos no Discord."}</p>
+  return `<p>Oba, seu pedido <b>${esc(id)}</b> chegou para a gente!${ticket ? ` Já abrimos um <b>ticket no Discord</b> só seu: é por lá que avisamos quando ${qtdItens === 1 ? "o item for enviado" : "os itens forem enviados"} para a sua carteira.` : ` Vamos enviar ${qtdItens === 1 ? "o item" : "os itens"} para a sua carteira e te avisamos no Discord.`}</p>
     <div class="pix-botoes">${ticket ? `<a class="cta cta-leve" href="${esc(ticket)}" target="_blank" rel="noopener">Ver meu ticket</a>` : ""}<button type="button" class="cta" id="pixOk">${ticket ? "Continuar" : "Fechar"}</button></div>`;
 }
 function fimDoPedidoPago(d){
@@ -13688,7 +13688,7 @@ function mostrarCubosGanhos(cubos, saldo){
       <img class="cubos-ganhos-moeda" src="/cubinhos/virada-128.webp?v=2" alt="">
       <p class="cubos-ganhos-rot">Você ganhou</p>
       <h2 class="cubos-ganhos-num">+${fmtCub(cubos)} ${cubos === 1 ? "Cubo" : "Cubos"}</h2>
-      <p>com essa compra!${typeof saldo === "number" ? ` Seu saldo agora é de <b>${fmtCub(saldo)} Cubos</b>.` : ""}</p>
+      <p>Cada R$ 1 em compras vira 1 Cubo.${typeof saldo === "number" ? ` Seu saldo agora é de <b>${fmtCub(saldo)} Cubos</b>.` : ""}</p>
       <div class="pix-botoes"><a class="cta cta-leve" href="#cubos" id="cubosVer">Ver meus Cubos</a><button type="button" class="cta" id="cubosOk">Oba!</button></div>
     </div>`;
   document.body.appendChild(fundo);
