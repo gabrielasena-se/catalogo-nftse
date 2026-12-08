@@ -38,6 +38,7 @@ import { exigirSessao } from "./_sessao.js";
 import { ehAdmin, temCargoTestador } from "./_admin.js";
 import { lerPrecos } from "../lib/precos.js";
 import { PIX_ATIVO, PIX_TESTE, criarPix, situacaoPix, cancelarPix, criarCheckoutCartao } from "../lib/pix.js";
+import { contaCubinhos } from "../lib/cubinhos.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -175,6 +176,40 @@ const cartao = p.metodo === "cartao";
   } catch (e) { console.error("[pix] aviso no Discord falhou:", e); }
 }
 
+// Venda paga no site entra sozinha no Finanças, já ligada à conta do Discord de quem comprou
+// (os Cubos saem dali: cada R$ 1 = 1 Cubo, veja lib/cubinhos.js). HSETNX: grava uma vez só.
+async function lancarVendaNoFinancas(p) {
+  const cartao = p.metodo === "cartao";
+  const data = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);   // dia no horário de Brasília
+  const itens = p.itens.map(i => ((i.qtd || 1) > 1 ? i.qtd + "× " : "") + i.nome).join(", ");
+  const registro = {
+    id: ("site" + p.id.slice(1)).toLowerCase().slice(0, 20), tipo: "venda", data,
+    descricao: ((p.teste ? "🧪 TESTE — " : "") + `Site (${cartao ? "cartão" : "Pix"}) pedido ${p.id}: ${itens}`).slice(0, 300),
+    comprador: String(p.nick || "").slice(0, 80), discordId: String(p.discord), pedido: p.id,
+    valor: p.total, recebido: 0, custo: 0, eth: 0, criadoEm: Date.now()
+  };
+  await redis("HSETNX", "financas:registros", registro.id, JSON.stringify(registro));
+}
+
+// Ticket com a pessoa: "recebemos o seu pedido" e, logo depois, quantos Cubos ela ganhou
+async function ticketDoPedidoPago(p, cubos, saldo) {
+  const cartao = p.metodo === "cartao";
+  const itens = p.itens.map(i => ({
+    slug: i.slug, nome: ((i.qtd || 1) > 1 ? i.qtd + "× " : "") + i.nome,
+    preco: reaisBR(valorItem(i, cartao)), link: `${SITE}/#item/${i.slug}`
+  }));
+  try {
+    const dados = await abrirTicket({
+      discordUserId: p.discord, habboName: p.nick || "", motivo: "PAGO", itens,
+      pago: { id: p.id, total: reaisBR(p.total), metodo: cartao ? "cartão" : "Pix", carteira: p.carteira, teste: !!p.teste, cubos, saldo }
+    });
+    return dados && dados.ok ? dados.link || "" : "";
+  } catch (e) {
+    console.error("[pagamento] não abri o ticket do pedido pago:", e);
+    return "";
+  }
+}
+
 async function criarPedidoPix(sessao, corpo, res) {
   const modo = await pixLiberado(sessao);
   if (!modo) return res.status(403).json({ erro: "O pagamento por Pix ainda não está liberado." });
@@ -305,9 +340,17 @@ async function statusPedidoPix(sessao, corpo, res, chaveSacola) {
       await avisarPagamento(p);
       try { await redis("SREM", chaveSacola, ...p.itens.map(i => i.slug)); } catch {}
       try { await redis("DEL", `pix:aberto:${p.discord}`); } catch {}
+      p.cubos = Math.max(0, Math.floor(p.total));
+      try { await lancarVendaNoFinancas(p); } catch (e) { console.error("[pagamento] não lancei no Finanças:", e); }
+      let saldo = null;
+      try { saldo = (await contaCubinhos(p.discord)).saldo; } catch {}
+      p.saldoCubos = saldo;
+      p.ticket = await ticketDoPedidoPago(p, p.cubos, saldo);
+      await gravarPedido(p);
     }
   }
-  return res.status(200).json({ ok: true, situacao: p.situacao, id: p.id, total: p.total, metodo: p.metodo || "pix", itens: p.itens.length, carteira: p.carteira });
+  return res.status(200).json({ ok: true, situacao: p.situacao, id: p.id, total: p.total, metodo: p.metodo || "pix", itens: p.itens.length, carteira: p.carteira,
+    cubos: p.cubos ?? null, saldoCubos: p.saldoCubos ?? null, ticket: p.ticket || "" });
 }
 
 async function cancelarPedidoPix(sessao, corpo, res, chaveSacola) {

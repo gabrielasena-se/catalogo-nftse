@@ -495,6 +495,11 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .pix-cartao-nota{margin:8px 0 0;font-size:12px;color:var(--mudo)}
 .pix-mp{margin:12px 0 0;font-size:11.5px;color:var(--mudo)}
 .pix-caixa{max-width:420px;text-align:center}
+.pix-botoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.cubos-ganhos-moeda{width:96px;height:96px;margin:-6px auto 4px;display:block;filter:drop-shadow(0 0 16px rgba(160,110,255,.6));animation:cubosPulo .7s cubic-bezier(.3,1.6,.5,1) both}
+.cubos-ganhos-rot{margin:0;color:var(--mudo);font-weight:700;letter-spacing:.5px}
+.cubos-ganhos-num{margin:2px 0 6px;font-size:34px;background:linear-gradient(90deg,#b56cff,#4fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes cubosPulo{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
 .pix-caixa .pix-teste{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:20px;background:#ffcc4d;color:#2a1a00;font-size:11.5px;font-weight:800}
 .pix-qr{width:220px;height:220px;margin:8px auto 10px;padding:10px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
 .pix-qr img{width:100%;height:100%;image-rendering:pixelated}
@@ -13642,8 +13647,8 @@ function conferirVoltaDoMercadoPago(){
       clearInterval(pixAcompanhando); pixAcompanhando = null;
       titulo.textContent = "Pagamento confirmado! 🎉";
       estado.className = "pix-estado ok"; estado.textContent = `${fmtPreco(d.total)} aprovados no cartão.`;
-      fim.innerHTML = `<p>Recebemos o seu pedido <b>${esc(d.id)}</b>. A equipe da NFT-SE vai conferir e enviar ${d.itens === 1 ? "o item" : "os itens"} para a sua carteira, e te avisa no Discord.</p><button type="button" class="cta" id="pixOk">Fechar</button>`;
-      document.getElementById("pixOk").onclick = () => { fecharPix(); carregarSacola().then(() => { if (location.hash === "#sacola") render(); }); };
+      fim.innerHTML = textoPedidoPago(d.id, d.itens, d.ticket);
+      document.getElementById("pixOk").onclick = () => fimDoPedidoPago(d);
       return;
     }
     if (d && ["expirado", "cancelado", "falhou", "devolvido"].includes(d.situacao)) {
@@ -13661,6 +13666,33 @@ function conferirVoltaDoMercadoPago(){
   perguntar();
   clearInterval(pixAcompanhando);
   pixAcompanhando = setInterval(() => { if (document.visibilityState === "visible") perguntar(); }, 4000);
+}
+
+/* ---------- Pedido pago: texto da janela, ticket no Discord e os Cubos ganhos ---------- */
+function textoPedidoPago(id, qtdItens, ticket){
+  return `<p>Recebemos o seu pedido <b>${esc(id)}</b>. A equipe da NFT-SE vai conferir e enviar ${qtdItens === 1 ? "o item" : "os itens"} para a sua carteira.${ticket ? " Abrimos um <b>ticket no Discord</b> com você para acompanhar a entrega." : " Te avisamos no Discord."}</p>
+    <div class="pix-botoes">${ticket ? `<a class="cta cta-leve" href="${esc(ticket)}" target="_blank" rel="noopener">Ver meu ticket</a>` : ""}<button type="button" class="cta" id="pixOk">${ticket ? "Continuar" : "Fechar"}</button></div>`;
+}
+function fimDoPedidoPago(d){
+  fecharPix();
+  carregarSacola().then(() => { if (location.hash === "#sacola") render(); });
+  if (d && d.cubos > 0) mostrarCubosGanhos(d.cubos, d.saldoCubos);
+}
+function mostrarCubosGanhos(cubos, saldo){
+  if (typeof saldo === "number") { saldoCubinhos = saldo; mostrarSaldoCubinhos(); }
+  const fundo = document.createElement("div");
+  fundo.className = "convite-fundo"; fundo.id = "pixFundo";
+  fundo.innerHTML = `
+    <div class="convite-caixa pix-caixa cubos-ganhos" role="dialog" aria-modal="true" aria-label="Cubos ganhos">
+      <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
+      <img class="cubos-ganhos-moeda" src="/cubinhos/virada-128.webp?v=2" alt="">
+      <p class="cubos-ganhos-rot">Você ganhou</p>
+      <h2 class="cubos-ganhos-num">+${fmtCub(cubos)} ${cubos === 1 ? "Cubo" : "Cubos"}</h2>
+      <p>com essa compra!${typeof saldo === "number" ? ` Seu saldo agora é de <b>${fmtCub(saldo)} Cubos</b>.` : ""}</p>
+      <div class="pix-botoes"><a class="cta cta-leve" href="#cubos" id="cubosVer">Ver meus Cubos</a><button type="button" class="cta" id="cubosOk">Oba!</button></div>
+    </div>`;
+  document.body.appendChild(fundo);
+  document.getElementById("pixFechar").onclick = document.getElementById("cubosOk").onclick = document.getElementById("cubosVer").onclick = fecharPix;
 }
 
 /* ---------- Janela do Pix (compra direta, veja api/sacola.js e lib/pix.js) ---------- */
@@ -13697,7 +13729,7 @@ function abrirPix(dados, carteira){
     try { await navigator.clipboard.writeText(dados.qr || ""); b.textContent = "Código copiado ✓"; }
     catch (e) { document.getElementById("pixCopia").select(); b.textContent = "Selecionei o código: copie com Ctrl+C"; }
   };
-  const terminar = (situacao) => {
+  const terminar = (situacao, d) => {
     clearInterval(pixAcompanhando); pixAcompanhando = null;
     document.querySelectorAll("#pixFundo .pix-qr, #pixCopia, #pixCopiar, #pixCancelar, #pixTempo, #pixInstrucao").forEach(e => e.remove());
     if (situacao === "pago") {
@@ -13705,8 +13737,8 @@ function abrirPix(dados, carteira){
       estado.className = "pix-estado ok";
       estado.textContent = `${fmtPreco(p.total)} recebidos pelo Pix.`;
       tempo && tempo.remove();
-      estado.insertAdjacentHTML("afterend", `<p>Recebemos o seu pedido <b>${esc(p.id)}</b>. A equipe da NFT-SE vai enviar ${p.itens.length === 1 ? "o item" : "os itens"} para a sua carteira e te avisa no Discord.</p><button type="button" class="cta" id="pixOk">Fechar</button>`);
-      document.getElementById("pixOk").onclick = () => { fecharPix(); carregarSacola().then(() => { if (location.hash === "#sacola") render(); }); };
+      estado.insertAdjacentHTML("afterend", textoPedidoPago(p.id, p.itens.length, d && d.ticket));
+      document.getElementById("pixOk").onclick = () => fimDoPedidoPago(d);
     } else {
       estado.className = "pix-estado ruim";
       estado.textContent = situacao === "cancelado" ? "Pix cancelado." : "Este Pix expirou ou não foi aprovado. Gere um novo quando quiser.";
@@ -13716,7 +13748,7 @@ function abrirPix(dados, carteira){
     try {
       const r = await apiFetch(API_BASE + "/api/sacola", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pix-status", id: p.id }) });
       const d = await r.json();
-      if (r.ok && d.situacao && d.situacao !== "aguardando") terminar(d.situacao);
+      if (r.ok && d.situacao && d.situacao !== "aguardando") terminar(d.situacao, d);
     } catch (e) {}
   };
   const relogio = () => {
@@ -13731,7 +13763,7 @@ function abrirPix(dados, carteira){
     try {
       const r = await apiFetch(API_BASE + "/api/sacola", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pix-cancelar", id: p.id }) });
       const d = await r.json();
-      terminar(d.situacao === "pago" ? "pago" : "cancelado");
+      terminar(d.situacao === "pago" ? "pago" : "cancelado", d);
     } catch (e) {}
   };
 }

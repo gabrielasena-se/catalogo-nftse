@@ -128,6 +128,8 @@ function limparRegistro(r) {
     id, tipo: r.tipo, data,
     descricao: texto(r.descricao, 300),
     comprador: texto(r.comprador, 80),   // venda: nome de quem comprou (opcional)
+    ...(/^\d{5,25}$/.test(String(r.discordId || "")) ? { discordId: String(r.discordId) } : {}),   // venda paga no site: conta do Discord
+    ...(/^P[0-9a-z]{6,30}$/.test(String(r.pedido || "")) ? { pedido: String(r.pedido) } : {}),      // venda paga no site: número do pedido
     valor: valor(r.valor),          // compra-eth: quanto pagou | despesa: valor | venda: quanto cobrou
     recebido: valor(r.recebido),    // compra-eth: quanto entrou (em R$)
     custo: valor(r.custo),          // venda: quanto custaram os NFTs (em R$)
@@ -142,15 +144,16 @@ async function painelCubinhos() {
   // compradores = nomes escritos nas vendas do Finanças (mesmo nome = mesma pessoa, sem diferença de maiúsculas)
   const porNome = {};
   for (const v of vendas) {
-    const n = normalizarNome(v.comprador); if (!n) continue;
-    const c = porNome[n] || (porNome[n] = { nome: String(v.comprador).trim(), chave: n, total: 0, vendas: 0 });
+    // venda paga no site já vem ligada à conta do Discord: fica numa linha própria, já vinculada
+    const n = v.discordId ? "discord:" + v.discordId : normalizarNome(v.comprador); if (!n) continue;
+    const c = porNome[n] || (porNome[n] = { nome: String(v.comprador || "").trim() || "Compra no site", chave: n, total: 0, vendas: 0 });
     c.total = Math.round((c.total + (Number(v.valor) || 0)) * 100) / 100; c.vendas++;
   }
   // vínculos feitos para nomes que (ainda) não têm venda também aparecem, para dar para desfazer
   for (const [n, v] of Object.entries(vinculos)) if (!porNome[n]) porNome[n] = { nome: n, chave: n, total: 0, vendas: 0, vinculo: v };
   const contas = {};
   for (const c of Object.values(porNome)) {
-    c.vinculo = vinculos[c.chave] || null;
+    c.vinculo = vinculos[c.chave] || (c.chave.startsWith("discord:") ? { id: c.chave.slice(8), nick: c.nome, site: true } : null);
     if (c.vinculo && !contas[c.vinculo.id]) contas[c.vinculo.id] = await contaCubinhos(c.vinculo.id, vendas, vinculos);
     if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo === "bonus") }; }
   }
