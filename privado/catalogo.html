@@ -1137,7 +1137,7 @@ body{background:#16122e}
 .aviso-venda.aviso-precos{border:1.5px solid rgba(255,209,71,.75);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 16px rgba(255,209,71,.22)}
 .aviso-venda.aviso-precos{align-items:center;padding:8px 10px;gap:9px;background:linear-gradient(rgba(255,209,71,.16),rgba(255,209,71,.16)),rgba(20,28,58,.97)}
 .aviso-precos .aviso-icone{width:26px;height:26px;border-radius:8px;font-size:15px;color:#ffd147;background:rgba(255,209,71,.13);border-color:rgba(255,209,71,.5)}
-.aviso-precos p{margin:0;white-space:nowrap}
+.aviso-precos p{margin:0;white-space:nowrap;flex:1}@media (max-width:420px){.aviso-precos p{white-space:normal}}
 .aviso-precos .aviso-fechar{align-self:center}
 .card-preco.preco-pisca{animation:precoPisca 2.2s ease-out}
 @keyframes precoPisca{0%,30%{color:#ffd147;text-shadow:0 0 10px rgba(255,209,71,.8)}100%{text-shadow:none}}
@@ -1179,7 +1179,7 @@ body{background:#16122e}
 .conta-btn:hover,.conta-btn[aria-expanded="true"]{box-shadow:0 0 14px rgba(63,216,255,.45)}
 .conta-foto{width:39px;height:39px;border-radius:50%;overflow:hidden;position:relative;display:block}
 /* cabeça de frente, inteira e centralizada no círculo */
-.conta-cabeca{position:absolute;width:54px;height:62px;left:-7.5px;top:-12px}
+.conta-cabeca{position:absolute;width:54px;height:62px;left:-7.5px;top:-13.5px}
 .conta-foto .conta-inicial{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 .conta-inicial{font:800 16px var(--corpo)}
 .conta-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;min-width:190px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
@@ -13971,7 +13971,7 @@ function mostrarAviso(n){
   const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
   const el = document.createElement("div");
   el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : "");
-  if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços atualizados às <b>${esc(n.hora)}</b></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
+  if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços do mercado atualizados hoje às <b>${esc(n.hora)}</b></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   else el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
