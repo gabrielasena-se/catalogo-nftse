@@ -13,7 +13,9 @@
 //
 // COMPRA DIRETA COM PIX (Mercado Pago, veja lib/pix.js)
 //   GET  /api/sacola  também devolve  pix: "teste" | "producao" | null  e a última carteira usada
-//   POST /api/sacola { acao:"pix", slugs:[...], carteira:"0x...", nomes:{ slug: nome } }
+//   POST /api/sacola { acao:"pix", slugs:[...], qtds:{ slug: n }, carteira:"0x...", nomes:{ slug: nome } }
+//        QUANTIDADE: cada unidade sai pelo seu anúncio (1ª = menor preço, 2ª = o anúncio seguinte...),
+//        com os preços que o robô guarda (até 6 por item). Sem preço para todas, recusa.
 //        O PREÇO É CALCULADO AQUI (lib/precos.js), nunca vem do navegador. Só entram itens com
 //        preço no site (nem "Consulte", nem sem preço). Cria o pedido (pedido:<id>) e o Pix.
 //        -> { pedido:{ id, total, itens, expira }, qr, qrImagem, teste }
@@ -21,6 +23,11 @@
 //        Quando vira "pago": avisa a equipe no Discord (uma vez só) e tira os itens da sacola.
 //        A entrega por enquanto é manual; o robô comprador vem depois.
 //   POST /api/sacola { acao:"pix-cancelar", id }  -> a pessoa desistiu do Pix
+//   POST /api/sacola { acao:"cartao", slugs, carteira, nomes }
+//        CARTÃO DE CRÉDITO pela página do Mercado Pago (Checkout Pro). Preço = preço do Pix + 5%
+//        (a taxa do cartão vai para o cliente), parcelas com juros pagos pelo cliente, até R$ 500.
+//        -> { pedido, url }  (o site manda a pessoa para a url; ela volta em /?pedido=<id>#sacola
+//        e o site pergunta "pix-status" com esse id, que serve para os dois jeitos de pagar)
 //
 // Variáveis de ambiente: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
 // DISCORD_GUILD_ID + TICKET_STAFF_ROLE_IDS + TICKET_CATEGORY_ID (ticket pelo bot) e
@@ -30,7 +37,7 @@ import { abrirTicket } from "../lib/bot/ticket/abrir.js";
 import { exigirSessao } from "./_sessao.js";
 import { ehAdmin } from "./_admin.js";
 import { lerPrecos } from "../lib/precos.js";
-import { PIX_ATIVO, PIX_TESTE, criarPix, situacaoPix, cancelarPix } from "../lib/pix.js";
+import { PIX_ATIVO, PIX_TESTE, criarPix, situacaoPix, cancelarPix, criarCheckoutCartao } from "../lib/pix.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -48,6 +55,37 @@ const MINUTOS_PIX = 30;             // validade do Pix (o mínimo do Mercado Pag
 const DIAS_PEDIDO = 400;            // quanto tempo o pedido fica guardado
 const carteiraValida = c => typeof c === "string" && /^0x[0-9a-fA-F]{40}$/.test(c);
 const reaisBR = v => "R$ " + v.toFixed(2).replace(".", ",");
+const ACRESCIMO_CARTAO = 0.05;      // a taxa do cartão (4,98%) vai para o cliente
+const MAX_TOTAL_CARTAO = 500;       // R$ por compra no cartão, no começo (risco de contestação)
+const PARCELAS_CARTAO = 12;
+const precoCartao = rs => Math.round(rs * (1 + ACRESCIMO_CARTAO) * 100) / 100;
+const MAX_QTD = 6;                  // unidades do mesmo item num pedido (o robô guarda 6 anúncios)
+const somar = l => Math.round(l.reduce((t, v) => t + v, 0) * 100) / 100;
+// valor de um item do pedido (todas as unidades), no Pix ou no cartão
+const valorItem = (i, cartao) => cartao ? somar((i.precos || [i.rs]).map(precoCartao)) : i.rs;
+
+// Monta os itens do pedido com o preço de AGORA (nunca o que vem do navegador).
+// Devolve { itens } ou { erro }.
+function montarItens(corpo, precos) {
+  const slugs = [...new Set((Array.isArray(corpo.slugs) ? corpo.slugs : []).filter(slugValido))].slice(0, MAX_ITENS_PIX);
+  if (!slugs.length) return { erro: "Escolha pelo menos um item." };
+  const nomes = corpo.nomes && typeof corpo.nomes === "object" ? corpo.nomes : {};
+  const qtds = corpo.qtds && typeof corpo.qtds === "object" ? corpo.qtds : {};
+  const semPreco = slugs.filter(sl => !(precos.rs[sl] > 0));
+  if (semPreco.length) return { erro: "Algum item escolhido está sem preço agora (ou é \"Consulte\"). Tire ele da seleção ou compre pelo Discord.", semPreco };
+  const itens = [];
+  for (const sl of slugs) {
+    const nome = limpar(nomes[sl], 80) || sl;
+    const qtd = Math.max(1, Math.min(MAX_QTD, Math.floor(Number(qtds[sl]) || 1)));
+    const unidades = [precos.rs[sl], ...((precos.proximos && precos.proximos[sl]) || [])];
+    if (unidades.length < qtd) {
+      return { erro: `Agora só há ${unidades.length} ${unidades.length === 1 ? "unidade" : "unidades"} de "${nome}" com preço à venda. Diminua a quantidade ou compre pelo Discord.` };
+    }
+    const lista = unidades.slice(0, qtd);
+    itens.push({ slug: sl, nome, qtd, precos: lista, rs: somar(lista) });
+  }
+  return { itens };
+}
 
 async function redis(...args) {
   const r = await fetch(REDIS_URL, {
@@ -70,12 +108,12 @@ async function lerSacola(chave) {
 // Opção A: o bot abre o ticket. O bot é este mesmo projeto (lib/bot), então é uma
 // chamada de função, não HTTP. Responde null quando o ticket não está configurado
 // (sem DISCORD_GUILD_ID) ou deu erro, para o site usar a opção B.
-async function pedirTicketAoBot(sessao, itens) {
+async function pedirTicketAoBot(sessao, itens, comprar) {
   try {
     const dados = await abrirTicket({
       discordUserId: String(sessao.discordUserId),
       habboName: sessao.habboName || "",
-      motivo: "PERGUNTAR_PRECO",
+      motivo: comprar ? "COMPRAR" : "PERGUNTAR_PRECO",
       itens
     });
     if (!dados || dados.ok !== true) return null;
@@ -90,8 +128,8 @@ async function pedirTicketAoBot(sessao, itens) {
 async function avisarEquipe(sessao, itens) {
   if (!WEBHOOK_PEDIDOS) return;
   const nick = semMarkdown(limpar(sessao.habboName, 40) || "Alguém");
-  const linhas = itens.map(i => `• ${semMarkdown(i.nome)}${i.nomeIngles ? ` (${semMarkdown(i.nomeIngles)})` : ""} — ${i.link}`);
-  let content = `🛍 **${nick}** (<@${sessao.discordUserId}>) quer saber o preço de ${itens.length} ${itens.length === 1 ? "item" : "itens"}:\n` + linhas.join("\n");
+  const linhas = itens.map(i => `• ${semMarkdown(i.nome)}${i.nomeIngles ? ` (${semMarkdown(i.nomeIngles)})` : ""}${i.preco ? ` — ${i.preco}` : ""} — ${i.link}`);
+  let content = `🛍 **${nick}** (<@${sessao.discordUserId}>) ${itens.some(i => i.preco !== undefined) ? "quer comprar pelo Discord" : "quer saber o preço de"} ${itens.length} ${itens.length === 1 ? "item" : "itens"}:\n` + linhas.join("\n");
   if (content.length > 1900) content = content.slice(0, 1890) + "\n…";
   try {
     await fetch(WEBHOOK_PEDIDOS, {
@@ -120,9 +158,12 @@ const gravarPedido = p => redis("SET", "pedido:" + p.id, JSON.stringify(p), "EX"
 async function avisarPagamento(p) {
   if (!WEBHOOK_PEDIDOS) return;
   const nick = semMarkdown(limpar(p.nick, 40) || "Alguém");
-  const linhas = p.itens.map(i => `• ${semMarkdown(i.nome)} — ${reaisBR(i.rs)} — ${SITE}/#item/${i.slug}`);
-  let content = (p.teste ? "🧪 **TESTE** (Pix de mentira, não entregar) — " : "") +
-    `💸 **Pix pago!** Pedido \`${p.id}\` de **${nick}** (<@${p.discord}>)\n` +
+const cartao = p.metodo === "cartao";
+  const linhas = p.itens.map(i => `• ${(i.qtd || 1) > 1 ? `**${i.qtd}×** ` : ""}${semMarkdown(i.nome)} — ${reaisBR(valorItem(i, cartao))}${(i.qtd || 1) > 1 ? ` (${(i.precos || []).map(v => reaisBR(cartao ? precoCartao(v) : v)).join(" + ")})` : ""} — ${SITE}/#item/${i.slug}`);
+  let content = (p.teste ? "🧪 **TESTE** (pagamento de mentira, não entregar) — " : "") +
+    (cartao
+      ? `💳 **Cartão aprovado!** Pedido \`${p.id}\` de **${nick}** (<@${p.discord}>)\n⚠️ Cartão: confira a pessoa antes de entregar (risco de contestação).\n`
+      : `💸 **Pix pago!** Pedido \`${p.id}\` de **${nick}** (<@${p.discord}>)\n`) +
     `Total: **${reaisBR(p.total)}** · Carteira: \`${p.carteira}\`\n` + linhas.join("\n");
   if (content.length > 1900) content = content.slice(0, 1890) + "\n…";
   try {
@@ -139,16 +180,12 @@ async function criarPedidoPix(sessao, corpo, res) {
   if (!modo) return res.status(403).json({ erro: "O pagamento por Pix ainda não está liberado." });
   const carteira = String(corpo.carteira || "").trim();
   if (!carteiraValida(carteira)) return res.status(400).json({ erro: "Confira a carteira: ela começa com 0x e tem 42 caracteres." });
-  const slugs = [...new Set((Array.isArray(corpo.slugs) ? corpo.slugs : []).filter(slugValido))].slice(0, MAX_ITENS_PIX);
-  if (!slugs.length) return res.status(400).json({ erro: "Escolha pelo menos um item." });
-
   const precos = await lerPrecos();
   if (!precos) return res.status(503).json({ erro: "Os preços estão sendo atualizados. Tente de novo em alguns minutos." });
-  const nomes = corpo.nomes && typeof corpo.nomes === "object" ? corpo.nomes : {};
-  const semPreco = slugs.filter(sl => !(precos.rs[sl] > 0));
-  if (semPreco.length) return res.status(400).json({ erro: "Algum item escolhido está sem preço agora (ou é \"Consulte\"). Tire ele da seleção ou pergunte o preço no atendimento.", semPreco });
-  const itens = slugs.map(sl => ({ slug: sl, nome: limpar(nomes[sl], 80) || sl, rs: precos.rs[sl] }));
-  const total = Math.round(itens.reduce((t, i) => t + i.rs, 0) * 100) / 100;
+  const montado = montarItens(corpo, precos);
+  if (montado.erro) return res.status(400).json({ erro: montado.erro, semPreco: montado.semPreco });
+  const itens = montado.itens;
+  const total = somar(itens.map(i => valorItem(i, false)));
   if (total > MAX_TOTAL_PIX) return res.status(400).json({ erro: `Por Pix, o limite é R$ ${MAX_TOTAL_PIX} por pedido. Divida em mais de um pedido ou fale com o atendimento.` });
 
   const liberado = await redis("SET", `pix:espera:${sessao.discordUserId}`, "1", "NX", "EX", 10);
@@ -190,13 +227,69 @@ async function criarPedidoPix(sessao, corpo, res) {
   });
 }
 
+async function criarPedidoCartao(sessao, corpo, res) {
+  const modo = await pixLiberado(sessao);
+  if (!modo) return res.status(403).json({ erro: "O pagamento com cartão ainda não está liberado." });
+  const carteira = String(corpo.carteira || "").trim();
+  if (!carteiraValida(carteira)) return res.status(400).json({ erro: "Confira a carteira: ela começa com 0x e tem 42 caracteres." });
+  const precos = await lerPrecos();
+  if (!precos) return res.status(503).json({ erro: "Os preços estão sendo atualizados. Tente de novo em alguns minutos." });
+  const montado = montarItens(corpo, precos);
+  if (montado.erro) return res.status(400).json({ erro: montado.erro, semPreco: montado.semPreco });
+  const itens = montado.itens;
+  const total = somar(itens.map(i => valorItem(i, true)));
+  if (total > MAX_TOTAL_CARTAO) return res.status(400).json({ erro: `No cartão, o limite é R$ ${MAX_TOTAL_CARTAO} por compra. Tire alguns itens, divida em mais de uma compra ou pague com Pix.` });
+
+  const liberado = await redis("SET", `pix:espera:${sessao.discordUserId}`, "1", "NX", "EX", 10);
+  if (liberado !== "OK") return res.status(429).json({ erro: "Espere alguns segundos antes de tentar de novo." });
+
+  const anteriorId = await redis("GET", `pix:aberto:${sessao.discordUserId}`);
+  const anterior = anteriorId && await lerPedido(anteriorId);
+  if (anterior && anterior.situacao === "aguardando") {
+    await cancelarPix(anterior.mpId);
+    anterior.situacao = "cancelado"; await gravarPedido(anterior);
+  }
+
+  const id = "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  let checkout;
+  try {
+    checkout = await criarCheckoutCartao({
+      pedidoId: id, total, parcelas: PARCELAS_CARTAO,
+      itens: itens.map(i => ({ slug: i.slug, nome: i.qtd > 1 ? `${i.nome} (${i.qtd} unidades)` : i.nome, valor: valorItem(i, true) })),
+      voltarPara: `${SITE}/?pedido=${id}#sacola`
+    });
+  } catch (e) {
+    console.error("[cartao] não criou o checkout:", e);
+    return res.status(502).json({ erro: "Não consegui abrir o pagamento com cartão agora. Tente de novo em instantes ou pague com Pix." });
+  }
+  if (!checkout.url) return res.status(502).json({ erro: "O Mercado Pago não devolveu a página de pagamento. Tente de novo em instantes." });
+  const pedido = {
+    id, metodo: "cartao", teste: modo === "teste", discord: String(sessao.discordUserId), nick: limpar(sessao.habboName, 40),
+    carteira, itens, total, criado: Date.now(), expira: Date.now() + 2 * 3600e3,
+    mpId: checkout.mpId, situacao: "aguardando", dolar: precos.dolar
+  };
+  await gravarPedido(pedido);
+  await redis("SET", `pix:aberto:${sessao.discordUserId}`, id, "EX", 2 * 3600 + 300);
+  await redis("SET", `carteira:discord:${sessao.discordUserId}`, carteira);
+  try {
+    await redis("LPUSH", `pedidos:discord:${sessao.discordUserId}`, id);
+    await redis("LPUSH", "pedidos:pix", id);
+    await redis("LTRIM", "pedidos:pix", 0, 4999);
+  } catch {}
+  return res.status(200).json({ ok: true, teste: pedido.teste, pedido: { id, total }, url: checkout.url });
+}
+
 async function statusPedidoPix(sessao, corpo, res, chaveSacola) {
   const p = await lerPedido(corpo.id);
   if (!p || p.discord !== String(sessao.discordUserId)) return res.status(404).json({ erro: "Pedido não encontrado." });
   if (p.situacao === "aguardando") {
     try {
       const s = await situacaoPix(p.mpId);
-      if (s.situacao !== "aguardando") {
+      if (s.situacao === "pago" && s.valorPago && s.valorPago + 0.01 < p.total) {
+        // pago a menos do que o pedido: não libera, avisa nos registros
+        console.error("[pagamento] valor pago menor que o pedido", p.id, s.valorPago, p.total);
+        p.situacao = "conferir"; await gravarPedido(p);
+      } else if (s.situacao !== "aguardando") {
         p.situacao = s.situacao;
         if (s.situacao === "pago") p.pago = Date.now();
         await gravarPedido(p);
@@ -214,7 +307,7 @@ async function statusPedidoPix(sessao, corpo, res, chaveSacola) {
       try { await redis("DEL", `pix:aberto:${p.discord}`); } catch {}
     }
   }
-  return res.status(200).json({ ok: true, situacao: p.situacao, id: p.id, total: p.total });
+  return res.status(200).json({ ok: true, situacao: p.situacao, id: p.id, total: p.total, metodo: p.metodo || "pix", itens: p.itens.length, carteira: p.carteira });
 }
 
 async function cancelarPedidoPix(sessao, corpo, res, chaveSacola) {
@@ -250,6 +343,7 @@ export default async function handler(req, res) {
   const corpo = req.body || {};
 
   if (corpo.acao === "pix") return criarPedidoPix(sessao, corpo, res);
+  if (corpo.acao === "cartao") return criarPedidoCartao(sessao, corpo, res);
   if (corpo.acao === "pix-status") return statusPedidoPix(sessao, corpo, res, chave);
   if (corpo.acao === "pix-cancelar") return cancelarPedidoPix(sessao, corpo, res, chave);
 
@@ -271,6 +365,20 @@ export default async function handler(req, res) {
         link: `${SITE}/#item/${i.slug}`
       }));
     if (!itens.length) return res.status(400).json({ erro: "Escolha pelo menos um item." });
+    const comprar = corpo.modo === "comprar";
+    if (comprar) {
+      // "Comprar pelo Discord": leva o preço do site de agora para a equipe ver no ticket
+      const precos = await lerPrecos().catch(() => null);
+      const qtds = corpo.qtds && typeof corpo.qtds === "object" ? corpo.qtds : {};
+      for (const i of itens) {
+        const v = precos && precos.rs[i.slug];
+        const qtd = Math.max(1, Math.min(MAX_QTD, Math.floor(Number(qtds[i.slug]) || 1)));
+        if (qtd > 1) i.nome = `${qtd}× ${i.nome}`;
+        const unidades = v > 0 ? [v, ...((precos.proximos && precos.proximos[i.slug]) || [])].slice(0, qtd) : [];
+        i.preco = v > 0 ? reaisBR(somar(unidades)) + (unidades.length < qtd ? ` (só ${unidades.length} com preço)` : "")
+          : (precos && precos.consulte.includes(i.slug) ? "Consulte" : "");
+      }
+    }
 
     const liberado = await redis("SET", `sacola:pedido:${sessao.discordUserId}`, "1", "NX", "EX", SEGUNDOS_ENTRE_PEDIDOS);
     if (liberado !== "OK") {
@@ -283,7 +391,7 @@ export default async function handler(req, res) {
       await redis("LTRIM", "pedidos:log", 0, 1999);
     } catch {}
 
-    const doBot = await pedirTicketAoBot(sessao, itens);
+    const doBot = await pedirTicketAoBot(sessao, itens, comprar);
     if (doBot) return res.status(200).json({ ok: true, modo: "bot", link: doBot.link || CANAL_TICKETS });
 
     await avisarEquipe(sessao, itens);

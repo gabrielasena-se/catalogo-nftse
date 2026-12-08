@@ -473,6 +473,13 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 /* compra direta com Pix */
 .sacola-preco{flex:none;font-weight:800;font-size:14px;color:#7ee9ff;white-space:nowrap}
 .sacola-preco .card-preco{font-size:14px}
+.sac-qtd{flex:none;display:inline-flex;align-items:center;gap:2px;border:1px solid var(--linha);border-radius:8px;overflow:hidden}
+.sac-qtd button{width:26px;height:28px;border:0;background:rgba(255,255,255,.06);color:var(--texto);font-size:16px;cursor:pointer;line-height:1}
+.sac-qtd button:disabled{opacity:.3;cursor:default}
+.sac-qtd b{min-width:22px;text-align:center;font-size:13px}
+.sacola-preco small{display:block;font-weight:600;font-size:10.5px;color:var(--mudo);text-align:right}
+.sacola-preco .sacola-unidades{margin-top:3px;font-weight:500;color:#9fb3d6;line-height:1.35;white-space:nowrap}
+@media(max-width:640px){.sacola-linha:has(.sacola-preco){flex-wrap:wrap;row-gap:6px}.sacola-linha:has(.sacola-preco)::after{content:"";order:3;flex-basis:100%;height:0}.sacola-linha:has(.sacola-preco) .sacola-tirar{order:2}.sacola-linha .sac-qtd{order:4;margin-left:auto}.sacola-linha .sacola-preco{order:5;min-width:70px;text-align:right}.sacola-linha:has(.sacola-preco):not(:has(.sac-qtd)) .sacola-preco{margin-left:auto}}
 .pix-resumo{margin-top:16px;max-width:720px;padding:16px;border-radius:12px;background:var(--painel);border:1px solid var(--linha)}
 .pix-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:15px}
 .pix-total b{font-size:24px;color:#fff}
@@ -484,6 +491,9 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .pix-botoes .cta{margin-top:0}
 .cta.cta-pix{background:linear-gradient(180deg,#5ff0c8,#19b38a);border-bottom-color:#0f7f60;color:#062a20}
 .cta.cta-leve{background:none;border:1px solid var(--linha);color:var(--texto)}
+.cta.cta-cartao{background:linear-gradient(180deg,#b18cff,#7b4fe0);border-bottom-color:#5530b0}
+.pix-cartao-nota{margin:8px 0 0;font-size:12px;color:var(--mudo)}
+.pix-mp{margin:12px 0 0;font-size:11.5px;color:var(--mudo)}
 .pix-caixa{max-width:420px;text-align:center}
 .pix-caixa .pix-teste{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:20px;background:#ffcc4d;color:#2a1a00;font-size:11.5px;font-weight:800}
 .pix-qr{width:220px;height:220px;margin:8px auto 10px;padding:10px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -8246,7 +8256,7 @@ function telaSacola(){
     <div class="envoltorio">
       <button class="voltar" id="voltarSacola">&lt; Voltar ao catálogo</button>
       <h1 style="margin:0 0 6px">Minha sacola</h1>
-      ${PIX_MODO ? `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e <b>pague com Pix</b> aqui mesmo, ou clique em <b>Perguntar o preço</b> para falar com o atendimento da NFT-SE.</p>` : `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e clique em <b>Perguntar o preço</b>: você será redirecionado para o atendimento da NFT-SE, que receberá sua lista.</p>`}
+      ${PIX_MODO ? `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e pague aqui mesmo com <b>Pix</b> ou <b>cartão</b>, ou clique em <b>Comprar pelo Discord</b> para comprar com o atendimento da NFT-SE.</p>` : `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e clique em <b>Perguntar o preço</b>: você será redirecionado para o atendimento da NFT-SE, que receberá sua lista.</p>`}
       ${!itens.length ? `<p style="color:var(--mudo)">Sua sacola está vazia. Abra um item e clique em <b>Adicionar à sacola</b>.</p>` : `
         <label class="sacola-todos"><input type="checkbox" id="sacolaTodos"> Marcar todos</label>
         <div class="sacola-lista">
@@ -8255,7 +8265,8 @@ function telaSacola(){
               <label class="sacola-marca"><input type="checkbox" data-marca="${esc(it.slug)}" ${desmarcadosSacola.has(it.slug) ? "" : "checked"}></label>
               <a href="#item/${esc(it.slug)}" class="sacola-arte">${cardArte(it)}</a>
               <a href="#item/${esc(it.slug)}" class="sacola-nome"><b>${esc(it.pt)}</b><span>${esc(it.en)} · ${esc(rotuloTipo(it.tipo))}</span></a>
-              ${PIX_MODO ? `<span class="sacola-preco">${precoOuFaixaHTML(it)}</span>` : ""}
+              ${PIX_MODO && unidadesItem(it).length > 1 ? `<span class="sac-qtd" title="Quantidade (cada unidade sai pelo anúncio seguinte mais barato)"><button type="button" data-menos="${esc(it.slug)}" aria-label="Menos uma" ${qtdItem(it) <= 1 ? "disabled" : ""}>−</button><b>${qtdItem(it)}</b><button type="button" data-mais="${esc(it.slug)}" aria-label="Mais uma" ${qtdItem(it) >= unidadesItem(it).length ? "disabled" : ""}>+</button></span>` : ""}
+              ${PIX_MODO ? `<span class="sacola-preco">${precoLinhaSacola(it)}</span>` : ""}
               <button type="button" class="opt sacola-tirar" data-tirar="${esc(it.slug)}" title="Remover da sacola">Remover</button>
             </div>`).join("")}
         </div>
@@ -8269,8 +8280,12 @@ function telaSacola(){
           </label>
           <div class="pix-botoes">
             <button type="button" class="cta cta-pix" id="pagarPix"></button>
+            <button type="button" class="cta cta-cartao" id="pagarCartao"></button>
             <button type="button" class="cta cta-leve" id="perguntarPreco"></button>
           </div>
+          <p class="pix-cartao-nota" id="cartaoNota"></p>
+          <p class="pix-mp">Pagamentos processados com segurança pelo <b>Mercado Pago</b>. No cartão, você paga na página do Mercado Pago, em até 12x (com juros do cartão).</p>
+          <p class="pix-mp">Prefere comprar falando com a gente? Use <b>Comprar pelo Discord</b>: abrimos um ticket com os itens e combinamos tudo por lá.</p>
         </div>` : `<button type="button" class="cta" id="perguntarPreco" style="margin-top:16px"></button>`}
         <div id="sacolaResultado"></div>`}
     </div>`;
@@ -8284,19 +8299,28 @@ function telaSacola(){
   const comPreco = it => it.preco > 0 && !it.consulte;
   const atualizarBotao = () => {
     const n = marcados().length;
-    botao.textContent = n ? `Perguntar o preço (${n} ${n === 1 ? "item" : "itens"})` : "Marque pelo menos um item";
+    botao.textContent = n ? (PIX_MODO ? "Comprar pelo Discord" : `Perguntar o preço (${n} ${n === 1 ? "item" : "itens"})`) : "Marque pelo menos um item";
     botao.disabled = !n;
     todos.checked = n === itens.length;
     if (botaoPix) {
       const pagaveis = marcados().filter(comPreco), fora = marcados().filter(it => !comPreco(it));
-      const total = Math.round(pagaveis.reduce((t, it) => t + it.preco, 0) * 100) / 100;
+      const total = somaReais(pagaveis.map(it => valorSacola(it)));
+      const unidadesPix = pagaveis.reduce((t, it) => t + qtdItem(it), 0);
       document.getElementById("pixTotal").textContent = fmtPreco(total);
-      document.getElementById("pixRotulo").textContent = `Total no Pix (${pagaveis.length} ${pagaveis.length === 1 ? "item" : "itens"})`;
+      document.getElementById("pixRotulo").textContent = `Total no Pix (${unidadesPix} ${unidadesPix === 1 ? "item" : "itens"})`;
       const avisoFora = document.getElementById("pixFora");
       avisoFora.hidden = !fora.length;
-      avisoFora.textContent = fora.length ? `${fora.length === 1 ? "1 item marcado não tem" : fora.length + " itens marcados não têm"} preço fixo agora e fica${fora.length === 1 ? "" : "m"} fora do Pix. Para ${fora.length === 1 ? "ele" : "eles"}, use Perguntar o preço.` : "";
+      avisoFora.textContent = fora.length ? `${fora.length === 1 ? "1 item marcado não tem" : fora.length + " itens marcados não têm"} preço fixo agora e fica${fora.length === 1 ? "" : "m"} fora do Pix. Para ${fora.length === 1 ? "ele" : "eles"}, use Comprar pelo Discord.` : "";
       botaoPix.textContent = pagaveis.length ? `Pagar ${fmtPreco(total)} com Pix` : "Nenhum item com preço marcado";
       botaoPix.disabled = !pagaveis.length;
+      const botaoCartao = document.getElementById("pagarCartao"), nota = document.getElementById("cartaoNota");
+      const totalCartao = somaReais(pagaveis.map(it => valorSacola(it, true)));
+      botaoCartao.hidden = !pagaveis.length;
+      botaoCartao.textContent = `Pagar ${fmtPreco(totalCartao)} no cartão`;
+      botaoCartao.disabled = !pagaveis.length || totalCartao > MAX_CARTAO;
+      nota.textContent = !pagaveis.length ? "" : totalCartao > MAX_CARTAO
+        ? `No cartão, o limite é ${fmtPreco(MAX_CARTAO)} por compra. Desmarque alguns itens ou pague com Pix.`
+        : `No cartão o valor é 5% maior (taxa do cartão). No Pix você paga ${fmtPreco(total)}.`;
     }
   };
   atualizarBotao();
@@ -8311,6 +8335,44 @@ function telaSacola(){
     atualizarBotao();
   };
   app.querySelectorAll("[data-tirar]").forEach(b => b.onclick = () => toggleSacola(b.dataset.tirar));
+  const mudarQtd = (slug, d) => {
+    const it = itens.find(x => x.slug === slug); if (!it) return;
+    qtdNaSacola[slug] = Math.max(1, Math.min(unidadesItem(it).length, qtdItem(it) + d));
+    if (qtdNaSacola[slug] === 1) delete qtdNaSacola[slug];
+    try { localStorage.setItem("sacolaQtd", JSON.stringify(qtdNaSacola)); } catch (e) {}
+    const y = scrollY; telaSacola(); scrollTo(0, y);
+  };
+  app.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => mudarQtd(b.dataset.mais, 1));
+  app.querySelectorAll("[data-menos]").forEach(b => b.onclick = () => mudarQtd(b.dataset.menos, -1));
+  const campoCarteira = document.getElementById("pixCarteira");
+  if (campoCarteira) campoCarteira.oninput = () => { ULTIMA_CARTEIRA = campoCarteira.value.trim(); };
+
+  const botaoCartao = document.getElementById("pagarCartao");
+  if (botaoCartao) botaoCartao.onclick = async () => {
+    const lista = marcados().filter(comPreco);
+    const campo = document.getElementById("pixCarteira");
+    const carteira = campo.value.trim();
+    const resultado = document.getElementById("sacolaResultado");
+    if (!/^0x[0-9a-fA-F]{40}$/.test(carteira)) {
+      resultado.innerHTML = `<p class="aviso-sem-imagem">Confira a carteira: ela começa com 0x e tem 42 caracteres.</p>`;
+      campo.focus(); return;
+    }
+    resultado.innerHTML = "";
+    botaoCartao.disabled = true; botaoCartao.textContent = "Abrindo o Mercado Pago...";
+    try {
+      const r = await apiFetch(API_BASE + "/api/sacola", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ acao: "cartao", carteira, slugs: lista.map(it => it.slug), qtds: Object.fromEntries(lista.map(it => [it.slug, qtdItem(it)])), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) })
+      });
+      const dados = await r.json();
+      if (!r.ok || !dados.url) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui abrir o pagamento com cartão agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
+      ULTIMA_CARTEIRA = carteira;
+      location.href = dados.url;   // página do Mercado Pago; a pessoa volta em /?pedido=<id>#sacola
+    } catch (e) {
+      resultado.innerHTML = `<p class="aviso-sem-imagem">Não consegui abrir o pagamento com cartão agora. Tente de novo em instantes.</p>`;
+      atualizarBotao();
+    }
+  };
 
   if (botaoPix) botaoPix.onclick = async () => {
     const lista = marcados().filter(comPreco);
@@ -8326,7 +8388,7 @@ function telaSacola(){
     try {
       const r = await apiFetch(API_BASE + "/api/sacola", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ acao: "pix", carteira, slugs: lista.map(it => it.slug), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) })
+        body: JSON.stringify({ acao: "pix", carteira, slugs: lista.map(it => it.slug), qtds: Object.fromEntries(lista.map(it => [it.slug, qtdItem(it)])), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) })
       });
       const dados = await r.json();
       if (!r.ok) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui gerar o Pix agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
@@ -8346,7 +8408,7 @@ function telaSacola(){
     try {
       const r = await apiFetch(API_BASE + "/api/sacola", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ acao: "perguntar", itens: lista.map(it => ({ slug: it.slug, nome: it.pt, nomeIngles: it.en, tipo: it.tipo })) })
+        body: JSON.stringify({ acao: "perguntar", modo: PIX_MODO ? "comprar" : "", qtds: PIX_MODO ? Object.fromEntries(lista.map(it => [it.slug, qtdNaSacola[it.slug] || 1])) : undefined, itens: lista.map(it => ({ slug: it.slug, nome: it.pt, nomeIngles: it.en, tipo: it.tipo })) })
       });
       const dados = await r.json();
       if (!r.ok) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui enviar agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
@@ -8358,7 +8420,7 @@ function telaSacola(){
           </div>`;
       } else {
         // o bot ainda não abre o ticket sozinho: a lista vai para a equipe e fica copiada para a pessoa colar no ticket
-        const texto = "Quero saber o preço de:\n" + lista.map(it => `• ${it.pt} (${it.en})`).join("\n");
+        const texto = (PIX_MODO ? "Quero comprar:\n" : "Quero saber o preço de:\n") + lista.map(it => `• ${it.pt} (${it.en})`).join("\n");
         let copiou = false;
         try { await navigator.clipboard.writeText(texto); copiou = true; } catch (e) {}
         resultado.innerHTML = `
@@ -13496,6 +13558,25 @@ async function toggleFavorito(slug){
 let minhaSacola = new Set();
 let PIX_MODO = null;          // "teste" (só admin, Pix de mentira) | "producao" | null (sem Pix)
 let ULTIMA_CARTEIRA = "";
+const ACRESCIMO_CARTAO = 0.05, MAX_CARTAO = 500;   // iguais aos de api/sacola.js
+// Quantidade de cada item na sacola. Cada unidade sai pelo seu anúncio: a 1ª pelo menor preço,
+// a 2ª pelo anúncio seguinte etc. (it.preco + it.proximos, até 6, igual ao servidor)
+let qtdNaSacola = {};
+try { qtdNaSacola = JSON.parse(localStorage.getItem("sacolaQtd") || "{}") || {}; } catch (e) {}
+const unidadesItem = it => (it.preco > 0 && !it.consulte) ? [it.preco, ...(it.proximos || [])].slice(0, 6) : [];
+const qtdItem = it => Math.max(1, Math.min(unidadesItem(it).length || 1, Math.floor(qtdNaSacola[it.slug] || 1)));
+const somaReais = l => Math.round(l.reduce((t, v) => t + v, 0) * 100) / 100;
+const valorSacola = (it, cartao) => somaReais(unidadesItem(it).slice(0, qtdItem(it)).map(v => cartao ? Math.round(v * (1 + ACRESCIMO_CARTAO) * 100) / 100 : v));
+function precoLinhaSacola(it){
+  const n = qtdItem(it);
+  if (!(it.preco > 0) || it.consulte || n === 1) return precoOuFaixaHTML(it);
+  const lista = unidadesItem(it).slice(0, n);
+  // quanto sai cada unidade, juntando as de mesmo preço: "3 × R$ 6,27"
+  const grupos = [];
+  for (const v of lista) { const g = grupos[grupos.length - 1]; if (g && g.v === v) g.n++; else grupos.push({ v, n: 1 }); }
+  return `<span class="card-preco">${fmtPreco(valorSacola(it))}</span><small>${n} unidades</small>`
+    + `<small class="sacola-unidades">${grupos.map(g => `${g.n} × ${fmtPreco(g.v)}`).join("<br>")}</small>`;
+}
 
 async function carregarSacola(){
   try {
@@ -13504,6 +13585,7 @@ async function carregarSacola(){
     minhaSacola = new Set(dados.itens || []);
     PIX_MODO = dados.pix || null;
     if (dados.carteira && !ULTIMA_CARTEIRA) ULTIMA_CARTEIRA = dados.carteira;
+    conferirVoltaDoMercadoPago();
     renderAuthArea();
   } catch (e) {
     // sem servidor da sacola: o site continua funcionando
@@ -13525,6 +13607,59 @@ async function toggleSacola(slug, redesenhar = true){
   } catch (e) {
     if (estadoSessao === "ATIVA") alert("Não consegui falar com o servidor da sacola agora.");
   }
+}
+
+/* ---------- Volta da página do Mercado Pago (cartão): /?pedido=<id>#sacola ---------- */
+function conferirVoltaDoMercadoPago(){
+  const params = new URLSearchParams(location.search);
+  const id = params.get("pedido");
+  if (!id || !/^P[0-9a-z]{6,30}$/.test(id)) return;
+  history.replaceState(null, "", location.pathname + location.hash);   // tira o ?pedido=... do endereço
+  fecharPix();
+  const fundo = document.createElement("div");
+  fundo.className = "convite-fundo"; fundo.id = "pixFundo";
+  fundo.innerHTML = `
+    <div class="convite-caixa pix-caixa" role="dialog" aria-modal="true" aria-label="Pagamento com cartão">
+      <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
+      <h2 id="pixTitulo">Conferindo o seu pagamento...</h2>
+      <p class="pix-estado" id="pixEstado"><span class="pix-espera"></span>Falando com o Mercado Pago...</p>
+      <div id="pixFim"></div>
+    </div>`;
+  document.body.appendChild(fundo);
+  document.getElementById("pixFechar").onclick = fecharPix;
+  const titulo = document.getElementById("pixTitulo"), estado = document.getElementById("pixEstado"), fim = document.getElementById("pixFim");
+  let voltas = 0;
+  const perguntar = async () => {
+    let d = null;
+    try {
+      const r = await apiFetch(API_BASE + "/api/sacola", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "pix-status", id }) });
+      d = await r.json();
+      if (!r.ok) d = null;
+    } catch (e) {}
+    if (!document.getElementById("pixFundo")) return;
+    if (d && d.situacao === "pago") {
+      clearInterval(pixAcompanhando); pixAcompanhando = null;
+      titulo.textContent = "Pagamento confirmado! 🎉";
+      estado.className = "pix-estado ok"; estado.textContent = `${fmtPreco(d.total)} aprovados no cartão.`;
+      fim.innerHTML = `<p>Recebemos o seu pedido <b>${esc(d.id)}</b>. A equipe da NFT-SE vai conferir e enviar ${d.itens === 1 ? "o item" : "os itens"} para a sua carteira, e te avisa no Discord.</p><button type="button" class="cta" id="pixOk">Fechar</button>`;
+      document.getElementById("pixOk").onclick = () => { fecharPix(); carregarSacola().then(() => { if (location.hash === "#sacola") render(); }); };
+      return;
+    }
+    if (d && ["expirado", "cancelado", "falhou", "devolvido"].includes(d.situacao)) {
+      clearInterval(pixAcompanhando); pixAcompanhando = null;
+      titulo.textContent = "O pagamento não foi concluído";
+      estado.className = "pix-estado ruim"; estado.textContent = "O cartão não foi aprovado ou a compra foi cancelada. Nada foi cobrado.";
+      fim.innerHTML = `<p>Você pode tentar de novo com outro cartão ou pagar com Pix.</p><button type="button" class="cta" id="pixOk">Voltar para a sacola</button>`;
+      document.getElementById("pixOk").onclick = fecharPix;
+      return;
+    }
+    if (++voltas === 10) {
+      estado.innerHTML = `<span class="pix-espera"></span>O Mercado Pago ainda está analisando o pagamento. Pode fechar esta janela: quando for aprovado, a equipe recebe o aviso.`;
+    }
+  };
+  perguntar();
+  clearInterval(pixAcompanhando);
+  pixAcompanhando = setInterval(() => { if (document.visibilityState === "visible") perguntar(); }, 4000);
 }
 
 /* ---------- Janela do Pix (compra direta, veja api/sacola.js e lib/pix.js) ---------- */
@@ -13550,6 +13685,7 @@ function abrirPix(dados, carteira){
       <p class="pix-estado" id="pixEstado"><span class="pix-espera"></span>Esperando o pagamento...</p>
       <p class="pix-tempo" id="pixTempo"></p>
       <p class="pix-tempo">${p.itens.length} ${p.itens.length === 1 ? "item" : "itens"} · entrega na carteira <b>${esc(carteira.slice(0, 6))}...${esc(carteira.slice(-4))}</b></p>
+      <p class="pix-mp">Pix processado com segurança pelo <b>Mercado Pago</b>.</p>
       <button type="button" class="pix-cancelar" id="pixCancelar">Cancelar este Pix</button>
     </div>`;
   document.body.appendChild(fundo);
