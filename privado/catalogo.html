@@ -1251,6 +1251,7 @@ body{background:#16122e}
 .item-col-meu a{color:#7fe6ff}
 .item-col-aviso,.col-aviso{font-size:12px;margin:8px 0 0;opacity:.85}
 .col-aviso{margin:0 0 12px}
+.icone-aviso{width:15px;height:15px;color:#3fd8ff;vertical-align:-3px;margin-right:6px;filter:drop-shadow(0 0 3px rgba(63,216,255,.55))}
 .col-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .col-card{padding:12px 14px;border-radius:14px;border:1px solid var(--linha);background:var(--painel);display:flex;flex-direction:column;gap:8px}
 .col-card.completa{border-color:rgba(110,231,168,.55);background:radial-gradient(circle at 100% 0%,rgba(110,231,168,.12),transparent 60%),var(--painel)}
@@ -1289,6 +1290,11 @@ body{background:#16122e}
 .perf-numeros{display:flex;gap:8px;flex-wrap:wrap}
 .perf-numeros > div{min-width:104px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--linha);display:flex;flex-direction:column;gap:2px}
 .perf-numeros b{font-size:20px;color:var(--texto)}
+.perf-dica{position:relative;cursor:help}
+.perf-i{display:inline-grid;place-items:center;width:13px;height:13px;margin-left:3px;border-radius:50%;border:1px solid currentColor;font:700 9px/1 var(--corpo);text-transform:none;vertical-align:1px;opacity:.8}
+.perf-balao{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:330px;padding:9px 12px;border-radius:12px;background:#141c3a;border:1px solid rgba(63,216,255,.45);
+  box-shadow:0 12px 28px rgba(0,0,0,.5);color:#dfe7ff;font-size:11.5px;font-weight:400;line-height:1.4;letter-spacing:0;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .15s,transform .15s}
+.perf-dica:hover .perf-balao,.perf-dica:focus .perf-balao{opacity:1;visibility:visible;transform:none}
 .perf-numeros > .perf-xp{background:rgba(245,196,81,.08);border-color:rgba(245,196,81,.45)}
 .perf-numeros > .perf-xp b{color:#f7d98a}
 .perf-form{display:flex;gap:8px;flex-wrap:wrap}
@@ -8500,6 +8506,7 @@ function carregarColecoesHabbo(){
   return colecoesPedidas;
 }
 const AVISO_PRAZO_COLECAO = "<b>Os prêmios por coleção completa são por tempo limitado.</b> O prêmio só é enviado se todos os itens estiverem na mesma carteira quando o prazo da coleção acabar. Consulte o prazo no site oficial dos Colecionáveis do Habbo (Collectibles). Coleções que já encerraram não dão mais o prêmio, mesmo completas.";
+const ICONE_AVISO = `<svg class="icone-aviso" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1" stroke-width="2.6"/></svg>`;
 // ícone de presente no mesmo traço dos outros ícones do site (linha ciano)
 const ICONE_PRESENTE = `<svg class="icone-presente" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/><path d="M12 8.5v12"/><path d="M12 8.5C10.8 6 9.6 4.5 8.2 4.5a1.9 1.9 0 0 0 0 4h3.8"/><path d="M12 8.5c1.2-2.5 2.4-4 3.8-4a1.9 1.9 0 0 1 0 4H12"/></svg>`;
 function miniItemHTML(x, marcado){
@@ -8564,8 +8571,8 @@ function minhasColecoesHTML(){
   const primeiras = lista.slice(0, 6), resto = lista.slice(6);
   return `
     <section class="rec-secao">
-      <h2 class="rec-titulo">Minhas coleções <small class="dica">${lista.length} ${plural(lista.length, "coleção começada", "coleções começadas")} · ${lista.filter(x => !x.falta.length).length} ${plural(lista.filter(x => !x.falta.length).length, "completa", "completas")}</small></h2>
-      <p class="dica col-aviso">ℹ️ ${AVISO_PRAZO_COLECAO}</p>
+      <h2 class="rec-titulo">Minhas coleções <small class="dica">${lista.length} ${plural(lista.length, "coleção iniciada", "coleções iniciadas")} · ${lista.filter(x => !x.falta.length).length} ${plural(lista.filter(x => !x.falta.length).length, "coleção completa", "coleções completas")}</small></h2>
+      <p class="dica col-aviso">${ICONE_AVISO}${AVISO_PRAZO_COLECAO}</p>
       <div class="col-grade">${primeiras.map(card).join("")}</div>
       ${resto.length ? `<details class="col-mais"><summary>Ver mais ${resto.length} ${plural(resto.length, "coleção", "coleções")}</summary><div class="col-grade">${resto.map(card).join("")}</div></details>` : ""}
     </section>`;
@@ -8610,7 +8617,8 @@ function desenharPerfil(msg = ""){
   nums.innerHTML = c.carteira ? `
     <div><span class="rec-rot">NFTs</span><b>${fmtCub(nfts)}</b></div>
     <div><span class="rec-rot">Itens diferentes</span><b>${fmtCub(meus.length)}</b></div>
-    <div><span class="rec-rot">Valor hoje</span><b>${valor ? fmtRs(valor) : "—"}</b></div>
+    <div class="perf-dica" tabindex="0"><span class="rec-rot">Valor hoje <span class="perf-i" aria-hidden="true">i</span></span><b>${valor ? fmtRs(valor) : "—"}</b>
+      <span class="perf-balao" role="tooltip">Soma dos seus itens que têm ofertas à venda agora, com o preço da NFT-SE (taxas já incluídas). Itens sem oferta ou que não estão no catálogo não entram na conta.</span></div>
     ${xpTotal ? `<div class="perf-xp" title="Soma do XP de colecionador de cada NFT que você tem (estimativa)"><span class="rec-rot">XP de colecionador</span><b>⭐ ${fmtCub(xpTotal)}</b></div>` : ""}` : "";
 
   const ajuda = `<p class="dica perf-seguro">🔒 O endereço é público: serve só para ver o que você tem. Ninguém consegue mexer na sua carteira por aqui. <b>Nunca</b> informe a frase secreta (as 12 ou 24 palavras) nem a senha.</p>`;
