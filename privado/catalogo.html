@@ -446,6 +446,7 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
   margin-top:14px;background:none;border:none;padding:0;color:#fff;cursor:pointer;   /* igual ao "Editor de Visuais" do topo: texto branco, cabide ciano */
   font-family:var(--corpo);font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;
 }
+.botao-experimentar-lado{margin:18px 0 0 22px;vertical-align:middle}
 .botao-experimentar svg{width:20px;height:20px;flex:none;color:#3fd8ff}
 .botao-experimentar:hover{color:#3fd8ff}
 .botao-experimentar:hover svg{filter:drop-shadow(0 0 4px #3fd8ff)}
@@ -13744,6 +13745,9 @@ function telaItem(it){
   // coleção do Habbo (aparece só se o item fizer parte de uma; ao lado de "Em movimento" nas roupas)
   const secaoColecao = `<section class="secao secao-colecao" id="secaoColecao" hidden><h2 id="tituloColecao">Coleção</h2><div id="itemColecao"></div></section>`;
 
+  // aviso verde "Você já tem": para a coluna não ficar mais alta que a foto, as #tags sobem e o "Experimentar" vai para o lado da sacola
+  const temAviso = !!(COLECAO && (COLECAO.tenho[it.slug] || COLECAO.comprei[it.slug]));
+
   app.innerHTML = `
     <div class="envoltorio">
       <button class="voltar" id="voltar">&lt; Voltar ao catálogo</button>
@@ -13759,7 +13763,7 @@ function telaItem(it){
           ${it.tipo === "furni" ? etiquetasMobiHTML(it) : ""}
           <span class="selo">${ABAS.find(a => a.id === it.tipo).rotulo}</span>
           ${categoriaDoItem(it) ? `<span class="selo">${esc(categoriaDoItem(it))}</span>` : ""}
-          ${tagsDoItem(it).length ? `<div class="tags-item${COLECAO && (COLECAO.tenho[it.slug] || COLECAO.comprei[it.slug]) ? " tags-na-linha" : ""}">${tagsDoItem(it).map(t =>
+          ${tagsDoItem(it).length ? `<div class="tags-item${temAviso ? " tags-na-linha" : ""}">${tagsDoItem(it).map(t =>
             `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
           <p class="desc">${esc(it.desc || "")}</p>
           ${it.consulte ? `<div class="item-preco">
@@ -13778,10 +13782,10 @@ function telaItem(it){
             title="${minhaSacola.has(it.slug) ? "Clique para remover da sacola" : "Guarde na sacola para perguntar o preço"}">
             ${minhaSacola.has(it.slug) ? "✓ Na sacola" : "Adicionar à sacola"}</button>
           ${minhaSacola.has(it.slug) ? `<a href="#sacola" class="ver-sacola">Ver sacola →</a>` : ""}
-          ${ehRoupa ? `<div><button type="button" class="botao-experimentar" id="experimentarEditor">
+          ${ehRoupa ? `${temAviso ? "<span>" : "<div>"}<button type="button" class="botao-experimentar${temAviso ? " botao-experimentar-lado" : ""}" id="experimentarEditor">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.8-.8 1.4V10"/><path d="M12 10l8.4 4.7a1.4 1.4 0 0 1-.7 2.6H4.3a1.4 1.4 0 0 1-.7-2.6z"/></svg>
-            Experimentar no Editor de Visuais</button></div>` : ""}
+            Experimentar no Editor de Visuais</button>${temAviso ? "</span>" : "</div>"}` : ""}
         </div>
       </div>
       ${it.tipo === "emblema" ? `<section class="secao secao-perfil"><h2>No seu perfil</h2><div id="perfilEmblema"></div></section>` : ""}
