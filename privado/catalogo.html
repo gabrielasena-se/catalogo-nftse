@@ -1179,7 +1179,7 @@ body{background:#16122e}
 .conta-btn:hover,.conta-btn[aria-expanded="true"]{box-shadow:0 0 14px rgba(63,216,255,.45)}
 .conta-foto{width:39px;height:39px;border-radius:50%;overflow:hidden;position:relative;display:block}
 /* cabeça de frente, inteira e centralizada no círculo */
-.conta-cabeca{position:absolute;width:40px;height:46px;left:-.5px;top:-4px;image-rendering:pixelated}
+.conta-cabeca{position:absolute;width:54px;height:62px;left:-7.5px;top:-12px}
 .conta-foto .conta-inicial{display:flex;width:100%;height:100%;align-items:center;justify-content:center}
 .conta-inicial{font:800 16px var(--corpo)}
 .conta-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;min-width:190px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
@@ -13898,7 +13898,7 @@ function renderAuthArea(){
     <a href="#cubos" class="botao-cub" aria-label="Meus Cubos"><img src="/cubinhos/virada-128.webp?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubos</span></a>
     <span class="menu-conta">
       <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
-        <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=m&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
+        <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=l&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
         <span class="dica-topo">${esc(sessao.habboName)}</span>
       </button>
       <span class="conta-menu" id="contaMenu" hidden>
@@ -15844,8 +15844,22 @@ function render(){
   if (mudouDeTela) voltarPosicao();
 }
 
+// Se a busca não acha nada na aba aberta mas acha em outra (ex.: procurou um mobi estando em Visuais), pula para ela
+function abaComABusca(){
+  const busca = semAcento(termo.trim());
+  if (!busca) return;
+  const tem = id => {
+    const naAba = ABA_TEMA && id === ABA_TEMA.id ? itemDoTema : (it => it.tipo === id && !SO_TEMA.has(it.slug));
+    return CATALOGO.some(it => naAba(it) && textoDeBusca(it).includes(busca));
+  };
+  if (tem(aba)) return;
+  const outra = ABAS.find(a => tem(a.id));
+  if (outra) aba = outra.id;
+}
+
 document.getElementById("busca").oninput = e => {
   termo = e.target.value;
+  abaComABusca();
   posicaoLista[""] = 0;   // busca nova: a lista começa do topo
   if (location.hash) location.hash = ""; else render();
 };
