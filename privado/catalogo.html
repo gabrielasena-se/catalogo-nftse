@@ -1223,6 +1223,33 @@ body{background:#16122e}
 /* ----- Cubos ----- */
 .conta-item img{width:18px;height:18px;flex:none;object-fit:contain}
 .cub-tela{max-width:720px}
+.card-tenho{position:absolute;right:8px;top:8px;z-index:3;font:800 10.5px/1 var(--fonte,inherit);padding:4px 7px;border-radius:6px;background:rgba(8,14,28,.82);border:1px solid #6ee7a8;color:#6ee7a8;box-shadow:0 0 10px rgba(110,231,168,.25);pointer-events:none}
+.card-tenho.comprei{border-color:#7fe6ff;color:#7fe6ff;box-shadow:0 0 10px rgba(63,216,255,.25)}
+.item-tenho{display:table;margin:10px 0 6px;padding:6px 10px;border-radius:9px;background:rgba(110,231,168,.08);border:1px solid rgba(110,231,168,.45);color:#6ee7a8;font-size:13.5px;font-weight:700}
+.item-tenho a{color:#7fe6ff}
+.perf-topo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 16px;padding:14px 20px;border-radius:16px;border:1px solid var(--linha);background:radial-gradient(circle at 8% 60%,rgba(181,108,255,.22),transparent 45%),radial-gradient(circle at 95% 0%,rgba(63,216,255,.14),transparent 50%),var(--painel)}
+.perf-avatar{width:84px;height:118px;flex:none;display:grid;place-items:end center;border-radius:14px;background:radial-gradient(circle at 50% 80%,rgba(63,216,255,.25),transparent 70%)}
+.perf-avatar img{image-rendering:pixelated;max-height:118px}
+.perf-nome{flex:1;min-width:200px}
+.perf-nome h1{margin:2px 0 4px}
+.perf-nome .dica{margin:0}
+.perf-numeros{display:flex;gap:8px;flex-wrap:wrap}
+.perf-numeros > div{min-width:104px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--linha);display:flex;flex-direction:column;gap:2px}
+.perf-numeros b{font-size:20px;color:var(--texto)}
+.perf-form{display:flex;gap:8px;flex-wrap:wrap}
+.perf-form{align-items:center}
+.perf-form input{flex:1;min-width:220px;height:42px;box-sizing:border-box;padding:0 12px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+.perf-form .cta{height:42px;box-sizing:border-box;padding-top:0;padding-bottom:0}
+.perf-msg{margin:8px 0 0;min-height:0}
+.perf-msg:empty{display:none}
+.perf-seguro{margin:10px 0 0;font-size:12.5px}
+.perf-cart-linha{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.perf-cart-linha > div:first-child{display:flex;flex-direction:column;gap:2px}
+.perf-end{font-family:ui-monospace,Consolas,monospace;font-size:17px;color:var(--texto)}
+.perf-botoes{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:600px){.perf-numeros{width:100%;flex-wrap:nowrap}.perf-numeros > div{flex:1;min-width:0;padding:8px 9px}.perf-numeros b{font-size:15px}.perf-numeros .rec-rot{font-size:9.5px}}
+.link-sutil{background:none;border:0;padding:0;color:#7fe6ff;cursor:pointer;font:inherit;text-decoration:underline}
+.rec-titulo small{font-weight:400;font-size:13px;margin-left:6px}
 .cub-saldo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:radial-gradient(circle at 12% 50%,rgba(63,216,255,.16),transparent 60%),var(--painel);border:1px solid var(--linha);border-radius:14px;padding:16px 20px;margin:10px 0 14px}
 .cub-moeda{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(63,216,255,.45))}
 .cub-saldo>div:nth-child(2){display:flex;flex-direction:column}
@@ -7887,7 +7914,7 @@ function cardsHTML(lista, msgVazio){
   return lista.map(it => `
     <div class="card f${Math.max(0, Math.min(4, parseInt(it.faixa, 10) || 0))}" tabindex="0" data-slug="${it.slug}">
       <a class="card-link" href="#item/${esc(it.slug)}" tabindex="-1" aria-label="${esc(it.pt)}"></a>
-      <span class="palco">${cardArte(it)}${RARIDADE[parseInt(it.faixa, 10) || 0] ? `<span class="card-raro">${RARIDADE[parseInt(it.faixa, 10) || 0]}</span>` : ""}<span class="card-holo"></span></span>
+      <span class="palco">${cardArte(it)}${RARIDADE[parseInt(it.faixa, 10) || 0] ? `<span class="card-raro">${RARIDADE[parseInt(it.faixa, 10) || 0]}</span>` : ""}<span class="card-holo"></span>${seloColecaoHTML(it.slug)}</span>
       <span class="card-txt">
         <span class="card-tipo">${esc(categoriaDoItem(it) || (ABAS.find(a => a.id === it.tipo) || {}).rotulo || "")}</span>
         <span class="card-cabecalho">
@@ -8348,6 +8375,151 @@ const CORES_NIVEL = { ferro: "#9aa3ad", bronze: "#cd8a4f", prata: "#cfd6e0", our
 const fmtCub = n => Number(n || 0).toLocaleString("pt-BR");
 const dataBR = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d.split("-").reverse().join("/") : "";
 const seloNivel = n => `<span class="cub-nivel cub-nivel-${esc(n.id)}" style="--cor-nivel:${CORES_NIVEL[n.id] || "#9aa3ad"}">${esc(n.nome)}</span>`;
+
+/* ----- 👤 Meu perfil: carteira, coleção e selo "Já tenho" no catálogo (lib/colecao.js) ----- */
+var COLECAO = null;   // (var: os cards podem ser desenhados antes desta linha rodar) { carteira, tenho: { slug: qtd }, comprei: { slug: qtd }, soltos, atualizado, erro }
+const COLECAO_DO_TIPO = { furni: "furni", roupa: "roupa", balao: "balao", emblema: "balao", efeito: "balao", pet: "pet" };
+const normEn = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’‘`]/g, "'").replace(/\s+/g, " ").trim();
+// casa cada NFT da carteira com o item do catálogo: nome em inglês primeiro, senão o código da imagem
+function montarColecao(d){
+  const porNome = {}, porCodigo = {};
+  for (const it of CATALOGO) {
+    const k = COLECAO_DO_TIPO[it.tipo] || it.tipo;
+    porNome[k + "|" + normEn(it.en)] ||= it.slug;
+    const c = String(it.img || "").split("/").pop().replace(/\.(png|gif|webp)$/i, "");
+    if (c) porCodigo[k + "|" + c] ||= it.slug;
+  }
+  const tenho = {}; let soltos = 0;
+  for (const x of d.itens || []) {
+    const slug = porNome[x.k + "|" + normEn(x.n)] || porCodigo[x.k + "|" + x.c];
+    if (slug) tenho[slug] = (tenho[slug] || 0) + x.q; else soltos += x.q;
+  }
+  return { carteira: d.carteira || "", tenho, comprei: d.comprados || {}, soltos, atualizado: d.atualizado || null, erro: d.erro || "" };
+}
+// sem opções: só lê. { atualizar: true }: lê a carteira de novo agora. { carteira: "0x..." | "" }: liga/troca/tira.
+async function carregarColecao(opcoes = {}){
+  const mudar = opcoes.carteira !== undefined;
+  try {
+    const r = await apiFetch(API_BASE + "/api/sessao/" + (mudar ? "carteira" : "colecao"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mudar ? { carteira: opcoes.carteira } : { atualizar: !!opcoes.atualizar }) });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.erro || "Não deu certo agora. Tente de novo em instantes.");
+    COLECAO = montarColecao(d);
+    marcarSelos();
+    return COLECAO;
+  } catch (e) { if (mudar || opcoes.avisar) throw e; return null; }
+}
+function seloColecaoHTML(slug){
+  if (!COLECAO) return "";
+  const q = COLECAO.tenho[slug];
+  if (q) return `<span class="card-tenho" title="Está na sua carteira">✓ Já tenho${q > 1 ? ` ×${q}` : ""}</span>`;
+  if (COLECAO.comprei[slug]) return `<span class="card-tenho comprei" title="Você comprou com a NFT-SE">✓ Comprei aqui</span>`;
+  return "";
+}
+function marcarSelos(){
+  document.querySelectorAll(".card[data-slug] .palco").forEach(p => {
+    p.querySelector(".card-tenho")?.remove();
+    const h = seloColecaoHTML(p.closest(".card").dataset.slug);
+    if (h) p.insertAdjacentHTML("beforeend", h);
+  });
+}
+const encurtarCarteira = c => c ? c.slice(0, 6) + "…" + c.slice(-4) : "";
+function haQuanto(t){
+  if (!t) return "";
+  const min = Math.max(0, Math.round((Date.now() - t) / 60e3));
+  return min < 1 ? "agora mesmo" : min < 60 ? `há ${min} min` : `há ${Math.round(min / 60)} h`;
+}
+
+async function telaPerfil(){
+  app.innerHTML = `
+    <div class="envoltorio perf-tela">
+      <button class="voltar" id="voltarPerf">&lt; Voltar ao catálogo</button>
+      <header class="perf-topo">
+        <div class="perf-avatar"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&size=l&direction=2&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></div>
+        <div class="perf-nome"><span class="rec-rot">Meu perfil</span><h1>${esc(sessao.habboName)}</h1><p class="dica">Os NFTs do Habbo que você tem e o que já é seu no catálogo.</p></div>
+        <div class="perf-numeros" id="perfNumeros"></div>
+      </header>
+      <section class="cub-bloco perf-carteira" id="perfCarteira"><p class="dica" style="margin:0">Carregando...</p></section>
+      <div id="perfColecao"></div>
+    </div>`;
+  document.getElementById("voltarPerf").onclick = () => { location.hash = ""; };
+  if (!COLECAO) await carregarColecao();
+  if (location.hash !== "#perfil") return;
+  desenharPerfil();
+}
+
+function desenharPerfil(msg = ""){
+  const cart = document.getElementById("perfCarteira"), col = document.getElementById("perfColecao"), nums = document.getElementById("perfNumeros");
+  if (!cart) return;
+  const c = COLECAO;
+  if (!c) { cart.innerHTML = `<p class="dica" style="margin:0">Não consegui carregar o seu perfil agora. Tente de novo em instantes.</p>`; return; }
+  const meus = Object.entries(c.tenho).map(([slug, q]) => ({ it: itemPorSlug(slug), q })).filter(x => x.it);
+  const nfts = meus.reduce((t, x) => t + x.q, 0) + c.soltos;
+  const valor = meus.reduce((t, x) => t + (x.it.preco || 0) * x.q, 0);
+  nums.innerHTML = c.carteira ? `
+    <div><span class="rec-rot">NFTs</span><b>${fmtCub(nfts)}</b></div>
+    <div><span class="rec-rot">Itens diferentes</span><b>${fmtCub(meus.length)}</b></div>
+    <div><span class="rec-rot">Valor hoje</span><b>${valor ? fmtRs(valor) : "—"}</b></div>` : "";
+
+  const ajuda = `<p class="dica perf-seguro">🔒 O endereço é público: serve só para ver o que você tem. Ninguém consegue mexer na sua carteira por aqui. <b>Nunca</b> informe a frase secreta (as 12 ou 24 palavras) nem a senha.</p>`;
+  cart.innerHTML = !c.carteira ? `
+    <h2 class="cub-titulo">Ligue a sua carteira</h2>
+    <p class="dica" style="margin:0 0 10px">Cole o endereço da sua carteira (o mesmo que você usa para receber os NFTs, começa com <b>0x</b>). Aí você vê a sua coleção aqui e o selo <b>Já tenho</b> aparece no catálogo.</p>
+    <div class="perf-form"><input class="figura" id="perfEnd" placeholder="0x..." maxlength="42" spellcheck="false" autocomplete="off"><button type="button" class="cta" id="perfLigar">Ligar carteira</button></div>
+    <p class="dica perf-msg" id="perfMsg">${esc(msg)}</p>${ajuda}` : `
+    <div class="perf-cart-linha">
+      <div><span class="rec-rot">Sua carteira</span><b class="perf-end" title="${esc(c.carteira)}">${esc(encurtarCarteira(c.carteira))}</b><small class="dica">${c.erro ? esc(c.erro) : `Lida ${haQuanto(c.atualizado)}`}</small></div>
+      <div class="perf-botoes">
+        <button type="button" class="opt" id="perfAtualizar">Atualizar</button>
+        <button type="button" class="opt" id="perfTrocar">Trocar</button>
+      </div>
+    </div>
+    <p class="dica perf-msg" id="perfMsg">${esc(msg)}</p>`;
+
+  const ligar = async (valorCarteira) => {
+    const m = document.getElementById("perfMsg"); if (m) m.textContent = "Lendo a carteira...";
+    try { await carregarColecao({ carteira: valorCarteira }); desenharPerfil(valorCarteira ? "" : "Carteira desligada."); }
+    catch (e) { if (m) m.textContent = e.message; }
+  };
+  const bLigar = document.getElementById("perfLigar");
+  if (bLigar) {
+    const inp = document.getElementById("perfEnd");
+    bLigar.onclick = () => { const v = inp.value.trim(); if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { document.getElementById("perfMsg").textContent = "Confira a carteira: ela começa com 0x e tem 42 caracteres."; return; } ligar(v); };
+    inp.onkeydown = e => { if (e.key === "Enter") bLigar.click(); };
+  }
+  const bAt = document.getElementById("perfAtualizar");
+  if (bAt) bAt.onclick = async () => {
+    bAt.disabled = true; document.getElementById("perfMsg").textContent = "Lendo a carteira...";
+    try { await carregarColecao({ atualizar: true, avisar: true }); desenharPerfil(); } catch (e) { document.getElementById("perfMsg").textContent = e.message; bAt.disabled = false; }
+  };
+  const bTr = document.getElementById("perfTrocar");
+  if (bTr) bTr.onclick = () => {
+    cart.innerHTML = `
+      <h2 class="cub-titulo">Trocar a carteira</h2>
+      <div class="perf-form"><input class="figura" id="perfEnd" placeholder="0x..." maxlength="42" spellcheck="false" autocomplete="off" value="${esc(c.carteira)}"><button type="button" class="cta" id="perfLigar">Salvar</button></div>
+      <p class="dica" style="margin:8px 0 0"><button type="button" class="link-sutil" id="perfDesligar">Desligar a carteira</button> · <button type="button" class="link-sutil" id="perfCancelar">Cancelar</button></p>
+      <p class="dica perf-msg" id="perfMsg"></p>${ajuda}`;
+    const inp = document.getElementById("perfEnd");
+    document.getElementById("perfLigar").onclick = () => { const v = inp.value.trim(); if (!/^0x[0-9a-fA-F]{40}$/.test(v)) { document.getElementById("perfMsg").textContent = "Confira a carteira: ela começa com 0x e tem 42 caracteres."; return; } ligar(v); };
+    document.getElementById("perfDesligar").onclick = () => ligar("");
+    document.getElementById("perfCancelar").onclick = () => desenharPerfil();
+    inp.focus(); inp.select();
+  };
+
+  // coleção: do mais valioso para o menos; depois o que comprou aqui e não está na carteira
+  const comprados = Object.keys(c.comprei).filter(s => !c.tenho[s]).map(itemPorSlug).filter(Boolean);
+  const lista = meus.sort((a, b) => (b.it.preco || 0) * b.q - (a.it.preco || 0) * a.q || a.it.pt.localeCompare(b.it.pt)).map(x => x.it);
+  col.innerHTML = (c.carteira ? `
+    <section class="rec-secao">
+      <h2 class="rec-titulo">Minha coleção <small class="dica">${fmtCub(lista.length)} ${plural(lista.length, "item", "itens")} do catálogo${c.soltos ? ` · ${fmtCub(c.soltos)} ${plural(c.soltos, "NFT ainda fora", "NFTs ainda fora")} do catálogo` : ""}</small></h2>
+      ${lista.length ? `<div class="grade perf-grade">${cardsHTML(lista, "")}</div>` : `<p class="dica">${c.erro ? "" : "Nenhum NFT do Habbo nesta carteira ainda."}</p>`}
+    </section>` : "") + (comprados.length ? `
+    <section class="rec-secao">
+      <h2 class="rec-titulo">Comprados com a NFT-SE <small class="dica">que não estão nesta carteira</small></h2>
+      <div class="grade perf-grade">${cardsHTML(comprados, "")}</div>
+    </section>` : "");
+  ligarCliquesGrade();
+  marcarSelos();
+}
 
 async function telaCubinhos(){
   app.innerHTML = `
@@ -13436,6 +13608,7 @@ function telaItem(it){
             ${coracaoHTML(it.slug, true)}
           </div>
           <p class="item-en">${esc(it.en)}</p>
+          ${COLECAO && COLECAO.tenho[it.slug] ? `<p class="item-tenho">✓ Você já tem ${COLECAO.tenho[it.slug] > 1 ? `${COLECAO.tenho[it.slug]} unidades deste item` : "este item"} na sua carteira · <a href="#perfil">Minha coleção</a></p>` : COLECAO && COLECAO.comprei[it.slug] ? `<p class="item-tenho">✓ Você comprou este item com a NFT-SE</p>` : ""}
           ${it.tipo === "furni" ? etiquetasMobiHTML(it) : ""}
           <span class="selo">${ABAS.find(a => a.id === it.tipo).rotulo}</span>
           ${categoriaDoItem(it) ? `<span class="selo">${esc(categoriaDoItem(it))}</span>` : ""}
@@ -14413,6 +14586,7 @@ const TITULOS_CONVITE = {
   vendas: "Entre para ver as vendas",
   cubinhos: "Ganhe Cubos nas suas compras",
   recompensas: "Entre para trocar seus Cubos",
+  perfil: "Entre para ver a sua coleção",
   favoritos: "Entre para favoritar",
   sacola: "Entre para usar a sacola",
   padrao: "Gostando do catálogo?"
@@ -14570,6 +14744,7 @@ function renderAuthArea(){
       </button>
       <span class="conta-menu" id="contaMenu" hidden>
         <span class="conta-nome">${esc(sessao.habboName)}</span>
+        <a href="#perfil" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c.8-4 3.8-6.2 7.5-6.2s6.7 2.2 7.5 6.2"/></svg>Meu perfil</a>
         <a href="#visuais" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M7 19.5V21M17 19.5V21"/></svg>Meus visuais</a>
         <a href="#favoritos" class="conta-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>Favoritos</a>
         <a href="#cubos" class="conta-item"><img src="/cubinhos/acrilico-32.png?v=2" alt="">Meus Cubos</a>
@@ -14580,6 +14755,7 @@ function renderAuthArea(){
     </span>`;
   document.getElementById("sairBtn").onclick = fazerLogout;
   buscarSaldoCubinhos();
+  if (!COLECAO && !window.__colecaoPedida) { window.__colecaoPedida = true; carregarColecao(); }   // selo "Já tenho" nos cards
   document.getElementById("contaMenu").onclick = e => { if (e.target.closest("a")) { e.currentTarget.hidden = true; document.getElementById("contaBtn").setAttribute("aria-expanded", "false"); } };
   // o "sair" fica escondido: aparece ao clicar no nick (e some ao clicar fora ou com Esc)
   const contaBtn = document.getElementById("contaBtn"), contaMenu = document.getElementById("contaMenu");
@@ -16662,6 +16838,7 @@ function registrarPagina(rota, entrada){
   else if (rota === "sacola") titulo = "Sacola";
   else if (rota === "cubos" || rota === "cubinhos") titulo = "Meus Cubos";
   else if (rota === "recompensas") titulo = "Recompensas";
+  else if (rota === "perfil") titulo = "Meu perfil";
   else if (rota === "editor") titulo = "Editor de Visuais";
   else if (rota === "admin") titulo = "Administração";
   apiFetch(API_BASE + "/api/registro", {
@@ -16693,6 +16870,7 @@ function render(){
     }
     // Recompensas: aberta para todos (trocar, bilhete e código pedem o login)
     if (rotaV === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
+    if (rotaV === "perfil") { history.replaceState(null, "", location.pathname + location.search); mostrarConvite("perfil"); telaGrade(); return; }
     // favoritos, sacola, meus visuais, admin: pedem login
     if (rotaV) {
       history.replaceState(null, "", location.pathname + location.search);
@@ -16723,6 +16901,7 @@ function render(){
   if (rota === "sacola") { telaSacola(); if (mudouDeTela) window.scrollTo(0, 0); return; }
   if (rota === "cubos" || rota === "cubinhos") { telaCubinhos(); window.scrollTo(0, 0); return; }
   if (rota === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
+  if (rota === "perfil") { telaPerfil(); window.scrollTo(0, 0); return; }
   if (rota === "editor") { telaEditor(); window.scrollTo(0, 0); return; }
   if (rota === "admin") { telaAdmin(); if (mudouDeTela) window.scrollTo(0, 0); return; }
   telaGrade();

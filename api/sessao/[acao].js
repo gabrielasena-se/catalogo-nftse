@@ -14,6 +14,7 @@
 import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessao } from "../_sessao.js";
 import { contaCubinhos } from "../../lib/cubinhos.js";
 import { bonusAutomaticos } from "../../lib/bonus-auto.js";
+import { minhaColecao, salvarCarteira } from "../../lib/colecao.js";
 import { comprarBilhetes, paginaRecompensas, resgatarCodigo, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
 
 export default async function handler(req, res) {
@@ -54,6 +55,21 @@ export default async function handler(req, res) {
     const s = tokenDaRequisicao(req) ? await validarSessao(req) : null;
     if (s && s.estado === "ATIVA") await bonusAutomaticos(s.discordUserId);
     return res.status(200).json(await paginaRecompensas(s && s.estado === "ATIVA" ? s : null));
+  }
+
+  // Meu perfil: carteira e NFTs da pessoa (selo "Já tenho" no catálogo)
+  if (acao === "colecao" || acao === "carteira") {
+    const sessao = await exigirSessao(req, res);
+    if (!sessao) return;
+    const corpo = req.body || {};
+    try {
+      if (acao === "carteira") return res.status(200).json(await salvarCarteira(sessao.discordUserId, corpo.carteira));
+      return res.status(200).json(await minhaColecao(sessao.discordUserId, { atualizar: !!corpo.atualizar }));
+    } catch (e) {
+      if (e.publico) return res.status(400).json({ ok: false, erro: e.message });
+      console.error("[colecao]", e);
+      return res.status(500).json({ ok: false, erro: "Não deu certo agora. Tente de novo em instantes." });
+    }
   }
 
   if (acao === "resgatar" || acao === "trocar" || acao === "bilhetes") {
