@@ -1301,6 +1301,17 @@ body{background:#16122e}
 .rec-ganhou > span{font-size:24px}
 .rec-ganhou b{color:#fff}
 .rec-ganhou small{display:block;color:#f7d98a}
+.rec-minimo{padding:10px 12px;border-radius:12px;background:rgba(63,216,255,.06);border:1px solid rgba(63,216,255,.3);font-size:13px;color:var(--mudo)}
+.rec-minimo-topo{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}
+.rec-minimo-topo b{color:var(--texto)}
+.rec-minimo-topo strong{color:#7fe6ff;white-space:nowrap}
+.rec-minimo.ok .rec-minimo-topo strong{color:#6ee7a8}
+.rec-minimo i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.rec-minimo u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3fd8ff,#b56cff)}
+.rec-minimo.ok u{background:linear-gradient(90deg,#3fd8ff,#6ee7a8)}
+.rec-prorrogado{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(245,196,81,.15);border:1px solid rgba(245,196,81,.5);color:#f7d98a;font-size:11px;letter-spacing:0;text-transform:none;vertical-align:middle}
+.rec-cancelado{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--linha);font-size:13px;color:var(--mudo)}
+.rec-cancelado b{color:var(--texto)}
 .rec-numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .rec-numeros > div{background:rgba(255,255,255,.04);border:1px solid var(--linha);border-radius:10px;padding:8px 10px}
 .rec-numeros b{font-size:18px;color:#fff}
@@ -1351,6 +1362,7 @@ body{background:#16122e}
 .rec-venc div{display:flex;flex-direction:column;font-size:13px}
 .rec-venc b{color:#f7d98a}
 .rec-venc small{color:var(--mudo);font-size:11.5px}
+.rec-venc em{font-style:normal;color:#7fe6ff;font-size:12px;font-weight:700}
 /* janela de troca */
 .rec-confirma .rec-item-arte{width:160px;height:136px;margin-top:0}
 .rec-confirma .rec-item-arte img{max-width:124px;max-height:116px}
@@ -8502,7 +8514,7 @@ async function telaRecompensas(recarregar = true){
         <div class="rec-vencedores">${d.vencedores.map(v => `
           <div class="rec-venc">
             <img src="${esc(arteRecompensa(v))}" alt="">
-            <div><b>${esc(v.nick)}</b><span>ganhou ${esc(v.premio)}</span><small>${quandoRec(v.quando - d.diferenca)}</small></div>
+            <div><b>${esc(v.nick)}</b><span>ganhou ${esc(v.premio)}</span>${v.bilhetes ? `<em>com ${fmtCub(v.bilhetes)} ${plural(v.bilhetes, "bilhete", "bilhetes")}${v.total ? ` de ${fmtCub(v.total)}` : ""}</em>` : ""}<small>${quandoRec(v.quando - d.diferenca)}</small></div>
           </div>`).join("")}</div>
       </section>` : ""}
     </div>`;
@@ -8526,7 +8538,14 @@ function sorteioHTML(s, d, logado){
         <button type="button" class="cta" id="recBilhetes">Comprar ${recQtd} ${plural(recQtd, "bilhete", "bilhetes")} · ${fmtCub(recQtd * s.preco)} Cubos</button>
       </div>`;
   }
-  const cabecalho = fase === "embreve" ? `Começa em` : fase === "aberto" ? `Sorteio em` : fase === "sorteando" ? `Sorteando...` : s.vencedor ? `Sorteado em ${quandoRec(s.sorteadoEm - d.diferenca)}` : `Encerrado`;
+  const cabecalho = fase === "embreve" ? `Começa em` : fase === "aberto" ? `Sorteio em${s.prorrogado ? `<span class="rec-prorrogado">Prorrogado</span>` : ""}` : fase === "sorteando" ? `Sorteando...` : fase === "cancelado" ? `Sorteio cancelado` : s.vencedor ? `Sorteado em ${quandoRec(s.sorteadoEm - d.diferenca)}` : `Encerrado`;
+  const falta = s.minimo ? Math.max(0, s.minimo - s.total) : 0;
+  const minimoHTML = s.minimo && (fase === "aberto" || fase === "embreve" || fase === "sorteando") ? `
+        <div class="rec-minimo${falta ? "" : " ok"}">
+          <div class="rec-minimo-topo"><span>Mínimo para sortear: <b>${fmtCub(s.minimo)} bilhetes</b></span><strong>${falta ? `Faltam ${fmtCub(falta)}` : "Mínimo atingido!"}</strong></div>
+          <i><u style="width:${Math.min(100, Math.max(2, s.total / s.minimo * 100))}%"></u></i>
+        </div>` : "";
+  const canceladoHTML = fase === "cancelado" ? `<div class="rec-cancelado"><b>${s.motivoCancelado === "minimo" ? `Não chegou ao mínimo de ${fmtCub(s.minimo)} bilhetes.` : "Este sorteio foi cancelado."}</b> Os Cubos de todos os bilhetes foram devolvidos.${s.meus ? ` Os seus ${fmtCub(s.meus * s.preco)} Cubos já estão no seu saldo.` : ""}</div>` : "";
   return `
     <section class="rec-sorteio">
       <div class="rec-sorteio-premio">
@@ -8541,6 +8560,7 @@ function sorteioHTML(s, d, logado){
           <span class="rec-rot">${cabecalho}</span>
           ${fase === "embreve" || fase === "aberto" ? `<div class="rec-contagem" data-contagem="${fase === "embreve" ? s.inicio : s.fim}">${contagemHTML((fase === "embreve" ? s.inicio : s.fim) - (Date.now() + d.diferenca))}</div>` : ""}
         </div>
+        ${canceladoHTML}
         ${s.vencedor ? `<div class="rec-ganhou"><span>🏆</span><div><b>${esc(s.vencedor.nick)}</b> ganhou com ${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")}${s.vencedor.eu ? `<small>Parabéns, foi você! Abrimos um ticket no Discord para a entrega.</small>` : ""}</div></div>` : ""}
         <div class="rec-numeros">
           <div><span class="rec-rot">Bilhete</span>${moedaRec(s.preco)}</div>
@@ -8548,9 +8568,10 @@ function sorteioHTML(s, d, logado){
           <div><span class="rec-rot">Pessoas</span><b>${fmtCub(s.qtdParticipantes)}</b></div>
           ${logado ? `<div><span class="rec-rot">Os seus</span><b>${fmtCub(s.meus)}</b>${s.meus ? `<small>${String(chance).replace(".", ",")}% de chance</small>` : ""}</div>` : ""}
         </div>
+        ${minimoHTML}
         ${acao}
         <p class="rec-msg dica" id="recSortMsg"></p>
-        <p class="dica rec-letra">${s.maxPorPessoa ? `Até ${s.maxPorPessoa} bilhetes por pessoa. ` : ""}Quanto mais bilhetes, maior a chance. ${s.premio.tipo === "cubos" ? "O prêmio cai na conta na hora do sorteio." : `Entregamos o prêmio em até ${s.prazo} ${plural(s.prazo, "dia", "dias")}, pelo ticket no Discord.`}</p>
+        <p class="dica rec-letra">${s.maxPorPessoa ? `Até ${s.maxPorPessoa} bilhetes por pessoa. ` : ""}${s.minimo && fase !== "cancelado" && !s.vencedor ? `Se não chegar ao mínimo, o sorteio ganha mais 3 dias${s.prorrogado ? " (já usados)" : ""}; se ainda faltar, é cancelado e todos recebem os Cubos de volta. ` : ""}Quanto mais bilhetes, maior a chance. ${s.premio.tipo === "cubos" ? "O prêmio cai na conta na hora do sorteio." : `Entregamos o prêmio em até ${s.prazo} ${plural(s.prazo, "dia", "dias")}, pelo ticket no Discord.`}</p>
         ${s.participantes.length ? `
         <details class="rec-participantes"${s.participantes.length <= 6 ? " open" : ""}>
           <summary>Quem está participando</summary>
@@ -14975,7 +14996,7 @@ let recAdmEdit = { sorteio: null, item: null };   // o que está sendo editado (
 const VALOR_CUBO = 0.03;   // combinado: cada Cubo vale no máximo R$ 0,03 em prêmios (3% de volta)
 const paraInputData = ms => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
 const deInputData = v => v ? new Date(v).getTime() : 0;
-function proximoDomingo20h(){ const d = new Date(); d.setDate(d.getDate() + ((7 - d.getDay()) % 7 || 7)); d.setHours(20, 0, 0, 0); return d.getTime(); }
+function daqui30dias20h(){ const d = new Date(); d.setDate(d.getDate() + 30); d.setHours(20, 0, 0, 0); return d.getTime(); }
 
 async function adminRecompensas(alvo){
   alvo.innerHTML = `<p class="dica">Carregando...</p>`;
@@ -15005,17 +15026,18 @@ async function adminRecompensas(alvo){
         <label class="admin-campo rec-so-nft">Valor (opcional)<input class="figura" data-s="valor" maxlength="30" value="${esc(s0 ? s0.premio.valor || "" : "")}" placeholder="Ex.: US$ 11"></label>
         <label class="admin-campo rec-so-cubos">Quantos Cubos<input class="figura" type="number" min="1" data-s="cubos" value="${s0 ? s0.premio.cubos || "" : ""}"></label>
         <label class="admin-campo">Preço do bilhete (Cubos)<input class="figura" type="number" min="1" data-s="preco" value="${s0 ? s0.preco : 10}" ${s0 && s0.total ? "disabled title='Já tem bilhetes vendidos'" : ""}></label>
-        <label class="admin-campo">Máx. por pessoa (0 = livre)<input class="figura" type="number" min="0" data-s="max" value="${s0 ? s0.maxPorPessoa || 0 : 100}"></label>
+        <label class="admin-campo">Máx. por pessoa (0 = livre)<input class="figura" type="number" min="0" data-s="max" value="${s0 ? s0.maxPorPessoa || 0 : 0}"></label>
+        <label class="admin-campo">Mínimo de bilhetes (0 = sem mínimo)<input class="figura" type="number" min="0" data-s="minimo" value="${s0 ? s0.minimo || 0 : 0}"><small class="dica" data-s-minimo-dica></small></label>
         <label class="admin-campo rec-so-nft">Entrega em até (dias)<input class="figura" type="number" min="1" max="90" data-s="prazo" value="${s0 ? s0.prazo || 7 : 7}"></label>
         <label class="admin-campo">Abre em<input class="figura" type="datetime-local" data-s="inicio" value="${paraInputData(s0 ? s0.inicio : Date.now())}"></label>
-        <label class="admin-campo">Sorteia em<input class="figura" type="datetime-local" data-s="fim" value="${paraInputData(s0 ? s0.fim : proximoDomingo20h())}"></label>
+        <label class="admin-campo">Sorteia em<input class="figura" type="datetime-local" data-s="fim" value="${paraInputData(s0 ? s0.fim : daqui30dias20h())}"></label>
         <div class="rec-adm-botoes"><button type="button" class="cta" data-s-salvar>${s0 ? "Salvar mudanças" : "Criar sorteio"}</button>${s0 ? `<button type="button" class="opt" data-s-novo>Cancelar edição</button>` : ""}</div>
         <p class="dica rec-adm-msg" data-s-msg></p>
       </div>
       ${d.sorteios.length ? `<div class="rec-adm-lista">${d.sorteios.map(s => `
         <div class="rec-adm-linha">
           <img src="${esc(arteRecompensa(s.premio))}" alt="">
-          <div><b>${esc(s.premio.nome)}</b><span class="dica">${faseTxt[s.fase] || s.fase} · bilhete ${fmtCub(s.preco)} Cubos · ${fmtCub(s.total)} bilhetes de ${s.pessoas} ${plural(s.pessoas, "pessoa", "pessoas")}<br>${quandoRec(s.inicio)} → ${quandoRec(s.fim)}${s.vencedor ? ` · 🏆 <b>${esc(s.vencedor.nick || s.vencedor.discordId)}</b> (${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")})${s.ticket ? ` · <a href="${esc(s.ticket)}" target="_blank" rel="noopener">ticket</a>` : ""}` : s.status === "sorteado" ? " · ninguém participou" : ""}</span></div>
+          <div><b>${esc(s.premio.nome)}</b><span class="dica">${faseTxt[s.fase] || s.fase} · bilhete ${fmtCub(s.preco)} Cubos · ${fmtCub(s.total)} bilhetes de ${s.pessoas} ${plural(s.pessoas, "pessoa", "pessoas")}<br>${quandoRec(s.inicio)} → ${quandoRec(s.fim)}${s.minimo ? ` · mínimo ${fmtCub(s.minimo)}` : ""}${s.prorrogado && s.status === "aberto" ? " · ⏳ prorrogado" : ""}${s.motivoCancelado === "minimo" ? " · não chegou ao mínimo (Cubos devolvidos)" : ""}${s.vencedor ? ` · 🏆 <b>${esc(s.vencedor.nick || s.vencedor.discordId)}</b> (${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")})${s.ticket ? ` · <a href="${esc(s.ticket)}" target="_blank" rel="noopener">ticket</a>` : ""}` : s.status === "sorteado" ? " · ninguém participou" : ""}</span></div>
           ${s.status === "aberto" ? `<div class="rec-adm-acoes"><button type="button" class="opt" data-s-editar="${esc(s.id)}">Editar</button><button type="button" class="opt" data-s-sortear="${esc(s.id)}">Sortear agora</button><button type="button" class="opt" data-s-cancelar="${esc(s.id)}">Cancelar</button></div>` : ""}
         </div>`).join("")}</div>` : `<p class="dica">Nenhum sorteio ainda.</p>`}
     </section>
@@ -15090,9 +15112,15 @@ async function adminRecompensas(alvo){
   const mostrarTipo = () => { const c = tipoSel.value === "cubos"; alvo.querySelectorAll("#recSortForm .rec-so-nft").forEach(e => e.hidden = c); alvo.querySelectorAll("#recSortForm .rec-so-cubos").forEach(e => e.hidden = !c); };
   tipoSel.onchange = mostrarTipo; mostrarTipo();
   q('[data-s="item"]').onchange = e => { if (slugDoNome(e.target.value)) q('[data-s="nome"]').value = e.target.value; };
+  // mínimo: mostra quanto ele vale em Cubos e em reais (regra de 1 Cubo = R$ 0,03), para comparar com o prêmio
+  const dicaMinimo = () => {
+    const m = Number(q('[data-s="minimo"]').value) || 0, pr = Number(q('[data-s="preco"]').value) || 0;
+    q("[data-s-minimo-dica]").textContent = m && pr ? `= ${fmtCub(m * pr)} Cubos ≈ ${fmtRs(m * pr * VALOR_CUBO)} em prêmio` : "";
+  };
+  q('[data-s="minimo"]').oninput = q('[data-s="preco"]').oninput = dicaMinimo; dicaMinimo();
   q("[data-s-salvar]").onclick = async () => {
     const v = k => q(`[data-s="${k}"]`).value;
-    const x = await enviar({ acao: "recompensas-sorteio-salvar", sorteio: { id: s0 ? s0.id : "", premio: { tipo: v("tipo"), nome: v("nome").trim(), slug: v("tipo") === "nft" ? slugDoNome(v("item")) : "", valor: v("valor"), cubos: v("cubos") }, preco: v("preco"), maxPorPessoa: v("max"), prazo: v("prazo"), inicio: deInputData(v("inicio")), fim: deInputData(v("fim")) } }, "[data-s-msg]");
+    const x = await enviar({ acao: "recompensas-sorteio-salvar", sorteio: { id: s0 ? s0.id : "", premio: { tipo: v("tipo"), nome: v("nome").trim(), slug: v("tipo") === "nft" ? slugDoNome(v("item")) : "", valor: v("valor"), cubos: v("cubos") }, preco: v("preco"), maxPorPessoa: v("max"), minimo: v("minimo"), prazo: v("prazo"), inicio: deInputData(v("inicio")), fim: deInputData(v("fim")) } }, "[data-s-msg]");
     if (x) { recAdmEdit.sorteio = null; recarregar(); }
   };
   if (q("[data-s-novo]")) q("[data-s-novo]").onclick = () => { recAdmEdit.sorteio = null; recarregar(); };
