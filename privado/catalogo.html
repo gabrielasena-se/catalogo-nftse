@@ -1223,8 +1223,48 @@ body{background:#16122e}
 /* ----- Cubos ----- */
 .conta-item img{width:18px;height:18px;flex:none;object-fit:contain}
 .cub-tela{max-width:720px}
-.card-tenho{position:absolute;right:8px;top:8px;z-index:3;font:800 10.5px/1 var(--fonte,inherit);padding:4px 7px;border-radius:6px;background:rgba(8,14,28,.82);border:1px solid #6ee7a8;color:#6ee7a8;box-shadow:0 0 10px rgba(110,231,168,.25);pointer-events:none}
-.card-tenho.comprei{border-color:#7fe6ff;color:#7fe6ff;box-shadow:0 0 10px rgba(63,216,255,.25)}
+.item-col{margin:12px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--linha);background:radial-gradient(circle at 100% 0%,rgba(181,108,255,.14),transparent 55%),rgba(255,255,255,.03)}
+.item-col-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item-col-topo > span:first-child{display:flex;flex-direction:column}
+.item-col-topo b{font-size:16px}
+.item-xp{padding:4px 9px;border-radius:999px;background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.45);color:#f7d98a;font-size:12.5px;font-weight:700;white-space:nowrap}
+.col-minis{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.col-mini{position:relative;width:48px;height:48px;border-radius:9px;background:#0e1730;border:1px solid var(--linha);display:grid;place-items:center;overflow:hidden;opacity:.55;transition:opacity .15s,transform .15s}
+.col-mini:hover{opacity:1;transform:translateY(-2px)}
+.col-mini img{width:100%;height:100%;object-fit:cover;transform:scale(1.9);image-rendering:pixelated}
+.col-mini.mobi img{object-fit:contain;transform:none;width:84%;height:84%}
+.col-mini.tem{opacity:1;border-color:#6ee7a8;box-shadow:0 0 8px rgba(110,231,168,.25)}
+.col-mini i{position:absolute;right:2px;bottom:2px;width:15px;height:15px;border-radius:50%;background:#6ee7a8;color:#0b1220;font:900 10px/15px sans-serif;text-align:center;font-style:normal}
+.col-mini-x{opacity:.45;border-style:dashed;color:var(--mudo);font-weight:800}
+.item-col-premio{margin:10px 0 0;font-size:13.5px}
+.item-col-premio a{color:#7fe6ff}
+.item-col-meu{margin:6px 0 0}
+.item-col-meu a{color:#7fe6ff}
+.item-col-aviso,.col-aviso{font-size:12px;margin:8px 0 0;opacity:.85}
+.col-aviso{margin:0 0 12px}
+.col-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.col-card{padding:12px 14px;border-radius:14px;border:1px solid var(--linha);background:var(--painel);display:flex;flex-direction:column;gap:8px}
+.col-card.completa{border-color:rgba(110,231,168,.55);background:radial-gradient(circle at 100% 0%,rgba(110,231,168,.12),transparent 60%),var(--painel)}
+.col-topo{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.col-topo b{font-size:15px}
+.col-conta{font-weight:800;color:#7fe6ff;white-space:nowrap;font-size:13px}
+.col-card.completa .col-conta{color:#6ee7a8}
+.col-barra{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.col-barra u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3fd8ff,#b56cff)}
+.col-card.completa .col-barra u{background:linear-gradient(90deg,#3fd8ff,#6ee7a8)}
+.col-card .col-minis{margin:0}
+.col-premio{margin:0;font-size:13px}
+.col-ja{color:#6ee7a8;font-weight:700;font-size:12px}
+.col-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.col-pe .ver-sacola{font-size:13px}
+.col-mais{margin-top:12px}
+.col-mais summary{cursor:pointer;color:#7fe6ff;font-weight:700;margin-bottom:12px}
+.card-tenho{position:absolute;right:8px;top:8px;z-index:4;display:flex;align-items:center;height:24px;min-width:24px;box-sizing:border-box;padding:0 5px;border-radius:12px;background:linear-gradient(135deg,#8ff5c0,#3fd8a0);color:#08201a;font-size:11.5px;font-weight:800;text-decoration:none;box-shadow:0 0 0 2px rgba(8,14,28,.75),0 0 12px rgba(110,231,168,.55);transition:padding .2s}
+.card-tenho svg{width:14px;height:14px;flex:none}
+.card-tenho span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .25s ease,opacity .2s,margin .25s}
+.card-tenho:hover,.card-tenho:focus-visible{padding:0 9px 0 6px}
+.card-tenho:hover span,.card-tenho:focus-visible span{max-width:130px;opacity:1;margin-left:4px}
+.card-tenho.comprei{background:linear-gradient(135deg,#9ff0ff,#3fd8ff);color:#061a24;box-shadow:0 0 0 2px rgba(8,14,28,.75),0 0 12px rgba(63,216,255,.55)}
 .item-tenho{display:table;margin:10px 0 6px;padding:6px 10px;border-radius:9px;background:rgba(110,231,168,.08);border:1px solid rgba(110,231,168,.45);color:#6ee7a8;font-size:13.5px;font-weight:700}
 .item-tenho a{color:#7fe6ff}
 .perf-topo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 16px;padding:14px 20px;border-radius:16px;border:1px solid var(--linha);background:radial-gradient(circle at 8% 60%,rgba(181,108,255,.22),transparent 45%),radial-gradient(circle at 95% 0%,rgba(63,216,255,.14),transparent 50%),var(--painel)}
@@ -8411,8 +8451,10 @@ async function carregarColecao(opcoes = {}){
 function seloColecaoHTML(slug){
   if (!COLECAO) return "";
   const q = COLECAO.tenho[slug];
-  if (q) return `<span class="card-tenho" title="Está na sua carteira">✓ Já tenho${q > 1 ? ` ×${q}` : ""}</span>`;
-  if (COLECAO.comprei[slug]) return `<span class="card-tenho comprei" title="Você comprou com a NFT-SE">✓ Comprei aqui</span>`;
+  const check = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // bolinha com check; o texto abre ao passar o mouse (e o clique leva para o item, como o resto do card)
+  if (q) return `<a class="card-tenho" href="#item/${esc(slug)}" aria-label="Adquirido${q > 1 ? `, ${q} unidades` : ""}">${check}<span>Adquirido${q > 1 ? ` ×${q}` : ""}</span></a>`;
+  if (COLECAO.comprei[slug]) return `<a class="card-tenho comprei" href="#item/${esc(slug)}" aria-label="Comprado aqui">${check}<span>Comprado aqui</span></a>`;
   return "";
 }
 function marcarSelos(){
@@ -8429,6 +8471,93 @@ function haQuanto(t){
   return min < 1 ? "agora mesmo" : min < 60 ? `há ${min} min` : `há ${Math.round(min / 60)} h`;
 }
 
+/* ----- Coleções (sets) do Habbo: public/colecoes.json, gerado dos dados oficiais (veja a memória colecoes-habbo) ----- */
+var COLECOES_HABBO = null, colecoesPedidas = null, SET_DO_ITEM = {}, SET_DO_PREMIO = {};
+function carregarColecoesHabbo(){
+  if (!colecoesPedidas) colecoesPedidas = fetch("/colecoes.json?v=1").then(r => r.json()).then(d => {
+    COLECOES_HABBO = d;
+    for (const [id, s] of Object.entries(d.sets)) {
+      s.i.forEach(x => { if (!x.startsWith("?")) SET_DO_ITEM[x] = id; });
+      s.p.forEach(x => { if (!x.startsWith("?")) SET_DO_PREMIO[x] = id; });
+    }
+    return d;
+  }).catch(() => { colecoesPedidas = null; return null; });
+  return colecoesPedidas;
+}
+const AVISO_PRAZO_COLECAO = "O prêmio só sai se todos os itens estiverem na mesma carteira quando o prazo da coleção acabar. Consulte o prazo no site oficial dos Colecionáveis do Habbo (Collectibles). Algumas coleções antigas já encerraram.";
+function miniItemHTML(x, marcado){
+  if (x.startsWith("?")) return `<span class="col-mini col-mini-x" title="${esc(x.slice(1))} (ainda não está no catálogo)"><span>?</span></span>`;
+  const it = itemPorSlug(x); if (!it) return "";
+  const mobi = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug];
+  return `<a class="col-mini${marcado ? " tem" : ""}${mobi ? " mobi" : ""}" href="#item/${esc(it.slug)}" title="${esc(it.pt)}${marcado ? " · Adquirido" : ""}"><img src="${esc(mobi ? "/mobis/" + it.slug + ".png" : arteDoItem(it))}" alt="" loading="lazy">${marcado ? "<i>✓</i>" : ""}</a>`;
+}
+const nomePremio = x => x.startsWith("?") ? x.slice(1) : ((itemPorSlug(x) || {}).pt || x);
+
+// Página do item: coleção, prêmio, XP e (logado) quantos a pessoa já tem
+async function preencherColecaoItem(it){
+  const alvo = document.getElementById("itemColecao");
+  if (!alvo) return;
+  const d = await carregarColecoesHabbo();
+  if (!d || !alvo.isConnected) return;
+  const xp = d.xp[it.slug];
+  const id = SET_DO_ITEM[it.slug] || SET_DO_PREMIO[it.slug];
+  const s = id && d.sets[id];
+  if (!s && xp == null) return;
+  const tenho = slug => !!(COLECAO && COLECAO.tenho[slug]);
+  const qtd = s ? s.i.filter(tenho).length : 0;
+  const ehPremio = s && s.p.includes(it.slug);
+  alvo.innerHTML = `
+    <div class="item-col">
+      <div class="item-col-topo">
+        ${s ? `<span><span class="rec-rot">${ehPremio ? "Prêmio da coleção" : "Coleção"}</span><span><b>${esc(s.n)}</b> <small class="dica">· ${s.i.length} ${plural(s.i.length, "item", "itens")}</small></span></span>` : "<span></span>"}
+        ${xp != null ? `<span class="item-xp" title="Pontos de colecionador que este item dá no Habbo">⭐ ${fmtCub(xp)} XP de colecionador</span>` : ""}
+      </div>
+      ${s ? `<div class="col-minis">${s.i.map(x => miniItemHTML(x, tenho(x))).join("")}</div>
+      ${!ehPremio && s.p.length ? `<p class="item-col-premio">🎁 Complete a coleção e ganhe: ${s.p.map(x => x.startsWith("?") ? `<b>${esc(nomePremio(x))}</b>` : `<a href="#item/${esc(x)}">${esc(nomePremio(x))}</a>`).join(", ")}</p>` : ""}
+      ${COLECAO && COLECAO.carteira && !ehPremio ? `<p class="dica item-col-meu">Você tem <b>${qtd} de ${s.i.length}</b>${qtd === s.i.length ? " · coleção completa! 🎉" : ""} · <a href="#perfil">Minhas coleções</a></p>` : ""}
+      ${s.p.length ? `<p class="dica item-col-aviso">${AVISO_PRAZO_COLECAO}</p>` : ""}` : ""}
+    </div>`;
+}
+
+// Perfil: coleções que a pessoa começou
+function minhasColecoesHTML(){
+  const d = COLECOES_HABBO, c = COLECAO;
+  if (!d || !c || !c.carteira) return "";
+  const lista = Object.entries(d.sets).map(([id, s]) => {
+    const tem = s.i.filter(x => c.tenho[x]), falta = s.i.filter(x => !c.tenho[x]);
+    const custo = falta.reduce((t, x) => { const it = itemPorSlug(x); return t + (it && it.preco || 0); }, 0);
+    return { id, s, tem: tem.length, falta, custo, premioMeu: s.p.some(x => c.tenho[x]) };
+  }).filter(x => x.tem > 0).sort((a, b) => (b.tem / b.s.i.length) - (a.tem / a.s.i.length) || a.falta.length - b.falta.length);
+  if (!lista.length) return "";
+  const card = x => {
+    const pct = Math.round(x.tem / x.s.i.length * 100), completa = !x.falta.length;
+    const naSacola = x.falta.filter(s => !s.startsWith("?") && itemPorSlug(s));
+    return `
+      <article class="col-card${completa ? " completa" : ""}">
+        <div class="col-topo"><b>${esc(x.s.n)}</b><span class="col-conta">${completa ? "Completa ✓" : `${x.tem} de ${x.s.i.length}`}</span></div>
+        <i class="col-barra"><u style="width:${Math.max(4, pct)}%"></u></i>
+        <div class="col-minis">${x.s.i.map(s => miniItemHTML(s, !!COLECAO.tenho[s])).join("")}</div>
+        ${x.s.p.length ? `<p class="col-premio">🎁 Prêmio: ${x.s.p.map(p => esc(nomePremio(p))).join(", ")}${x.premioMeu ? ` <span class="col-ja">✓ você já tem</span>` : ""}</p>` : `<p class="col-premio dica">Coleção sem prêmio (dá XP de colecionador)</p>`}
+        ${completa ? "" : `<div class="col-pe"><span class="dica">${x.falta.length === 1 ? "Falta 1 item" : `Faltam ${x.falta.length} itens`}${x.custo ? ` · ~${fmtRs(x.custo)}` : ""}</span>${naSacola.length ? `<button type="button" class="opt" data-col-sacola="${esc(naSacola.join(","))}">Colocar o que falta na sacola</button>` : ""}</div>`}
+      </article>`;
+  };
+  const primeiras = lista.slice(0, 6), resto = lista.slice(6);
+  return `
+    <section class="rec-secao">
+      <h2 class="rec-titulo">Minhas coleções <small class="dica">${lista.length} ${plural(lista.length, "coleção começada", "coleções começadas")} · ${lista.filter(x => !x.falta.length).length} ${plural(lista.filter(x => !x.falta.length).length, "completa", "completas")}</small></h2>
+      <p class="dica col-aviso">ℹ️ ${AVISO_PRAZO_COLECAO}</p>
+      <div class="col-grade">${primeiras.map(card).join("")}</div>
+      ${resto.length ? `<details class="col-mais"><summary>Ver mais ${resto.length} ${plural(resto.length, "coleção", "coleções")}</summary><div class="col-grade">${resto.map(card).join("")}</div></details>` : ""}
+    </section>`;
+}
+function ligarMinhasColecoes(){
+  document.querySelectorAll("[data-col-sacola]").forEach(b => b.onclick = async () => {
+    b.disabled = true; b.textContent = "Colocando...";
+    for (const slug of b.dataset.colSacola.split(",")) if (!minhaSacola.has(slug)) await toggleSacola(slug, false);
+    b.textContent = "✓ Na sacola"; b.insertAdjacentHTML("afterend", `<a href="#sacola" class="ver-sacola">Ver sacola →</a>`);
+  });
+}
+
 async function telaPerfil(){
   app.innerHTML = `
     <div class="envoltorio perf-tela">
@@ -8442,7 +8571,7 @@ async function telaPerfil(){
       <div id="perfColecao"></div>
     </div>`;
   document.getElementById("voltarPerf").onclick = () => { location.hash = ""; };
-  if (!COLECAO) await carregarColecao();
+  await Promise.all([COLECAO ? null : carregarColecao(), carregarColecoesHabbo()]);
   if (location.hash !== "#perfil") return;
   desenharPerfil();
 }
@@ -8463,7 +8592,7 @@ function desenharPerfil(msg = ""){
   const ajuda = `<p class="dica perf-seguro">🔒 O endereço é público: serve só para ver o que você tem. Ninguém consegue mexer na sua carteira por aqui. <b>Nunca</b> informe a frase secreta (as 12 ou 24 palavras) nem a senha.</p>`;
   cart.innerHTML = !c.carteira ? `
     <h2 class="cub-titulo">Ligue a sua carteira</h2>
-    <p class="dica" style="margin:0 0 10px">Cole o endereço da sua carteira (o mesmo que você usa para receber os NFTs, começa com <b>0x</b>). Aí você vê a sua coleção aqui e o selo <b>Já tenho</b> aparece no catálogo.</p>
+    <p class="dica" style="margin:0 0 10px">Cole o endereço da sua carteira (o mesmo que você usa para receber os NFTs, começa com <b>0x</b>). Aí você vê a sua coleção aqui e o selo <b>Adquirido</b> aparece no catálogo.</p>
     <div class="perf-form"><input class="figura" id="perfEnd" placeholder="0x..." maxlength="42" spellcheck="false" autocomplete="off"><button type="button" class="cta" id="perfLigar">Ligar carteira</button></div>
     <p class="dica perf-msg" id="perfMsg">${esc(msg)}</p>${ajuda}` : `
     <div class="perf-cart-linha">
@@ -8508,9 +8637,9 @@ function desenharPerfil(msg = ""){
   // coleção: do mais valioso para o menos; depois o que comprou aqui e não está na carteira
   const comprados = Object.keys(c.comprei).filter(s => !c.tenho[s]).map(itemPorSlug).filter(Boolean);
   const lista = meus.sort((a, b) => (b.it.preco || 0) * b.q - (a.it.preco || 0) * a.q || a.it.pt.localeCompare(b.it.pt)).map(x => x.it);
-  col.innerHTML = (c.carteira ? `
+  col.innerHTML = minhasColecoesHTML() + (c.carteira ? `
     <section class="rec-secao">
-      <h2 class="rec-titulo">Minha coleção <small class="dica">${fmtCub(lista.length)} ${plural(lista.length, "item", "itens")} do catálogo${c.soltos ? ` · ${fmtCub(c.soltos)} ${plural(c.soltos, "NFT ainda fora", "NFTs ainda fora")} do catálogo` : ""}</small></h2>
+      <h2 class="rec-titulo">Meus itens <small class="dica">${fmtCub(lista.length)} ${plural(lista.length, "item", "itens")} do catálogo${c.soltos ? ` · ${fmtCub(c.soltos)} ${plural(c.soltos, "NFT ainda fora", "NFTs ainda fora")} do catálogo` : ""}</small></h2>
       ${lista.length ? `<div class="grade perf-grade">${cardsHTML(lista, "")}</div>` : `<p class="dica">${c.erro ? "" : "Nenhum NFT do Habbo nesta carteira ainda."}</p>`}
     </section>` : "") + (comprados.length ? `
     <section class="rec-secao">
@@ -8518,6 +8647,7 @@ function desenharPerfil(msg = ""){
       <div class="grade perf-grade">${cardsHTML(comprados, "")}</div>
     </section>` : "");
   ligarCliquesGrade();
+  ligarMinhasColecoes();
   marcarSelos();
 }
 
@@ -13608,12 +13738,13 @@ function telaItem(it){
             ${coracaoHTML(it.slug, true)}
           </div>
           <p class="item-en">${esc(it.en)}</p>
-          ${COLECAO && COLECAO.tenho[it.slug] ? `<p class="item-tenho">✓ Você já tem ${COLECAO.tenho[it.slug] > 1 ? `${COLECAO.tenho[it.slug]} unidades deste item` : "este item"} na sua carteira · <a href="#perfil">Minha coleção</a></p>` : COLECAO && COLECAO.comprei[it.slug] ? `<p class="item-tenho">✓ Você comprou este item com a NFT-SE</p>` : ""}
+          ${COLECAO && COLECAO.tenho[it.slug] ? `<p class="item-tenho">✓ Você já tem ${COLECAO.tenho[it.slug] > 1 ? `${COLECAO.tenho[it.slug]} unidades deste item` : "este item"} na sua carteira · <a href="#perfil">Meu perfil</a></p>` : COLECAO && COLECAO.comprei[it.slug] ? `<p class="item-tenho">✓ Você comprou este item com a NFT-SE</p>` : ""}
           ${it.tipo === "furni" ? etiquetasMobiHTML(it) : ""}
           <span class="selo">${ABAS.find(a => a.id === it.tipo).rotulo}</span>
           ${categoriaDoItem(it) ? `<span class="selo">${esc(categoriaDoItem(it))}</span>` : ""}
           ${tagsDoItem(it).length ? `<div class="tags-item">${tagsDoItem(it).map(t =>
             `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
+          <div id="itemColecao"></div>
           <p class="desc">${esc(it.desc || "")}</p>
           ${it.consulte ? `<div class="item-preco">
             <div class="item-preco-valor">Consulte</div>
@@ -13707,6 +13838,7 @@ function telaItem(it){
     if (!tem && link) link.remove();
   };
   if (ehRoupa) ligarProvador(it);
+  preencherColecaoItem(it);
 }
 
 // Carrossel da página do item: visuais públicos de qualquer pessoa que usam o item
