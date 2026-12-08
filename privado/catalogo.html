@@ -1143,7 +1143,7 @@ body{background:#16122e}
 .sino-lista img,.sino-sem-img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none;background:rgba(255,255,255,.06)}
 .sino-lista p,.aviso-venda p{margin:2px 0 0;font-size:13px;line-height:1.35;color:#dfe7ff}
 .sino-lista b,.aviso-venda b{color:#fff}
-.aviso-rot{font-size:10.5px;color:var(--mudo);text-transform:none}
+.aviso-rot{display:block;font-size:10.5px;line-height:1.3;color:var(--mudo);text-transform:none}   /* em bloco: senão a linha do rótulo herda a altura da letra grande e o texto desce */
 .sino-apagar{margin-left:auto;background:none;border:0;color:var(--mudo);cursor:pointer;font-size:12px;padding:2px 4px;flex:none}
 .sino-apagar:hover{color:#ff4fd8}
 .sino-vazio{font-size:13px;color:var(--mudo);padding:6px 6px 10px;margin:0;line-height:1.45}
@@ -1167,8 +1167,21 @@ body{background:#16122e}
 .avisos-pilha{position:fixed;right:16px;top:16px;transition:top .2s;z-index:90;display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px))}
 .aviso-venda{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,28,58,.96);border:1px solid rgba(181,108,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 14px rgba(181,108,255,.25);cursor:pointer;animation:avisoEntra .35s ease-out}
 .aviso-venda img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.notif-cubos img{object-fit:contain;background:none!important;border-radius:0;filter:drop-shadow(0 0 6px rgba(95,230,255,.55))}
+/* aviso de Cubos ganhos: destaque ciano (a cor dos Cubos), com um brilho que passa uma vez ao entrar */
+.aviso-venda.notif-cubos{position:relative;overflow:hidden;border:1.5px solid rgba(95,230,255,.75);background:linear-gradient(135deg,rgba(14,52,78,.97),rgba(28,18,64,.97));box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 20px rgba(95,230,255,.35)}
+.aviso-venda.notif-cubos::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);animation:cubosBrilho 1.1s .35s ease-out forwards;pointer-events:none}
+@keyframes cubosBrilho{to{transform:translateX(100%)}}
+.aviso-venda.notif-cubos img{width:30px;height:30px;margin:0 8px;animation:cubosPulo .5s .2s ease-out}
+@keyframes cubosPulo{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.15) rotate(4deg)}100%{transform:scale(1)}}
+.notif-cubos .aviso-rot{color:#5fe6ff;font-weight:800}
+.notif-cubos p b{color:#5fe6ff}
+.sino-lista li.notif-cubos img{width:28px;height:28px;margin:6px}
+.sino-lista li.notif-cubos{border:1px solid rgba(95,230,255,.45);background:linear-gradient(135deg,rgba(95,230,255,.1),rgba(181,108,255,.06))}
+@media (prefers-reduced-motion: reduce){.aviso-venda.notif-cubos::after,.aviso-venda.notif-cubos img{animation:none}}
 .aviso-venda.saindo{opacity:0;transform:translateX(20px);transition:opacity .3s,transform .3s}
-.aviso-fechar{background:none;border:0;color:var(--mudo);cursor:pointer;font-size:12px;align-self:flex-start;padding:0 2px}
+.aviso-fechar{background:none;border:0;color:var(--mudo);cursor:pointer;font-size:12px;align-self:flex-start;padding:0 2px;margin-left:8px;flex:none}
+.aviso-venda > div{flex:1;min-width:0}   /* o texto ocupa o meio e o X fica no canto, com folga */
 @keyframes avisoEntra{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 .botao-sacola .sacola-qtd{background:#b56cff;top:1px;right:0;min-width:15px;height:15px;line-height:15px;font-size:9.5px;border-radius:8px;box-shadow:0 0 8px rgba(181,108,255,.7)}
 /* Editor de Visuais em destaque: contorno degradê ciano → magenta */
@@ -8213,7 +8226,7 @@ async function telaCubinhos(){
     c = await r.json();
     if (!r.ok || !c.ok) throw new Error(c.erro || "erro");
   } catch (e) { if (alvo.isConnected) alvo.innerHTML = `<p class="dica">Não consegui carregar seus Cubos agora. Tente de novo em instantes.</p>`; return; }
-  saldoCubinhos = c.saldo; mostrarSaldoCubinhos();
+  saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c);
   if (!alvo.isConnected) return;
 
   const nv = c.nivel, prox = nv.proximo;
@@ -13706,7 +13719,7 @@ function mostrarCubosGanhos(cubos, saldo){
       <div class="pix-botoes"><a class="cta cta-leve" href="#cubos" id="cubosVer">Ver meus Cubos</a><button type="button" class="cta" id="cubosOk">Oba!</button></div>
     </div>`;
   document.body.appendChild(fundo);
-  document.getElementById("pixFechar").onclick = document.getElementById("cubosOk").onclick = document.getElementById("cubosVer").onclick = fecharPix;
+  document.getElementById("pixFechar").onclick = document.getElementById("cubosOk").onclick = document.getElementById("cubosVer").onclick = () => { fecharPix(); setTimeout(atualizarCubos, 400); };   // fechou: sobe o aviso "Cubos ganhos" (fica no sininho)
   animarRecompensa(fundo.querySelector("#recomp"), cubos, fundo.querySelector("#recompNum"));
 }
 
@@ -14094,7 +14107,7 @@ async function buscarSaldoCubinhos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); }
   } catch (e) {}
   buscandoCubinhos = false;
 }
@@ -14168,12 +14181,17 @@ function textoNotif(n){
   if (n.tipo === "baixou") return `O preço de ${nome} baixou: <s class="preco-antigo">${fmtPreco(n.de)}</s> → <b class="preco-novo">${fmtPreco(n.para)}</b>`;
   if (n.tipo === "voltou") return `${nome} voltou a ter ofertas à venda.`;
   if (n.tipo === "precos") return `Nova atualização de preços! Valores atualizados às <b>${esc(n.hora)}</b>.`;
+  if (n.tipo === "cubos") {
+    const q = [n.cubos > 0 ? `<b>+${fmtCub(n.cubos)} ${n.cubos === 1 ? "Cubo" : "Cubos"}</b>` : "", n.dourados > 0 ? `<b>+${fmtCub(n.dourados)} ${n.dourados === 1 ? "Cubo Dourado" : "Cubos Dourados"}</b>` : ""].filter(Boolean).join(" e ");
+    if (n.origem === "compra") return `Você ganhou ${q} com a sua compra.`;
+    return !n.motivo || n.motivo === "Bônus" ? `Você ganhou ${q} de bônus.` : `Você ganhou ${q}: ${esc(n.motivo)}.`;
+  }
   if (n.tipo === "acabando") return `${nome} está acabando: ${n.restam === 1 ? "só resta 1 oferta" : `só restam ${n.restam} ofertas`}.`;
   return nome;
 }
 // quanto o favorito baixou, numa etiqueta (ex.: −12%)
 const pctBaixou = n => n.tipo === "baixou" && n.de > 0 ? `<span class="aviso-pct">−${Math.round((1 - n.para / n.de) * 100)}%</span>` : "";
-const ROTULO_NOTIF = { precos: "Preços atualizados", venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando" };
+const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando" };
 
 function adicionarNotif(lista, avisar){
   if (!lista.length) return;
@@ -14194,17 +14212,39 @@ function mostrarAviso(n){
   pilha.style.top = Math.max(16, topo ? Math.round(topo.getBoundingClientRect().bottom) + 10 : 16) + "px";
   // no máximo 3 avisos na tela (2 no celular); os outros ficam só no sininho
   if (pilha.children.length >= (innerWidth < 600 ? 2 : 3)) return;
-  const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
+  const it = itemPorSlug(n.slug), arte = n.tipo === "cubos" ? ARTE_CUBO : it ? arteDoItem(it) : "";
   const el = document.createElement("div");
-  el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : "");
+  el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : n.tipo === "cubos" ? " notif-cubos" : "");
   if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços do mercado atualizados hoje às <b>${esc(n.hora)}</b></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   else el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
   el.querySelector(".aviso-fechar").onclick = e => { e.stopPropagation(); sair(); };
-  el.onclick = () => { if (it) location.hash = "#item/" + it.slug; sair(); };
+  el.onclick = () => { if (n.tipo === "cubos") location.hash = "#cubos"; else if (it) location.hash = "#item/" + it.slug; sair(); };
   pilha.appendChild(el);
   setTimeout(sair, n.tipo === "precos" ? 5000 : 7000);
+}
+
+// Cubos ganhos (compra, bônus do admin e o que mais vier): compara o extrato com o que já foi visto neste navegador.
+// Na primeira vez só marca o ponto de partida. Com uma janela aberta (Pix/cartão ou a animação dos Cubos) espera ela fechar.
+const CHAVE_CUBOS_VISTOS = "nftse_cubos_vistos_v1", ARTE_CUBO = "/cubinhos/recompensa/moeda-notif.webp", VERIFICAR_CUBOS_MS = 10 * 60e3;
+function checarCubosNovos(c){
+  if (!c || !Array.isArray(c.extrato) || document.getElementById("pixFundo")) return;
+  const vistos = lerLocal(CHAVE_CUBOS_VISTOS, null);
+  gravarLocal(CHAVE_CUBOS_VISTOS, c.extrato.map(x => x.chave).filter(Boolean).slice(0, 300));
+  if (!Array.isArray(vistos)) return;
+  const novas = c.extrato
+    .filter(x => x.chave && !vistos.includes(x.chave) && (x.cubinhos > 0 || x.dourados > 0) && !notificacoes.some(n => n.id === "cub" + x.chave))
+    .map(x => ({ id: "cub" + x.chave, tipo: "cubos", origem: x.tipo, motivo: x.tipo === "bonus" ? String(x.descricao || "").slice(0, 120) : "", cubos: x.cubinhos || 0, dourados: x.dourados || 0, quando: Date.now() }));
+  adicionarNotif(novas, true);
+}
+async function atualizarCubos(){
+  if (VISITANTE || estadoSessao !== "ATIVA" || document.hidden) return;
+  try {
+    const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
+    const c = await r.json();
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); }
+  } catch (e) {}
 }
 
 function quandoNotif(ms){
@@ -14222,12 +14262,12 @@ function desenharSino(){
   qtd.hidden = !naoLidas; qtd.textContent = naoLidas > 9 ? "9+" : naoLidas;
   painel.innerHTML = `<div class="sino-topo"><b>Notificações</b>${notificacoes.length ? `<button type="button" class="sino-limpar" id="sinoLimpar">Limpar todas</button>` : ""}</div>
     ${notificacoes.length ? `<ul class="sino-lista">${notificacoes.map(n => {
-      const it = itemPorSlug(n.slug), arte = it ? arteDoItem(it) : "";
-      return `<li class="${n.lida ? "" : "nao-lida"}${n.tipo === "baixou" ? " sino-destaque" : ""}" data-notif="${esc(n.id)}">
+      const it = itemPorSlug(n.slug), arte = n.tipo === "cubos" ? ARTE_CUBO : it ? arteDoItem(it) : "";
+      return `<li class="${n.lida ? "" : "nao-lida"}${n.tipo === "baixou" ? " sino-destaque" : n.tipo === "cubos" ? " notif-cubos" : ""}" data-notif="${esc(n.id)}">
         ${arte ? `<img src="${esc(arte)}" alt="" loading="lazy">` : `<span class="sino-sem-img"></span>`}
         <div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""} · ${quandoNotif(n.quando)}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
         <button type="button" class="sino-apagar" data-apagar="${esc(n.id)}" aria-label="Apagar notificação">✕</button></li>`;
-    }).join("")}</ul>` : `<p class="sino-vazio">Nenhuma notificação por aqui. Quando um item for vendido no mercado ou um favorito mudar de preço, avisamos aqui.</p>`}`;
+    }).join("")}</ul>` : `<p class="sino-vazio">Nenhuma notificação por aqui. Quando um item for vendido no mercado, um favorito mudar de preço ou você ganhar Cubos, avisamos aqui.</p>`}`;
   const limpar = document.getElementById("sinoLimpar");
   if (limpar) limpar.onclick = e => { e.stopPropagation(); notificacoes = []; gravarLocal(CHAVE_NOTIF, notificacoes); desenharSino(); };
   painel.querySelectorAll("[data-apagar]").forEach(b => b.onclick = e => {
@@ -14236,7 +14276,7 @@ function desenharSino(){
   });
   painel.querySelectorAll("[data-notif]").forEach(li => li.onclick = () => {
     const n = notificacoes.find(x => x.id === li.dataset.notif);
-    if (n) { painel.hidden = true; document.getElementById("sinoBtn")?.setAttribute("aria-expanded", "false"); location.hash = "#item/" + n.slug; }
+    if (n) { painel.hidden = true; document.getElementById("sinoBtn")?.setAttribute("aria-expanded", "false"); location.hash = n.tipo === "cubos" ? "#cubos" : "#item/" + n.slug; }
   });
 }
 
@@ -16153,6 +16193,7 @@ window.addEventListener("hashchange", render);
   checarFavoritos();
   checarVendas();
   setInterval(checarVendas, VERIFICAR_VENDAS_MS);
+  setInterval(atualizarCubos, VERIFICAR_CUBOS_MS);
 })();
 </script>
 <script>
