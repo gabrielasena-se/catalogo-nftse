@@ -559,7 +559,10 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .linha-movimento > .secao-comunidade{flex:1 1 0;min-width:260px;max-width:100%;text-align:right}
 /* Provador ao lado de "Em movimento", ocupando o resto da linha; visuais dos usuários descem */
 .linha-movimento > .secao-provador{flex:1 1 520px;min-width:0}
-.secao-comunidade-baixo .carrossel{justify-content:flex-start}
+.linha-movimento > .secao-colecao{flex:1 1 380px;min-width:0;max-width:720px}
+.secao-colecao{max-width:720px}
+.secao-colecao .item-col{margin:0}
+.secao-comunidade.secao-comunidade-baixo .carrossel{justify-content:flex-start}
 .secao-provador .provador{grid-template-columns:190px minmax(0,1fr)}
 .secao-provador .espelho img{height:200px}
 .secao-provador .controles{padding:14px 16px}
@@ -8510,10 +8513,13 @@ async function preencherColecaoItem(it){
   const tenho = slug => !!(COLECAO && COLECAO.tenho[slug]);
   const qtd = s ? s.i.filter(tenho).length : 0;
   const ehPremio = s && s.p.includes(it.slug);
+  const secao = document.getElementById("secaoColecao"), titulo = document.getElementById("tituloColecao");
+  if (titulo) titulo.textContent = ehPremio ? "Prêmio de coleção" : s ? "Coleção do Habbo" : "Colecionador";
+  if (secao) secao.hidden = false;
   alvo.innerHTML = `
     <div class="item-col">
       <div class="item-col-topo">
-        ${s ? `<span><span class="rec-rot">${ehPremio ? "Prêmio da coleção" : "Coleção"}</span><span><b>${esc(s.n)}</b> <small class="dica">· ${s.i.length} ${plural(s.i.length, "item", "itens")}</small></span></span>` : "<span></span>"}
+        ${s ? `<span><span><b>${esc(s.n)}</b> <small class="dica">· ${s.i.length} ${plural(s.i.length, "item", "itens")}</small></span></span>` : "<span></span>"}
         ${xp != null ? `<span class="item-xp" title="Pontos de colecionador que este item dá no Habbo">⭐ ${fmtCub(xp)} XP de colecionador</span>` : ""}
       </div>
       ${s ? `<div class="col-minis">${s.i.map(x => miniItemHTML(x, tenho(x))).join("")}</div>
@@ -13724,12 +13730,15 @@ function telaItem(it){
       <div class="cores-anim" id="coresAnim" hidden></div>
     </section>` : "";
   const comunidade = ehRoupa ? `
-    <section class="secao secao-comunidade">
+    <section class="secao secao-comunidade secao-comunidade-baixo">
       <h2 id="tituloVisuaisUsuarios">Visuais criados pelos usuários</h2>
       <div class="carrossel" id="carrosselVisuais">
         <p class="dica">Carregando visuais...</p>
       </div>
     </section>` : "";
+
+  // coleção do Habbo (aparece só se o item fizer parte de uma; ao lado de "Em movimento" nas roupas)
+  const secaoColecao = `<section class="secao secao-colecao" id="secaoColecao" hidden><h2 id="tituloColecao">Coleção</h2><div id="itemColecao"></div></section>`;
 
   app.innerHTML = `
     <div class="envoltorio">
@@ -13748,7 +13757,6 @@ function telaItem(it){
           ${categoriaDoItem(it) ? `<span class="selo">${esc(categoriaDoItem(it))}</span>` : ""}
           ${tagsDoItem(it).length ? `<div class="tags-item">${tagsDoItem(it).map(t =>
             `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
-          <div id="itemColecao"></div>
           <p class="desc">${esc(it.desc || "")}</p>
           ${it.consulte ? `<div class="item-preco">
             <div class="item-preco-valor">Consulte</div>
@@ -13773,8 +13781,8 @@ function telaItem(it){
         </div>
       </div>
       ${it.tipo === "emblema" ? `<section class="secao secao-perfil"><h2>No seu perfil</h2><div id="perfilEmblema"></div></section>` : ""}
+      ${ehRoupa ? `<div class="linha-movimento">${gifs}${secaoColecao}</div>` : secaoColecao}
       <section class="secao secao-vendas" id="secaoVendas" hidden></section>
-      ${ehRoupa ? `<div class="linha-movimento">${gifs}${comunidade}</div>` : ""}
       ${it.tipo === "balao" && ESTILOS_BALAO[it.slug] ? blocoTesteBalao() : ""}
       ${it.tipo === "efeito" && EFEITOS_QUARTO[it.slug] ? `
       <section class="secao" id="secaoQuartoEfeito">
@@ -13800,6 +13808,7 @@ function telaItem(it){
         </div>
         <aside class="sugestoes" id="sugestoesItem" hidden></aside>
       </section>` : ""}
+      ${comunidade}
     </div>`;
   carregarVendas(it);
   if (it.tipo === "emblema") ligarPerfilEmblema(it);
