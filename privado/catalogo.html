@@ -1259,12 +1259,16 @@ body{background:#16122e}
 .col-pe .ver-sacola{font-size:13px}
 .col-mais{margin-top:12px}
 .col-mais summary{cursor:pointer;color:#7fe6ff;font-weight:700;margin-bottom:12px}
-.card-tenho{position:absolute;right:8px;top:8px;z-index:4;display:flex;align-items:center;height:24px;min-width:24px;box-sizing:border-box;padding:0 5px;border-radius:12px;background:linear-gradient(135deg,#8ff5c0,#3fd8a0);color:#08201a;font-size:11.5px;font-weight:800;text-decoration:none;box-shadow:0 0 0 2px rgba(8,14,28,.75),0 0 12px rgba(110,231,168,.55);transition:padding .2s}
-.card-tenho svg{width:14px;height:14px;flex:none}
-.card-tenho span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .25s ease,opacity .2s,margin .25s}
-.card-tenho:hover,.card-tenho:focus-visible{padding:0 9px 0 6px}
-.card-tenho:hover span,.card-tenho:focus-visible span{max-width:130px;opacity:1;margin-left:4px}
-.card-tenho.comprei{background:linear-gradient(135deg,#9ff0ff,#3fd8ff);color:#061a24;box-shadow:0 0 0 2px rgba(8,14,28,.75),0 0 12px rgba(63,216,255,.55)}
+.card-tenho{position:absolute;right:8px;top:8px;z-index:4;display:flex;align-items:center;height:26px;min-width:26px;box-sizing:border-box;padding:0 4px;border-radius:13px;border:2px solid transparent;
+  background:linear-gradient(rgba(8,16,26,.82),rgba(8,16,26,.82)) padding-box,linear-gradient(135deg,#1de9b6,#00b3ff) border-box;
+  color:#5ff2c6;font-size:11.5px;font-weight:800;text-decoration:none;backdrop-filter:blur(3px);
+  box-shadow:0 0 10px rgba(29,233,182,.55),inset 0 0 7px rgba(29,233,182,.3);transition:padding .2s}
+.card-tenho svg{width:14px;height:14px;flex:none;filter:drop-shadow(0 0 3px rgba(29,233,182,.9))}
+.card-tenho span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;color:#e9fff8;transition:max-width .25s ease,opacity .2s,margin .25s}
+.card-tenho:hover,.card-tenho:focus-visible{padding:0 9px 0 5px}
+.card-tenho:hover span,.card-tenho:focus-visible span{max-width:130px;opacity:1;margin-left:5px}
+.card-tenho.comprei{color:#8fe9ff;background:linear-gradient(rgba(8,14,30,.82),rgba(8,14,30,.82)) padding-box,linear-gradient(135deg,#3fd8ff,#b56cff) border-box;box-shadow:0 0 10px rgba(63,216,255,.55),inset 0 0 7px rgba(181,108,255,.3)}
+.card-tenho.comprei svg{filter:drop-shadow(0 0 3px rgba(63,216,255,.9))}
 .item-tenho{display:table;margin:10px 0 6px;padding:6px 10px;border-radius:9px;background:rgba(110,231,168,.08);border:1px solid rgba(110,231,168,.45);color:#6ee7a8;font-size:13.5px;font-weight:700}
 .item-tenho a{color:#7fe6ff}
 .perf-topo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 16px;padding:14px 20px;border-radius:16px;border:1px solid var(--linha);background:radial-gradient(circle at 8% 60%,rgba(181,108,255,.22),transparent 45%),radial-gradient(circle at 95% 0%,rgba(63,216,255,.14),transparent 50%),var(--painel)}
