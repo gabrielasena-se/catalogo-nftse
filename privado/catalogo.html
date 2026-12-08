@@ -590,11 +590,10 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .carrossel > .dica{margin:0;max-width:522px}
 .carrossel-trilho{
   display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;min-width:0;
-  flex:0 1 auto;width:max-content;max-width:878px;padding-bottom:6px;   /* até 5 caixas de 166px + 4 espaços de 12px */
-  scrollbar-width:thin;scrollbar-color:#5fc8f0 transparent;
+  flex:0 1 auto;width:max-content;max-width:878px;   /* até 5 caixas de 166px + 4 espaços de 12px */
+  scrollbar-width:none;   /* sem barra de rolagem: passa pelas setas (ou arrastando no celular) */
 }
-.carrossel-trilho::-webkit-scrollbar{height:6px}
-.carrossel-trilho::-webkit-scrollbar-thumb{background:#5fc8f0;border-radius:3px}
+.carrossel-trilho::-webkit-scrollbar{display:none}
 /* Mesmo tamanho das caixas de "Em movimento", com a borda no azul do cubo NFT */
 .carrossel-item{
   flex:none;scroll-snap-align:start;margin:0;background:var(--painel);border:1px solid #5fc8f0;border-radius:10px;
