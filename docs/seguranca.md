@@ -136,3 +136,30 @@ Confira a lista na documentação do Mercado Pago na época.
 8. **Menores de idade:** a política diz que comprar exige 18 anos ou autorização do responsável. Avalie
    uma caixa de confirmação no checkout.
 9. **Senha antiga de admin (`ADMIN_SECRET`):** apagar a variável quando todos usarem o cargo do Discord.
+
+## 7. Teste na produção (nft-se.com), 09/12/2026
+
+Testes externos, sem login, não destrutivos (~120 requisições, sem pagamento e sem dados de teste no banco).
+
+**Passou:**
+- HTTP redireciona para HTTPS (308).
+- CSP, HSTS, X-Frame-Options, nosniff, Referrer-Policy e Permissions-Policy presentes.
+- Nenhum arquivo interno exposto: `.env`, `.git`, `package.json`, `privado/`, `lib/`, `docs/`, `.claude/`, `api/_*` (todos 404).
+- Todas as rotas com login recusam sem token e com token inventado (401). A senha antiga de admin sozinha não passa.
+- CORS fechado: nenhuma origem externa é liberada. TRACE é recusado.
+- `/api/discord` recusa requisição sem assinatura Ed25519 (401).
+- Entradas maliciosas recusadas (path traversal em `salaimg`, eventos inválidos no funil, JSON quebrado sem stack).
+- O login não tem open redirect, e um `state` inventado é recusado.
+- Rotas públicas (`catalogo?publico=1`, `sessao/recompensas`) não trazem ID do Discord, e-mail nem carteira.
+- Caixas Misteriosas: sorteio no servidor com `crypto.randomInt`, cartas só reveladas depois da escolha, trava contra gasto duplo.
+- Limite por IP do login: 24 acessos em 4 s resultaram em 20 aceitos e 4 barrados.
+
+**Achados:**
+| Severidade | Achado | Ação |
+|---|---|---|
+| Alta | `nft-se.com` **sem registro MX**: `contato@nft-se.com` (canal da Política de Privacidade) não recebe e-mail | Configurar recebimento de e-mail no DNS |
+| Alta | Sem **SPF** e sem **DMARC**: qualquer pessoa manda e-mail como `@nft-se.com` (phishing de pagamento) | Publicar SPF e DMARC |
+| Alta | Webhook do Mercado Pago aceita aviso **sem assinatura** (sem `MP_WEBHOOK_SECRET`) e consulta a API do MP a cada aviso; o limite de 60/min/IP só reduz | Criar `MP_WEBHOOK_SECRET` na Vercel |
+| Média | `www.nft-se.com` serve o site (200) em vez de redirecionar: segunda origem, com login e armazenamento separados | Redirecionar www → nft-se.com em Vercel → Domains |
+| Média | Rotas públicas pesadas ainda sem regra no Firewall da Vercel (seção 3) | Criar as regras |
+| Info | `Server: Vercel` e `X-Vercel-Id` revelam a hospedagem | Não controlável na Vercel; sem impacto relevante |
