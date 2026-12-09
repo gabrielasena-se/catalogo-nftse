@@ -28,6 +28,10 @@
 //        (a taxa do cartão vai para o cliente), parcelas com juros pagos pelo cliente, até R$ 500.
 //        -> { pedido, url }  (o site manda a pessoa para a url; ela volta em /?pedido=<id>#sacola
 //        e o site pergunta "pix-status" com esse id, que serve para os dois jeitos de pagar)
+//   POST /api/sacola?webhook=mp   AVISO DO MERCADO PAGO (sem login). Configurado no painel do
+//        Mercado Pago (app → Webhooks, evento "Order (Mercado Pago)"). Garante que o pagamento entra
+//        mesmo se a pessoa pagar e fechar a aba. O aviso só serve de gatilho: o pedido é reconsultado
+//        direto no Mercado Pago com o nosso token, então um aviso falso não libera nada.
 //
 // Variáveis de ambiente: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
 // DISCORD_GUILD_ID + TICKET_STAFF_ROLE_IDS + TICKET_CATEGORY_ID (ticket pelo bot) e
@@ -314,9 +318,10 @@ async function criarPedidoCartao(sessao, corpo, res) {
   return res.status(200).json({ ok: true, teste: pedido.teste, pedido: { id, total }, url: checkout.url });
 }
 
-async function statusPedidoPix(sessao, corpo, res, chaveSacola) {
-  const p = await lerPedido(corpo.id);
-  if (!p || p.discord !== String(sessao.discordUserId)) return res.status(404).json({ erro: "Pedido não encontrado." });
+// Consulta o Mercado Pago e, se o pedido foi pago, faz tudo uma vez só: aviso no Discord, tira da sacola,
+// lança no Finanças, Cubos e ticket. Usado pela janela do site (pix-status) e pelo aviso do Mercado Pago.
+async function atualizarPedido(p) {
+  const chaveSacola = `sacola:discord:${p.discord}`;
   if (p.situacao === "aguardando") {
     try {
       const s = await situacaoPix(p.mpId);
@@ -347,8 +352,23 @@ async function statusPedidoPix(sessao, corpo, res, chaveSacola) {
       p.saldoCubos = saldo;
       p.ticket = await ticketDoPedidoPago(p, p.cubos, saldo);
       await gravarPedido(p);
+    } else if (p.cubos == null) {
+      // outro pedido de consulta (a janela do site ou o aviso do Mercado Pago) está terminando de registrar
+      // o pagamento agora: espera um pouco para devolver já com os Cubos e o ticket
+      for (let i = 0; i < 8; i++) {
+        await new Promise(r => setTimeout(r, 1000));
+        const novo = await lerPedido(p.id);
+        if (novo && novo.cubos != null) return novo;
+      }
     }
   }
+  return p;
+}
+
+async function statusPedidoPix(sessao, corpo, res) {
+  const lido = await lerPedido(corpo.id);
+  if (!lido || lido.discord !== String(sessao.discordUserId)) return res.status(404).json({ erro: "Pedido não encontrado." });
+  const p = await atualizarPedido(lido);
   return res.status(200).json({ ok: true, situacao: p.situacao, id: p.id, total: p.total, metodo: p.metodo || "pix", itens: p.itens.length, carteira: p.carteira,
     cubos: p.cubos ?? null, saldoCubos: p.saldoCubos ?? null, ticket: p.ticket || "" });
 }
@@ -361,14 +381,35 @@ async function cancelarPedidoPix(sessao, corpo, res, chaveSacola) {
     // confere: se o pagamento entrou no último segundo, não marca como cancelado
     try {
       const s = await situacaoPix(p.mpId);
-      if (s.situacao === "pago") return statusPedidoPix(sessao, corpo, res, chaveSacola);
+      if (s.situacao === "pago") return statusPedidoPix(sessao, corpo, res);
     } catch {}
     p.situacao = "cancelado"; await gravarPedido(p);
   }
   return res.status(200).json({ ok: true, situacao: p.situacao });
 }
 
+// Aviso do Mercado Pago: responde 200 sempre (senão ele repete a cada 15 min) e reconsulta o pedido lá.
+async function avisoMercadoPago(req, res) {
+  const q = req.query || {}, b = (req.body && typeof req.body === "object") ? req.body : {};
+  const mpId = String((b.data && b.data.id) || q["data.id"] || q.id || "").trim();
+  const tipo = String(b.type || q.type || q.topic || "");
+  if (!PIX_ATIVO() || !/^ORD[0-9A-Za-z]{6,60}$/.test(mpId) || (tipo && tipo !== "order")) return res.status(200).json({ ok: true, ignorado: true });
+  // no máximo uma consulta por pedido a cada 5 s (o Mercado Pago às vezes manda o mesmo aviso repetido)
+  if ((await redis("SET", `mp:aviso:${mpId}`, "1", "NX", "EX", 5).catch(() => "OK")) !== "OK") return res.status(200).json({ ok: true });
+  try {
+    const s = await situacaoPix(mpId);
+    const p = await lerPedido(s.pedidoId);
+    if (!p || p.mpId !== s.mpId) { console.error("[webhook mp] pedido não encontrado para", mpId, s.pedidoId); return res.status(200).json({ ok: true }); }
+    const antes = p.situacao, depois = (await atualizarPedido(p)).situacao;
+    console.log("[webhook mp]", p.id, mpId, antes, "→", depois);
+  } catch (e) {
+    console.error("[webhook mp] falhou:", mpId, e);
+  }
+  return res.status(200).json({ ok: true });
+}
+
 export default async function handler(req, res) {
+  if (req.method === "POST" && req.query && req.query.webhook === "mp") return avisoMercadoPago(req, res);
   const sessao = await exigirSessao(req, res);
   if (!sessao) return;
   const chave = `sacola:discord:${sessao.discordUserId}`;
@@ -387,7 +428,7 @@ export default async function handler(req, res) {
 
   if (corpo.acao === "pix") return criarPedidoPix(sessao, corpo, res);
   if (corpo.acao === "cartao") return criarPedidoCartao(sessao, corpo, res);
-  if (corpo.acao === "pix-status") return statusPedidoPix(sessao, corpo, res, chave);
+  if (corpo.acao === "pix-status") return statusPedidoPix(sessao, corpo, res);
   if (corpo.acao === "pix-cancelar") return cancelarPedidoPix(sessao, corpo, res, chave);
 
   if (corpo.acao === "remover") {
