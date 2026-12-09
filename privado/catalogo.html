@@ -1728,6 +1728,8 @@ body{background:#16122e}
 .mesa-fundo{position:fixed;inset:0;z-index:900;background:rgba(6,10,22,.82);backdrop-filter:blur(8px);display:grid;place-items:center;padding:16px}
 .mesa{display:flex;gap:26px;justify-content:center;position:relative}
 .voo{perspective:1400px;position:relative;z-index:1}
+/* janela de cada carta: corta a parte que ainda está abaixo da borda da frente da caixa (a parede é transparente) */
+.voo-janela{position:relative;z-index:1}
 .virar{width:220px;height:330px;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform:rotateY(180deg)}
 .virar.aberta{transform:none}
 .virar>.card,.virar>.costas{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -7904,7 +7906,7 @@ function abrirPacote(){
   if (new Set(sorteio.map(cor)).size < 2) { const outra = embaralhado.find(it => cor(it) !== cor(sorteio[0])); if (outra) sorteio[Math.floor(Math.random() * 3)] = outra; }
   const fundo = document.createElement("div");
   fundo.className = "mesa-fundo";
-  fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div>`).join("")}
+  fundo.innerHTML = `<div><div class="mesa">${sorteio.map(it => `<div class="voo-janela"><div class="voo"><div class="virar">${cardsHTML([it], "")}<div class="costas"><span class="halo"></span><span class="cb"></span></div></div></div></div>`).join("")}
     <div class="caixa-tras"><div class="cx-chao"></div><img class="cx-img cx-sombra" src="/caixa-neon/sombra.webp?v=1" alt="" draggable="false"><img class="cx-img cx-interior" src="/caixa-neon/interior.webp?v=2" alt="" draggable="false"><img class="cx-img cx-brilho" src="/caixa-neon/brilho.webp?v=1" alt="" draggable="false"><div class="cx-fumaca"></div></div>
     <div class="caixa" tabindex="0" role="button" aria-label="Abrir a caixa surpresa (puxe o lacre ou aperte Enter)"><img class="cx-img cx-frente-fundo" src="/caixa-neon/frente-borda.webp?v=1" alt="" draggable="false"><img class="cx-img cx-frente-borda" src="/caixa-neon/frente-borda.webp?v=1" alt="" draggable="false"><img class="cx-img cx-frente" src="/caixa-neon/frente.webp?v=3" alt="" draggable="false"><img class="cx-img cx-lacre-inf" src="/caixa-neon/lacre-inf.webp?v=1" alt="" draggable="false"><div class="cx-tampa"><img class="cx-img " src="/caixa-neon/tampa.webp?v=5" alt="" draggable="false"><img class="cx-img cx-lacre-sup" src="/caixa-neon/lacre-sup.webp?v=1" alt="" draggable="false"></div><img class="cx-img cx-lacre" src="/caixa-neon/lacre.webp?v=1" alt="" draggable="false"><img class="cx-img cx-part" src="/caixa-neon/particulas.webp?v=1" alt="" draggable="false"><div class="cx-luz"></div></div></div>
     <div class="mesa-botoes"><button type="button" class="botao-pacote sec" data-fechar>Fechar</button><button type="button" class="botao-pacote" data-outro>Abrir outro</button></div></div>`;
@@ -7941,7 +7943,7 @@ function animarCaixa(fundo, aoTerminar){
     { transform: "rotate(-1.6deg)", offset: k(1260) }, { transform: "rotate(1.6deg)", offset: k(1320) }, { transform: "rotate(-1.4deg)", offset: k(1380) }, { transform: "rotate(1.2deg)", offset: k(1430) }, { transform: "rotate(0) scale(1.02,.98)", offset: k(ROMPE), easing: "ease-out" },
     { transform: "rotate(0) scale(1)", offset: k(TAMPA + 120), easing: "ease-out" }, { transform: "rotate(3deg) translateX(4px)", offset: k(TAMPA + 380), easing: "ease-in-out" }, { transform: "rotate(-1deg)", offset: k(TAMPA + 700), easing: "ease-in-out" }, { transform: "rotate(0)", offset: k(TAMPA + 950) },
     { transform: "translateY(0)", opacity: 1, offset: k(3050), easing: CAI }, { transform: "translateY(300px) rotate(4deg)", opacity: 0, offset: k(3650) }, { transform: "translateY(300px)", opacity: 0 }];
-  s.animate(chegada, o); tras.animate(chegada, o);
+  const animCaixa = s.animate(chegada, o); tras.animate(chegada, o);
   // o lacre rompe: o inteiro some e as duas partes aparecem; a de cima dá um tranco para cima (e sai junto com a tampa), a de baixo cai um pouco
   q(".cx-lacre").animate([{ opacity: 1 }, { opacity: 1, offset: k(ROMPE) }, { opacity: 0, offset: k(ROMPE + 1) }, { opacity: 0 }], o);
   q(".cx-lacre-sup").animate([{ opacity: 0, transform: "none" }, { opacity: 0, transform: "none", offset: k(ROMPE) }, { opacity: 1, transform: "none", offset: k(ROMPE + 1), easing: "ease-out" },
@@ -7996,17 +7998,35 @@ function animarCaixa(fundo, aoTerminar){
   // cartas: nascem dentro da caixa (entre o fundo e a parede da frente) e sobem pela abertura
   const sobe = (parseFloat(getComputedStyle(s).marginTop) || 0) + 168.5 * u;   // no celular a caixa fica um pouco mais para cima
   const dentro = 80 * u + sobe;   // fundo o bastante para a base da carta ficar escondida atrás da parede da frente
+  // a parede da frente é de acrílico transparente: enquanto a carta sobe, tudo o que está abaixo da borda de cima
+  // da frente (um V) fica cortado, para a carta sair pela abertura e não pela parede
+  // a caixa balança (gira um pouco) enquanto as cartas saem: o corte acompanha a borda, medida a cada 35 ms
+  const mt = parseFloat(getComputedStyle(s).marginTop) || 0, bx = mesa.clientWidth / 2 - 165 * u, by = mesa.clientHeight / 2 + mt;
+  const BORDA = [[30, 96], [60, 123], [110, 167], [125, 173], [140, 173], [250, 141], [305, 125]], L = 4000;   // beirada de dentro da faixa luminosa da borda (interior.webp)
+  const bordaEm = T => {   // pontos da borda (em px da .mesa) com a caixa na posição do instante T
+    animCaixa.currentTime = T;
+    const m = new DOMMatrix(getComputedStyle(s).transform === "none" ? undefined : getComputedStyle(s).transform);
+    return BORDA.map(([px, py]) => { const q = m.transformPoint(new DOMPoint((px - 165) * u, (py - 168.5) * u)); return [bx + 165 * u + q.x, by + 168.5 * u + q.y]; });
+  };
+  const janela = (jan, pts, longe) => { const ox = -jan.offsetLeft, oy = -jan.offsetTop, a = pts[0], c = pts[pts.length - 1];
+    const todos = [[-L, -L], [L, -L], [L, c[1]], ...[...pts].reverse(), [-L, a[1]]];
+    return `polygon(${todos.map(([px, py], n) => `${(px + (n > 1 && Math.abs(px) !== L ? ox : 0)).toFixed(1)}px ${(longe && n > 1 ? L : py + (Math.abs(py) !== L ? oy : 0)).toFixed(1)}px`).join(",")})`; };
   fundo.querySelectorAll(".voo").forEach((c, i) => {
     const t = TAMPA + 400 + i * 270, fim = 3150 + i * 110, x = -(i - 1) * passo;
+    const jan = c.parentNode, quadros = [];
+    for (let T = t - 10; T < t + 700; T += 35) quadros.push({ clipPath: janela(jan, bordaEm(T), false), offset: k(T) });
+    const ultimo = bordaEm(t + 700);
+    jan.animate([{ clipPath: quadros[0].clipPath }, ...quadros, { clipPath: janela(jan, ultimo, false), offset: k(t + 700) }, { clipPath: janela(jan, ultimo, true), offset: k(t + 701) }, { clipPath: janela(jan, ultimo, true) }], o);
     const fora = `translate(${x + (i - 1) * 10}px,${-165 * u + sobe + 10 - i * 8}px) scale(.68) rotate(${(i - 1) * 4}deg)`;
     c.animate([{ opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.36)` }, { opacity: 0, transform: `translate(${x}px,${dentro}px) scale(.36)`, offset: k(t - 60) }, { opacity: 1, transform: `translate(${x}px,${dentro}px) scale(.36)`, offset: k(t - 10), easing: SUAVE },
       { opacity: 1, transform: fora, offset: k(t + 700) }, { opacity: 1, transform: fora, offset: k(fim), easing: VAI },
       { opacity: 1, transform: `translate(0,-6px) scale(1.03) rotate(${(i - 1) * -1.5}deg)`, offset: k(fim + 700), easing: "ease-out" },
       { opacity: 1, transform: "none", offset: k(fim + 900) }, { opacity: 1, transform: "none" }], o);
   });
+  animCaixa.currentTime = 0;   // volta a caixa para o começo depois das medições
   // A pessoa puxa o lacre para baixo: a animação espera parada e o lacre acompanha o dedo/mouse
   // (só as animações feitas aqui; as de CSS que repetem sem parar, como o brilho da tampa, ficam de fora)
-  const anims = [...s.getAnimations({ subtree: true }), ...tras.getAnimations({ subtree: true }), ...magica.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo")].flatMap(c => c.getAnimations())].filter(a => !(window.CSSAnimation && a instanceof CSSAnimation));
+  const anims = [...s.getAnimations({ subtree: true }), ...tras.getAnimations({ subtree: true }), ...magica.getAnimations({ subtree: true }), ...[...fundo.querySelectorAll(".voo,.voo-janela")].flatMap(c => c.getAnimations())].filter(a => !(window.CSSAnimation && a instanceof CSSAnimation));
   const INICIO = 1200;
   const irPara = t => anims.forEach(a => { a.currentTime = t; });
   const lacre = q(".cx-lacre");
