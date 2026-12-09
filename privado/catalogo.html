@@ -1784,7 +1784,13 @@ body{background:#16122e}
 .cx-frente-fundo{filter:brightness(0);opacity:0}
 .cx-tampa{position:absolute;inset:0;pointer-events:none;transform-origin:calc(var(--u)*164) calc(var(--u)*96)}
 .cx-tampa .cx-img:first-child{animation:neonPulsa 1.5s ease-in-out infinite alternate}
-@keyframes neonPulsa{from{filter:brightness(.92)}to{filter:brightness(1.18) drop-shadow(0 0 calc(var(--u)*5) rgba(190,120,255,.55))}}
+/* a tampa pulsa; nas caixas coloridas o pulso leva junto o tingimento (senão a animação apagava o filtro da cor) */
+.mesa-fundo{--tinta:hue-rotate(0deg);--brilho-tampa:rgba(190,120,255,.55)}
+.mesa-fundo[data-cor="azul"]{--tinta:sepia(1) saturate(5) hue-rotate(180deg) brightness(1.08) contrast(1.05);--brilho-tampa:rgba(90,170,255,.55)}
+.mesa-fundo[data-cor="rosa"]{--tinta:hue-rotate(12deg) saturate(1.35) brightness(1.05);--brilho-tampa:rgba(255,90,220,.55)}
+.mesa-fundo[data-cor="dourado"]{--tinta:sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.22) contrast(1.05);--brilho-tampa:rgba(255,190,70,.55)}
+.mesa-fundo[data-cor="roxo"]{--tinta:sepia(1) saturate(3.5) hue-rotate(215deg) brightness(.95);--brilho-tampa:rgba(185,140,255,.55)}
+@keyframes neonPulsa{from{filter:var(--tinta,hue-rotate(0deg)) brightness(.92)}to{filter:var(--tinta,hue-rotate(0deg)) brightness(1.18) drop-shadow(0 0 calc(var(--u)*5) var(--brilho-tampa,rgba(190,120,255,.55)))}}
 .cx-lacre-sup,.cx-lacre-inf{opacity:0}
 .cx-lacre-sup{transform-origin:calc(var(--u)*200) calc(var(--u)*90)}
 .cx-lacre-inf{transform-origin:calc(var(--u)*213) calc(var(--u)*155)}
@@ -1812,7 +1818,9 @@ body{background:#16122e}
 a.botao-pacote{display:inline-block;text-decoration:none}
 /* Caixas Misteriosas: cor da caixa (as mesmas imagens, tingidas) */
 [data-cor="roxo"] .cx-img,.rec-caixa-arte[data-cor="roxo"] img,[data-cor="roxo"] .rec-caixa-arte img{filter:sepia(1) saturate(3.5) hue-rotate(215deg) brightness(.95)}
-[data-cor="dourado"] .cx-img,.rec-caixa-arte[data-cor="dourado"] img,[data-cor="dourado"] .rec-caixa-arte img{filter:sepia(.85) saturate(2.6) hue-rotate(-12deg) brightness(1.06)}
+[data-cor="dourado"] .cx-img,.rec-caixa-arte[data-cor="dourado"] img,[data-cor="dourado"] .rec-caixa-arte img{filter:sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.22) contrast(1.05)}
+[data-cor="azul"] .cx-img,.rec-caixa-arte[data-cor="azul"] img,[data-cor="azul"] .rec-caixa-arte img{filter:sepia(1) saturate(5) hue-rotate(180deg) brightness(1.08) contrast(1.05)}
+[data-cor="rosa"] .cx-img,.rec-caixa-arte[data-cor="rosa"] img,[data-cor="rosa"] .rec-caixa-arte img{filter:hue-rotate(12deg) saturate(1.35) brightness(1.05)}
 /* escolha da carta */
 .mesa-dica{text-align:center;margin:18px 0 0;font-weight:700;color:#e8f2ff;animation:outroAparece .35s ease-out}
 .mesa.escolhendo .voo{cursor:pointer;outline:none}
@@ -8086,7 +8094,7 @@ function animarCaixa(fundo, aoTerminar){
   // fumaça: nuvenzinhas ciano sobem de dentro da caixa quando a tampa sai, crescem, se espalham e somem
   // cores da fumaça e da purpurina seguem a cor da caixa (neon, roxa ou dourada)
   const corCx = fundo.dataset.cor || "neon";
-  const fumaca = tras.querySelector(".cx-fumaca"), TONS = { roxo: ["rgba(185,140,255,.55)", "rgba(150,100,255,.5)", "rgba(215,185,255,.5)", "rgba(235,220,255,.4)"], dourado: ["rgba(255,215,120,.55)", "rgba(255,190,70,.5)", "rgba(255,230,160,.5)", "rgba(255,245,215,.4)"] }[corCx] || ["rgba(110,225,255,.58)", "rgba(63,216,255,.5)", "rgba(160,240,255,.5)", "rgba(215,248,255,.4)"];
+  const fumaca = tras.querySelector(".cx-fumaca"), TONS = { azul: ["rgba(90,170,255,.55)", "rgba(60,140,255,.5)", "rgba(150,205,255,.5)", "rgba(210,235,255,.4)"], rosa: ["rgba(255,110,220,.5)", "rgba(220,90,255,.48)", "rgba(255,170,235,.48)", "rgba(255,220,245,.4)"], roxo: ["rgba(185,140,255,.55)", "rgba(150,100,255,.5)", "rgba(215,185,255,.5)", "rgba(235,220,255,.4)"], dourado: ["rgba(255,215,120,.55)", "rgba(255,190,70,.5)", "rgba(255,230,160,.5)", "rgba(255,245,215,.4)"] }[corCx] || ["rgba(110,225,255,.58)", "rgba(63,216,255,.5)", "rgba(160,240,255,.5)", "rgba(215,248,255,.4)"];
   for (let n = 0; n < 16; n++) {
     const f = document.createElement("i"); f.style.setProperty("--c", TONS[n % TONS.length]); fumaca.appendChild(f);
     const rnd = (x, y) => x + Math.random() * (y - x), t0 = TAMPA + 40 + rnd(0, 520), dur = rnd(1300, 1900);
@@ -8099,7 +8107,7 @@ function animarCaixa(fundo, aoTerminar){
   // estouro de mágica (nas cores do neon da caixa): faíscas no lacre quando ele rompe e, quando a tampa sai,
   // confetes, purpurina e estrelinhas pulam da caixa e caem com a gravidade
   const magica = document.createElement("div"); magica.className = "cx-magica"; s.after(magica);
-  const CORES = { roxo: ["#a66bff", "#7b4dff", "#d08bff", "#c9a8ff", "#ff7ef0"], dourado: ["#ffc93c", "#ffb020", "#ffe08a", "#fff1c4", "#ff9f3c"] }[corCx] || ["#3fd8ff", "#8a6bff", "#ff2ee0", "#b98bff", "#ff7ef0"], sorte = (a, b) => a + Math.random() * (b - a);
+  const CORES = { azul: ["#4aa8ff", "#2f7bff", "#8fd0ff", "#c9e6ff", "#6cc4ff"], rosa: ["#ff4fd8", "#c65bff", "#ff8ee6", "#ffc4f1", "#9a6bff"], roxo: ["#a66bff", "#7b4dff", "#d08bff", "#c9a8ff", "#ff7ef0"], dourado: ["#ffc93c", "#ffb020", "#ffe08a", "#fff1c4", "#ff9f3c"] }[corCx] || ["#3fd8ff", "#8a6bff", "#ff2ee0", "#b98bff", "#ff7ef0"], sorte = (a, b) => a + Math.random() * (b - a);
   const particula = (n, tipo, t0, x0, y0, vx, vy, vida, escala, g) => {
     const c = CORES[n % CORES.length], p = document.createElement("i"), gira = sorte(-720, 720);
     p.className = tipo; p.style.setProperty("--c", c);
@@ -15879,7 +15887,7 @@ async function adminCaixas(el){
       <div class="rec-adm-form">
         <label class="admin-campo">Nome<input class="figura" data-c="nome" maxlength="60" value="${esc(c.nome)}"></label>
         <label class="admin-campo">Preço (Cubos)<input class="figura" type="number" min="1" data-c="preco" value="${c.preco}"></label>
-        <label class="admin-campo">Cor<select class="figura" data-c="cor">${["neon", "roxo", "dourado"].map(k => `<option value="${k}" ${c.cor === k ? "selected" : ""}>${{ neon: "Neon (a original)", roxo: "Roxa", dourado: "Dourada" }[k]}</option>`).join("")}</select></label>
+        <label class="admin-campo">Cor<select class="figura" data-c="cor">${["azul", "rosa", "dourado", "neon", "roxo"].map(k => `<option value="${k}" ${c.cor === k ? "selected" : ""}>${{ azul: "Azul", rosa: "Rosa e roxa", dourado: "Dourada", neon: "Neon (a original)", roxo: "Lilás" }[k]}</option>`).join("")}</select></label>
         <label class="admin-campo">Entrega de NFT em até (dias)<input class="figura" type="number" min="1" max="90" data-c="prazo" value="${c.prazo || 7}"></label>
         <label class="admin-campo">Descrição (opcional)<input class="figura" data-c="descricao" maxlength="160" value="${esc(c.descricao || "")}"></label>
         <label class="admin-campo cx-adm-liga"><input type="checkbox" data-c="ativo" ${c.ativo ? "checked" : ""}> Mostrar no site</label>
