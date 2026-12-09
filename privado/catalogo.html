@@ -1367,18 +1367,36 @@ body{background:#16122e}
 .cub-adm-sem{font-size:12px;color:#ffb36b}
 /* ----- 🎁 Recompensas ----- */
 .rec-tela{max-width:980px}
-.rec-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
+.rec-topo{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 16px}
+.rec-topo-txt{flex:1 1 320px}
 .rec-topo h1{margin:2px 0 4px;font-size:28px}
 .rec-topo .dica{margin:0}
 .rec-sobre{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#5fe6ff}
-.rec-saldo{display:flex;align-items:center;gap:10px;background:radial-gradient(circle at 20% 50%,rgba(63,216,255,.16),transparent 70%),var(--painel);border:1px solid rgba(95,230,255,.4);border-radius:14px;padding:10px 16px}
-.rec-saldo img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(95,230,255,.5))}
-.rec-saldo div{display:flex;flex-direction:column;gap:2px}
-.rec-saldo b{font-size:20px;color:#fff}
+/* saldo em destaque: cubo grande flutuando + próximo prêmio com barrinha */
+.rec-saldo{position:relative;display:flex;align-items:center;gap:14px;flex-wrap:wrap;overflow:hidden;
+  background:radial-gradient(circle at 12% 50%,rgba(63,216,255,.28),transparent 45%),radial-gradient(circle at 95% 0,rgba(181,108,255,.25),transparent 55%),linear-gradient(135deg,rgba(26,36,80,.95),rgba(30,20,62,.95));
+  border:1px solid rgba(95,230,255,.45);border-radius:18px;padding:14px 18px;box-shadow:0 0 28px rgba(63,216,255,.14),inset 0 1px 0 rgba(255,255,255,.08)}
+.rec-saldo-cubo{flex:none;width:84px;height:84px;display:grid;place-items:center}
+.rec-saldo-cubo img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(95,230,255,.6));animation:cuboFlutua 3.2s ease-in-out infinite}
+@keyframes cuboFlutua{50%{transform:translateY(-6px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.rec-saldo-cubo img{animation:none}}
+.rec-saldo-txt{display:flex;flex-direction:column;gap:3px}
+.rec-saldo-txt > b{font-size:34px;line-height:1.05;color:#fff;font-weight:900;text-shadow:0 0 18px rgba(95,230,255,.45)}
+.rec-saldo-txt > b span{font-size:16px;font-weight:700;color:#bfe9ff;text-shadow:none}
 .rec-saldo small{font-size:11.5px;color:var(--mudo);max-width:220px}
+.rec-jada{font-style:normal;font-size:12px;font-weight:800;color:#ffd76a}
+.rec-prox{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);min-width:230px;flex:1}
+.rec-prox-arte{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle,rgba(181,108,255,.35),transparent 70%)}
+.rec-prox-arte img{max-width:46px;max-height:46px;image-rendering:pixelated}
+.rec-prox-txt{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.rec-prox-txt > b{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-prox-txt small b{color:#fff}
+.rec-barra{display:block;height:7px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.rec-barra u{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#3fd8ff,#b56cff,#ff5fd2);box-shadow:0 0 8px rgba(181,108,255,.6)}
+.rec-saldo-vis .rec-vis-txt{font-size:18px}
 .rec-saldo a{font-size:12.5px;color:#5fe6ff}
 .rec-saldo-vis .cta{margin-top:4px;padding:8px 14px;font:800 13px var(--corpo)}
-.rec-passos{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rec-passos{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rec-passos li{display:flex;align-items:center;gap:10px;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mudo)}
 .rec-passos li > b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3fd8ff,#b56cff);color:#10131c;font-weight:800}
 .rec-passos strong{display:block;color:var(--texto);font-size:13.5px}
@@ -1440,11 +1458,22 @@ body{background:#16122e}
 .rec-participantes li b{text-align:right;color:#fff}
 /* loja */
 .rec-loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-.rec-item{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:14px 12px 12px;transition:border-color .2s,box-shadow .2s}
-.rec-item:hover{border-color:rgba(95,230,255,.55);box-shadow:0 0 16px rgba(95,230,255,.15)}
+.rec-item{--cor:#7d86a8;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-radius:16px;padding:14px 12px 12px;
+  border:2px solid color-mix(in srgb,var(--cor) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 16%,rgba(14,22,48,.85)),rgba(14,22,48,.85) 62%);
+  box-shadow:0 0 14px color-mix(in srgb,var(--cor) 18%,transparent);top:0;transition:top .25s cubic-bezier(.3,1.3,.5,1),border-color .2s,box-shadow .2s}
+.rec-item.f1{--cor:#9aa3b5}.rec-item.f2{--cor:#4fc3f7}.rec-item.f3{--cor:#ff2ee0}.rec-item.f4{--cor:#ffc93c}
+.rec-item:hover{top:-4px;border-color:var(--cor);box-shadow:0 12px 28px rgba(0,0,0,.4),0 0 24px color-mix(in srgb,var(--cor) 45%,transparent)}
+.rec-item .rec-raro{top:8px;left:8px;background:var(--cor);color:#0b1020}
+.rec-item .rec-estoque{left:auto;right:8px}
+/* dá para trocar: brilho dourado pulsando por cima da moldura da raridade */
+.rec-item.pode{box-shadow:0 0 18px rgba(255,205,90,.28),inset 0 0 0 1px rgba(255,215,106,.35);animation:podeBrilha 2.4s ease-in-out infinite}
+@keyframes podeBrilha{50%{box-shadow:0 0 30px rgba(255,205,90,.5),inset 0 0 0 1px rgba(255,215,106,.6)}}
+@media(prefers-reduced-motion:reduce){.rec-item.pode{animation:none}}
+.rec-da{display:block;font-size:12px;font-weight:800;color:#ffd76a;margin-bottom:5px}
+.rec-item .rec-barra{height:5px;margin-bottom:5px}
 .rec-item.esgotado{opacity:.55}
 .rec-estoque{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--linha);color:var(--mudo)}
-.rec-item-arte{position:relative;width:130px;height:112px;display:grid;place-items:center;margin:12px auto 4px;background:radial-gradient(circle at 50% 54%,rgba(181,108,255,.38),rgba(63,216,255,.1) 45%,transparent 70%)}
+.rec-item-arte{position:relative;width:130px;height:112px;display:grid;place-items:center;margin:16px auto 4px;background:radial-gradient(circle at 50% 54%,color-mix(in srgb,var(--cor,#b56cff) 40%,transparent),transparent 68%)}
 .rec-item-arte img{position:relative;z-index:1;max-width:100px;max-height:92px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 8px rgba(181,108,255,.45));top:0;transition:top .25s}
 .rec-item:hover .rec-item-arte img{top:-4px}
 .rec-item h3{margin:2px 0 0;font-size:15px}
@@ -1486,6 +1515,8 @@ body{background:#16122e}
   .rec-codigo{grid-template-columns:1fr}
   .rec-topo h1{font-size:23px}
   .rec-saldo{flex:1 1 100%}
+  .rec-saldo-txt > b{font-size:28px}.rec-saldo-cubo,.rec-saldo-cubo img{width:64px;height:64px}
+  .rec-vitrine{padding:16px 12px}.rec-vitrine .rec-titulo{font-size:22px}
 }
 /* admin */
 .rec-adm h3{margin:0 0 10px;display:flex;align-items:center;gap:8px}
@@ -1858,6 +1889,42 @@ a.botao-pacote{display:inline-block;text-decoration:none}
 .carta-premio .cp-nome{font-weight:800;font-size:17px;color:#fff;line-height:1.2}.carta-premio .cp-nome b{font-size:26px;color:var(--cor)}
 .carta-premio .cp-sub{color:#9fb0d0;font-size:12px}
 /* seção nas Recompensas */
+/* vitrine das caixas: faixa com fundo próprio, caixas grandes flutuando */
+.rec-vitrine{position:relative;padding:20px 20px 22px;margin-bottom:22px;border-radius:20px;overflow:hidden;
+  background:radial-gradient(ellipse at 15% 0,rgba(63,140,255,.25),transparent 55%),radial-gradient(ellipse at 85% 100%,rgba(255,60,200,.2),transparent 55%),linear-gradient(160deg,#141c44,#1d1442);
+  border:1px solid rgba(160,140,255,.3);box-shadow:0 0 40px rgba(120,90,255,.15)}
+.rec-vitrine .rec-titulo{font-size:26px;margin:2px 0 6px}
+.rec-vitrine .rec-caixa{background:rgba(8,12,30,.45);border-color:rgba(255,255,255,.12);align-items:stretch}
+.rec-vitrine .rec-caixa[data-cor="azul"]{box-shadow:inset 0 -60px 80px -40px rgba(70,150,255,.35)}
+.rec-vitrine .rec-caixa[data-cor="rosa"]{box-shadow:inset 0 -60px 80px -40px rgba(255,80,210,.32)}
+.rec-vitrine .rec-caixa[data-cor="dourado"]{box-shadow:inset 0 -60px 80px -40px rgba(255,190,60,.32)}
+/* caixas paradas, com brilhinhos subindo em volta (brilhoCaixa) e uma tremidinha ao passar o mouse */
+.rec-vitrine .rec-caixa-arte{width:180px;height:169px;isolation:isolate}   /* isolate: a sombra (z-index -1) fica atrás da caixa, mas na frente do fundo do cartão */
+.rec-vitrine .rec-caixa-arte::after{content:"";position:absolute;left:18%;right:18%;bottom:-6px;height:16px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:-1}
+.rec-vitrine .rec-caixa-arte .recomp-faisca{z-index:2;pointer-events:none}
+/* ao passar o mouse: a mesma "tensão" de quando a pessoa puxa a fita na abertura —
+   a fita brilha cada vez mais (sem esticar) e a caixa vibra miudinho */
+.rec-vitrine .rec-caixa-arte img:nth-child(4){transform-origin:60.6% 26.4%}
+@media(hover:hover){
+  .rec-vitrine .rec-caixa:hover .rec-caixa-arte{animation:caixaTensao 1.1s linear}
+  .rec-vitrine .rec-caixa:hover .rec-caixa-arte img:nth-child(4){animation:lacreTensao 1.1s ease-in-out}
+}
+.rec-vitrine .rec-caixa:focus-within .rec-caixa-arte{animation:caixaTensao 1.1s linear}
+.rec-vitrine .rec-caixa:focus-within .rec-caixa-arte img:nth-child(4){animation:lacreTensao 1.1s ease-in-out}
+@keyframes caixaTensao{0%,30%,86%,100%{translate:0 0}
+  34%{translate:-.5px 0}38%{translate:.5px 0}42%{translate:-.5px 0}46%{translate:.5px 0}
+  50%{translate:-.8px 0}54%{translate:.8px 0}58%{translate:-.8px 0}62%{translate:.8px 0}
+  66%{translate:-1px 0}70%{translate:1px 0}74%{translate:-1px 0}78%{translate:1px 0}82%{translate:-.5px 0}}
+/* o brilho soma com o tingimento da cor da caixa (senão a fita voltava para a cor original durante a animação) */
+.rec-vitrine .rec-caixa{--tinta-cx:hue-rotate(0deg)}
+.rec-vitrine .rec-caixa[data-cor="azul"]{--tinta-cx:sepia(1) saturate(5) hue-rotate(180deg) brightness(1.08) contrast(1.05)}
+.rec-vitrine .rec-caixa[data-cor="rosa"]{--tinta-cx:hue-rotate(12deg) saturate(1.35) brightness(1.05)}
+.rec-vitrine .rec-caixa[data-cor="dourado"]{--tinta-cx:sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.22) contrast(1.05)}
+.rec-vitrine .rec-caixa[data-cor="roxo"]{--tinta-cx:sepia(1) saturate(3.5) hue-rotate(215deg) brightness(.95)}
+@keyframes lacreTensao{0%{filter:var(--tinta-cx)}
+  78%{filter:var(--tinta-cx) brightness(1.3) drop-shadow(0 0 4px rgba(255,255,255,.5))}
+  100%{filter:var(--tinta-cx)}}
+@media(prefers-reduced-motion:reduce){.rec-vitrine .rec-caixa .rec-caixa-arte,.rec-vitrine .rec-caixa .rec-caixa-arte img{animation:none!important}}
 .rec-caixas-sobre{margin:-4px 0 14px}.rec-sorte{display:block;margin-top:4px;color:#d9c8ff}
 .rec-caixas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .rec-caixa{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
@@ -9248,19 +9315,37 @@ async function telaRecompensas(recarregar = true){
     if (location.hash !== "#recompensas") return;
   }
   const d = recDados, logado = !VISITANTE, s = d.sorteio;
+  // topo: saldo grande + o prêmio da loja mais perto de dar para trocar
+  const abertos = d.loja.filter(x => x.restam > 0);
+  const jaDa = logado ? abertos.filter(x => x.preco <= d.saldo).length : 0;
+  const alvo = logado ? abertos.filter(x => x.preco > d.saldo).sort((a, b) => a.preco - b.preco)[0] : null;
+  const proxHTML = alvo ? `
+          <div class="rec-prox">
+            <span class="rec-prox-arte"><img src="${esc(arteRecompensa(alvo))}" alt=""></span>
+            <div class="rec-prox-txt">
+              <span class="cub-rotulo">Próximo prêmio</span><b>${esc(alvo.nome)}</b>
+              <i class="rec-barra"><u style="width:${Math.max(3, Math.min(100, d.saldo / alvo.preco * 100))}%"></u></i>
+              <small>Faltam <b>${fmtCub(alvo.preco - d.saldo)} Cubos</b> · ${Math.floor(d.saldo / alvo.preco * 100)}% do caminho</small>
+            </div>
+          </div>` : "";
   const saldoHTML = logado ? `
       <div class="rec-saldo">
-        <img src="/cubinhos/virada-64.webp?v=2" alt="">
-        <div><span class="cub-rotulo">Seu saldo</span><b>${fmtCub(d.saldo)} ${plural(d.saldo, "Cubo", "Cubos")}</b>
-        ${d.esperando ? `<small>${fmtCub(d.esperando)} de compras recentes liberam ${d.liberaEm ? "em " + quandoRec(d.liberaEm - d.diferenca) : "em breve"}</small>` : `<a href="#cubos">Ver histórico</a>`}</div>
+        <div class="rec-saldo-cubo"><img src="/cubinhos/virada-128.webp?v=2" alt=""></div>
+        <div class="rec-saldo-txt"><span class="cub-rotulo">Seu saldo</span><b>${fmtCub(d.saldo)} <span>${plural(d.saldo, "Cubo", "Cubos")}</span></b>
+        ${d.esperando ? `<small>${fmtCub(d.esperando)} de compras recentes liberam ${d.liberaEm ? "em " + quandoRec(d.liberaEm - d.diferenca) : "em breve"}</small>` : `<a href="#cubos">Ver histórico</a>`}
+        ${jaDa ? `<em class="rec-jada">✦ Já dá para trocar ${jaDa === 1 ? "1 prêmio" : `${jaDa} prêmios`}</em>` : ""}</div>
+        ${proxHTML}
       </div>` : `
-      <div class="rec-saldo rec-saldo-vis"><div><span class="cub-rotulo">Seus Cubos</span><a href="/api/login-discord" class="cta">Entrar com Discord</a></div></div>`;
+      <div class="rec-saldo rec-saldo-vis">
+        <div class="rec-saldo-cubo"><img src="/cubinhos/virada-128.webp?v=2" alt=""></div>
+        <div class="rec-saldo-txt"><span class="cub-rotulo">Seus Cubos</span><b class="rec-vis-txt">Entre para ver seu saldo</b><a href="/api/login-discord" class="cta">Entrar com Discord</a></div>
+      </div>`;
 
   app.innerHTML = `
     <div class="envoltorio rec-tela">
       <button class="voltar" id="voltarRec">&lt; Voltar ao catálogo</button>
       <header class="rec-topo">
-        <div>
+        <div class="rec-topo-txt">
           <span class="rec-sobre">Recompensas</span>
           <h1>Troque seus Cubos por prêmios</h1>
           <p class="dica">Participe do sorteio, escolha itens na loja ou resgate um código de campanha.</p>
@@ -9274,9 +9359,8 @@ async function telaRecompensas(recarregar = true){
         <li><b>3</b><span><strong>Troque aqui</strong>Bilhetes de sorteio e itens da loja.</span></li>
       </ol>
 
-      ${s ? sorteioHTML(s, d, logado) : `<section class="cub-bloco rec-vazio"><h2 class="cub-titulo">Sorteio</h2><p class="dica" style="margin:0">Nenhum sorteio aberto agora. Fique de olho no nosso Discord!</p></section>`}
-
 ${caixasRecHTML(d, logado)}
+      ${s ? sorteioHTML(s, d, logado) : `<section class="cub-bloco rec-vazio"><h2 class="cub-titulo">Sorteio</h2><p class="dica" style="margin:0">Nenhum sorteio aberto agora. Fique de olho no nosso Discord!</p></section>`}
       <section class="rec-secao">
         <h2 class="rec-titulo">Loja de recompensas</h2>
         ${d.loja.length ? `<div class="rec-loja">${d.loja.map(x => itemRecHTML(x, d, logado)).join("")}</div>`
@@ -9305,6 +9389,36 @@ ${caixasRecHTML(d, logado)}
 
   document.getElementById("voltarRec").onclick = () => { location.hash = ""; };
   ligarRecompensas();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".rec-vitrine .rec-caixa-arte").forEach(brilhoCaixa);
+}
+
+// Brilhinhos subindo devagar em volta da caixa da vitrine, na cor dela (como a poeira do aviso de Cubos ganhos).
+// Para sozinho quando a página muda e a caixa some.
+const CORES_BRILHO_CAIXA = { azul: ["#7fc4ff", "#4aa8ff", "#ffffff", "#bfe3ff"], rosa: ["#ff7ae6", "#c79bff", "#ffffff", "#ffb8f0"], dourado: ["#ffd76a", "#ffb84f", "#ffffff", "#fff1b8"], roxo: ["#c79bff", "#a66bff", "#ffffff"] };
+function brilhoCaixa(alvo){
+  const cores = CORES_BRILHO_CAIXA[(alvo.closest("[data-cor]") || {}).dataset?.cor] || RECOMP_CORES;
+  const soltar = () => {
+    if (!alvo.isConnected) return;
+    if (document.hidden) { setTimeout(soltar, 600); return; }
+    const W = alvo.clientWidth, H = alvo.clientHeight;
+    const g = document.createElement("span"), cor = cores[Math.floor(Math.random() * cores.length)];
+    // mais nas beiradas da caixa (por cima dela o brilho se perde)
+    const lado = Math.random() < .5 ? -1 : 1, x = W * (.5 + lado * (.3 + Math.random() * .28)), y = H * (.3 + Math.random() * .65);
+    const grande = Math.random() < .25, d = grande ? 4.5 + Math.random() * 2 : 2.2 + Math.random() * 2.4;
+    const sobe = H * (.15 + Math.random() * .25), vai = (Math.random() - .5) * W * .12;
+    g.className = "recomp-faisca";
+    g.style.cssText = `left:${x}px;top:${y}px;width:${d}px;height:${d}px;background:${cor};box-shadow:0 0 ${d * 3.5}px ${cor},0 0 ${d * 1.2}px #fff`;
+    alvo.appendChild(g);
+    g.animate([
+      { transform: "translate(-50%,-50%) scale(.3)", opacity: 0 },
+      { opacity: 1, offset: .25 },
+      { opacity: .45, offset: .5 },
+      { opacity: 1, offset: .72 },
+      { transform: `translate(calc(-50% + ${vai}px), calc(-50% - ${sobe}px)) scale(.5)`, opacity: 0 }
+    ], { duration: 1800 + Math.random() * 1400, easing: "ease-in-out", fill: "both" }).onfinish = () => g.remove();
+    setTimeout(soltar, 110 + Math.random() * 160);
+  };
+  soltar();
 }
 
 function sorteioHTML(s, d, logado){
@@ -9385,7 +9499,8 @@ function caixasRecHTML(d, logado){
   if (!d.caixas || !d.caixas.length) return "";
   const sorte = d.nivel && d.caixas[0] ? d.caixas[0].sorte : 0;
   return `
-      <section class="rec-secao">
+      <section class="rec-secao rec-vitrine">
+        <span class="rec-sobre">✦ Tente a sorte</span>
         <h2 class="rec-titulo">Caixas Misteriosas</h2>
         <p class="dica rec-caixas-sobre">Abra uma caixa, escolha <b>uma</b> das 3 cartas e leve o prêmio. Depois, vire as outras para ver o que tinha nelas.
           ${logado ? (sorte ? `<span class="rec-sorte">Seu nível <b>${esc(d.nivel.nome)}</b> dá <b>+${Math.round(sorte * 100)}%</b> de chance nos prêmios raros e lendários.</span>` : `<span class="rec-sorte">Quanto maior o seu nível, maior a chance de prêmios raros e lendários.</span>`) : ""}</p>
@@ -9429,15 +9544,20 @@ function confirmarCaixa(c){
 }
 function itemRecHTML(x, d, logado){
   const esgotado = x.restam <= 0, falta = logado ? Math.max(0, x.preco - d.saldo) : 0;
+  const pode = logado && !esgotado && !falta;
+  // moldura pela raridade do item no catálogo (a mesma cor das cartas do catálogo)
+  const it = x.slug ? itemPorSlug(x.slug) : null, f = it ? Math.max(0, Math.min(4, parseInt(it.faixa, 10) || 0)) : 0;
   return `
-    <article class="rec-item${esgotado ? " esgotado" : ""}">
+    <article class="rec-item f${f}${esgotado ? " esgotado" : ""}${pode ? " pode" : ""}">
+      ${RARIDADE[f] ? `<span class="card-raro rec-raro">${RARIDADE[f]}</span>` : ""}
       <span class="rec-estoque">${esgotado ? "Esgotado" : `Restam ${x.restam}`}</span>
       <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}" alt="" loading="lazy"></div>
       <h3>${esc(x.nome)}</h3>
       ${x.descricao ? `<p class="dica">${esc(x.descricao)}</p>` : ""}
       ${x.limite ? `<small class="rec-limite">${x.limite === 1 ? "1 por pessoa" : `Até ${x.limite} por pessoa`}</small>` : ""}
       <div class="rec-item-fim">
-        ${!esgotado && falta ? `<small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
+        ${!esgotado && falta ? `<i class="rec-barra"><u style="width:${Math.max(3, Math.min(100, d.saldo / x.preco * 100))}%"></u></i><small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
+        ${pode ? `<small class="rec-da">✦ Dá para trocar!</small>` : ""}
         <div class="rec-item-pe">
           ${moedaRec(x.preco)}
           <button type="button" class="cta" data-rec-trocar="${esc(x.id)}" ${esgotado ? "disabled" : ""}>${esgotado ? "Esgotado" : "Trocar"}</button>
