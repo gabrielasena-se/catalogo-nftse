@@ -17,6 +17,8 @@ import { redis } from "../lib/redis.js";
 const MARCA_SESSAO = "/*SESSAO*/null";
 // Marca que recebe o quarto da página inicial montado pela admin (site:sala, veja api/admin.js).
 const MARCA_SALA = "/*SALA*/null";
+// Depoimentos da página inicial (cadastrados em #admin > 💬 Depoimentos; só os visíveis vêm para a página)
+const MARCA_DEPOIMENTOS = "/*DEPOIMENTOS*/null";
 // Quantos visuais as pessoas salvaram no editor (soma de todas as contas). Guardado 10 min na memória.
 const MARCA_VISUAIS = "/*VISUAIS_SALVOS*/0";
 let visuaisSalvos = { n: 0, em: 0 };
@@ -39,7 +41,13 @@ async function comSala(html) {
   html = html.replace(MARCA_VISUAIS, () => String(visuaisSalvos.n));
   let sala = null;
   try { sala = await redis("GET", "site:sala"); } catch (erro) { console.error("[api/app] quarto:", erro); }
-  return html.replace(MARCA_SALA, () => (sala || "null").replace(/</g, "\\u003c"));
+  html = html.replace(MARCA_SALA, () => (sala || "null").replace(/</g, "\\u003c"));
+  let depoimentos = [];
+  try {
+    depoimentos = (JSON.parse((await redis("GET", "site:depoimentos")) || "[]") || [])
+      .filter(d => d && d.ativo !== false).map(d => ({ nick: d.nick, texto: d.texto, item: d.item || "" }));
+  } catch (erro) { console.error("[api/app] depoimentos:", erro); }
+  return html.replace(MARCA_DEPOIMENTOS, () => JSON.stringify(depoimentos).replace(/</g, "\\u003c"));
 }
 
 // GET /api/app?salaimg=slug.dir.estado — imagem de um mobi do quarto (pública; muda de endereço a cada salvamento)

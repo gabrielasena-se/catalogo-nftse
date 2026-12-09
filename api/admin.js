@@ -11,6 +11,10 @@
 //   POST /api/admin { acao:"manutencao", ligar }         -> tranca (true) ou abre (false) o site (veja api/app.js)
 //   POST /api/admin { acao:"sala-salvar", sala, imagens } -> grava o quarto da página inicial (aba 🏠 Quarto)
 //   POST /api/admin { acao:"sala-padrao" }               -> apaga o quarto salvo (volta ao padrão do catálogo)
+//   POST /api/admin { acao:"depoimentos" }               -> { depoimentos } da página inicial (aba 💬 Depoimentos)
+//   POST /api/admin { acao:"depoimento-salvar", depoimento } -> grava (novo ou editado)
+//   POST /api/admin { acao:"depoimento-apagar", id }     -> apaga
+//   POST /api/admin { acao:"depoimentos-ordem", ids }    -> nova ordem (a página mostra nessa ordem)
 //   POST /api/admin { acao:"cubinhos" }                  -> compradores do Finanças com vínculo, saldo e nível (veja lib/cubinhos.js)
 //   POST /api/admin { acao:"cubinhos-vincular", nome, id, nick } -> liga (ou desliga, id vazio) um comprador a uma conta do Discord
 //   POST /api/admin { acao:"cubinhos-bonus", id, cubinhos, dourados, motivo } -> dá (ou tira, negativo) Cubos para uma conta
@@ -208,6 +212,32 @@ function limparEstoque(r) {
 // site:sala = JSON { v, avatar: { tx, ty }, mobis: [...] } (o /api/app entrega dentro da página, em SALA_SALVA)
 // sala:img  = hash "slug.dir.estado" -> PNG em base64 (servido por /api/app?salaimg=...)
 const CHAVE_SALA = "site:sala", CHAVE_SALA_IMG = "sala:img";
+
+// site:depoimentos = JSON [{ id, nick, texto, item (slug, opcional), ativo, data }] — a ordem da lista é a da página
+const CHAVE_DEPOIMENTOS = "site:depoimentos";
+async function acaoDepoimentos(corpo) {
+  let lista = [];
+  try { lista = JSON.parse((await redis("GET", CHAVE_DEPOIMENTOS)) || "[]") || []; } catch {}
+  const gravar = async () => { await redis("SET", CHAVE_DEPOIMENTOS, JSON.stringify(lista)); return { status: 200, json: { ok: true, depoimentos: lista } }; };
+  if (corpo.acao === "depoimentos") return { status: 200, json: { depoimentos: lista } };
+  if (corpo.acao === "depoimento-salvar") {
+    const d = corpo.depoimento || {};
+    const nick = texto(d.nick, 40), txt = texto(d.texto, 500);
+    if (!nick || !txt) return { status: 400, json: { erro: "Coloque o nick e o depoimento." } };
+    const item = /^[a-z0-9-]{1,80}$/.test(d.item || "") ? d.item : "";
+    const atual = lista.find(x => x.id === d.id);
+    if (atual) Object.assign(atual, { nick, texto: txt, item, ativo: d.ativo !== false });
+    else lista.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nick, texto: txt, item, ativo: d.ativo !== false, data: new Date().toISOString().slice(0, 10) });
+    return gravar();
+  }
+  if (corpo.acao === "depoimento-apagar") { lista = lista.filter(x => x.id !== corpo.id); return gravar(); }
+  if (corpo.acao === "depoimentos-ordem") {
+    const ids = Array.isArray(corpo.ids) ? corpo.ids : [];
+    lista.sort((a, b) => (ids.indexOf(a.id) + 1 || 1e9) - (ids.indexOf(b.id) + 1 || 1e9));
+    return gravar();
+  }
+  return { status: 400, json: { erro: "Ação desconhecida." } };
+}
 const DESTINOS_SALA = ["", "roupa", "furni", "balao", "editor", "novos", "sacola", "tema"];
 // número dentro de [min, max]; se não vier, usa o padrão
 const numero = (v, min, max, casas = 2, padrao = 0) => { const n = v == null || v === "" ? padrao : Number(v), f = 10 ** casas; return Math.round(Math.max(min, Math.min(max, isFinite(n) ? n : padrao)) * f) / f; };
@@ -281,6 +311,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, manutencao: !!corpo.ligar });
   }
   if (corpo.acao === "sala-salvar") { const r = await salvarSala(corpo); return res.status(r.status).json(r.json); }
+  if (/^depoimento/.test(corpo.acao || "")) { const r = await acaoDepoimentos(corpo); return res.status(r.status).json(r.json); }
   if (corpo.acao === "sala-padrao") { await redis("DEL", CHAVE_SALA); return res.status(200).json({ ok: true }); }
   if (corpo.acao === "financas") return res.status(200).json({ registros: await listarFinancas() });
   if (corpo.acao === "financas-salvar") {

@@ -1555,6 +1555,54 @@ body{background:#16122e}
 @media(max-width:1100px){.sala-caixa{--esc:.62}}
 @media(max-width:820px){.heroi{min-height:0}.heroi h1{font-size:40px}.sala-caixa{--esc:.42}.heroi-arte{min-height:0;padding-top:30px}}
 @media(max-width:400px){.sala-caixa{--esc:.36}}
+/* depoimentos no admin */
+.depo-adm{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha)}
+.depo-adm-oculto{opacity:.55}
+.depo-adm-foto{width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;background:rgba(63,216,255,.12);display:grid;place-items:center}
+.depo-adm-foto img{image-rendering:pixelated;margin-top:4px}
+.depo-adm-txt{flex:1;min-width:0}.depo-adm-txt p{margin:4px 0 0;font-size:13px;color:#c9d6ee;white-space:pre-line}
+.depo-adm-botoes{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}
+/* depoimentos (página inicial): avatar do Habbo + balão de fala */
+.depoimentos{min-width:0}
+.depo-cab{margin-bottom:6px}
+.depo-cab h3{font:800 20px Sora,var(--corpo);margin:0;letter-spacing:-.3px}
+.depo-trilho{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 4px}
+.depo-trilho::-webkit-scrollbar{display:none}
+.depo-card{scroll-snap-align:start;margin:0;display:grid;grid-template-columns:96px 1fr;align-items:end;gap:6px;padding:6px 0 0}
+.depo-boneco{position:relative;height:176px;display:flex;align-items:flex-end;justify-content:center}
+.depo-boneco::after{content:"";position:absolute;bottom:2px;left:50%;width:62px;height:14px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.35);z-index:0}
+.depo-boneco img{position:relative;z-index:1;width:96px;height:auto;image-rendering:pixelated;margin-bottom:6px}
+.depo-fala{align-self:start;display:flex;flex-direction:column;gap:8px;padding-top:4px;min-width:0}
+.depo-balao{position:relative;margin:0;background:linear-gradient(180deg,#c4e6fc,#9fd2f5);color:#0f1e3d;border:3px solid #111;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;box-shadow:0 4px 0 rgba(0,0,0,.25);overflow-wrap:anywhere}
+.depo-balao b{font-weight:800}
+.depo-balao::before{content:"";position:absolute;left:-13px;top:34px;border:10px solid transparent;border-right:12px solid #111;border-left:0}
+.depo-balao::after{content:"";position:absolute;left:-8px;top:37px;border:7px solid transparent;border-right:9px solid #b4ddf9;border-left:0}
+.depo-quem{display:flex;flex-direction:column;align-items:flex-start;padding-left:6px;font-size:12.5px}
+.depo-quem a{color:#7fe6ff;font-weight:600;text-decoration:none}.depo-quem a:hover{text-decoration:underline}
+.depo-quem small{color:var(--mudo);font-size:12.5px}
+.depo-pontos{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.depo-pontos button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s,background .25s}
+.depo-pontos button[aria-current]{width:24px;background:linear-gradient(90deg,#5ff0ff,#a86cff)}
+/* convite para o servidor (página inicial, só visitante) */
+.convite-servidor{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;margin:48px auto 0;max-width:1084px;padding:30px 34px;border-radius:26px;overflow:hidden;
+  border:1.5px solid transparent;background:linear-gradient(120deg,#14204a,#1b1644) padding-box,linear-gradient(120deg,#3fd8ff,#5865f2,#a86cff) border-box;box-shadow:0 16px 44px rgba(88,101,242,.25)}
+.convite-servidor::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 0% 50%,rgba(63,216,255,.18),transparent 60%),radial-gradient(50% 120% at 100% 50%,rgba(168,108,255,.16),transparent 60%);pointer-events:none}
+.convite-servidor > *{position:relative}
+.convite-servidor-logo{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#5865f2,#3fd8ff);box-shadow:0 0 26px rgba(88,101,242,.55)}
+.convite-servidor-logo svg{width:50px;height:50px}
+.convite-servidor .novos-pix{color:#8fa0ff}
+.convite-servidor h2{font-size:30px;letter-spacing:-.6px;margin:6px 0 6px}
+.convite-servidor p{color:#c9d6ee;margin:0 0 12px;max-width:560px}
+.convite-servidor ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.convite-servidor li span{display:inline-flex}.convite-servidor li svg{width:16px;height:16px;color:#5ff0ff}
+.convite-servidor li{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.convite-servidor-acoes{display:flex;flex-direction:column;align-items:center;gap:10px}
+.botao-servidor{display:inline-flex;align-items:center;gap:9px;font:800 15px var(--corpo);padding:14px 24px;border-radius:14px;text-decoration:none;color:#fff;white-space:nowrap;
+  background:linear-gradient(90deg,#5865f2,#3fd8ff);box-shadow:0 10px 30px rgba(88,101,242,.45)}
+.botao-servidor svg{width:22px;height:22px}
+.botao-servidor:hover{filter:brightness(1.1)}
+.convite-servidor-login{color:#a9b8d0;font-size:12.5px;font-weight:700;text-decoration:none}.convite-servidor-login:hover{color:#fff;text-decoration:underline}
+@media(max-width:900px){.convite-servidor{grid-template-columns:1fr;text-align:center;justify-items:center;padding:26px 20px}.convite-servidor ul{justify-content:center}.convite-servidor h2{font-size:24px}}
 /* novos em leque */
 .novos{margin:60px auto 0;max-width:1084px}
 /* no celular: o "role para ver as cartas" fica no meio, entre o quarto e as cartas */
@@ -8056,6 +8104,78 @@ function ordenarLista(lista){
 const MOSTRAR_CURTIDAS = false;
 const VISUAIS_SALVOS = /*VISUAIS_SALVOS*/0;   // preenchido por /api/app — não mexa nesta linha
 const SALA_SALVA = /*SALA*/null;   // preenchido por /api/app — não mexa nesta linha
+const DEPOIMENTOS = /*DEPOIMENTOS*/null;   // [{ nick, texto, item }] de #admin > 💬 Depoimentos (preenchido por /api/app)
+
+// Página inicial: depoimentos (avatar do Habbo + balão de fala; um por vez, com bolinhas embaixo)
+// "Mais curtidos" da página inicial: fora por enquanto (os depoimentos ficam no lugar). true traz de volta.
+const MOSTRAR_MAIS_CURTIDOS = false;
+function depoimentosHTML(){
+  const lista = (DEPOIMENTOS || []).filter(d => d && d.nick && d.texto);
+  if (!lista.length) return "";
+  const card = d => {
+    const it = d.item && itemPorSlug(d.item);
+    return `<figure class="depo-card">
+      <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=wav" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+      <div class="depo-fala">
+        <blockquote class="depo-balao"><b>${esc(d.nick)}:</b> ${esc(d.texto)}</blockquote>
+        <figcaption class="depo-quem">${it ? `<a href="#item/${esc(it.slug)}">comprou ${esc(it.pt)}</a>` : `<small>da comunidade NFT-SE</small>`}</figcaption>
+      </div>
+    </figure>`;
+  };
+  return `
+      <section class="depoimentos">
+        <div class="depo-cab">
+          <h3>O que dizem da NFT-SE</h3>
+        </div>
+        <div class="depo-trilho">${lista.map(card).join("")}</div>
+        ${lista.length > 1 ? `<div class="depo-pontos">${lista.map((_, i) => `<button type="button" data-depo-ponto="${i}" aria-label="Depoimento ${i + 1}"${i ? "" : ` aria-current="true"`}></button>`).join("")}</div>` : ""}
+      </section>`;
+}
+// Um depoimento por vez; passa sozinho a cada 7 s (para enquanto o mouse está em cima ou logo depois de a pessoa mexer)
+let depoRelogio = null;
+function ligarDepoimentos(){
+  clearInterval(depoRelogio);
+  const t = app.querySelector(".depo-trilho");
+  if (!t) return;
+  const cards = [...t.querySelectorAll(".depo-card")], pontos = [...app.querySelectorAll("[data-depo-ponto]")];
+  if (cards.length < 2) return;
+  const atual = () => Math.round(t.scrollLeft / t.clientWidth);
+  const ir = i => t.scrollTo({ left: ((i + cards.length) % cards.length) * t.clientWidth, behavior: "smooth" });
+  let parado = false, ultimoToque = 0;
+  const marcar = () => { const i = atual(); pontos.forEach((p, k) => p.toggleAttribute("aria-current", k === i)); };
+  t.addEventListener("scroll", () => requestAnimationFrame(marcar), { passive: true });
+  const mexeu = () => { ultimoToque = Date.now(); };
+  pontos.forEach(p => p.onclick = () => { mexeu(); ir(Number(p.dataset.depoPonto)); });
+  const secao = t.closest(".depoimentos");
+  secao.onmouseenter = () => { parado = true; }; secao.onmouseleave = () => { parado = false; };
+  t.addEventListener("touchstart", mexeu, { passive: true });
+  depoRelogio = setInterval(() => {
+    if (!document.body.contains(t)) { clearInterval(depoRelogio); return; }
+    if (parado || document.hidden || Date.now() - ultimoToque < 10000) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    ir(atual() + 1);
+  }, 7000);
+}
+// Convite para entrar no servidor (só para quem ainda não entrou com o Discord)
+const ICONE_DISCORD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C2 9.2 1.3 13 1.6 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3.1-11.4zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>`;
+function conviteServidorHTML(){
+  if (!VISITANTE) return "";
+  const vantagem = (icone, txt) => `<li><span aria-hidden="true">${icone}</span>${txt}</li>`;
+  return `
+      <section class="convite-servidor">
+        <span class="convite-servidor-logo">${ICONE_DISCORD}</span>
+        <div class="convite-servidor-txt">
+          <span class="novos-pix">✦ comunidade</span>
+          <h2>Faça parte da comunidade NFT-SE</h2>
+          <p>Entre no nosso servidor do Discord e aproveite tudo o que o site tem para quem é da comunidade.</p>
+          <ul>${vantagem(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>`, "Veja os preços")}${vantagem(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>`, "Ganhe Cubos nas compras")}${vantagem(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z" transform="translate(0 -1)"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>`, "Participe dos sorteios")}${vantagem(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>`, "Fique por dentro das novidades")}</ul>
+        </div>
+        <div class="convite-servidor-acoes">
+          <a class="botao-servidor" href="${CONVITE_DISCORD}" target="_blank" rel="noopener">${ICONE_DISCORD}Entrar no servidor</a>
+          <a class="convite-servidor-login" href="/api/login-discord">Já faço parte: Entrar com Discord</a>
+        </div>
+      </section>`;
+}
 let salaSalvaAtual = SALA_SALVA;
 const SALA_DESTINOS = { roupa: "Visuais", furni: "Mobis", balao: "Balões", editor: "Provador", novos: "Novidades", sacola: "Sacola", tema: "Tema da época" };
 const SALA_PADRAO = { avatar: { tx: 3.4, ty: 2.8 }, mobis: [
@@ -8335,7 +8455,8 @@ function telaGrade(){
             <p>Três cartas aleatórias do catálogo para te dar ideias. Gostou de alguma? Coloque na sacola.</p>
             <button type="button" class="botao-pacote" data-pacote>✦ Abrir pacote</button>
           </div>
-          ${curtidos.length ? `<div class="ranking-curtidos">
+          ${depoimentosHTML()}
+          ${MOSTRAR_MAIS_CURTIDOS && curtidos.length ? `<div class="ranking-curtidos">
             <div class="ranking-cab"><span class="novos-pix">♥ a comunidade ama</span><h3>Mais curtidos</h3></div>
             ${curtidos.slice(0, 3).map((it, i) => {
               const mini = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
@@ -8347,6 +8468,7 @@ function telaGrade(){
           </div>` : ""}
         </div>
       </section>
+      ${conviteServidorHTML()}
     </div>
     <div class="titulo-todos" id="todos"><span class="titulo-pix">▣ catálogo</span><h2>Toda a coleção</h2>
       <div class="legenda-cores"><span><i style="background:#9aa3b5"></i>Comum · $</span><span><i style="background:#4fc3f7"></i>Raro · $$</span><span><i style="background:#ff2ee0"></i>Épico · $$$</span><span><i style="background:#ffc93c"></i>Lendário · $$$$</span></div></div>`;
@@ -8416,6 +8538,7 @@ function telaGrade(){
   });
   app.querySelectorAll("[data-ir-novos]").forEach(b => b.onclick = () => { const n = document.getElementById("novos"); if (n) n.scrollIntoView({ behavior: "smooth" }); });
   app.querySelectorAll("[data-pacote]").forEach(b => b.onclick = abrirPacote);
+  ligarDepoimentos();
   app.querySelectorAll("[data-ir-todos]").forEach(b => b.onclick = () => {
     const todos = document.getElementById("todos"); if (todos) todos.scrollIntoView({ behavior: "smooth" });
   });
@@ -15244,7 +15367,7 @@ function telaAdmin(){
     document.getElementById("adminSenhaEntrar").onkeydown = e => { if (e.key === "Enter") entrar(); };
     return;
   }
-  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"], ["cubinhos", "🧊 Cubos"], ["recompensas", "🎁 Recompensas"]];
+  const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"], ["cubinhos", "🧊 Cubos"], ["recompensas", "🎁 Recompensas"], ["depoimentos", "💬 Depoimentos"]];
   app.innerHTML = `
     <div class="envoltorio">
       <button class="voltar" id="voltarAdmin">&lt; Voltar ao catálogo</button>
@@ -15257,7 +15380,91 @@ function telaAdmin(){
   document.getElementById("voltarAdmin").onclick = () => { location.hash = ""; };
   app.querySelectorAll("[data-aba-admin]").forEach(b => b.onclick = () => { abaAdmin = b.dataset.abaAdmin; telaAdmin(); });
   const alvo = document.getElementById("adminConteudo");
-  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque, quarto: adminQuarto, cubinhos: adminCubinhos, recompensas: adminRecompensas })[abaAdmin](alvo);
+  ({ painel: adminPainel, acessos: adminAcessos, tags: adminTags, itens: adminItens, calculadora: adminCalculadora, financas: adminFinancas, estoque: adminEstoque, quarto: adminQuarto, cubinhos: adminCubinhos, recompensas: adminRecompensas, depoimentos: adminDepoimentos })[abaAdmin](alvo);
+}
+
+/* ----- 💬 Depoimentos (admin): o que aparece em "O que dizem da NFT-SE" na página inicial ----- */
+let depoEditando = null;
+async function adminDepoimentos(alvo, aviso = ""){
+  let lista = [];
+  try {
+    const r = await postAdmin("/api/admin", { acao: "depoimentos" });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro || "erro");
+    lista = d.depoimentos || [];
+  } catch (e) { alvo.innerHTML = `<p class="dica">Não consegui carregar agora. Tente de novo em instantes.</p>`; return; }
+  if (!document.body.contains(alvo)) return;
+  const f = depoEditando || { nick: "", texto: "", item: "", ativo: true };
+  const itemF = f.item && itemPorSlug(f.item);
+  const cabeca = nick => `<img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(nick)}&headonly=1&size=m&direction=3&head_direction=3&gesture=sml" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  alvo.innerHTML = `
+    <div class="admin-grade">
+      <section class="admin-bloco">
+        <h3>${depoEditando && depoEditando.id ? "Editar depoimento" : "Novo depoimento"}</h3>
+        <p class="dica" style="margin:0">Só coloque depoimentos de pessoas reais, com a autorização delas. A foto vem sozinha pelo nick do Habbo.</p>
+        <label class="admin-campo">Nick do Habbo<input id="depoNick" class="figura" maxlength="40" value="${esc(f.nick)}" placeholder="ex.: .senna"></label>
+        <label class="admin-campo">Depoimento<textarea id="depoTexto" class="figura" maxlength="500" rows="5" style="resize:vertical" placeholder="O que a pessoa disse...">${esc(f.texto)}</textarea></label>
+        <span class="dica" id="depoConta"></span>
+        <datalist id="depoItens">${opcoesNomesItens()}</datalist>
+        <label class="admin-campo">Item que comprou (opcional)<input id="depoItem" class="figura" list="depoItens" maxlength="120" value="${esc(itemF ? itemF.pt : "")}" placeholder="Digite o nome do item..."></label>
+        <label class="admin-campo" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="depoAtivo" style="width:auto;margin:0" ${f.ativo !== false ? "checked" : ""}> Aparecer na página inicial</label>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button type="button" class="opt" id="depoSalvar">${depoEditando && depoEditando.id ? "Salvar alterações" : "Adicionar"}</button>
+          ${depoEditando ? `<button type="button" class="opt" id="depoCancelar">Cancelar</button>` : ""}
+        </div>
+        <p class="dica" id="depoMsg">${esc(aviso)}</p>
+      </section>
+      <section class="admin-bloco">
+        <h3>Na página inicial (${lista.filter(x => x.ativo !== false).length})</h3>
+        <p class="dica" style="margin:0 0 8px">Aparecem nesta ordem. Use as setas para mudar a ordem.</p>
+        ${lista.length ? lista.map((x, i) => {
+          const it = x.item && itemPorSlug(x.item);
+          return `<div class="depo-adm${x.ativo === false ? " depo-adm-oculto" : ""}">
+            <span class="depo-adm-foto">${cabeca(x.nick)}</span>
+            <div class="depo-adm-txt"><b>${esc(x.nick)}</b>${x.ativo === false ? ` <span class="dica">· escondido</span>` : ""}${it ? ` <span class="dica">· comprou ${esc(it.pt)}</span>` : ""}<p>${esc(x.texto)}</p></div>
+            <div class="depo-adm-botoes">
+              <button type="button" class="opt" data-depo-mover="${i}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir" style="padding:4px 8px">↑</button>
+              <button type="button" class="opt" data-depo-mover="${i}" data-dir="1" ${i === lista.length - 1 ? "disabled" : ""} aria-label="Descer" style="padding:4px 8px">↓</button>
+              <button type="button" class="opt" data-depo-editar="${esc(x.id)}" style="padding:4px 8px">Editar</button>
+              <button type="button" class="opt" data-depo-apagar="${esc(x.id)}" aria-label="Apagar" style="padding:4px 8px">✕</button>
+            </div></div>`; }).join("") : `<p class="dica">Nenhum depoimento ainda. Enquanto não tiver nenhum, a seção não aparece no site.</p>`}
+      </section>
+    </div>`;
+  const msg = t => { const m = document.getElementById("depoMsg"); if (m) m.textContent = t; };
+  const campoTexto = document.getElementById("depoTexto"), conta = () => { document.getElementById("depoConta").textContent = campoTexto.value.length + "/500"; };
+  campoTexto.oninput = conta; conta();
+  const campoItem = document.getElementById("depoItem");
+  campoItem.oninput = () => { const pt = nomeEmPortugues(campoItem.value); if (pt !== campoItem.value) campoItem.value = pt; };
+  const enviar = async (corpo, depois) => {
+    try {
+      const r = await postAdmin("/api/admin", corpo);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erro || "Não deu certo agora.");
+      if (depois) depois();
+      adminDepoimentos(alvo, corpo.acao === "depoimento-salvar" ? "Salvo! Já aparece na página inicial (para quem abrir o site de novo)." : "");
+    } catch (e) { msg(e.message); }
+  };
+  document.getElementById("depoSalvar").onclick = () => {
+    const nomeItem = campoItem.value.trim();
+    const it = nomeItem ? CATALOGO.find(x => semAcento(x.pt) === semAcento(nomeItem)) : null;
+    if (nomeItem && !it) { msg("Não achei esse item no catálogo. Escolha um nome da lista ou deixe em branco."); return; }
+    msg("Salvando...");
+    enviar({ acao: "depoimento-salvar", depoimento: { id: depoEditando && depoEditando.id, nick: document.getElementById("depoNick").value, texto: campoTexto.value,
+      item: it ? it.slug : "", ativo: document.getElementById("depoAtivo").checked } }, () => { depoEditando = null; });
+  };
+  const cancelar = document.getElementById("depoCancelar");
+  if (cancelar) cancelar.onclick = () => { depoEditando = null; adminDepoimentos(alvo); };
+  alvo.querySelectorAll("[data-depo-editar]").forEach(b => b.onclick = () => { depoEditando = { ...lista.find(x => x.id === b.dataset.depoEditar) }; adminDepoimentos(alvo); });
+  alvo.querySelectorAll("[data-depo-apagar]").forEach(b => b.onclick = () => {
+    const x = lista.find(y => y.id === b.dataset.depoApagar);
+    if (x && confirm(`Apagar o depoimento de ${x.nick}? Não dá para desfazer (se quiser só tirar do site, edite e desmarque "Aparecer na página inicial").`))
+      enviar({ acao: "depoimento-apagar", id: x.id }, () => { if (depoEditando && depoEditando.id === x.id) depoEditando = null; });
+  });
+  alvo.querySelectorAll("[data-depo-mover]").forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.depoMover), j = i + Number(b.dataset.dir), ids = lista.map(x => x.id);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    enviar({ acao: "depoimentos-ordem", ids });
+  });
 }
 
 /* ----- 🧊 Cubos (admin): liga compradores do Finanças a contas do Discord, dá bônus ----- */
