@@ -1318,6 +1318,8 @@ body{background:#16122e}
 .cub-numero{font:700 40px/1.05 var(--corpo);color:var(--texto)}
 .cub-dourado{display:flex;align-items:center;gap:8px;margin-left:auto;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.35);border-radius:10px;padding:8px 12px;color:#f7d98a;font-size:14px}
 .cub-dourado img{width:36px;height:36px;object-fit:contain}
+/* celular: título menor */
+@media(max-width:600px){.cub-h1{font-size:26px}}
 .cub-bloco{background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:14px 18px;margin-bottom:14px}
 .cub-titulo{font-size:16px;margin:0 0 10px}
 .cub-nivel-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1521,7 +1523,7 @@ body{background:#16122e}
 @media(max-width:700px){.topo-int{gap:8px}.topo .busca{order:9;flex:1 1 100%;min-width:0;margin-left:0}.topo .link-editor{margin-left:auto;padding:7px 10px!important;font-size:13px!important}.menu-cat{display:none}.dica-topo{display:none}}
 @media(max-width:480px){.topo .link-editor{width:40px;height:40px;padding:0!important;justify-content:center}.topo .link-editor svg{width:24px;height:24px}.editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 /* celular logado: 1ª linha = marca + busca; 2ª linha = cabide na esquerda e sino/sacola/Cubos/cabecinha na direita (a cabecinha na ponta, como no PC) */
-@media(max-width:700px){.topo-int:has(.menu-sino)::after{content:"";order:3;flex-basis:100%;height:0}.topo-int:has(.menu-sino) .marca{order:1;flex:none}.topo-int:has(.menu-sino) .busca{order:2;flex:1 1 0;min-width:0;margin-left:6px}.topo-int:has(.menu-sino) .menu-cat{display:inline-flex;order:4;margin-left:0}.topo-int:has(.menu-sino) .cat-btn{width:40px;height:40px;padding:0;justify-content:center}.topo-int:has(.menu-sino) .cat-txt,.topo-int:has(.menu-sino) .cat-btn .conta-seta{display:none}.topo-int:has(.menu-sino) .cat-ico{display:block}.topo-int:has(.menu-sino) .marca{font-size:16px;gap:6px}.topo-int:has(.menu-sino) .cubo-logo{transform:scale(.8);margin:-4px -2px}.topo-int:has(.menu-sino) .link-editor{order:4;margin-left:0}.topo-int:has(.menu-sino) .auth-area{order:5;flex:1;justify-content:flex-end;flex-wrap:nowrap}}
+@media(max-width:700px){.topo-int:has(.menu-sino)::after{content:"";order:3;flex-basis:100%;height:0}.topo-int:has(.menu-sino) .marca{order:1;flex:none}.topo-int:has(.menu-sino) .busca{order:2;flex:1 1 0;min-width:0;margin-left:6px;height:30px;padding-top:0;padding-bottom:0;border-radius:8px;background-position-y:center}.topo-int:has(.menu-sino) .menu-cat{display:inline-flex;order:4;margin-left:0}.topo-int:has(.menu-sino) .cat-btn{width:40px;height:40px;padding:0;justify-content:center}.topo-int:has(.menu-sino) .cat-txt,.topo-int:has(.menu-sino) .cat-btn .conta-seta{display:none}.topo-int:has(.menu-sino) .cat-ico{display:block}.topo-int:has(.menu-sino) .marca{font-size:16px;gap:6px}.topo-int:has(.menu-sino) .cubo-logo{transform:scale(.8);margin:-4px -2px}.topo-int:has(.menu-sino) .link-editor{order:4;margin-left:0}.topo-int:has(.menu-sino) .auth-area{order:5;flex:1;justify-content:flex-end;flex-wrap:nowrap}}
 .barra-abas{top:calc(var(--altura-topo,0px) + 12px)}
 /* Celular: as abas não ficam presas no topo (cobriam os cards); quando somem da tela aparece um botão redondo
    no canto de baixo que abre a lista de abas */
@@ -8864,7 +8866,7 @@ async function telaCubinhos(){
   app.innerHTML = `
     <div class="envoltorio cub-tela">
       <button class="voltar" id="voltarCub">&lt; Voltar ao catálogo</button>
-      <h1 style="margin:0 0 6px">Meus Cubos</h1>
+      <h1 class="cub-h1" style="margin:0 0 6px">Meus Cubos</h1>
       <div id="cubConteudo"><p class="dica">Carregando...</p></div>
     </div>`;
   document.getElementById("voltarCub").onclick = () => { location.hash = ""; };
