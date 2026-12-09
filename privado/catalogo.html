@@ -1662,8 +1662,8 @@ body{background:#16122e}
   border:1.5px solid color-mix(in srgb,var(--cor) 60%,transparent);background:#0d1424;
   box-shadow:0 0 14px color-mix(in srgb,var(--cor) 22%,transparent);transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
 .gn-item.f2{--cor:#4fc3f7}.gn-item.f3{--cor:#ff2ee0}.gn-item.f4{--cor:#ffc93c}
-.gn-foto{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 58%,color-mix(in srgb,var(--cor) 30%,transparent),transparent 68%)}
-.gn-foto img{position:absolute;inset:0;margin:auto;width:72%;height:72%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:scale .25s}
+.gn-foto{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--cor) 30%,transparent),transparent 68%)}
+.gn-foto img{position:absolute;inset:12% 0 0;margin:auto;width:72%;height:72%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:scale .25s}
 /* fitinha "NOVO" atravessando o canto */
 .gn-fita{position:absolute;top:12px;right:-30px;width:110px;transform:rotate(45deg);text-align:center;font:8px var(--pixel);padding:4px 0;letter-spacing:.08em;
   background:linear-gradient(90deg,#ff2ee0,#ff5fa8);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
@@ -14986,9 +14986,12 @@ function mostrarConvite(motivo){
   fundo.querySelector(".cta").focus();
 }
 
+// 09/12/2026: o convite que aparecia sozinho ("Gostando do catálogo?") saiu. Continua aparecendo quando o visitante
+// tenta usar algo que precisa de login (sacola, favoritos, Cubos...) e no Editor. true traz de volta.
+const CONVITE_AUTOMATICO = false;
 function agendarConvite(segundos){
   clearTimeout(relogioConvite);
-  if (convitesSozinhos >= CONVITE_MAX_SOZINHO) return;
+  if (!CONVITE_AUTOMATICO || convitesSozinhos >= CONVITE_MAX_SOZINHO) return;
   relogioConvite = setTimeout(function tentar(){
     if (conviteAberto) return;
     if (document.hidden) { relogioConvite = setTimeout(tentar, 5000); return; }   // espera a pessoa voltar para a aba
