@@ -1572,7 +1572,7 @@ body{background:#16122e}
 /* depoimentos (página inicial): avatar do Habbo + balão de fala */
 .depoimentos{min-width:0}
 .depo-cab{margin-bottom:6px}
-.depo-cab h3{font:800 20px Sora,var(--corpo);margin:0;letter-spacing:-.3px}
+.depo-cab h3{font:800 24px Sora,var(--corpo);margin:6px 0 0;letter-spacing:-.5px}.depo-cab .novos-pix{color:#9fd2f5}
 .depo-trilho{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 0 4px}
 .depo-trilho::-webkit-scrollbar{display:none}
 .depo-card{scroll-snap-align:start;margin:0;display:grid;grid-template-columns:96px 1fr;align-items:end;gap:6px;padding:6px 0 0}
@@ -1873,7 +1873,7 @@ html,body{overflow-x:clip}
 @media(max-width:820px){.heroi{grid-template-columns:1fr}.heroi-txt{padding:24px 6px 0}.heroi-arte{justify-content:center}.novos h2,.titulo-todos h2{font-size:30px}}
 /* depoimentos alinhados com o pacote surpresa de cima (mesma folga lateral do pacote) */
 .novos .novos-lado .depoimentos{padding:0 30px}
-@media(max-width:640px){.novos .novos-lado .depoimentos{padding:0 22px}.depo-cab h3{font-size:18px;white-space:nowrap}}
+@media(max-width:640px){.novos .novos-lado .depoimentos{padding:0 22px}.depo-cab h3{font-size:20px}}
 /* celular: pacote, depoimentos e cartas dos Novos na mesma linha da esquerda de "Novos de Natal"/"Toda a coleção"; texto dos Novos do tamanho do texto do pacote */
 @media(max-width:640px){.novos .novos-lado .pacote,.novos .novos-lado .depoimentos{padding-left:0;padding-right:0}.novos .grade-novos{margin-inline:0;max-width:none}.novos .novos-txt p{font-size:14px}}
 /* celular: anúncio dos Cubos mais curto ("Ganhe Cubos", sem o "novo:") */
@@ -8161,7 +8161,7 @@ function depoimentosHTML(){
   return `
       <section class="depoimentos">
         <div class="depo-cab">
-          <h3>Depoimentos da comunidade</h3>
+          <span class="novos-pix">✦ depoimentos da comunidade</span><h3>Veja o que estão falando sobre a NFT-SE</h3>
         </div>
         <div class="depo-trilho">${lista.map(card).join("")}</div>
         ${lista.length > 1 ? `<div class="depo-pontos">${lista.map((_, i) => `<button type="button" data-depo-ponto="${i}" aria-label="Depoimento ${i + 1}"${i ? "" : ` aria-current="true"`}></button>`).join("")}</div>` : ""}
