@@ -25,6 +25,7 @@ import { createSession } from "../lib/bot/catalogo/repo.js";
 import { membroDoServidor } from "./_membro.js";
 import { semCache } from "./_sessao.js";
 import { registrarFunil, registrarLogin } from "../lib/funil.js";
+import { dentroDoLimite } from "../lib/limite.js";
 
 const API = "https://discord.com/api/v10";
 const redirecionamento = () => (process.env.LOGIN_REDIRECT_URL || "https://nft-se.com/api/login-discord").trim();
@@ -50,6 +51,7 @@ export default async function handler(req, res) {
 
   // 1) Ida: manda para a autorização do Discord, com um "state" para conferir a volta
   if (!q.code) {
+    if (!(await dentroDoLimite(req, "login", { max: 20, segundos: 60 }))) return voltar(res, "erro");
     const state = randomBytes(18).toString("base64url");
     await redis("SET", `login:state:${state}`, "1", "EX", 600);
     const url = new URL("https://discord.com/oauth2/authorize");

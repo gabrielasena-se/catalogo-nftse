@@ -7,3 +7,4 @@ node_modules/
 *.log
 .DS_Store
 .estado/
+.claude/settings.local.json

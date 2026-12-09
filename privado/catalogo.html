@@ -337,6 +337,11 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 @media(max-width:880px){.grade{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.grade{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:380px){.grade{grid-template-columns:1fr}}
+/* carga aos poucos da grade "Toda a coleção" (veja LOTE_GRADE) */
+.grade-mais{grid-column:1/-1;display:flex;justify-content:center;padding:10px 0 4px}
+.grade-mais button{background:rgba(255,255,255,.06);border:1px solid var(--linha);border-radius:999px;padding:10px 20px;
+  color:var(--ciano);font:800 14px "Nunito Sans",sans-serif;cursor:pointer}
+.grade-mais button:hover{background:rgba(255,255,255,.1)}
 .card{
   background:var(--tile);border:1px solid var(--linha);border-bottom:3px solid #140026;
   border-radius:8px;padding:0;text-align:left;overflow:hidden;
@@ -2155,6 +2160,7 @@ html,body{overflow-x:clip}
   Catálogo informativo. Negociações e transferências acontecem no Discord.
   <br>Plataforma desenvolvida exclusivamente para a NFT-SE. Reprodução ou redistribuição não autorizada.
   <span class="aviso-rodape">NFT-SE é um projeto independente e não possui vínculo, parceria, patrocínio ou afiliação oficial com Habbo ou Sulake. Habbo e demais marcas relacionadas pertencem aos seus respectivos titulares.</span>
+  <span class="aviso-rodape"><a href="/privacidade.html">Política de Privacidade</a> · <a href="/cookies.html">Política de Cookies</a> · <a href="#" data-preferencias-cookies>Preferências de cookies</a></span>
 </footer>
 
 <script>
@@ -7664,7 +7670,7 @@ function ligarPerfilEmblema(it){
         <p class="dica">Assim o emblema aparece no quadro do perfil, dentro do quarto. Clique num espaço para mudar o emblema de lugar e no lápis para mudar a missão. Clique numa sugestão abaixo para ver como ela fica no quadro.</p>
         ${sugestoes.length ? `<div class="perfil-sug-tit">Experimente outros emblemas</div>
         <div class="perfil-sugestoes">${sugestoes.map(x => { const c = codigoEmblema(x); return `<div class="perfil-sug${espacos.some(b => b && b.code === c) ? " no-quadro" : ""}" role="button" tabindex="0" data-sug="${esc(c)}" title="Colocar no quadro">
-          <img src="${urlEmblema(c)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc(x.img)}'"><span>${esc(x.pt.replace(/^Emblema (de |do |da )?/, ""))}</span></div>`; }).join("")}</div>` : ""}
+          <img src="${urlEmblema(c)}" alt="" loading="lazy" data-fallback="${esc(x.img)}" onerror="this.onerror=null;this.src=this.dataset.fallback"><span>${esc(x.pt.replace(/^Emblema (de |do |da )?/, ""))}</span></div>`; }).join("")}</div>` : ""}
       </div>
     </div>`;
     caixa.querySelectorAll("[data-espaco]").forEach(b => b.onclick = () => { est.lugar = Math.min(Number(b.dataset.espaco), espacos.filter(x => x && !x.nft).length); desenhar(); });
@@ -8501,6 +8507,7 @@ function telaGrade(){
   // na prévia, os itens de Halloween mais antigos vêm só para a aba do tema
   const naAba = ABA_TEMA && aba === ABA_TEMA.id ? itemDoTema : (it => it.tipo === aba && !SO_TEMA.has(it.slug));
   const lista = ordenarLista(CATALOGO.filter(it => naAba(it) && textoDeBusca(it).includes(busca)));
+  const qtdGrade = qtdGradeInicial();
 
   const abas = ABAS.map(a => `
     <button class="aba" role="tab" aria-selected="${a.id===aba}" data-aba="${a.id}">
@@ -8608,7 +8615,7 @@ function telaGrade(){
           </g>
         </svg> Clique no item para ver mais detalhes</p>
       </div>
-      <div class="grade">${cardsHTML(lista, `Nenhum item encontrado para “${esc(termo)}”.`)}</div>
+      <div class="grade">${cardsHTML(lista.slice(0, qtdGrade), `Nenhum item encontrado para “${esc(termo)}”.`)}${botaoMaisGradeHTML(lista.length - qtdGrade)}</div>
     </div>`;
 
   app.querySelectorAll("[data-aba]").forEach(b =>
@@ -8654,7 +8661,47 @@ function telaGrade(){
     render();
   };
   ligarCliquesGrade();
+  ligarCargaAosPoucos(lista);
   medirAlturaTopo();
+}
+
+// CARGA AOS POUCOS da grade "Toda a coleção". A aba Mobis tem ~1.500 itens: criar todos os cards de uma vez
+// deixava a página pesada e a barra de rolagem enorme. A grade começa com LOTE_GRADE cards e recebe mais um
+// lote quando a pessoa chega perto do fim (IntersectionObserver, 1.200 px antes). O botão "Mostrar mais"
+// fica no lugar para teclado, leitor de tela e navegador sem IntersectionObserver.
+// Quantos cards já estavam na tela fica guardado por aba + busca + ordem: ao voltar de um item, a lista
+// reabre do mesmo tamanho e a posição do scroll (posicaoLista) continua batendo.
+const LOTE_GRADE = 48;
+let gradeVisivel = { chave: "", qtd: LOTE_GRADE }, observadorGrade = null;
+function qtdGradeInicial(){
+  const chave = aba + "|" + termo.trim() + "|" + ordem;
+  if (gradeVisivel.chave !== chave) gradeVisivel = { chave, qtd: LOTE_GRADE };
+  return gradeVisivel.qtd;
+}
+const textoMaisGrade = resta => `Mostrar mais ${Math.min(resta, LOTE_GRADE)} ${Math.min(resta, LOTE_GRADE) === 1 ? "item" : "itens"}`;
+const botaoMaisGradeHTML = resta => resta > 0
+  ? `<div class="grade-mais" id="gradeMais"><button type="button">${textoMaisGrade(resta)}</button></div>` : "";
+function ligarCargaAosPoucos(lista){
+  if (observadorGrade) { observadorGrade.disconnect(); observadorGrade = null; }
+  const mais = document.getElementById("gradeMais");
+  if (!mais) return;
+  const carregarMais = () => {
+    if (!mais.isConnected) return;
+    const de = gradeVisivel.qtd, ate = Math.min(lista.length, de + LOTE_GRADE);
+    mais.insertAdjacentHTML("beforebegin", cardsHTML(lista.slice(de, ate), ""));
+    gradeVisivel.qtd = ate;
+    ligarCliquesGrade();   // os cliques são propriedades (onclick =): ligar de novo não duplica
+    const resta = lista.length - ate;
+    if (resta <= 0) { if (observadorGrade) observadorGrade.disconnect(); mais.remove(); return; }
+    mais.querySelector("button").textContent = textoMaisGrade(resta);
+    // se o fim da lista continua perto (tela alta, lote curto), observar de novo dispara mais uma carga
+    if (observadorGrade) { observadorGrade.unobserve(mais); observadorGrade.observe(mais); }
+  };
+  mais.querySelector("button").onclick = carregarMais;
+  if ("IntersectionObserver" in window) {
+    observadorGrade = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) carregarMais(); }, { rootMargin: "0px 0px 1200px 0px" });
+    observadorGrade.observe(mais);
+  }
 }
 
 // Página da sacola: itens com caixinha de marcar e o botão "Perguntar o preço".
@@ -13604,7 +13651,7 @@ async function mostrarSugestoes(it){
       const src = recorte ? "/mobis/" + o.slug + ".png" : arteDoItem(o);
       return `<a class="sugestao" href="#item/${esc(o.slug)}">
         <span class="foto"><img class="${recorte ? "recorte" : ""}" src="${esc(src)}" alt="" loading="lazy"
-          onerror="this.onerror=null;this.className='';this.src='${esc(arteDoItem(o))}'"></span>
+          data-fallback="${esc(arteDoItem(o))}" onerror="this.onerror=null;this.className='';this.src=this.dataset.fallback"></span>
         <span class="nome">${esc(o.pt)}</span><span class="motivo">${esc(motivo)}</span></a>`;
     }).join("")}</div>`;
   caixa.hidden = false;
@@ -15090,6 +15137,8 @@ let conviteContado = false;
 function contarPrevia(evento){
   // testes no computador (localhost) não entram nos números do painel
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  // LGPD: o número do visitante é estatística (opcional). Só conta quem aceitou no aviso de cookies.
+  if (!(window.NFTSE_CONSENTIMENTO && window.NFTSE_CONSENTIMENTO.permitido("estatisticas"))) return;
   let id = "";
   try {
     id = localStorage.getItem("nftse_visitante") || "";
@@ -15144,7 +15193,7 @@ function renderAuthArea(){
     <a href="#cubos" class="botao-cub" aria-label="Meus Cubos"><img src="/cubinhos/virada-128.webp?v=2" alt=""><b id="cubTopoNum">${saldoCubinhos == null ? "" : fmtCub(saldoCubinhos)}</b><span class="dica-topo">Meus Cubos</span></a>
     <span class="menu-conta">
       <button type="button" class="conta-btn" id="contaBtn" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta (${esc(sessao.habboName)})">
-        <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=l&direction=3&head_direction=3" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:'${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}'}))"></span>
+        <span class="conta-foto"><img class="conta-cabeca" alt="" src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&headonly=1&size=l&direction=3&head_direction=3" data-inicial="${esc((sessao.habboName || "?").replace(/^[^a-z0-9]+/i, "").charAt(0).toUpperCase() || "?")}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'conta-inicial',textContent:this.dataset.inicial}))"></span>
         <span class="dica-topo">${esc(sessao.habboName)}</span>
       </button>
       <span class="conta-menu" id="contaMenu" hidden>
@@ -17633,5 +17682,6 @@ window.addEventListener("hashchange", render);
   document.addEventListener("pointerleave", () => { if (atual) { atual.style.transform = ""; atual = null; } });
 })();
 </script>
+<script src="/consentimento.js?v=1" defer></script>
 </body>
 </html>

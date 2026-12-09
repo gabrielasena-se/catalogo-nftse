@@ -15,9 +15,10 @@ export default async function handler(req, res) {
   const sessao = await exigirSessao(req, res);
   if (!sessao) return;
 
-  const nick = (req.query.nick || "").trim();
+  const nick = String(req.query.nick || "").trim();
 
-  if (!nick) {
+  // nick do Habbo: até 25 caracteres (letras, números e - = ? ! @ : . ,)
+  if (!nick || nick.length > 40 || /[\u0000-\u001f<>"'`]/.test(nick)) {
     return res.status(400).json({ erro: "Informe um nick." });
   }
 

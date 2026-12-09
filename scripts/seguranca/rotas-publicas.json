@@ -1,0 +1,17 @@
+{
+  "_leia": "Inventário das entradas SEM login. Toda rota nova sem exigirSessao/exigirAdmin/verifyKey precisa estar aqui, com motivo e proteção contra abuso. Revisado pelo skill de segurança (.claude/skills/seguranca).",
+  "arquivosSemSessao": {
+    "api/login-discord.js": "Login OAuth do Discord. Protegido por state de uso único e por limite de 20 inícios por minuto por IP (lib/limite.js)."
+  },
+  "ramosPublicos": [
+    { "rota": "GET /api/app?visitante=1", "protecao": "Página da prévia, guardada 5 min na memória. Precisa de rate limit no Firewall da Vercel." },
+    { "rota": "GET /api/app?salaimg=", "protecao": "Imagem pública com formato validado e cache immutable de 1 ano." },
+    { "rota": "GET /api/catalogo?publico=1", "protecao": "Só os preços. Cache de CDN s-maxage=120." },
+    { "rota": "GET /api/figuredata?visitante=1", "protecao": "Dados públicos do Habbo, guardados 1 h na memória." },
+    { "rota": "POST /api/registro {acao:previa}", "protecao": "Funil. Exige consentimento no navegador. Limite de 30 por minuto por IP." },
+    { "rota": "POST /api/sacola?webhook=mp", "protecao": "Assinatura HMAC do Mercado Pago (MP_WEBHOOK_SECRET). Sem a chave, limite de 60 por minuto por IP. O pedido sempre é reconsultado no Mercado Pago." },
+    { "rota": "POST /api/sessao/recompensas", "protecao": "Somente leitura. Precisa de rate limit no Firewall da Vercel." },
+    { "rota": "POST /api/sessao/sair", "protecao": "Só encerra o token enviado." },
+    { "rota": "POST /api/discord", "protecao": "Assinatura Ed25519 conferida antes de tudo." }
+  ]
+}

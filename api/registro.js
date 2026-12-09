@@ -15,6 +15,7 @@
 import { exigirSessao } from "./_sessao.js";
 import { ehAdmin } from "./_admin.js";
 import { registrarFunil, EVENTOS_PREVIA } from "../lib/funil.js";
+import { dentroDoLimite } from "../lib/limite.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -67,6 +68,7 @@ export default async function handler(req, res) {
     const evento = String(corpoPrevia.evento || "");
     const id = String(corpoPrevia.id || "");
     if (!EVENTOS_PREVIA.includes(evento) || !/^[a-z0-9]{8,32}$/.test(id)) return res.status(400).json({ erro: "Evento inválido." });
+    if (!(await dentroDoLimite(req, "previa", { max: 30, segundos: 60 }))) return res.status(429).json({ erro: "Muitas requisições." });
     try { await registrarFunil(evento, id); } catch (erro) { console.error("[registro] funil:", erro); }
     return res.status(204).end();
   }
