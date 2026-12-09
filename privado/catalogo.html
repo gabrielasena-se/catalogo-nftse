@@ -1508,6 +1508,7 @@ body{background:#16122e}
 .menu-cat{position:relative;display:inline-flex;margin-left:10px}
 .cat-btn{background:none;border:0;border-radius:12px;padding:9px 12px;color:#dfe7f5;font:700 14px var(--corpo);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .cat-btn:hover,.cat-btn[aria-expanded="true"]{background:rgba(255,255,255,.12)}
+.cat-ico{display:none;width:24px;height:24px;fill:none;stroke:#3fd8ff;stroke-width:1.9;stroke-linecap:round}
 .cat-menu{position:absolute;left:0;top:calc(100% + 10px);z-index:60;min-width:200px;padding:6px;border-radius:14px;background:#141c3a;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
 .cat-menu[hidden]{display:none}
 .cat-menu button{display:flex;align-items:center;gap:10px;background:none;border:0;border-radius:8px;padding:9px 12px;color:#dfe7f5;font:700 13px var(--corpo);cursor:pointer;text-align:left}
@@ -1519,6 +1520,8 @@ body{background:#16122e}
 /* celular: logo + ícones na primeira linha, busca inteira embaixo */
 @media(max-width:700px){.topo-int{gap:8px}.topo .busca{order:9;flex:1 1 100%;min-width:0;margin-left:0}.topo .link-editor{margin-left:auto;padding:7px 10px!important;font-size:13px!important}.menu-cat{display:none}.dica-topo{display:none}}
 @media(max-width:480px){.topo .link-editor{width:40px;height:40px;padding:0!important;justify-content:center}.topo .link-editor svg{width:24px;height:24px}.editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* celular logado: 1ª linha = marca + busca; 2ª linha = cabide na esquerda e sino/sacola/Cubos/cabecinha na direita (a cabecinha na ponta, como no PC) */
+@media(max-width:700px){.topo-int:has(.menu-sino)::after{content:"";order:3;flex-basis:100%;height:0}.topo-int:has(.menu-sino) .marca{order:1;flex:none}.topo-int:has(.menu-sino) .busca{order:2;flex:1 1 0;min-width:0;margin-left:6px}.topo-int:has(.menu-sino) .menu-cat{display:inline-flex;order:4;margin-left:0}.topo-int:has(.menu-sino) .cat-btn{width:40px;height:40px;padding:0;justify-content:center}.topo-int:has(.menu-sino) .cat-txt,.topo-int:has(.menu-sino) .cat-btn .conta-seta{display:none}.topo-int:has(.menu-sino) .cat-ico{display:block}.topo-int:has(.menu-sino) .marca{font-size:16px;gap:6px}.topo-int:has(.menu-sino) .cubo-logo{transform:scale(.8);margin:-4px -2px}.topo-int:has(.menu-sino) .link-editor{order:4;margin-left:0}.topo-int:has(.menu-sino) .auth-area{order:5;flex:1;justify-content:flex-end;flex-wrap:nowrap}}
 .barra-abas{top:calc(var(--altura-topo,0px) + 12px)}
 /* Celular: as abas não ficam presas no topo (cobriam os cards); quando somem da tela aparece um botão redondo
    no canto de baixo que abre a lista de abas */
@@ -1558,10 +1561,12 @@ body{background:#16122e}
 /* depoimentos no admin */
 .depo-adm{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha)}
 .depo-adm-oculto{opacity:.55}
-.depo-adm-foto{width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;background:rgba(63,216,255,.12);display:grid;place-items:center}
-.depo-adm-foto img{image-rendering:pixelated;margin-top:4px}
+.depo-adm-foto{position:relative;width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;background:rgba(63,216,255,.12)}
+.depo-adm-foto img{position:absolute;left:-7px;top:-12px;width:54px;height:62px;max-width:none;image-rendering:pixelated}
 .depo-adm-txt{flex:1;min-width:0}.depo-adm-txt p{margin:4px 0 0;font-size:13px;color:#c9d6ee;white-space:pre-line}
 .depo-adm-botoes{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}
+/* celular: botões embaixo do texto, para o depoimento usar a largura toda */
+@media(max-width:640px){.depo-adm{flex-wrap:wrap}.depo-adm-txt{flex:1 1 calc(100% - 50px)}.depo-adm-botoes{max-width:none;width:100%;justify-content:flex-start;padding-left:50px}}
 /* depoimentos (página inicial): avatar do Habbo + balão de fala */
 .depoimentos{min-width:0}
 .depo-cab{margin-bottom:6px}
@@ -1579,7 +1584,8 @@ body{background:#16122e}
 .depo-ler{display:inline;margin:0;padding:0;background:none;border:0;color:#1d5fb8;font:800 13.5px var(--corpo);cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .depo-janela{max-width:520px;text-align:left}
 .depo-janela-topo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.depo-janela-topo img{width:54px;height:62px;object-fit:cover;object-position:50% 30%;image-rendering:pixelated;border-radius:50%;background:rgba(159,210,245,.18)}
+.depo-janela-foto{position:relative;width:56px;height:56px;flex:none;border-radius:50%;overflow:hidden;background:rgba(159,210,245,.18)}
+.depo-janela-foto img{position:absolute;left:1px;top:-3px;width:54px;height:62px;max-width:none;image-rendering:pixelated}
 .depo-janela-topo b{font-size:17px}
 .depo-janela .depo-balao{max-height:60vh;overflow:auto;cursor:auto}
 .depo-janela .depo-balao::before,.depo-janela .depo-balao::after{display:none}
@@ -2116,7 +2122,7 @@ html,body{overflow-x:clip}
   <div class="topo-int">
     <a class="marca" href="#"><span class="cubo-logo" aria-hidden="true"><span class="cubo3d"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>NFT-SE</a>
     <span class="menu-cat">
-      <button type="button" class="cat-btn" id="catBtn" aria-haspopup="true" aria-expanded="false">Categorias <span class="conta-seta" aria-hidden="true">▾</span></button>
+      <button type="button" class="cat-btn" id="catBtn" aria-haspopup="true" aria-expanded="false" aria-label="Categorias"><svg class="cat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span class="cat-txt">Categorias</span> <span class="conta-seta" aria-hidden="true">▾</span></button>
       <span class="cat-menu" id="catMenu" hidden></span>
     </span>
     <a href="#editor" class="auth-entrar link-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/></svg><span class="editor-txt">Editor de Visuais</span></a>
@@ -8192,7 +8198,7 @@ function abrirDepoimento(i){
   fundo.innerHTML = `
     <div class="convite-caixa depo-janela" role="dialog" aria-modal="true" aria-label="Depoimento de ${esc(d.nick)}">
       <button type="button" class="convite-fechar" aria-label="Fechar">×</button>
-      <div class="depo-janela-topo"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&headonly=1&size=l&direction=3&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"><b>${esc(d.nick)}</b></div>
+      <div class="depo-janela-topo"><span class="depo-janela-foto"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&headonly=1&size=m&direction=3&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></span><b>${esc(d.nick)}</b></div>
       <blockquote class="depo-balao">${esc(d.texto)}</blockquote>
     </div>`;
   const fechar = () => { fundo.remove(); document.removeEventListener("keydown", tecla); };
@@ -17452,6 +17458,8 @@ window.addEventListener("hashchange", render);
 
 // Botão "Catálogo" do topo: lista as abas; escolher uma volta para o início (se precisar) e desce até a lista
 (function ligarMenuCatalogo(){
+  // celular: dica da busca mais curta (ela fica do lado da marca)
+  if (matchMedia("(max-width:700px)").matches) { const b = document.getElementById("busca"); if (b) b.placeholder = "Buscar item"; }
   const btn = document.getElementById("catBtn"), menu = document.getElementById("catMenu");
   if (!btn || !menu) return;
   // ícones de linha no estilo do site (ciano; rosa ao passar o mouse)
