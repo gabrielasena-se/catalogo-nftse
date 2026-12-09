@@ -1297,15 +1297,6 @@ body{background:#16122e}
 .perf-dica:hover .perf-balao,.perf-dica:focus .perf-balao{opacity:1;visibility:visible;transform:none}
 .perf-numeros > .perf-xp{background:rgba(245,196,81,.08);border-color:rgba(245,196,81,.45)}
 .perf-numeros > .perf-xp b{color:#f7d98a}
-/* ranking: estrela + posição ao lado do nome, sem moldura; número furta-cor com brilho (passeia devagar) */
-.perf-nome-linha{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.perf-rank{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:24px;font-weight:800;line-height:1;cursor:help}
-.perf-rank svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 0 6px rgba(95,240,255,.75))}
-.perf-rank .perf-balao{left:0;right:auto;width:300px;font-size:11.5px}
-.perf-rank-num{background:linear-gradient(90deg,#7ff6ff,#5aa8ff,#c59bff,#5aa8ff,#7ff6ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 8px rgba(120,170,255,.55));animation:furtaTexto 6s linear infinite}
-@keyframes furtaTexto{to{background-position:300% 0}}
-@media (prefers-reduced-motion:reduce){.perf-rank-num{animation:none}}
 .perf-form{display:flex;gap:8px;flex-wrap:wrap}
 .perf-form{align-items:center}
 .perf-form input{flex:1;min-width:220px;height:42px;box-sizing:border-box;padding:0 12px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
@@ -8685,8 +8676,7 @@ function montarColecao(d){
     const slug = porNome[x.k + "|" + normEn(x.n)] || porCodigo[x.k + "|" + x.c];
     if (slug) tenho[slug] = (tenho[slug] || 0) + x.q; else soltos += x.q;
   }
-  return { carteira: d.carteira || "", tenho, comprei: d.comprados || {}, soltos, atualizado: d.atualizado || null, erro: d.erro || "",
-    xp: typeof d.xp === "number" ? d.xp : null, posicao: d.posicao || null };
+  return { carteira: d.carteira || "", tenho, comprei: d.comprados || {}, soltos, atualizado: d.atualizado || null, erro: d.erro || "" };
 }
 // sem opções: só lê. { atualizar: true }: lê a carteira de novo agora. { carteira: "0x..." | "" }: liga/troca/tira.
 async function carregarColecao(opcoes = {}){
@@ -8822,7 +8812,7 @@ async function telaPerfil(){
       <button class="voltar" id="voltarPerf">&lt; Voltar ao catálogo</button>
       <header class="perf-topo">
         <div class="perf-avatar"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&size=l&direction=2&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></div>
-        <div class="perf-nome"><span class="rec-rot">Meu perfil</span><div class="perf-nome-linha"><h1>${esc(sessao.habboName)}</h1><span id="perfRank"></span></div><p class="dica">Os NFTs do Habbo que você tem e o que já é seu no catálogo.</p></div>
+        <div class="perf-nome"><span class="rec-rot">Meu perfil</span><h1>${esc(sessao.habboName)}</h1><p class="dica">Os NFTs do Habbo que você tem e o que já é seu no catálogo.</p></div>
         <div class="perf-numeros" id="perfNumeros"></div>
       </header>
       <section class="cub-bloco perf-carteira" id="perfCarteira"><p class="dica" style="margin:0">Carregando...</p></section>
@@ -8834,7 +8824,6 @@ async function telaPerfil(){
   desenharPerfil();
 }
 
-const ESTRELA_FURTA = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="estrelaFurta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ff0ff"/><stop offset=".5" stop-color="#3f8cff"/><stop offset="1" stop-color="#a86cff"/></linearGradient></defs><path d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z" fill="url(#estrelaFurta)"/></svg>`;
 function desenharPerfil(msg = ""){
   const cart = document.getElementById("perfCarteira"), col = document.getElementById("perfColecao"), nums = document.getElementById("perfNumeros");
   if (!cart) return;
@@ -8845,12 +8834,7 @@ function desenharPerfil(msg = ""){
   const valor = meus.reduce((t, x) => t + (x.it.preco || 0) * x.q, 0);
   // XP de colecionador: cada NFT dá o XP do item (conta cada unidade)
   const xpDe = (COLECOES_HABBO && COLECOES_HABBO.xp) || {};
-  // o servidor soma todos os NFTs (até os que não estão no catálogo); sem ele, soma pelo catálogo
-  const xpTotal = c.xp != null ? c.xp : meus.reduce((t, x) => t + (xpDe[x.it.slug] || 0) * x.q, 0);
-  // posição no ranking: selinho furta-cor embaixo do nome
-  const rank = document.getElementById("perfRank");
-  if (rank) rank.innerHTML = c.carteira && c.posicao ? `<span class="perf-rank perf-dica" tabindex="0">${ESTRELA_FURTA}<span class="perf-rank-num">${c.posicao}º</span>
-      <span class="perf-balao" role="tooltip">Sua posição no ranking de colecionadores da comunidade NFT-SE, pelo XP de colecionador.</span></span>` : "";
+  const xpTotal = meus.reduce((t, x) => t + (xpDe[x.it.slug] || 0) * x.q, 0);
   nums.innerHTML = c.carteira ? `
     <div><span class="rec-rot">NFTs</span><b>${fmtCub(nfts)}</b></div>
     <div><span class="rec-rot">Itens diferentes</span><b>${fmtCub(meus.length)}</b></div>
