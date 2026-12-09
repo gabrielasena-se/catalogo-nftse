@@ -1604,7 +1604,11 @@ body{background:#16122e}
 .depo-quem small{color:var(--mudo);font-size:12.5px}.depo-quem small b{color:#dfe7f5;font-weight:700}
 .depo-quem{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.depo-quem .cub-nivel{font-size:11px;padding:1px 8px}
 /* nível de quem escreveu: insígnia de cristal do nível (public/niveis/<id>-64.png) */
-.depo-nivel{width:15px;height:15px;flex:none;position:relative;top:-1px}
+.depo-nivel{width:15px;height:15px;flex:none;position:relative;top:-1px;display:block}
+/* dica do nível no estilo do site (no lugar da caixinha padrão do navegador) */
+.depo-nivel-dica{position:relative;display:inline-flex;outline:none;cursor:default}
+.depo-nivel-dica::after{content:attr(data-dica);position:absolute;top:50%;left:calc(100% + 8px);transform:translate(-4px,-50%);white-space:nowrap;background:#141c3a;color:#dfe7f5;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 9px;font:700 12px var(--corpo);box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:5}
+.depo-nivel-dica:hover::after,.depo-nivel-dica:focus-visible::after{opacity:1;transform:translate(0,-50%)}
 .depo-pontos{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .depo-pontos button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s,background .25s}
 .depo-pontos button[aria-current]{width:24px;background:linear-gradient(90deg,#5ff0ff,#a86cff)}
@@ -8160,7 +8164,7 @@ function depoimentosHTML(){
       <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=respect" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
       <div class="depo-fala">
         <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt">${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
-        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.nivel && d.nivel.id ? `<img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" title="Nível ${esc(d.nivel.nome)}" onerror="this.remove()">` : ""}</figcaption>
+        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.nivel && d.nivel.id ? `<span class="depo-nivel-dica" tabindex="0" data-dica="Nível ${esc(d.nivel.nome)}"><img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" onerror="this.parentNode.remove()"></span>` : ""}</figcaption>
       </div>
     </figure>`;
   };
