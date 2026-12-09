@@ -7,6 +7,8 @@
 // POST /api/sessao/resgatar  { codigo }          — código de campanha vira Cubos.
 // POST /api/sessao/trocar    { item }            — troca Cubos por um item da loja (abre ticket).
 // POST /api/sessao/bilhetes  { sorteio, qtd }    — compra bilhetes do sorteio com Cubos.
+// POST /api/sessao/caixa     { caixa }           — paga e abre uma Caixa Misteriosa (3 cartas de costas).
+// POST /api/sessao/carta     { abertura, carta } — escolhe a carta (0, 1 ou 2): é o prêmio; as outras são reveladas.
 //
 // As rotas ficam num arquivo só ([acao] = "sair" ou "validar") porque o plano da Vercel
 // aceita no máximo 12 funções em /api.
@@ -15,7 +17,7 @@ import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessa
 import { contaCubinhos } from "../../lib/cubinhos.js";
 import { bonusAutomaticos } from "../../lib/bonus-auto.js";
 import { minhaColecao, salvarCarteira } from "../../lib/colecao.js";
-import { comprarBilhetes, paginaRecompensas, resgatarCodigo, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
+import { abrirCaixa, comprarBilhetes, escolherCarta, paginaRecompensas, resgatarCodigo, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
 
 export default async function handler(req, res) {
   semCache(res);
@@ -72,12 +74,14 @@ export default async function handler(req, res) {
     }
   }
 
-  if (acao === "resgatar" || acao === "trocar" || acao === "bilhetes") {
+  if (acao === "resgatar" || acao === "trocar" || acao === "bilhetes" || acao === "caixa" || acao === "carta") {
     const sessao = await exigirSessao(req, res);
     if (!sessao) return;
     const corpo = req.body || {};
     try {
       if (acao === "resgatar") return res.status(200).json(await resgatarCodigo(sessao, corpo.codigo));
+      if (acao === "caixa") return res.status(200).json(await abrirCaixa(sessao, corpo.caixa));
+      if (acao === "carta") return res.status(200).json(await escolherCarta(sessao, corpo.abertura, corpo.carta));
       if (acao === "trocar") return res.status(200).json(await trocarItem(sessao, corpo.item));
       return res.status(200).json(await comprarBilhetes(sessao, corpo.sorteio, corpo.qtd));
     } catch (e) {
