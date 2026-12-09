@@ -1570,12 +1570,11 @@ body{background:#16122e}
 .depo-trilho::-webkit-scrollbar{display:none}
 .depo-card{scroll-snap-align:start;margin:0;display:grid;grid-template-columns:96px 1fr;align-items:end;gap:6px;padding:6px 0 0}
 .depo-boneco{position:relative;height:176px;display:flex;align-items:flex-end;justify-content:center}
-.depo-boneco::after{content:"";position:absolute;bottom:2px;left:50%;width:62px;height:14px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.35);z-index:0}
+.depo-boneco::after{content:"";position:absolute;bottom:-4px;left:50%;width:88px;height:44px;transform:translateX(-50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(180deg,rgba(196,230,252,.5),rgba(120,180,240,.28));z-index:0}
 .depo-boneco img{position:relative;z-index:1;width:96px;height:auto;image-rendering:pixelated;margin-bottom:6px}
 .depo-fala{align-self:start;display:flex;flex-direction:column;gap:8px;padding-top:4px;min-width:0}
-.depo-balao{position:relative;margin:0;background:linear-gradient(180deg,#c4e6fc,#9fd2f5);color:#0f1e3d;border:3px solid #111;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;box-shadow:0 4px 0 rgba(0,0,0,.25);overflow-wrap:anywhere}
+.depo-balao{position:relative;margin:0;background:linear-gradient(180deg,#c4e6fc,#9fd2f5);color:#0f1e3d;border:1.5px solid #1d3f73;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;box-shadow:0 6px 18px rgba(20,60,140,.35);overflow-wrap:anywhere}
 .depo-balao b{font-weight:800}
-.depo-txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
 .depo-balao.cortado{cursor:pointer}.depo-balao.cortado:hover{filter:brightness(1.04)}
 .depo-ler{display:inline;margin:0;padding:0;background:none;border:0;color:#1d5fb8;font:800 13.5px var(--corpo);cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .depo-janela{max-width:520px;text-align:left}
@@ -1584,8 +1583,8 @@ body{background:#16122e}
 .depo-janela-topo b{font-size:17px}
 .depo-janela .depo-balao{max-height:60vh;overflow:auto;cursor:auto}
 .depo-janela .depo-balao::before,.depo-janela .depo-balao::after{display:none}
-.depo-balao::before{content:"";position:absolute;left:-13px;top:34px;border:10px solid transparent;border-right:12px solid #111;border-left:0}
-.depo-balao::after{content:"";position:absolute;left:-8px;top:37px;border:7px solid transparent;border-right:9px solid #b4ddf9;border-left:0}
+.depo-balao::before{content:"";position:absolute;left:-11px;top:35px;border:9px solid transparent;border-right:10px solid #1d3f73;border-left:0}
+.depo-balao::after{content:"";position:absolute;left:-8.5px;top:36.5px;border:7.5px solid transparent;border-right:9px solid #b4ddf9;border-left:0}
 .depo-quem{display:flex;flex-direction:column;align-items:flex-start;padding-left:6px;font-size:12.5px}
 .depo-quem a{color:#7fe6ff;font-weight:600;text-decoration:none}.depo-quem a:hover{text-decoration:underline}
 .depo-quem small{color:var(--mudo);font-size:12.5px}
@@ -8118,16 +8117,18 @@ const DEPOIMENTOS = /*DEPOIMENTOS*/null;   // [{ nick, texto, item }] de #admin 
 // Página inicial: depoimentos (avatar do Habbo + balão de fala; um por vez, com bolinhas embaixo)
 // "Mais curtidos" da página inicial: fora por enquanto (os depoimentos ficam no lugar). true traz de volta.
 const MOSTRAR_MAIS_CURTIDOS = false;
-const DEPO_LIMITE = 200;   // quantos caracteres do depoimento aparecem no balão
+// quantos caracteres do depoimento aparecem no balão (no celular, metade)
+const depoLimite = () => matchMedia("(max-width:620px)").matches ? 100 : 200;
 function depoimentosHTML(){
   const lista = (DEPOIMENTOS || []).filter(d => d && d.nick && d.texto);
   if (!lista.length) return "";
   const card = (d, i) => {
     const it = d.item && itemPorSlug(d.item);
     // no balão vão só os primeiros caracteres (corta no fim de uma palavra); o resto abre em "Ver mais"
-    const curto = d.texto.length <= DEPO_LIMITE ? d.texto : d.texto.slice(0, DEPO_LIMITE).replace(/\s+\S*$/, "").replace(/[\s,.;:!?-]+$/, "");
+    const lim = depoLimite();
+    const curto = d.texto.length <= lim ? d.texto : d.texto.slice(0, lim).replace(/\s+\S*$/, "").replace(/[\s,.;:!?-]+$/, "");
     return `<figure class="depo-card">
-      <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=wav" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
+      <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=respect" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
       <div class="depo-fala">
         <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt"><b>${esc(d.nick)}:</b> ${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
         <figcaption class="depo-quem">${it ? `<a href="#item/${esc(it.slug)}">comprou ${esc(it.pt)}</a>` : `<small>da comunidade NFT-SE</small>`}</figcaption>
