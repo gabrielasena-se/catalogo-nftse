@@ -1784,8 +1784,8 @@ body{background:#16122e}
 .caixa.esperando .cx-lacre{animation:lacreDica 2.2s ease-in-out infinite}
 @keyframes lacreDica{0%,52%,100%{--puxe:0}64%{--puxe:.5}74%{--puxe:.08}82%{--puxe:.3}92%{--puxe:0}}
 .caixa:focus-visible .cx-lacre{filter:drop-shadow(0 0 calc(var(--u)*6) #3fd8ff)}
-.caixa.tremendo{animation:caixaTreme .09s linear infinite}
-@keyframes caixaTreme{0%,100%{translate:0 0}25%{translate:calc(var(--u)*-1) 0}75%{translate:calc(var(--u)*1) 0}}
+/* a caixa treme quando o lacre está quase rompendo: feito pelo JS (treme), sem animação de CSS. No iPhone, ligar uma
+   animação de CSS na caixa com as outras pausadas fazia ela piscar aberta e as cartas pularem direto para o lugar */
 .cx-part{mix-blend-mode:screen;animation:partPisca 2.2s ease-in-out infinite alternate}
 @keyframes partPisca{from{opacity:.35}to{opacity:1}}
 /* brilho no chão */
@@ -8031,10 +8031,14 @@ function animarCaixa(fundo, aoTerminar){
   const irPara = t => anims.forEach(a => { a.currentTime = t; });
   const lacre = q(".cx-lacre");
   const puxe = v => lacre.style.setProperty("--puxe", v.toFixed(3));
-  let aberto = false, arrastando = false, x0 = 0, y0 = 0, p = 0;
+  let aberto = false, arrastando = false, x0 = 0, y0 = 0, p = 0, tremor = 0, lado = 1;
+  const treme = liga => {
+    if (liga && !tremor) tremor = setInterval(() => { lado = -lado; s.style.translate = `${lado * u}px 0`; }, 45);
+    else if (!liga && tremor) { clearInterval(tremor); tremor = 0; s.style.translate = ""; }
+  };
   const soltar = puxado => {
     if (aberto) return; aberto = true;
-    s.classList.remove("esperando", "puxando", "tremendo"); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
+    s.classList.remove("esperando", "puxando"); treme(false); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
     // puxando ou clicando, a animação segue do mesmo ponto (no iPhone, pular direto para o lacre rompendo,
     // depois de segurar a fita um tempo, fazia as cartas aparecerem já no lugar)
     anims.forEach(a => a.play());
@@ -8049,7 +8053,7 @@ function animarCaixa(fundo, aoTerminar){
   };
   // soltou antes da hora: o lacre volta devagar para o lugar
   const voltar = () => {
-    s.classList.remove("tremendo");
+    treme(false);
     const de = p; p = 0; const t0 = performance.now();
     const passo = agora => { const f = Math.min(1, (agora - t0) / 260); puxe(de * (1 - f) * (1 - f)); if (f < 1 && !aberto && !arrastando) requestAnimationFrame(passo); else if (!arrastando) s.classList.add("esperando"); };
     requestAnimationFrame(passo);
@@ -8066,7 +8070,7 @@ function animarCaixa(fundo, aoTerminar){
     s.classList.remove("esperando");
     const r = s.getBoundingClientRect();
     p = Math.max(0, Math.min(1, (e.clientY - y0) / (r.height * .3)));
-    puxe(p); s.classList.toggle("tremendo", p > .6);
+    puxe(p); treme(p > .6);
     if (p > .97) { arrastando = false; soltar(true); }
   });
   const fimArraste = e => {
