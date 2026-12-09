@@ -244,6 +244,8 @@ async function criarPedidoPix(sessao, corpo, res) {
     cobranca = await criarPix({ pedidoId: id, total, discordUserId: String(sessao.discordUserId), minutos: MINUTOS_PIX });
   } catch (e) {
     console.error("[pix] não criou o Pix:", e);
+    // guarda o último erro para conferir sem depender dos registros da Vercel
+    try { await redis("SET", "pix:ultimo-erro", JSON.stringify({ quando: Date.now(), onde: "pix", msg: String(e && e.message || e), resposta: e && e.resposta || "" }), "EX", 7 * 86400); } catch {}
     return res.status(502).json({ erro: "Não consegui gerar o Pix agora. Tente de novo em instantes." });
   }
   const pedido = {
@@ -299,6 +301,8 @@ async function criarPedidoCartao(sessao, corpo, res) {
     });
   } catch (e) {
     console.error("[cartao] não criou o checkout:", e);
+    // guarda o último erro para conferir sem depender dos registros da Vercel
+    try { await redis("SET", "pix:ultimo-erro", JSON.stringify({ quando: Date.now(), onde: "cartao", msg: String(e && e.message || e), resposta: e && e.resposta || "" }), "EX", 7 * 86400); } catch {}
     return res.status(502).json({ erro: "Não consegui abrir o pagamento com cartão agora. Tente de novo em instantes ou pague com Pix." });
   }
   if (!checkout.url) return res.status(502).json({ erro: "O Mercado Pago não devolveu a página de pagamento. Tente de novo em instantes." });
