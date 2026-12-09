@@ -8,6 +8,7 @@
 // Para não perguntar ao Discord a cada clique, a resposta fica no Redis por 5 minutos
 // (quem perder o cargo perde o acesso em até 5 minutos).
 
+import { createHash, timingSafeEqual } from "node:crypto";
 import { redis } from "../lib/redis.js";
 import { exigirSessao } from "./_sessao.js";
 
@@ -71,9 +72,15 @@ async function temCargo(discordUserId, nomeCargo, prefixo) {
   return admin;
 }
 
+// Compara em tempo constante (o tempo da resposta não revela quantos caracteres batem).
+function mesmaSenha(a, b) {
+  const h = t => createHash("sha256").update(String(t)).digest();
+  return timingSafeEqual(h(a), h(b));
+}
+
 // Admin pelo cargo ou pela senha antiga.
 export async function ehAdmin(sessao, adminSecret) {
-  if (process.env.ADMIN_SECRET && adminSecret && adminSecret === process.env.ADMIN_SECRET) return true;
+  if (process.env.ADMIN_SECRET && typeof adminSecret === "string" && adminSecret && mesmaSenha(adminSecret, process.env.ADMIN_SECRET)) return true;
   return temCargoAdmin(sessao && sessao.discordUserId);
 }
 

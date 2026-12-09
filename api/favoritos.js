@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   }
   if (req.method === "POST" && req.body && req.body.ocultar !== undefined) {
     const peca = String(req.body.ocultar);
-    if (!/^[a-z]{2}-d{1,6}$/.test(peca)) return res.status(400).json({ erro: "Peça inválida." });
+    if (!/^[a-z]{2}-\d{1,6}$/.test(peca)) return res.status(400).json({ erro: "Peça inválida." });
     if (req.body.mostrar) await redis("SREM", chaveOcultas, peca);
     else {
       if ((await redis("SCARD", chaveOcultas)) >= 5000) return res.status(400).json({ erro: "Limite de peças ocultas." });
@@ -55,7 +55,8 @@ export default async function handler(req, res) {
   // Favoritar/desfavoritar
   if (req.method === "POST") {
     const { slug } = req.body || {};
-    if (!slug) return res.status(400).json({ erro: "Informe o item." });
+    // slug validado: vira campo do hash "contagens", que é lido por todo mundo e pelo painel
+    if (typeof slug !== "string" || !/^[a-z0-9-]{1,80}$/.test(slug)) return res.status(400).json({ erro: "Informe o item." });
 
     const jaTinha = await redis("SISMEMBER", chaveFavoritos, slug);
 

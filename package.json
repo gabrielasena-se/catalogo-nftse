@@ -11,7 +11,8 @@
   "scripts": {
     "deploy-commands": "node --env-file-if-exists=.env.local scripts/deploy-commands.js",
     "migrar-netlify": "node --env-file-if-exists=.env.local scripts/migrar-netlify.js",
-    "test": "node --experimental-test-module-mocks --test \"tests/*.test.js\""
+    "test": "node --experimental-test-module-mocks --test \"tests/*.test.js\"",
+    "seguranca": "node scripts/seguranca/verificar.mjs"
   },
   "dependencies": {
     "@vercel/functions": "^3.9.9",

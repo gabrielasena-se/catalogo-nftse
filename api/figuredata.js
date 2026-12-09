@@ -92,9 +92,9 @@ export default async function handler(req, res) {
     emMemoria = { resultado, quando: Date.now() };
     res.status(200).json(resultado);
   } catch (erro) {
+    console.error("[figuredata]", erro);
     res.status(502).json({
-      erro: "Não consegui buscar os dados do Habbo agora. Tenta de novo em alguns minutos.",
-      detalhe: String(erro && erro.message || erro)
+      erro: "Não consegui buscar os dados do Habbo agora. Tenta de novo em alguns minutos."
     });
   }
 }

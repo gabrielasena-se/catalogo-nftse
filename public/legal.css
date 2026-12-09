@@ -1,0 +1,14 @@
+*{box-sizing:border-box}
+body{margin:0;background:#16122e;color:#d9d4ee;font:16px/1.65 "Nunito Sans",-apple-system,"Segoe UI",sans-serif}
+.legal{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+.legal h1{color:#fff;font-size:30px;margin:8px 0 4px}
+.legal h2{color:#fff;font-size:20px;margin:34px 0 8px}
+.legal h3{color:#fff;font-size:16px;margin:20px 0 6px}
+.legal .data{color:#9a92bf;margin-top:0}
+.legal a{color:#7fd8ff}
+.legal code{background:#241e48;padding:1px 6px;border-radius:5px;font-size:14px}
+.legal table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14px}
+.legal th,.legal td{border:1px solid #352d63;padding:8px 10px;text-align:left;vertical-align:top}
+.legal th{background:#211b44;color:#fff}
+.legal .voltar{margin:0}
+@media(max-width:640px){.legal table{display:block;overflow-x:auto}}

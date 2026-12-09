@@ -1,0 +1,27 @@
+# Portão de segurança e proteção de dados (o mesmo do skill .claude/skills/seguranca).
+# Roda em todo push e pull request e toda segunda-feira (CVEs novas aparecem sem o código mudar).
+name: Seguranca
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 11 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  seguranca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verificação de segurança (cabeçalhos, CVE, segredos, rotas, XSS, pagamento, LGPD)
+        run: npm run seguranca

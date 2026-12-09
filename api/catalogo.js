@@ -118,7 +118,9 @@ export default async function handler(req, res) {
     return res.status(405).json({ erro: "Método não permitido." });
   }
 
-  const { acao, adminSecret, item, slug, faixa, tags } = req.body || {};
+  const { acao, adminSecret, item, faixa, tags } = req.body || {};
+  // slug vira chave dos objetos de faixas e tags: formato fixo (evita "__proto__" e lixo)
+  const slug = typeof (req.body || {}).slug === "string" && /^[a-z0-9-]{1,80}$/.test(req.body.slug) ? req.body.slug : "";
 
   // Admin = cargo "Administrador" no Discord (ou a senha antiga), veja _admin.js
   if (!(await ehAdmin(sessao, adminSecret))) {
@@ -153,18 +155,24 @@ export default async function handler(req, res) {
       sufixo++;
     }
 
+    // imagem: só endereço https ou caminho do próprio site (nada de javascript:, data: etc.)
+    const img = String(item.img || "").trim();
+    if (img && !/^(https:\/\/[^\s"'<>`]+|\/[^\s"'<>`]*)$/.test(img)) {
+      return res.status(400).json({ erro: "A imagem precisa ser um endereço https:// ou começar com /." });
+    }
+    const texto = (v, max) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
     const novoItem = {
       slug: slugFinal,
       tipo: item.tipo,
-      pt: item.pt,
-      en: item.en,
-      img: item.img || "",
-      desc: item.desc || ""
+      pt: texto(item.pt, 120),
+      en: texto(item.en, 120),
+      img: img.slice(0, 500),
+      desc: texto(item.desc, 1000)
     };
     const faixaNum = parseInt(item.faixa, 10);
     if (faixaNum >= 1 && faixaNum <= 4) novoItem.faixa = faixaNum;
     if (item.tipo === "roupa") {
-      novoItem.peca = item.peca || "";
+      novoItem.peca = texto(item.peca, 60);
       if (item.genero === "F" || item.genero === "M") novoItem.genero = item.genero;
     }
 

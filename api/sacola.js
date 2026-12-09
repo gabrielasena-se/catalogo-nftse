@@ -41,7 +41,8 @@ import { abrirTicket } from "../lib/bot/ticket/abrir.js";
 import { exigirSessao } from "./_sessao.js";
 import { ehAdmin, temCargoTestador } from "./_admin.js";
 import { lerPrecos } from "../lib/precos.js";
-import { PIX_ATIVO, PIX_TESTE, criarPix, situacaoPix, cancelarPix, criarCheckoutCartao } from "../lib/pix.js";
+import { PIX_ATIVO, PIX_TESTE, criarPix, situacaoPix, cancelarPix, criarCheckoutCartao, assinaturaWebhookValida } from "../lib/pix.js";
+import { dentroDoLimite } from "../lib/limite.js";
 import { contaCubinhos } from "../lib/cubinhos.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
@@ -394,6 +395,14 @@ async function cancelarPedidoPix(sessao, corpo, res, chaveSacola) {
 
 // Aviso do Mercado Pago: responde 200 sempre (senão ele repete a cada 15 min) e reconsulta o pedido lá.
 async function avisoMercadoPago(req, res) {
+  // Rota aberta: sem a assinatura certa, ninguém consegue fazer o site consultar o Mercado Pago
+  // em nome dele (cada aviso falso custaria uma chamada à API e ao Redis).
+  const assinatura = assinaturaWebhookValida(req);
+  if (assinatura === false) { console.error("[webhook mp] assinatura inválida"); return res.status(401).json({ ok: false }); }
+  if (assinatura === null) {
+    console.warn("[webhook mp] MP_WEBHOOK_SECRET não configurada: aviso aceito sem conferir a assinatura");
+    if (!(await dentroDoLimite(req, "webhook-mp", { max: 60, segundos: 60 }))) return res.status(429).json({ ok: false });
+  }
   const q = req.query || {}, b = (req.body && typeof req.body === "object") ? req.body : {};
   const mpId = String((b.data && b.data.id) || q["data.id"] || q.id || "").trim();
   const tipo = String(b.type || q.type || q.topic || "");
