@@ -1925,7 +1925,14 @@ a.botao-pacote{display:inline-block;text-decoration:none}
   78%{filter:var(--tinta-cx) brightness(1.3) drop-shadow(0 0 4px rgba(255,255,255,.5))}
   100%{filter:var(--tinta-cx)}}
 @media(prefers-reduced-motion:reduce){.rec-vitrine .rec-caixa .rec-caixa-arte,.rec-vitrine .rec-caixa .rec-caixa-arte img{animation:none!important}}
-.rec-caixas-sobre{margin:-4px 0 14px}.rec-sorte{display:block;margin-top:4px;color:#d9c8ff}
+.rec-caixas-sobre{margin:-4px 0 14px}
+/* o que pode sair, com a chance de cada um (já com o bônus do nível de quem está vendo) */
+.rec-chances{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rec-chances li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:3px 8px 3px 4px;border-radius:8px;background:rgba(255,255,255,.04);border-left:3px solid var(--cor);font-size:12.5px;color:#d6def5}
+.rec-chances img{width:24px;height:24px;object-fit:contain;image-rendering:pixelated}
+.rec-chances span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-chances b{color:#fff;font-size:12.5px}
+.rec-chances li.esgotado{opacity:.45}.rec-chances li.esgotado b{font-weight:600;color:var(--mudo)}.rec-sorte{display:block;margin-top:4px;color:#d9c8ff}
 .rec-caixas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .rec-caixa{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
 .rec-caixa h3{margin:0;font-size:18px}
@@ -9482,13 +9489,14 @@ function sorteioHTML(s, d, logado){
 // Caixas Misteriosas na página de Recompensas
 function caixaRecHTML(c, d, logado){
   const falta = logado ? Math.max(0, c.preco - d.saldo) : 0;
-  const mostra = c.premios.slice(0, 6);
+  const pct = ch => ch >= .1 ? Math.round(ch * 100) + "%" : (Math.round(ch * 1000) / 10).toLocaleString("pt-BR") + "%";
   return `
     <article class="rec-caixa" data-cor="${esc(c.cor)}">
       <div class="rec-caixa-arte"><img src="/caixa-neon/interior.webp?v=2" alt=""><img src="/caixa-neon/frente.webp?v=3" alt=""><img src="/caixa-neon/tampa.webp?v=5" alt=""><img src="/caixa-neon/lacre.webp?v=1" alt=""></div>
       <h3>${esc(c.nome)}</h3>
       ${c.descricao ? `<p class="dica">${esc(c.descricao)}</p>` : ""}
-      <div class="rec-caixa-premios" aria-label="O que pode sair">${mostra.map(p => `<span class="rec-cp" style="--cor:${COR_RARIDADE[p.raridade]}" data-dica="${esc(p.tipo === "cubos" ? fmtCub(p.cubos) + " Cubos" : p.nome)}${p.esgotado ? " (esgotado)" : ""} · ${NOME_RARIDADE[p.raridade].toLowerCase()}" tabindex="0"${p.esgotado ? ' data-esgotado="1"' : ""}><img src="${esc(arteRecompensa(p))}" alt="" loading="lazy">${p.tipo === "cubos" ? `<b>${fmtCub(p.cubos)}</b>` : ""}</span>`).join("")}</div>
+      <ul class="rec-chances" aria-label="O que pode sair e a chance de cada um">${c.premios.map(p => `
+        <li style="--cor:${COR_RARIDADE[p.raridade]}"${p.esgotado ? ' class="esgotado"' : ""}><img src="${esc(arteRecompensa(p))}" alt="" loading="lazy"><span>${esc(p.tipo === "cubos" ? fmtCub(p.cubos) + " Cubos" : p.nome)}</span><b>${p.esgotado ? "esgotado" : pct(p.chance || 0)}</b></li>`).join("")}</ul>
       <div class="rec-item-fim">
         ${falta ? `<small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
         <div class="rec-item-pe">${moedaRec(c.preco)}<button type="button" class="cta" data-rec-caixa="${esc(c.id)}">Abrir</button></div>
@@ -16070,6 +16078,21 @@ const deInputData = v => v ? new Date(v).getTime() : 0;
 function daqui30dias20h(){ const d = new Date(); d.setDate(d.getDate() + 30); d.setHours(20, 0, 0, 0); return d.getTime(); }
 
 // Admin: Caixas Misteriosas (preço, cor, prêmios e chances; caixas abertas com NFT para entregar)
+// chance de cada prêmio (pela ordem dos pesos) ser o da carta escolhida; igual a chancesDaCaixa em lib/recompensas.js
+function chancesCaixaAdm(pesos, sorte){
+  const total = pesos.reduce((a, b) => a + b, 0) || 1;
+  const p = pesos.map(w => w * (w / total >= .25 ? 1 : 1 + sorte)), disp = pesos.map((w, i) => i).filter(i => pesos[i] > 0);
+  const ch = pesos.map(() => 0);
+  if (!disp.length) return ch;
+  const passo = (cartas, prob) => {
+    if (cartas.length === 3) { cartas.forEach(i => { ch[i] += prob / 3; }); return; }
+    const pool = disp.filter(i => !cartas.includes(i)), lista = pool.length ? pool : disp;
+    const t = lista.reduce((s, i) => s + p[i], 0);
+    lista.forEach(i => passo([...cartas, i], prob * p[i] / t));
+  };
+  passo([], 1);
+  return ch;
+}
 async function adminCaixas(el){
   let d;
   try {
@@ -16110,7 +16133,7 @@ async function adminCaixas(el){
   const pend = d.abertas.filter(a => !a.entregue);
   el.innerHTML = `
     <h3>📦 Caixas Misteriosas</h3>
-    <p class="dica" style="margin:0 0 10px">O <b>peso</b> decide a chance: um prêmio com peso 50 sai 10 vezes mais que um com peso 5. A chance aparece ao lado. Os mais raros (abaixo de 25%) recebem o bônus de nível: ${Object.entries(d.sorteNivel).filter(([, v]) => v).map(([k, v]) => `${k} +${Math.round(v * 100)}%`).join(", ")}.</p>
+    <p class="dica" style="margin:0 0 10px">O <b>peso</b> decide a chance (a % ao lado já conta que saem 3 cartas diferentes e a pessoa escolhe uma, por isso os raros saem mais do que o peso sozinho indica): um prêmio com peso 50 sai 10 vezes mais que um com peso 5. A chance aparece ao lado. Os mais raros (abaixo de 25%) recebem o bônus de nível: ${Object.entries(d.sorteNivel).filter(([, v]) => v).map(([k, v]) => `${k} +${Math.round(v * 100)}%`).join(", ")}.</p>
     ${d.caixas.map(caixaHTML).join("")}
     <h4 style="margin:16px 0 6px">Prêmios NFT para entregar ${pend.length ? `<span class="rec-adm-pend">${pend.length}</span>` : ""}</h4>
     ${d.abertas.filter(a => a.premio.tipo === "nft").length ? `<div class="rec-adm-lista">${d.abertas.filter(a => a.premio.tipo === "nft").map(a => `
@@ -16120,16 +16143,21 @@ async function adminCaixas(el){
       </label>`).join("")}</div>` : `<p class="dica">Nenhum NFT saiu ainda.</p>`}
     <p class="dica" style="margin-top:10px">Últimas caixas abertas: ${d.abertas.slice(0, 12).map(a => `${esc(a.nick || "?")} → ${esc(a.premio.nome)}`).join(" · ") || "nenhuma ainda"}</p>`;
 
+  // chance real: a mesma conta do servidor (3 cartas sem repetir, a pessoa escolhe uma às cegas)
+  const pct = ch => (Math.round(ch * 1000) / 10).toLocaleString("pt-BR") + "%";
   const recalcular = box => {
     const linhas = [...box.querySelectorAll(".cx-adm-pr")];
-    const pesos = linhas.map(l => Math.max(0, Number(l.querySelector('[data-f="peso"]').value) || 0)), total = pesos.reduce((a, b) => a + b, 0) || 1;
-    let media = 0, nft = 0;
+    const pesos = linhas.map(l => Math.max(0, Number(l.querySelector('[data-f="peso"]').value) || 0));
+    const valor = l => l.dataset.tipo === "cubos" ? Number(l.querySelector('[data-f="cubos"]').value) || 0 : 0;
+    const base = chancesCaixaAdm(pesos, 0), lenda = chancesCaixaAdm(pesos, d.sorteNivel.lenda || 0);
+    let media = 0, mediaLenda = 0, nft = 0;
     linhas.forEach((l, i) => {
-      const ch = pesos[i] / total; l.querySelector("[data-chance]").textContent = (Math.round(ch * 1000) / 10).toLocaleString("pt-BR") + "%";
-      if (l.dataset.tipo === "cubos") media += ch * (Number(l.querySelector('[data-f="cubos"]').value) || 0); else nft += ch;
+      l.querySelector("[data-chance]").textContent = pct(base[i]);
+      media += base[i] * valor(l); mediaLenda += lenda[i] * valor(l);
+      if (l.dataset.tipo !== "cubos") nft += base[i];
     });
     const preco = Number(box.querySelector('[data-c="preco"]').value) || 0;
-    box.querySelector("[data-media]").innerHTML = `Em média, cada caixa devolve <b>${fmtCub(Math.round(media))} Cubos</b> em prêmios de Cubos${preco ? ` (${Math.round(media / preco * 100)}% do preço)` : ""}${nft ? ` e sai NFT em <b>${(Math.round(nft * 1000) / 10).toLocaleString("pt-BR")}%</b> das caixas` : ""}. ${preco && media >= preco ? "⚠️ Assim a caixa dá prejuízo em Cubos." : ""}`;
+    box.querySelector("[data-media]").innerHTML = `Em média, cada caixa devolve <b>${fmtCub(Math.round(media))} Cubos</b> em prêmios de Cubos${preco ? ` (${Math.round(media / preco * 100)}% do preço)` : ""}${nft ? ` e sai NFT em <b>${pct(nft)}</b> das caixas` : ""}. Para quem tem o nível mais alto (bônus maior): ${fmtCub(Math.round(mediaLenda))} Cubos${preco ? ` (${Math.round(mediaLenda / preco * 100)}%)` : ""}. ${preco && Math.max(media, mediaLenda) >= preco ? "⚠️ Assim a caixa dá prejuízo em Cubos." : ""}`;
   };
   el.querySelectorAll(".cx-adm").forEach(box => {
     recalcular(box);
