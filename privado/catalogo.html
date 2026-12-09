@@ -1579,7 +1579,7 @@ body{background:#16122e}
 .depo-boneco{position:relative;height:176px;display:flex;align-items:flex-end;justify-content:center}
 .depo-boneco::after{content:"";position:absolute;bottom:-1px;left:50%;width:80px;height:20px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(150,205,255,.42),rgba(120,170,255,.16) 65%,transparent);z-index:0}
 .depo-boneco img{position:relative;z-index:1;width:96px;height:auto;image-rendering:pixelated;margin-bottom:6px}
-.depo-fala{align-self:start;display:flex;flex-direction:column;gap:8px;padding-top:4px;min-width:0}
+.depo-fala{align-self:center;display:flex;flex-direction:column;gap:8px;padding-top:4px;min-width:0}
 .depo-balao{position:relative;margin:0;background:linear-gradient(180deg,#c4e6fc,#9fd2f5);color:#0f1e3d;border:1.5px solid #1d3f73;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;box-shadow:0 6px 18px rgba(20,60,140,.35);overflow-wrap:anywhere}
 .depo-balao b{font-weight:800}
 .depo-balao.cortado{cursor:pointer}.depo-balao.cortado:hover{filter:brightness(1.04)}
@@ -8141,7 +8141,7 @@ const DEPOIMENTOS = /*DEPOIMENTOS*/null;   // [{ nick, texto, item }] de #admin 
 // "Mais curtidos" da página inicial: fora por enquanto (os depoimentos ficam no lugar). true traz de volta.
 const MOSTRAR_MAIS_CURTIDOS = false;
 // quantos caracteres do depoimento aparecem no balão (no celular, metade)
-const depoLimite = () => matchMedia("(max-width:620px)").matches ? 100 : 200;
+const depoLimite = () => matchMedia("(max-width:620px)").matches ? 100 : 140;
 function depoimentosHTML(){
   const lista = (DEPOIMENTOS || []).filter(d => d && d.nick && d.texto);
   if (!lista.length) return "";
