@@ -1,5 +1,9 @@
 {
   "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/v2", "destination": "/index.html" },
+    { "source": "/v2/", "destination": "/index.html" }
+  ],
   "functions": {
     "api/app.js": {
       "includeFiles": "privado/**"

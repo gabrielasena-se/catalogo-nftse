@@ -50,6 +50,10 @@ html,body{margin:0;padding:0;background:#16122e}
   var CHAVE_MOTIVO = "nftse_motivo";   // motivo deixado pelo catálogo ao sair
   var CHAVE_AVISO = "nftse_aviso";     // aviso que o catálogo mostra no topo
   var entrada = document.getElementById("entrada");
+  // /v2/: página alternativa em teste (menu lateral no lugar do topo). Usa o mesmo catálogo e
+  // só acrescenta /v2/sidebar.css e /v2/sidebar.js no fim dele. Em "/" nada muda.
+  var V2 = /^\/v2(\/|$)/.test(location.pathname);
+  var EXTRA_V2 = '<link rel="stylesheet" href="/v2/sidebar.css?v=1"><script src="/v2/sidebar.js?v=1"><\/script>';
 
   function lerToken(){ try { return localStorage.getItem(CHAVE_TOKEN) || ""; } catch (e) { return ""; } }
   function salvarToken(t){ try { localStorage.setItem(CHAVE_TOKEN, t); } catch (e) {} }
@@ -95,7 +99,12 @@ html,body{margin:0;padding:0;background:#16122e}
   }
   function guardarAviso(a){ if (!a) return; try { sessionStorage.setItem(CHAVE_AVISO, JSON.stringify(a)); } catch (e) {} }
 
-  function trocarPagina(html){ document.open(); document.write(html); document.close(); }
+  function comV2(html){
+    if (!V2) return html;
+    var i = html.lastIndexOf("</body>");
+    return i < 0 ? html + EXTRA_V2 : html.slice(0, i) + EXTRA_V2 + html.slice(i);
+  }
+  function trocarPagina(html){ document.open(); document.write(comV2(html)); document.close(); }
 
   function telaIndisponivel(){
     entrada.innerHTML =

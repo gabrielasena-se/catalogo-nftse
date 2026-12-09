@@ -156,3 +156,34 @@ test('LGPD: ID de visitante só é gravado com consentimento de estatísticas', 
   assert.match(corpo, /permitido\("estatisticas"\)/);
   assert.match(html, /<script src="\/consentimento\.js/);
 });
+
+// ---------- Login com Discord: volta só para "/" ou "/v2/" (sem redirecionamento aberto) ----------
+test('login: "volta" só aceita v2; qualquer outro valor volta para "/"', async () => {
+  Object.assign(process.env, { DISCORD_APPLICATION_ID: '1', DISCORD_CLIENT_SECRET: 's', DISCORD_TOKEN: 't', DISCORD_GUILD_ID: '2' });
+  const { default: login } = await import('../api/login-discord.js');
+  const estados = async (volta) => {
+    const res = resposta();
+    await login({ method: 'GET', query: { volta }, headers: { 'x-real-ip': '10.9.9.' + volta.length } }, res);
+    const state = new URL(res.headers.location).searchParams.get('state');
+    return { state, guardado: dados.get(`login:state:${state}`) };
+  };
+  assert.equal((await estados('v2')).guardado, 'v2');
+  assert.equal((await estados('https://mal.exemplo/')).guardado, 'v1');
+  assert.equal((await estados('//mal.exemplo')).guardado, 'v1');
+
+  // na volta do Discord, o destino sai do que foi guardado, nunca da URL
+  const { state } = await estados('v2');
+  const fetchOriginal = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: false, status: 400, text: async () => '' });
+  try {
+    const res = resposta();
+    await login({ method: 'GET', query: { code: 'x', state, volta: 'https://mal.exemplo/' }, headers: {} }, res);
+    assert.equal(res.headers.location, '/v2/?login=erro');
+    const repetido = resposta();   // o state só vale uma vez
+    await login({ method: 'GET', query: { code: 'x', state }, headers: {} }, repetido);
+    assert.equal(repetido.headers.location, '/?login=expirou');
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    for (const k of ['DISCORD_APPLICATION_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_TOKEN', 'DISCORD_GUILD_ID']) delete process.env[k];
+  }
+});
