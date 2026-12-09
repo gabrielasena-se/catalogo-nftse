@@ -1730,6 +1730,7 @@ body{background:#16122e}
 .voo{perspective:1400px;position:relative;z-index:1}
 /* janela de cada carta: corta a parte que ainda está abaixo da borda da frente da caixa (a parede é transparente) */
 .voo-janela{position:relative;z-index:1}
+.mesa.guardadas .voo{opacity:0}
 .virar{width:220px;height:330px;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform:rotateY(180deg)}
 .virar.aberta{transform:none}
 .virar>.card,.virar>.costas{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -8041,7 +8042,8 @@ function animarCaixa(fundo, aoTerminar){
     s.classList.remove("esperando", "puxando"); treme(false); s.style.pointerEvents = "none"; // depois de aberta, a caixa não pode tampar os botões
     // puxando ou clicando, a animação segue do mesmo ponto (no iPhone, pular direto para o lacre rompendo,
     // depois de segurar a fita um tempo, fazia as cartas aparecerem já no lugar)
-    anims.forEach(a => a.play());
+    mesa.classList.remove("guardadas");
+    anims.forEach(a => { a.currentTime = INICIO; a.play(); });   // religa do ponto em que parou
     setTimeout(() => puxe(0), ROMPE - INICIO);
     // vigia: se o relógio da animação correr na frente do relógio de verdade (o aparelho pulou quadros), volta para onde deveria estar
     const t0 = performance.now(), de = anims[0].currentTime || INICIO;
@@ -8058,7 +8060,10 @@ function animarCaixa(fundo, aoTerminar){
     const passo = agora => { const f = Math.min(1, (agora - t0) / 260); puxe(de * (1 - f) * (1 - f)); if (f < 1 && !aberto && !arrastando) requestAnimationFrame(passo); else if (!arrastando) s.classList.add("esperando"); };
     requestAnimationFrame(passo);
   };
-  setTimeout(() => { if (aberto) return; anims.forEach(a => a.pause()); irPara(INICIO); s.classList.add("esperando"); }, INICIO);
+  // enquanto espera a pessoa puxar, as animações são desligadas (não só pausadas): no iPhone, animações pausadas
+  // com a pessoa mexendo na caixa piscavam a caixa aberta e, ao soltar, as cartas pulavam direto para o lugar.
+  // Parada, a caixa fica no próprio estilo dela (igual ao fim da chegada) e as cartas ficam escondidas.
+  setTimeout(() => { if (aberto) return; anims.forEach(a => a.cancel()); mesa.classList.add("guardadas"); s.classList.add("esperando"); }, INICIO);
   s.addEventListener("pointerdown", e => {
     if (aberto || !s.classList.contains("esperando")) return;
     arrastando = true; x0 = e.clientX; y0 = e.clientY; p = 0;
