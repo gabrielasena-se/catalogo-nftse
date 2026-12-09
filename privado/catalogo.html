@@ -9276,7 +9276,7 @@ function telaSacola(){
   app.innerHTML = `
     <div class="envoltorio">
       <button class="voltar" id="voltarSacola">&lt; Voltar ao catálogo</button>
-      <h1 style="margin:0 0 6px">Minha sacola</h1>
+      <h1 class="cub-h1" style="margin:0 0 6px">Minha sacola</h1>
       ${PIX_MODO ? `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e pague aqui mesmo com <b>Pix</b> ou <b>cartão</b>, ou clique em <b>Comprar pelo Discord</b> para comprar com o atendimento da NFT-SE.</p>` : `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e clique em <b>Perguntar o preço</b>: você será redirecionado para o atendimento da NFT-SE, que receberá sua lista.</p>`}
       ${!itens.length ? `<p style="color:var(--mudo)">Sua sacola está vazia. Abra um item e clique em <b>Adicionar à sacola</b>.</p>` : `
         <label class="sacola-todos"><input type="checkbox" id="sacolaTodos"> Marcar todos</label>
@@ -9473,7 +9473,7 @@ function telaFavoritos(){
   app.innerHTML = `
     <div class="envoltorio">
       <button class="voltar" id="voltarFav">&lt; Voltar ao catálogo</button>
-      <h1 style="margin:0 0 16px">Meus favoritos</h1>
+      <h1 class="cub-h1" style="margin:0 0 16px">Meus favoritos</h1>
       <div class="abas" role="tablist" style="padding:0;margin:0 0 12px">${abas}</div>
       <input class="busca busca-favoritos" id="buscaFav" type="search" placeholder="Buscar nos favoritos..." value="${esc(favTermo)}">
       <div class="grade" id="gradeFav"></div>
@@ -9597,7 +9597,7 @@ function itensDoVisualHTML(figura){
 async function telaVisuais(){
   const cabecalho = `
     <button class="voltar" id="voltarVisuais">&lt; Voltar ao catálogo</button>
-    <h1 style="margin:0 0 6px">Meus visuais</h1>
+    <h1 class="cub-h1" style="margin:0 0 6px">Meus visuais</h1>
     <p class="dica" style="margin:0 0 16px">Os visuais que você salvou no <a href="#editor">Editor de Visuais</a>.</p>`;
 
   if (!meusVisuais) {

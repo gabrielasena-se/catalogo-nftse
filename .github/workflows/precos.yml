@@ -1,6 +1,8 @@
 # Robô dos preços (scripts/precos-robo.mjs): a cada 15 minutos lê os anúncios na Immutable
 # e grava no Redis o menor preço de cada item do catálogo. O estado (anúncios e tokens já
 # identificados) fica guardado no cache do GitHub Actions entre uma execução e outra.
+# Na mesma volta, scripts/pix-conferir.mjs reconsulta os pagamentos que ficaram "aguardando"
+# (rede de segurança caso o aviso automático do Mercado Pago se perca).
 #
 # Como o horário agendado do GitHub (schedule) atrasa ou nem roda, cada execução fica ligada
 # por ~5h30, rodando o robô a cada 15 min (nos minutos 00, 15, 30 e 45), e no fim chama a si
@@ -47,6 +49,7 @@ jobs:
           fim=$(( $(date +%s) + 330 * 60 ))
           while :; do
             node scripts/precos-robo.mjs || echo "o robô falhou nesta volta; tenta de novo na próxima"
+            node scripts/pix-conferir.mjs || echo "a conferência dos pagamentos falhou nesta volta"
             prox=$(( ( $(date +%s) / 900 + 1 ) * 900 ))
             [ "$prox" -ge "$fim" ] && break
             sleep $(( prox - $(date +%s) ))
