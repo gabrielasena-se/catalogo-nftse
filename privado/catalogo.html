@@ -342,6 +342,12 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 .grade-mais button{background:rgba(255,255,255,.06);border:1px solid var(--linha);border-radius:999px;padding:10px 20px;
   color:var(--ciano);font:800 14px "Nunito Sans",sans-serif;cursor:pointer}
 .grade-mais button:hover{background:rgba(255,255,255,.1)}
+.grade-mais [hidden]{display:none!important}
+/* "carregando" do próximo lote: o cubo do logo, maior e girando sem parar */
+.grade-carregando{display:flex;align-items:center;gap:16px;color:var(--mudo);font:700 13px "Nunito Sans",sans-serif}
+.grade-carregando .cubo-logo{transform:scale(1.6);margin:8px}
+.grade-carregando .cubo3d{animation:giroCarregando 1.1s linear infinite}
+@keyframes giroCarregando{from{--giro:45deg}to{--giro:405deg}}
 .card{
   background:var(--tile);border:1px solid var(--linha);border-bottom:3px solid #140026;
   border-radius:8px;padding:0;text-align:left;overflow:hidden;
@@ -8799,11 +8805,16 @@ function telaGrade(){
 
 // CARGA AOS POUCOS da grade "Toda a coleção". A aba Mobis tem ~1.500 itens: criar todos os cards de uma vez
 // deixava a página pesada e a barra de rolagem enorme. A grade começa com LOTE_GRADE cards e recebe mais um
-// lote quando a pessoa chega perto do fim (IntersectionObserver, 1.200 px antes). O botão "Mostrar mais"
-// fica no lugar para teclado, leitor de tela e navegador sem IntersectionObserver.
+// lote quando a pessoa chega perto do fim (IntersectionObserver, 300 px antes).
+// Os dados já estão no navegador; o que demora são as IMAGENS dos cards (vêm do Habbo). Por isso, depois de
+// pôr um lote na tela, espera as imagens dele (no máximo ESPERA_IMAGENS_MS) antes de liberar o próximo, e
+// mostra o cubo do logo girando se essa espera passar de MOSTRAR_CUBO_APOS_MS.
+// O botão "Mostrar mais" fica no lugar para teclado, leitor de tela e navegador sem IntersectionObserver.
 // Quantos cards já estavam na tela fica guardado por aba + busca + ordem: ao voltar de um item, a lista
 // reabre do mesmo tamanho e a posição do scroll (posicaoLista) continua batendo.
-const LOTE_GRADE = 48;
+const LOTE_GRADE = 9;
+const ESPERA_IMAGENS_MS = 4000;     // imagem que não chega não trava a lista mais que isso
+const MOSTRAR_CUBO_APOS_MS = 250;   // lote rápido não pisca o cubo
 let gradeVisivel = { chave: "", qtd: LOTE_GRADE }, observadorGrade = null;
 function qtdGradeInicial(){
   const chave = aba + "|" + termo.trim() + "|" + ordem;
@@ -8812,26 +8823,53 @@ function qtdGradeInicial(){
 }
 const textoMaisGrade = resta => `Mostrar mais ${Math.min(resta, LOTE_GRADE)} ${Math.min(resta, LOTE_GRADE) === 1 ? "item" : "itens"}`;
 const botaoMaisGradeHTML = resta => resta > 0
-  ? `<div class="grade-mais" id="gradeMais"><button type="button">${textoMaisGrade(resta)}</button></div>` : "";
+  ? `<div class="grade-mais" id="gradeMais">
+      <span class="grade-carregando" role="status" hidden><span class="cubo-logo" aria-hidden="true"><span class="cubo3d"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>Carregando mais itens…</span>
+      <button type="button">${textoMaisGrade(resta)}</button>
+    </div>` : "";
+// espera as imagens terminarem (carregou ou deu erro), no máximo ESPERA_IMAGENS_MS
+function esperarImagens(imgs){
+  const pendentes = imgs.filter(img => !img.complete);
+  if (!pendentes.length) return Promise.resolve();
+  return Promise.race([
+    Promise.all(pendentes.map(img => new Promise(ok => {
+      img.addEventListener("load", ok, { once: true });
+      img.addEventListener("error", ok, { once: true });
+    }))),
+    new Promise(ok => setTimeout(ok, ESPERA_IMAGENS_MS))
+  ]);
+}
 function ligarCargaAosPoucos(lista){
   if (observadorGrade) { observadorGrade.disconnect(); observadorGrade = null; }
   const mais = document.getElementById("gradeMais");
   if (!mais) return;
-  const carregarMais = () => {
-    if (!mais.isConnected) return;
+  const botao = mais.querySelector("button"), aviso = mais.querySelector(".grade-carregando");
+  let carregando = false;
+  const carregarMais = async () => {
+    if (carregando || !mais.isConnected) return;
+    carregando = true;
     const de = gradeVisivel.qtd, ate = Math.min(lista.length, de + LOTE_GRADE);
     mais.insertAdjacentHTML("beforebegin", cardsHTML(lista.slice(de, ate), ""));
     gradeVisivel.qtd = ate;
     ligarCliquesGrade();   // os cliques são propriedades (onclick =): ligar de novo não duplica
+    const novos = [...mais.parentElement.querySelectorAll(":scope > .card")].slice(de);
+    botao.hidden = true;
+    const mostrarCubo = setTimeout(() => { aviso.hidden = false; }, MOSTRAR_CUBO_APOS_MS);
+    await esperarImagens(novos.flatMap(c => [...c.querySelectorAll("img")]));
+    clearTimeout(mostrarCubo);
+    aviso.hidden = true;
+    carregando = false;
+    if (!mais.isConnected) return;   // a pessoa trocou de tela enquanto esperava
     const resta = lista.length - ate;
     if (resta <= 0) { if (observadorGrade) observadorGrade.disconnect(); mais.remove(); return; }
-    mais.querySelector("button").textContent = textoMaisGrade(resta);
-    // se o fim da lista continua perto (tela alta, lote curto), observar de novo dispara mais uma carga
+    botao.textContent = textoMaisGrade(resta);
+    botao.hidden = false;
+    // se o fim da lista continua perto (tela alta), observar de novo dispara mais uma carga
     if (observadorGrade) { observadorGrade.unobserve(mais); observadorGrade.observe(mais); }
   };
-  mais.querySelector("button").onclick = carregarMais;
+  botao.onclick = carregarMais;
   if ("IntersectionObserver" in window) {
-    observadorGrade = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) carregarMais(); }, { rootMargin: "0px 0px 1200px 0px" });
+    observadorGrade = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) carregarMais(); }, { rootMargin: "0px 0px 300px 0px" });
     observadorGrade.observe(mais);
   }
 }
