@@ -1575,6 +1575,15 @@ body{background:#16122e}
 .depo-fala{align-self:start;display:flex;flex-direction:column;gap:8px;padding-top:4px;min-width:0}
 .depo-balao{position:relative;margin:0;background:linear-gradient(180deg,#c4e6fc,#9fd2f5);color:#0f1e3d;border:3px solid #111;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;box-shadow:0 4px 0 rgba(0,0,0,.25);overflow-wrap:anywhere}
 .depo-balao b{font-weight:800}
+.depo-txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
+.depo-balao.cortado{cursor:pointer}.depo-balao.cortado:hover{filter:brightness(1.04)}
+.depo-ler{display:inline;margin:0;padding:0;background:none;border:0;color:#1d5fb8;font:800 13.5px var(--corpo);cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.depo-janela{max-width:520px;text-align:left}
+.depo-janela-topo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.depo-janela-topo img{width:54px;height:62px;object-fit:cover;object-position:50% 30%;image-rendering:pixelated;border-radius:50%;background:rgba(159,210,245,.18)}
+.depo-janela-topo b{font-size:17px}
+.depo-janela .depo-balao{max-height:60vh;overflow:auto;cursor:auto}
+.depo-janela .depo-balao::before,.depo-janela .depo-balao::after{display:none}
 .depo-balao::before{content:"";position:absolute;left:-13px;top:34px;border:10px solid transparent;border-right:12px solid #111;border-left:0}
 .depo-balao::after{content:"";position:absolute;left:-8px;top:37px;border:7px solid transparent;border-right:9px solid #b4ddf9;border-left:0}
 .depo-quem{display:flex;flex-direction:column;align-items:flex-start;padding-left:6px;font-size:12.5px}
@@ -8109,15 +8118,18 @@ const DEPOIMENTOS = /*DEPOIMENTOS*/null;   // [{ nick, texto, item }] de #admin 
 // Página inicial: depoimentos (avatar do Habbo + balão de fala; um por vez, com bolinhas embaixo)
 // "Mais curtidos" da página inicial: fora por enquanto (os depoimentos ficam no lugar). true traz de volta.
 const MOSTRAR_MAIS_CURTIDOS = false;
+const DEPO_LIMITE = 200;   // quantos caracteres do depoimento aparecem no balão
 function depoimentosHTML(){
   const lista = (DEPOIMENTOS || []).filter(d => d && d.nick && d.texto);
   if (!lista.length) return "";
-  const card = d => {
+  const card = (d, i) => {
     const it = d.item && itemPorSlug(d.item);
+    // no balão vão só os primeiros caracteres (corta no fim de uma palavra); o resto abre em "Ver mais"
+    const curto = d.texto.length <= DEPO_LIMITE ? d.texto : d.texto.slice(0, DEPO_LIMITE).replace(/\s+\S*$/, "").replace(/[\s,.;:!?-]+$/, "");
     return `<figure class="depo-card">
       <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=wav" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
       <div class="depo-fala">
-        <blockquote class="depo-balao"><b>${esc(d.nick)}:</b> ${esc(d.texto)}</blockquote>
+        <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt"><b>${esc(d.nick)}:</b> ${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
         <figcaption class="depo-quem">${it ? `<a href="#item/${esc(it.slug)}">comprou ${esc(it.pt)}</a>` : `<small>da comunidade NFT-SE</small>`}</figcaption>
       </div>
     </figure>`;
@@ -8125,7 +8137,7 @@ function depoimentosHTML(){
   return `
       <section class="depoimentos">
         <div class="depo-cab">
-          <h3>O que dizem da NFT-SE</h3>
+          <h3>Depoimentos da comunidade</h3>
         </div>
         <div class="depo-trilho">${lista.map(card).join("")}</div>
         ${lista.length > 1 ? `<div class="depo-pontos">${lista.map((_, i) => `<button type="button" data-depo-ponto="${i}" aria-label="Depoimento ${i + 1}"${i ? "" : ` aria-current="true"`}></button>`).join("")}</div>` : ""}
@@ -8138,6 +8150,7 @@ function ligarDepoimentos(){
   const t = app.querySelector(".depo-trilho");
   if (!t) return;
   const cards = [...t.querySelectorAll(".depo-card")], pontos = [...app.querySelectorAll("[data-depo-ponto]")];
+  app.querySelectorAll(".depo-balao.cortado").forEach(el => el.onclick = () => abrirDepoimento(Number(el.dataset.depoAbrir)));
   if (cards.length < 2) return;
   const atual = () => Math.round(t.scrollLeft / t.clientWidth);
   const ir = i => t.scrollTo({ left: ((i + cards.length) % cards.length) * t.clientWidth, behavior: "smooth" });
@@ -8155,6 +8168,25 @@ function ligarDepoimentos(){
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     ir(atual() + 1);
   }, 7000);
+}
+// Depoimento grande: abre inteiro numa janelinha
+function abrirDepoimento(i){
+  const d = (DEPOIMENTOS || []).filter(x => x && x.nick && x.texto)[i];
+  if (!d) return;
+  document.querySelectorAll("#depoFundo").forEach(f => f.remove());
+  const fundo = document.createElement("div");
+  fundo.className = "convite-fundo"; fundo.id = "depoFundo";
+  fundo.innerHTML = `
+    <div class="convite-caixa depo-janela" role="dialog" aria-modal="true" aria-label="Depoimento de ${esc(d.nick)}">
+      <button type="button" class="convite-fechar" aria-label="Fechar">×</button>
+      <div class="depo-janela-topo"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&headonly=1&size=l&direction=3&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"><b>${esc(d.nick)}</b></div>
+      <blockquote class="depo-balao">${esc(d.texto)}</blockquote>
+    </div>`;
+  const fechar = () => { fundo.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = e => { if (e.key === "Escape") fechar(); };
+  fundo.onclick = e => { if (e.target === fundo || e.target.closest(".convite-fechar")) fechar(); };
+  document.addEventListener("keydown", tecla);
+  document.body.appendChild(fundo);
 }
 // Convite para entrar no servidor (só para quem ainda não entrou com o Discord)
 const ICONE_DISCORD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C2 9.2 1.3 13 1.6 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3.1-11.4zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>`;
