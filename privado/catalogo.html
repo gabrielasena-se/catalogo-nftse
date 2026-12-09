@@ -342,10 +342,10 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
   border-radius:8px;padding:0;text-align:left;overflow:hidden;
   display:flex;flex-direction:column;
 }
-.card[data-slug]{position:relative;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
+.card[data-slug]{position:relative;top:0;cursor:pointer;transition:top .15s,box-shadow .15s,border-color .15s,background .15s}
 .card:hover,.card:focus-visible{background:var(--tile-alto);outline:none;border-color:var(--ouro)}
-.card[data-slug]:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(63,216,255,.25)}
-@media(prefers-reduced-motion:reduce){.card[data-slug]:hover{transform:none}}
+.card[data-slug]:hover{top:-3px;box-shadow:0 8px 18px rgba(63,216,255,.25)}
+@media(prefers-reduced-motion:reduce){.card[data-slug]:hover{top:0}}
 .card:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
 /* link invisível cobrindo o card (para "abrir em nova guia"); coração e faixa ficam por cima dele */
 .card-link{position:absolute;inset:0;z-index:1}
@@ -1097,7 +1097,7 @@ body{background:#16122e}
 @media(max-width:400px){.sala-caixa{--esc:.36}}
 /* Cards como cartas: a cor da moldura mostra a faixa de preço */
 .card[data-slug]{--cor:#4a5578;border:2px solid color-mix(in srgb,var(--cor) 75%,transparent);border-radius:16px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 14%,rgba(14,22,48,.8)),rgba(14,22,48,.8) 60%);transition:transform .3s cubic-bezier(.3,1.3,.5,1),box-shadow .25s,border-color .2s;will-change:transform}
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 14%,rgba(14,22,48,.8)),rgba(14,22,48,.8) 60%);top:0;transition:top .3s cubic-bezier(.3,1.3,.5,1),box-shadow .25s,border-color .2s}
 .card[data-slug].f1{--cor:#9aa3b5}.card[data-slug].f2{--cor:#4fc3f7}.card[data-slug].f3{--cor:#ff2ee0}.card[data-slug].f4{--cor:#ffc93c}
 @media(max-width:640px){.card[data-slug]{border-width:1.5px}}
 .br-cel{display:none}@media(max-width:640px){.br-cel{display:inline}}
@@ -1434,8 +1434,8 @@ body{background:#16122e}
 .rec-item.esgotado{opacity:.55}
 .rec-estoque{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--linha);color:var(--mudo)}
 .rec-item-arte{position:relative;width:130px;height:112px;display:grid;place-items:center;margin:12px auto 4px;background:radial-gradient(circle at 50% 54%,rgba(181,108,255,.38),rgba(63,216,255,.1) 45%,transparent 70%)}
-.rec-item-arte img{position:relative;z-index:1;max-width:100px;max-height:92px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 8px rgba(181,108,255,.45));transition:transform .25s}
-.rec-item:hover .rec-item-arte img{transform:translateY(-4px) scale(1.04)}
+.rec-item-arte img{position:relative;z-index:1;max-width:100px;max-height:92px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 8px rgba(181,108,255,.45));top:0;transition:top .25s}
+.rec-item:hover .rec-item-arte img{top:-4px}
 .rec-item h3{margin:2px 0 0;font-size:15px}
 .rec-item .dica{margin:0;font-size:12.5px}
 .rec-limite{font-size:11.5px;color:#c79bff}
@@ -1541,7 +1541,7 @@ body{background:#16122e}
 .barra-abas{top:calc(var(--altura-topo,0px) + 12px)}
 /* Celular: as abas não ficam presas no topo (cobriam os cards); quando somem da tela aparece um botão redondo
    no canto de baixo que abre a lista de abas */
-@media(max-width:700px){.barra-abas{position:static}}
+.barra-abas{position:static}   /* no computador também (cobriam os cards ao rolar) */
 .botao-abas{position:fixed;right:16px;bottom:var(--fundo-botao,18px);z-index:40;width:54px;height:54px;border-radius:50%;border:1px solid rgba(122,174,242,.45);
   background:linear-gradient(145deg,#24407a,#2e2860);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;
   box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 14px rgba(63,216,255,.25);transition:opacity .2s,transform .2s}
@@ -1678,10 +1678,11 @@ body{background:#16122e}
 .grade-novos.esperando{visibility:hidden}
 .gn-item{--cor:#9aa3b5;position:relative;display:flex;flex-direction:column;text-decoration:none;color:#fff;border-radius:16px;overflow:hidden;outline:none;
   border:1.5px solid color-mix(in srgb,var(--cor) 60%,transparent);background:#0d1424;
-  box-shadow:0 0 14px color-mix(in srgb,var(--cor) 22%,transparent);transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+  box-shadow:0 0 14px color-mix(in srgb,var(--cor) 22%,transparent);top:0;transition:top .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+/* sobe e cresce mexendo em top/tamanho (não em transform/scale animados): assim a figura pixelada não fica borrada durante a animação */
 .gn-item.f2{--cor:#4fc3f7}.gn-item.f3{--cor:#ff2ee0}.gn-item.f4{--cor:#ffc93c}
 .gn-foto{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--cor) 30%,transparent),transparent 68%)}
-.gn-foto img{position:absolute;inset:12% 0 0;margin:auto;width:72%;height:72%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:scale .25s}
+.gn-foto img{position:absolute;inset:12% 0 0;margin:auto;width:72%;height:72%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));transition:width .25s,height .25s}
 /* fitinha "NOVO" atravessando o canto */
 .gn-fita{position:absolute;top:12px;right:-30px;width:110px;transform:rotate(45deg);text-align:center;font:8px var(--pixel);padding:4px 0;letter-spacing:.08em;
   background:linear-gradient(90deg,#ff2ee0,#ff5fa8);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
@@ -1690,9 +1691,9 @@ body{background:#16122e}
 .gn-preco{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:#aab}
 .gn-preco .card-preco{position:static}
 /* no celular o toque deixa o :hover "grudado" e a carta fica mais alta que a vizinha: o pulinho só vale com mouse */
-@media(hover:hover){.gn-item:hover{transform:translateY(-5px);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--cor) 50%,transparent)}.gn-item:hover img{scale:1.08}}
-.gn-item:focus-visible{transform:translateY(-5px);box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--cor) 50%,transparent)}
-.gn-item:focus-visible img{scale:1.08}
+@media(hover:hover){.gn-item:hover{top:-5px;box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--cor) 50%,transparent)}.gn-item:hover img{width:78%;height:78%}}
+.gn-item:focus-visible{top:-5px;box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--cor) 50%,transparent)}
+.gn-item:focus-visible img{width:78%;height:78%}
 @media(max-width:900px){.grade-novos{margin-inline:auto}}
 @media(max-width:640px){.grade-novos{gap:9px}.gn-txt{padding:7px 8px 8px}.gn-nome{font-size:11.5px}.gn-preco{font-size:11px}.gn-preco .gn-cat{display:none}.gn-fita{top:8px;right:-34px;font-size:7px;padding:3px 0}}
 /* anúncio dos Cubos na página inicial, antes dos novos (sem moldura) */
@@ -8688,7 +8689,7 @@ function telaGrade(){
         <div class="grade-novos${dadosProntos ? "" : " esperando"}">${gradeNovosHTML()}</div>
         <div class="novos-lado">
           <div class="pacote">
-            <span class="novos-pix">★ novo nas recompensas</span><h3>Caixas Misteriosas</h3>
+            <span class="novos-pix">★ novas recompensas</span><h3>Caixas Misteriosas</h3>
             <p>Use seus Cubos para abrir uma caixa, escolha uma das 3 cartas e leve o prêmio: Cubos ou itens NFT.</p>
             <a class="botao-pacote" href="#recompensas">✦ Ver as caixas</a>
           </div>
@@ -12985,7 +12986,7 @@ addEventListener("scroll", marcarBarrasPresas, { passive: true });
   const fechar = () => { menu.hidden = true; botao.setAttribute("aria-expanded", "false"); };
   const atualizar = () => {
     const barra = document.querySelector(".barra-abas");
-    const mostrar = innerWidth <= 700 && barra && barra.getBoundingClientRect().bottom < 0;
+    const mostrar = !!barra && barra.getBoundingClientRect().bottom < 0;
     botao.hidden = !mostrar;
     if (!mostrar) fechar();
     // se tiver a barrinha amarela dos admins embaixo, o botão sobe para ficar acima dela
