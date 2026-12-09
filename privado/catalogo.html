@@ -8070,6 +8070,9 @@ function animarCaixa(fundo, aoTerminar){
     else voltar();
   };
   s.addEventListener("pointerup", fimArraste);
+  // iPhone: o Safari não respeita bem o touch-action e, puxando devagar, começa a "arrastar" a página junto;
+  // enquanto isso a animação seguia sem ser desenhada e as cartas apareciam já no lugar. Aqui o dedo na caixa não rola nada.
+  s.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
   s.addEventListener("pointercancel", () => { if (arrastando && !aberto) { arrastando = false; s.classList.remove("puxando"); voltar(); } });
   s.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !aberto && s.classList.contains("esperando")) { e.preventDefault(); soltar(false); } });
 }
