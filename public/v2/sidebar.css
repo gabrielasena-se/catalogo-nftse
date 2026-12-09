@@ -1,0 +1,84 @@
+/* NFT-SE v2 — menu lateral (só em /v2/; veja sidebar.js). Mesmo vidro do topo flutuante. */
+html.v2{--v2-larg:248px;--v2-recolhida:72px;--v2-margem:12px;--altura-topo:0px}
+html.v2.v2-recolhida{--v2-larg:var(--v2-recolhida)}
+
+html.v2 header.topo{display:none!important}
+html.v2 body{padding-left:calc(var(--v2-larg) + var(--v2-margem) * 2);transition:padding-left .22s ease}
+
+/* ---------- painel ---------- */
+.v2-lateral{position:fixed;z-index:50;top:var(--v2-margem);bottom:var(--v2-margem);left:var(--v2-margem);width:var(--v2-larg);
+  display:flex;flex-direction:column;gap:10px;padding:12px 10px;border-radius:18px;
+  background:rgba(12,20,40,.72);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.3);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:width .22s ease,left .22s ease;font-family:var(--corpo)}
+
+.v2-cabeca{display:flex;align-items:center;gap:6px;min-height:42px;padding-left:4px}
+.v2-cabeca .marca{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.v2-recolher,.v2-lupa,.v2-abrir-cel{flex:none;display:inline-grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:none;color:#dfe7f5;cursor:pointer}
+.v2-recolher:hover,.v2-lupa:hover,.v2-abrir-cel:hover{background:rgba(255,255,255,.12)}
+.v2-recolher svg,.v2-lupa svg,.v2-abrir-cel svg,.v2-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v2-recolher svg{transition:transform .22s ease}
+
+.v2-busca{display:flex;align-items:center}
+.v2-busca .busca{flex:1;min-width:0;width:100%;height:38px;margin:0}
+.v2-lupa{display:none}
+
+.v2-rolagem{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:2px;margin:0 -4px;padding:0 4px;scrollbar-width:thin}
+.v2-nav{display:flex;flex-direction:column;gap:2px}
+.v2-link,.v2-lateral .cat-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:8px 12px;border:0;border-radius:10px;
+  background:none;color:#dfe7f5;font:700 14px var(--corpo);text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer}
+.v2-link:hover,.v2-lateral .cat-menu button:hover{background:rgba(255,255,255,.1);color:#fff}
+.v2-link svg{flex:none;stroke:#3fd8ff}
+.v2-link:hover svg{stroke:#ff8ce6}
+.v2-link[aria-current="page"]{background:rgba(63,216,255,.14);color:#fff;box-shadow:inset 3px 0 0 #3fd8ff}
+html.v2:not(.v2-membro) .v2-so-membro{display:none}
+
+.v2-titulo{margin:12px 12px 4px;font:800 11px var(--corpo);letter-spacing:1.2px;text-transform:uppercase;color:#8fa3c8;white-space:nowrap}
+
+/* categorias: o menu do topo, sempre aberto e em lista */
+.v2-lateral .menu-cat{display:block!important;margin:0;position:static}
+.v2-lateral .cat-btn{display:none!important}
+.v2-lateral .cat-menu,.v2-lateral .cat-menu[hidden]{display:flex!important;position:static;flex-direction:column;gap:2px;min-width:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.v2-lateral .cat-menu svg{width:20px;height:20px}
+
+/* pé: área da conta */
+.v2-pe{border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
+.v2-lateral .auth-area{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+.v2-lateral .auth-area > .auth-entrar-discord{flex:1;text-align:center;justify-content:center}
+.v2-lateral .botao-cub,.v2-lateral .auth-entrar.botao-sacola{margin:0}
+.v2-lateral .dica-topo{display:none}
+/* menus que abriam para baixo agora abrem ao lado da lateral */
+.v2-lateral .conta-menu,.v2-lateral .sino-painel{position:fixed;top:auto;right:auto;bottom:var(--v2-margem);left:calc(var(--v2-larg) + var(--v2-margem) * 2)}
+
+/* botão de manutenção do admin ia para o canto esquerdo, onde agora fica a conta */
+html.v2 #barraManutencao{left:auto!important;right:14px}
+
+/* ---------- recolhida: só ícones ---------- */
+html.v2-recolhida .v2-cabeca{flex-direction:column;padding-left:0;gap:8px}
+html.v2-recolhida .v2-cabeca .marca{flex:none;font-size:0;gap:0}
+html.v2-recolhida .v2-recolher svg{transform:rotate(180deg)}
+html.v2-recolhida .v2-busca .busca{display:none}
+html.v2-recolhida .v2-lupa{display:inline-grid;margin:0 auto}
+html.v2-recolhida .v2-txt,html.v2-recolhida .v2-titulo{display:none}
+html.v2-recolhida .v2-link,html.v2-recolhida .v2-lateral .cat-menu button{justify-content:center;padding:8px 0}
+html.v2-recolhida .v2-lateral .cat-menu button{font-size:0;gap:0}
+html.v2-recolhida .v2-titulo + .menu-cat{border-top:1px solid rgba(255,255,255,.12);margin-top:8px;padding-top:8px}
+html.v2-recolhida .v2-lateral .auth-area{flex-direction:column;flex-wrap:nowrap;justify-content:center}
+html.v2-recolhida .v2-lateral .botao-cub b{display:none}
+html.v2-recolhida .v2-lateral .auth-entrar-discord{font-size:0!important;padding:10px!important}
+html.v2-recolhida .v2-lateral .auth-entrar-discord::before{content:"↪";font-size:18px}
+
+/* ---------- celular: gaveta por cima da página ---------- */
+.v2-barra-cel,.v2-fundo{display:none}
+@media(max-width:760px){
+  html.v2 body,html.v2.v2-recolhida body{padding-left:0;padding-top:56px}
+  html.v2,html.v2.v2-recolhida{--v2-larg:min(280px,86vw)}
+  .v2-barra-cel{display:flex;align-items:center;gap:10px;position:absolute;z-index:45;top:0;left:0;right:0;height:56px;padding:0 12px;
+    background:rgba(12,20,40,.82);border-bottom:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .v2-nome-cel{font:800 18px Orbitron,Sora,var(--corpo);color:#fff;text-decoration:none;letter-spacing:.5px}
+  .v2-lateral{left:calc(-1 * var(--v2-larg) - 30px);top:0;bottom:0;border-radius:0 18px 18px 0;background:rgba(12,20,40,.96);z-index:960}
+  html.v2-gaveta-aberta .v2-lateral{left:0}
+  html.v2-gaveta-aberta .v2-fundo{display:block;position:fixed;inset:0;z-index:955;background:rgba(6,10,22,.6)}
+  .v2-lateral .conta-menu,.v2-lateral .sino-painel{position:absolute;left:0;right:auto;bottom:calc(100% + 8px);top:auto;max-width:calc(var(--v2-larg) - 20px)}
+  .v2-lateral .menu-conta,.v2-lateral .menu-sino{position:relative}
+}
+@media(prefers-reduced-motion:reduce){html.v2 body,.v2-lateral,.v2-recolher svg{transition:none}}
