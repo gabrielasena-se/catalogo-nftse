@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { exigirSessao } from "./_sessao.js";
 import { ehAdmin, temCargoTestador } from "./_admin.js";
 import { redis } from "../lib/redis.js";
+import { contaCubinhos, lerVendas, lerVinculos, nivelDe, normalizarNome } from "../lib/cubinhos.js";
 
 // Marca no script do catálogo que recebe a pessoa logada.
 const MARCA_SESSAO = "/*SESSAO*/null";
@@ -36,6 +37,31 @@ async function contarVisuaisSalvos() {
   return visuaisSalvos.n;
 }
 
+// Nível dos Cubos de quem deu o depoimento. Se o nick estiver ligado a uma conta do Discord (aba Cubos do admin),
+// usa a conta inteira; senão, soma as vendas do Finanças com esse nome de comprador. Guardado 10 min na memória.
+let niveisDepo = { mapa: {}, em: 0, chave: "" };
+async function niveisDosDepoimentos(nicks) {
+  const chave = nicks.map(normalizarNome).sort().join("|");
+  if (niveisDepo.em && niveisDepo.chave === chave && Date.now() - niveisDepo.em < 10 * 60e3) return niveisDepo.mapa;
+  const mapa = {};
+  try {
+    const [vendas, vinculos] = await Promise.all([lerVendas(), lerVinculos()]);
+    for (const nick of nicks) {
+      const n = normalizarNome(nick);
+      const v = vinculos[n] || Object.values(vinculos).find(x => x && normalizarNome(x.nick) === n);
+      let nivel = null;
+      if (v && v.id) nivel = (await contaCubinhos(v.id, vendas, vinculos)).nivel;
+      else {
+        const minhas = vendas.filter(x => normalizarNome(x.comprador) === n);
+        if (minhas.length) nivel = nivelDe(minhas.reduce((t, x) => t + (Number(x.valor) || 0), 0));
+      }
+      if (nivel) mapa[n] = { id: nivel.id, nome: nivel.nome };
+    }
+    niveisDepo = { mapa, em: Date.now(), chave };
+  } catch (erro) { console.error("[api/app] níveis dos depoimentos:", erro); }
+  return mapa;
+}
+
 async function comSala(html) {
   await contarVisuaisSalvos();
   html = html.replace(MARCA_VISUAIS, () => String(visuaisSalvos.n));
@@ -46,6 +72,8 @@ async function comSala(html) {
   try {
     depoimentos = (JSON.parse((await redis("GET", "site:depoimentos")) || "[]") || [])
       .filter(d => d && d.ativo !== false).map(d => ({ nick: d.nick, texto: d.texto, item: d.item || "" }));
+    const niveis = await niveisDosDepoimentos(depoimentos.map(d => d.nick));
+    depoimentos.forEach(d => { const nv = niveis[normalizarNome(d.nick)]; if (nv) d.nivel = nv; });
   } catch (erro) { console.error("[api/app] depoimentos:", erro); }
   return html.replace(MARCA_DEPOIMENTOS, () => JSON.stringify(depoimentos).replace(/</g, "\\u003c"));
 }

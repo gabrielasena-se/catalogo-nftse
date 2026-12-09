@@ -1324,7 +1324,7 @@ body{background:#16122e}
 .cub-nivel{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;color:#10131c;background:var(--cor-nivel)}
 .cub-barra{height:10px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:12px;overflow:hidden}
 .cub-barra span{display:block;height:100%;border-radius:99px}
-.cub-niveis{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}
+.cub-niveis{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
 .cub-niveis span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mudo);text-align:center}
 .cub-niveis i{width:14px;height:14px;border-radius:4px;background:var(--cor-nivel);opacity:.3}
 .cub-niveis span.feito{color:var(--texto)}
@@ -1493,7 +1493,7 @@ body{background:#16122e}
 @media (max-width:560px){
   .cub-linha{grid-template-columns:1fr auto}
   .cub-data{grid-column:1/-1;margin-bottom:-6px}
-  .cub-niveis{grid-template-columns:repeat(3,1fr)}
+  .cub-niveis{gap:4px}
   .cub-dourado{margin-left:0}
   .cub-adm-ligar,.cub-adm-bonus{grid-template-columns:1fr}
 }
@@ -1593,7 +1593,8 @@ body{background:#16122e}
 .depo-balao::after{content:"";position:absolute;left:-8.5px;top:36.5px;border:7.5px solid transparent;border-right:9px solid #b4ddf9;border-left:0}
 .depo-quem{display:flex;flex-direction:column;align-items:flex-start;padding-left:6px;font-size:12.5px}
 .depo-quem a{color:#7fe6ff;font-weight:600;text-decoration:none}.depo-quem a:hover{text-decoration:underline}
-.depo-quem small{color:var(--mudo);font-size:12.5px}
+.depo-quem small{color:var(--mudo);font-size:12.5px}.depo-quem small b{color:#dfe7f5;font-weight:700}
+.depo-quem{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.depo-quem .cub-nivel{font-size:11px;padding:1px 8px}
 .depo-pontos{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .depo-pontos button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s,background .25s}
 .depo-pontos button[aria-current]{width:24px;background:linear-gradient(90deg,#5ff0ff,#a86cff)}
@@ -8148,8 +8149,8 @@ function depoimentosHTML(){
     return `<figure class="depo-card">
       <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=respect" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
       <div class="depo-fala">
-        <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt"><b>${esc(d.nick)}:</b> ${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
-        <figcaption class="depo-quem">${it ? `<a href="#item/${esc(it.slug)}">comprou ${esc(it.pt)}</a>` : `<small>da comunidade NFT-SE</small>`}</figcaption>
+        <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt">${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
+        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.nivel && d.nivel.id ? seloNivel(d.nivel) : ""}</figcaption>
       </div>
     </figure>`;
   };
@@ -8608,7 +8609,7 @@ function telaGrade(){
 let desmarcadosSacola = new Set();   // começa tudo marcado; guarda só o que a pessoa desmarcou
 
 /* ----- 🧊 Meus Cubos (programa de fidelidade, veja lib/cubinhos.js) ----- */
-const CORES_NIVEL = { ferro: "#9aa3ad", bronze: "#cd8a4f", prata: "#cfd6e0", ouro: "#f5c451", neon: "linear-gradient(90deg,#3fd8ff,#ff2ee0)", holografico: "linear-gradient(90deg,#ff7ef0,#ffd27e,#7effc4,#7ee9ff,#b18cff)" };
+const CORES_NIVEL = { bronze: "#cd8a4f", prata: "#c3cad3", ouro: "#f5c451", platina: "linear-gradient(120deg,#f4f8ff,#a9bcd8 55%,#e9f0fb)", diamante: "linear-gradient(120deg,#e6fdff,#7fe3ff 45%,#c7b8ff 75%,#f0fdff)" };
 const fmtCub = n => Number(n || 0).toLocaleString("pt-BR");
 const dataBR = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? d.split("-").reverse().join("/") : "";
 const seloNivel = n => `<span class="cub-nivel cub-nivel-${esc(n.id)}" style="--cor-nivel:${CORES_NIVEL[n.id] || "#9aa3ad"}">${esc(n.nome)}</span>`;
