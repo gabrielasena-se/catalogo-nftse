@@ -86,6 +86,7 @@ const PARES_EXTRA = [
   ["papel-texto", "papel"], ["papel-link", "papel"], ["papel-link-hover", "papel"],
   ["primaria-texto", "gradiente-azul"], ["primaria-texto", "gradiente-rosa"], ["primaria-texto", "gradiente-amarelo"],
   ["destaque-texto", "gradiente-azul"], ["destaque-texto", "gradiente-rosa"], ["destaque-texto", "gradiente-amarelo"],
+  ["favorito", "sup-1"], ["favorito", "sup-2"],
   ["ouro-texto", "ouro"], ["ouro-texto", "gradiente-azul"], ["ouro-texto", "gradiente-rosa"], ["ouro-texto", "gradiente-amarelo"],
 ];
 const paresContraste = [
