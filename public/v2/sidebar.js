@@ -272,9 +272,7 @@ var v2Catalogo = {
   // ---------- C19. Pé do menu lateral: destaque do momento + rodapé ----------
   // O cartão muda com o momento (hoje: a temporada no ar) e some quando não há nada; o rodapé tem o servidor
   // no Discord e as políticas. Menu recolhido: só o ícone do Discord.
-  // Neve pixelada no jeito do Habbo: 1 quadradinho = 1px, contorno preto, branco por dentro e a última
-  // linha azul-clara (sombra). Gerada na largura exata do cartão (nada estica); números fixos, sem dado de fora.
-  // Grade: k contorno, b neve, s sombra, "." vazio.
+  // Pixels no jeito do Habbo (1 quadradinho = 1px, contorno preto). Grade: k contorno, b neve, s sombra, "." vazio.
   function desenharPixels(linhas, dx, dy) {
     var cores = { k: "v2-px-k", b: "v2-px-b", s: "v2-px-s" }, grupos = { k: "", b: "", s: "" };
     var w = 0;
@@ -290,35 +288,6 @@ var v2Catalogo = {
     return '<svg viewBox="0 0 ' + w + " " + linhas.length + '" width="' + w + '" height="' + linhas.length +
       '" shape-rendering="crispEdges" focusable="false"><g class="v2-px-k">' + grupos.k + '</g><g class="v2-px-b">' + grupos.b +
       '</g><g class="v2-px-s">' + grupos.s + "</g></svg>";
-  }
-  function neveDaLargura(largura) {
-    var M = 3, W = largura + 2 * M, H = 18, TOPO = 7;          // TOPO: linha da borda de cima do cartão
-    var cheio = [];
-    for (var y = 0; y < H; y++) { cheio.push([]); for (var x = 0; x < W; x++) cheio[y].push(false); }
-    for (x = 1; x < W - 1; x++) {
-      var cx = x - M;
-      var onda = 1.6 * Math.sin(cx * 0.19 + 1.1) + 1.1 * Math.sin(cx * 0.071 + 2.3) + 0.5 * Math.sin(cx * 0.53);
-      var t = Math.max(2, Math.min(TOPO - 1, Math.round(TOPO - 2.2 - onda)));
-      var b = TOPO + 3;
-      var pingo = (cx + 9) % 41;                                // pingos de 2 a 3px de largura, de tempos em tempos
-      if (pingo >= 0 && pingo < 3) b = TOPO + 5 + (pingo === 1 ? 2 : 0);
-      if (x >= W - M - 3) { b = H - 3 - (x === W - 2 ? 1 : 0); t = Math.min(t, TOPO - 2); }   // canto direito: escorre pela lateral
-      if (x <= M) { t = Math.max(t, TOPO - 2); b = TOPO + 3; }
-      for (y = t; y <= b; y++) cheio[y][x] = true;
-    }
-    var linhas = [];
-    for (y = 0; y < H; y++) {
-      var l = "";
-      for (x = 0; x < W; x++) {
-        if (cheio[y][x]) l += (y + 1 < H && cheio[y + 1][x]) ? "b" : "s";
-        else {
-          var vizinho = (y > 0 && cheio[y - 1][x]) || (y + 1 < H && cheio[y + 1][x]) || (x > 0 && cheio[y][x - 1]) || (x + 1 < W && cheio[y][x + 1]);
-          l += vizinho ? "k" : ".";
-        }
-      }
-      linhas.push(l);
-    }
-    return desenharPixels(linhas);
   }
   // O cartão pode ser fechado (sobra espaço para o menu); a escolha vale para aquela temporada: a próxima aparece.
   var CHAVE_PE = "nftse_v2_temporada_fechada";
@@ -355,15 +324,13 @@ var v2Catalogo = {
         flocos.setAttribute("aria-hidden", "true");
         flocos.innerHTML = desenharPixels(["..k..", ".kbk.", "kbbbk", ".kbk.", "..k.."], 0, 0) ;
         card.appendChild(flocos);
-        var larguraNeve = 0;
-        var pintarNeve = function () {
-          var w = card.offsetWidth;
-          if (!w || w === larguraNeve) return;
-          larguraNeve = w;
-          neve.innerHTML = neveDaLargura(w);
-        };
-        pintarNeve();
-        if (window.ResizeObserver) new ResizeObserver(pintarNeve).observe(card);
+        // arte da neve em pixel (222×18, 1x): a linha 7 é a borda de cima do cartão; passa 3px de cada lado
+        var arteNeve = criar("img");
+        arteNeve.src = "/v2/neve-natal.png?v=1";
+        arteNeve.alt = "";
+        arteNeve.width = 222;
+        arteNeve.height = 18;
+        neve.appendChild(arteNeve);
       }
       card.appendChild(fechar);
       card.appendChild(ico);

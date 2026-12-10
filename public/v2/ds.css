@@ -709,8 +709,9 @@ html.v2 .v2-pe-destaque{position:relative}
 html.v2 .v2-pe-destaque-fechar{position:absolute;top:var(--ds-e1);right:var(--ds-e1);width:32px;height:32px}
 /* Natal: fundo azul-clarinho, faixa de neve no topo e montinhos pixelados (um no canto escorrendo pela lateral) */
 html.v2 .v2-pe-destaque[data-tema="natal"]{margin-top:var(--ds-e3);padding-top:var(--ds-e4);border-color:var(--ds-neve-borda);background:var(--ds-neve)}
-/* pixels de 1px de verdade (Habbo): a grade é gerada na largura do cartão; o cartão começa 7px abaixo do topo dela */
+/* neve em pixel de 1px (arte 222×18, contorno preto): a linha 7 da arte é a borda de cima do cartão (cartão de 216px) */
 html.v2 .v2-neve{position:absolute;top:-8px;left:-4px;line-height:0;pointer-events:none}
+html.v2 .v2-neve img{display:block;width:222px;height:18px;max-width:none;image-rendering:pixelated}
 html.v2 :is(.v2-neve,.v2-neve-flocos) svg{display:block;width:auto;height:auto;stroke:none;image-rendering:pixelated}
 html.v2 .v2-px-k{fill:var(--ds-neve-contorno)}
 html.v2 .v2-px-b{fill:var(--ds-neve-branco)}
