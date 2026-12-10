@@ -632,14 +632,19 @@ html.v2 .v2-link .v2-novo,html.v2 .v2-folha a .v2-novo{margin-left:auto}
 /* o início fica sem os blocos antigos de fidelidade e caixas (agora no carrossel) */
 html.v2 .novos>.cub-anuncio,html.v2 .novos-lado>.pacote{display:none!important}
 @media(max-width:760px){
-  /* celular: faixa compacta (não é o foco da página), mas com a mesma informação do computador: título e
-     frase inteiros, quebrando linha em vez de cortar. A faixa inteira é o link; as duas mensagens se revezam
-     esmaecendo no mesmo lugar (a altura é a da mais alta, nada pula). Sem bolinhas: tocar ou arrastar para a troca. */
-  html.v2 .v2-destaques{--v2-dest-alt:auto;margin:0 0 var(--ds-e4);border-radius:var(--ds-raio-m)}
-  html.v2 .v2-destaques-trilho{display:grid;transform:none!important}
-  html.v2 .v2-destaque{grid-area:1/1;position:relative;grid-template-columns:32px minmax(0,1fr) auto;gap:var(--ds-e3);padding:var(--ds-e2) var(--ds-e2) var(--ds-e2) var(--ds-e3);
-    transition:opacity .4s var(--ds-curva),visibility .4s}
-  html.v2 .v2-destaque[aria-hidden="true"]{opacity:0;visibility:hidden}
+  /* celular: cartões compactos lado a lado, de arrastar (como os outros carrosséis): o trilho vaza até a borda e
+     o próximo cartão aparece na beirada. Título e frase inteiros. Cada cartão inteiro é o link. As bolinhas só
+     mostram a posição (não são botões) e ficam dentro da margem de baixo que já existia: nada cresce. */
+  html.v2 .v2-destaques{--v2-dest-alt:auto;position:relative;margin:0 0 var(--ds-e4);border:0;border-radius:0;background:none;overflow:visible}
+  html.v2 .v2-destaques-janela{overflow:visible}
+  html.v2 .v2-destaques-trilho{display:flex;flex-direction:row;gap:var(--ds-e2);transform:none!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    margin:0 calc(var(--ds-margem-pagina) * -1);padding:0 var(--ds-margem-pagina);scroll-padding:0 var(--ds-margem-pagina)}
+  html.v2 .v2-destaques-trilho::-webkit-scrollbar{display:none}
+  html.v2 .v2-destaque{flex:0 0 86%;scroll-snap-align:start;position:relative;grid-template-columns:32px minmax(0,1fr) auto;gap:var(--ds-e3);
+    padding:var(--ds-e2) var(--ds-e2) var(--ds-e2) var(--ds-e3);border:1px solid var(--ds-fio);border-radius:var(--ds-raio-m);background:var(--ds-sup-1)}
+  html.v2 .v2-destaques-bolinhas{position:absolute;left:0;right:0;bottom:calc(var(--ds-e4) * -1 + 5px);display:flex;justify-content:center;gap:4px;pointer-events:none}
+  html.v2 .v2-destaques-bolinhas i{width:5px;height:5px;border-radius:var(--ds-raio-capsula);background:var(--ds-fio-forte);transition:width var(--ds-duracao) var(--ds-curva),background-color var(--ds-duracao) var(--ds-curva)}
+  html.v2 .v2-destaques-bolinhas i.v2-atual{width:12px;background:var(--ds-primaria)}
   html.v2 .v2-destaque-arte{width:32px;height:32px;border-radius:var(--ds-raio-p)}
   html.v2 .v2-destaque-arte img{width:28px;height:28px}
   html.v2 .v2-destaque-arte svg{width:18px;height:18px}
@@ -657,6 +662,7 @@ html.v2 .novos>.cub-anuncio,html.v2 .novos-lado>.pacote{display:none!important}
   html.v2 .v2-destaque-acao{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   html.v2 .v2-destaques-ctrl{display:none}
 }
+@media(min-width:761px){html.v2 .v2-destaques-bolinhas{display:none}}
 
 /* C17. Container das páginas: todas as telas usam a mesma largura máxima e o mesmo respiro lateral,
    e as seções de dentro do início ocupam a largura toda (hero, novidades e convite alinhados). */
