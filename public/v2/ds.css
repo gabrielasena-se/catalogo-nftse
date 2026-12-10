@@ -651,6 +651,12 @@ html.v2 .coracao[aria-pressed="true"]{background:var(--ds-favorito-suave);color:
 html.v2 .coracao[aria-pressed="true"] svg{fill:currentColor}
 html.v2 .coracao.v2-fav-pop svg{animation:v2FavPop .45s var(--ds-curva)}
 @keyframes v2FavPop{40%{transform:scale(1.4)}}
+/* no card: por cima da imagem, no canto de cima à direita, numa cápsula escura (visível em qualquer arte) */
+html.v2 .card .palco{border-radius:var(--ds-raio-m)}
+html.v2 .palco>.coracao{position:absolute;top:var(--ds-e2);right:var(--ds-e2);z-index:3;background:var(--ds-sup-0);color:var(--ds-texto-2)}
+html.v2 .palco>.coracao:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
+html.v2 .palco>.coracao[aria-pressed="true"]{background:var(--ds-sup-0);color:var(--ds-favorito)}
+html.v2 .palco>.card-tenho{top:auto;bottom:var(--ds-e2);right:var(--ds-e2)}   /* o selo "Adquirido" desce: o canto de cima é do coração */
 html.v2 .coracao-grande{min-height:var(--ds-toque);padding:0 var(--ds-e3);font-size:14px}
 html.v2 .coracao-grande svg{width:22px;height:22px}
 @media(prefers-reduced-motion:reduce){html.v2 .coracao svg{animation:none!important}}
