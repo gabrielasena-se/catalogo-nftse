@@ -111,6 +111,8 @@ var v2Catalogo = {
     pausar: '<path d="M9 6.5v11M15 6.5v11"/>',
     tocar: '<path d="M8.5 6v12l9.5-6z"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+    cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/>',
+    escudo: '<path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.3-4.5"/>',
     lixeira: '<path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.5 7l.8 12.1c.1.8.7 1.4 1.5 1.4h6.4c.8 0 1.4-.6 1.5-1.4L17.5 7M10.2 10.5v6.5M13.8 10.5v6.5"/>'
   };
   var ROTAS_CONTA = ["perfil", "visuais", "favoritos", "cubos", "recompensas", "admin", "editor"];
@@ -987,18 +989,31 @@ var v2Catalogo = {
     if (online) {
       var pagar = criar("button", "cta v2-gaveta-pagar");
       pagar.type = "button";
+      pagar.innerHTML = svg(ICONE.cadeado);
+      var pagarTxt = criar("span", "v2-pagar-txt");
       var pagarRot = criar("span");
       pagarRot.textContent = "Pagar online";
       var pagarDica = criar("small");
       pagarDica.textContent = "Pix ou cartão · mais rápido";
-      pagar.appendChild(pagarRot);
-      pagar.appendChild(pagarDica);
+      pagarTxt.appendChild(pagarRot);
+      pagarTxt.appendChild(pagarDica);
+      pagar.appendChild(pagarTxt);
       pagar.addEventListener("click", function () { v2Catalogo.marcarTudo(); sairDaGaveta(); location.hash = "sacola"; });
       gavetaPe.appendChild(pagar);
+      // segurança já na sacola: quem paga online sabe por onde passa o pagamento
+      var seguro = criar("p", "v2-gaveta-seguro", svg(ICONE.escudo));
+      var st = criar("span");
+      st.textContent = "Compra 100% segura via Mercado Pago";
+      seguro.appendChild(st);
+      gavetaPe.appendChild(seguro);
     }
-    var discord = criar("button", online ? "botao-sec" : "cta");
+    var discord = criar("button", (online ? "botao-sec" : "cta") + " v2-gaveta-discord");
     discord.type = "button";
-    discord.textContent = v2Catalogo.pagamentoOnline() ? "Comprar pelo Discord" : "Perguntar o preço pelo Discord";
+    // logo do Discord (só para identificar o canal de atendimento)
+    discord.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.05 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13 12.3 12.3 0 0 1-1.87.89.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/></svg>';
+    var dt = criar("span");
+    dt.textContent = v2Catalogo.pagamentoOnline() ? "Comprar pelo Discord" : "Perguntar o preço pelo Discord";
+    discord.appendChild(dt);
     discord.addEventListener("click", function () { comprarPeloDiscord(discord); });
     gavetaPe.appendChild(discord);
     var continuar = criar("button", "v2-gaveta-continuar");
@@ -1010,13 +1025,13 @@ var v2Catalogo = {
 
   // Abre o ticket com os itens da sacola e mostra o resultado na própria gaveta
   function comprarPeloDiscord(botao) {
-    var rotulo = botao.textContent;
+    var alvoTexto = botao.querySelector("span") || botao, rotulo = alvoTexto.textContent;
     botao.disabled = true;
-    botao.textContent = "Enviando...";
+    alvoTexto.textContent = "Enviando...";
     var linkSeguro = function (u) { return typeof u === "string" && /^https:\/\//.test(u) ? u : ""; };
     var falhou = function (msg) {
       botao.disabled = false;
-      botao.textContent = rotulo;
+      alvoTexto.textContent = rotulo;
       anunciar(msg);
       var p = gavetaPe.querySelector(".v2-gaveta-erro") || criar("p", "v2-gaveta-erro");
       p.textContent = msg;
