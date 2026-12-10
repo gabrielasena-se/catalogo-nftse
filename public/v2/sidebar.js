@@ -23,7 +23,23 @@ var v2Catalogo = {
       return true;
     } catch (e) { return false; }
   },
-  desenhar: function () { try { if (typeof render === "function") render(); } catch (e) {} }
+  desenhar: function () { try { if (typeof render === "function") render(); } catch (e) {} },
+  // sacola (só leitura de preço de referência; o valor cobrado é calculado no servidor, no pagamento)
+  visitante: function () { try { return !!VISITANTE; } catch (e) { return false; } },
+  item: function (slug) { try { return itemPorSlug(slug) || null; } catch (e) { return null; } },
+  sacola: function () { try { return Array.from(minhaSacola).map(itemPorSlug).filter(Boolean); } catch (e) { return []; } },
+  naSacola: function (slug) { try { return minhaSacola.has(slug); } catch (e) { return false; } },
+  preco: function (it) {
+    try {
+      if (it.consulte || !(it.preco > 0)) return null;
+      var v = valorSacola(it);
+      return { valor: v, qtd: qtdItem(it), texto: fmtPreco(v) };
+    } catch (e) { return null; }
+  },
+  dinheiro: function (v) { try { return fmtPreco(v); } catch (e) { return "R$ " + v.toFixed(2); } },
+  arte: function (it) { try { return it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it); } catch (e) { return ""; } },
+  tipo: function (it) { try { return categoriaDoItem(it) || (ABAS.find(function (a) { return a.id === it.tipo; }) || {}).rotulo || ""; } catch (e) { return ""; } },
+  tirar: function (slug) { try { return Promise.resolve(toggleSacola(slug, true)); } catch (e) { return Promise.resolve(); } }
 };
 
 (function () {
@@ -288,7 +304,7 @@ var v2Catalogo = {
     abaConta.setAttribute("aria-expanded", "false");
     if (devolverFoco && focoAntes) focoAntes.focus({ preventScroll: true });
   }
-  veu.addEventListener("click", function () { fecharFolhas(true); });
+  veu.addEventListener("click", function () { if (!gaveta.hidden) fecharSacola(true); else fecharFolhas(true); });
 
   // Conta: o que a pessoa vê depende de ter entrado ou não.
   function membro() { return !!(auth && auth.querySelector("#contaBtn")); }
@@ -367,7 +383,8 @@ var v2Catalogo = {
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if (raiz.classList.contains("v2-folha-aberta")) fecharFolhas(true);
+    if (!gaveta.hidden) fecharSacola(true);
+    else if (raiz.classList.contains("v2-folha-aberta")) fecharFolhas(true);
     else if (raiz.classList.contains("v2-buscando")) fecharDoca(true);
   });
 
@@ -476,6 +493,11 @@ var v2Catalogo = {
   // cliques que levam ao início ou ao catálogo (com Ctrl/⌘ ou botão do meio, o navegador abre outra aba)
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var sac = e.target.closest && e.target.closest('.v2-lateral a.v2-link[href="#sacola"],.v2-aba[data-aba="sacola"],#authArea a.botao-sacola');
+    if (sac) { e.preventDefault(); e.stopPropagation(); abrirSacola(sac); return; }
+    // anota o clique em "+"/"Adicionar à sacola": quando a sacola mudar, aparece o aviso curto
+    var add = e.target.closest && e.target.closest("[data-sacola-card],.cta[data-sacola]");
+    if (add) { var sl = add.dataset.sacolaCard || add.dataset.sacola; pendenteSacola = { slug: sl, t: Date.now(), tinha: v2Catalogo.naSacola(sl) }; }
     // plaquinha do quarto que leva a uma categoria: o catálogo faz o personagem falar e troca a categoria
     // (550 ms); logo depois a v2 abre a tela do catálogo, já na categoria escolhida
     var placa = e.target.closest && e.target.closest(".heroi-arte [data-sala]");
@@ -495,6 +517,7 @@ var v2Catalogo = {
     history.pushState(null, "", URL_INICIO + "?catalogo");
   }, true);
   window.addEventListener("popstate", function () {
+    if (!gaveta.hidden && !(history.state && history.state.v2gaveta)) fecharSacola(true, true);
     // voltou para o início: a busca que estava aberta no catálogo não vale mais
     var e = v2Catalogo.ler();
     if (!parametros().has("catalogo") && rotaAtual() === "" && e && e.termo) {
@@ -509,6 +532,7 @@ var v2Catalogo = {
 
   // ---------- acompanha a área da conta (o catálogo redesenha ela) ----------
   function acompanharConta() {
+    if (typeof sacolaMudou === "function") sacolaMudou();
     raiz.classList.toggle("v2-membro", membro());
     var q = auth && auth.querySelector(".botao-sacola .sacola-qtd");
     var n = q ? q.textContent.trim() : "";
@@ -742,6 +766,213 @@ var v2Catalogo = {
     if (selecaoAberta && !selecaoAberta.caixa.contains(e.target)) selecaoAberta.fechar();
   });
   window.addEventListener("resize", function () { if (selecaoAberta) selecaoAberta.fechar(); });
+
+  // ---------- C15. Gaveta da sacola ----------
+  // A sacola abre ao lado (computador) ou de baixo para cima (celular), sem sair da página: dá para revisar
+  // e voltar a explorar do mesmo lugar. Pagar continua na página #sacola ("Finalizar compra").
+  // Mostra só o preço de referência (o mesmo dos cards); o valor cobrado é calculado no servidor.
+  var gaveta = criar("section", "v2-gaveta");
+  gaveta.id = "v2Gaveta";
+  gaveta.hidden = true;
+  gaveta.setAttribute("role", "dialog");
+  gaveta.setAttribute("aria-modal", "true");
+  gaveta.setAttribute("aria-labelledby", "v2GavetaTitulo");
+  var gavetaCab = criar("div", "v2-gaveta-cab");
+  var gavetaTitulo = criar("h2");
+  gavetaTitulo.id = "v2GavetaTitulo";
+  gavetaTitulo.tabIndex = -1;
+  gavetaTitulo.textContent = "Sua sacola";
+  var gavetaFechar = botaoIcone("v2-fechar-gaveta", "fechar", "Fechar sacola");
+  gavetaFechar.addEventListener("click", function () { fecharSacola(true); });
+  gavetaCab.appendChild(gavetaTitulo);
+  gavetaCab.appendChild(gavetaFechar);
+  var gavetaCorpo = criar("div", "v2-gaveta-corpo");
+  var gavetaPe = criar("div", "v2-gaveta-pe");
+  gaveta.appendChild(gavetaCab);
+  gaveta.appendChild(gavetaCorpo);
+  gaveta.appendChild(gavetaPe);
+  document.body.appendChild(gaveta);
+  var focoAntesGaveta = null, pendenteSacola = null;
+  var urlSegura = function (u) { return typeof u === "string" && (/^https:\/\//.test(u) || /^\/(?!\/)/.test(u)); };
+
+  function abrirSacola(origem) {
+    fecharFolhas(false);
+    fecharDoca(false);
+    esconderAviso();
+    focoAntesGaveta = origem || document.activeElement;
+    montarGaveta();
+    gaveta.hidden = false;
+    raiz.classList.add("v2-gaveta-aberta");
+    abaSacola.setAttribute("aria-expanded", "true");
+    if (!(history.state && history.state.v2gaveta)) history.pushState({ v2gaveta: 1 }, "", location.href);   // "voltar" fecha
+    setTimeout(function () { gavetaTitulo.focus({ preventScroll: true }); }, 30);
+  }
+  // fecha; peloHistorico = o "voltar" já tirou a entrada da gaveta (ou ela vai ser substituída por outra tela)
+  function fecharSacola(devolverFoco, peloHistorico) {
+    if (gaveta.hidden) return;
+    gaveta.hidden = true;
+    raiz.classList.remove("v2-gaveta-aberta");
+    abaSacola.setAttribute("aria-expanded", "false");
+    if (!peloHistorico && history.state && history.state.v2gaveta) history.back();
+    if (devolverFoco && focoAntesGaveta && document.contains(focoAntesGaveta)) focoAntesGaveta.focus({ preventScroll: true });
+  }
+  // sair da gaveta para outra tela: troca a entrada da gaveta no histórico em vez de voltar (sem corrida com a navegação)
+  function sairDaGaveta() {
+    if (history.state && history.state.v2gaveta) history.replaceState(null, "", location.href);
+    fecharSacola(false, true);
+  }
+
+  function montarGaveta() {
+    gavetaCorpo.textContent = "";
+    gavetaPe.textContent = "";
+    if (v2Catalogo.visitante()) {
+      var pv = criar("p", "v2-gaveta-vazio");
+      pv.textContent = "Entre com o Discord para montar sua sacola e ver os preços.";
+      var entrar = criar("a", "cta");
+      entrar.href = "/api/login-discord?volta=v2";
+      entrar.textContent = "Entrar com Discord";
+      gavetaCorpo.appendChild(pv);
+      gavetaCorpo.appendChild(entrar);
+      return;
+    }
+    var itens = v2Catalogo.sacola();
+    gavetaTitulo.textContent = itens.length ? "Sua sacola (" + itens.length + ")" : "Sua sacola";
+    if (!itens.length) {
+      var pe0 = criar("p", "v2-gaveta-vazio");
+      pe0.textContent = "Sua sacola está vazia. Use o + nos cards ou “Adicionar à sacola” na página do item.";
+      var explorar = criar("button", "cta v2-gaveta-explorar");
+      explorar.type = "button";
+      explorar.textContent = "Explorar o catálogo";
+      explorar.addEventListener("click", function () { sairDaGaveta(); irCatalogo(); });
+      gavetaCorpo.appendChild(pe0);
+      gavetaCorpo.appendChild(explorar);
+      return;
+    }
+    var lista = criar("ul", "v2-gaveta-lista");
+    var total = 0, consultar = 0, unidades = 0;
+    itens.forEach(function (it, i) {
+      var li = criar("li");
+      var arte = v2Catalogo.arte(it);
+      var moldura = criar("span", "v2-gaveta-arte");
+      if (urlSegura(arte)) { var img = criar("img"); img.alt = ""; img.loading = "lazy"; img.src = arte; moldura.appendChild(img); }
+      li.appendChild(moldura);
+      var info = criar("div", "v2-gaveta-info");
+      var nome = criar("a", "v2-gaveta-nome");
+      nome.textContent = it.pt;
+      if (/^[a-z0-9-]{1,80}$/.test(it.slug)) nome.href = "#item/" + it.slug;
+      nome.addEventListener("click", function () { sairDaGaveta(); });
+      info.appendChild(nome);
+      var tipo = v2Catalogo.tipo(it);
+      if (tipo) { var s = criar("small"); s.textContent = tipo; info.appendChild(s); }
+      var p = v2Catalogo.preco(it), pr = criar("span", "v2-gaveta-preco");
+      if (p) { pr.textContent = p.texto + (p.qtd > 1 ? " · " + p.qtd + " unidades" : ""); total += p.valor; unidades += p.qtd; }
+      else { pr.textContent = "Preço a consultar"; consultar++; unidades++; }
+      info.appendChild(pr);
+      li.appendChild(info);
+      var tirar = criar("button", "v2-gaveta-tirar");
+      tirar.type = "button";
+      tirar.textContent = "Tirar";
+      tirar.setAttribute("aria-label", "Tirar " + it.pt + " da sacola");
+      tirar.addEventListener("click", function () {
+        tirar.disabled = true;
+        v2Catalogo.tirar(it.slug).then(function () {
+          if (gaveta.hidden) return;
+          montarGaveta();
+          anunciar(it.pt + " saiu da sacola.");
+          // o foco vai para o "Tirar" do item que ficou no lugar (ou para "Explorar o catálogo")
+          var botoes = gavetaCorpo.querySelectorAll(".v2-gaveta-tirar");
+          var alvo = botoes[Math.min(i, botoes.length - 1)] || gavetaCorpo.querySelector(".v2-gaveta-explorar") || gavetaTitulo;
+          alvo.focus({ preventScroll: true });
+        });
+      });
+      li.appendChild(tirar);
+      lista.appendChild(li);
+    });
+    gavetaCorpo.appendChild(lista);
+
+    var resumo = criar("div", "v2-gaveta-resumo");
+    var q = criar("span");
+    q.textContent = unidades + (unidades === 1 ? " item" : " itens");
+    var tot = criar("b");
+    tot.textContent = v2Catalogo.dinheiro(total);
+    resumo.appendChild(q);
+    resumo.appendChild(tot);
+    gavetaPe.appendChild(resumo);
+    var nota = criar("p", "v2-gaveta-nota");
+    nota.textContent = (consultar ? "+ " + consultar + (consultar === 1 ? " item" : " itens") + " com preço a consultar. " : "") +
+      "Valor estimado no Pix; o total final aparece no pagamento.";
+    gavetaPe.appendChild(nota);
+    var finalizar = criar("button", "cta");
+    finalizar.type = "button";
+    finalizar.textContent = "Finalizar compra";
+    finalizar.addEventListener("click", function () { sairDaGaveta(); location.hash = "sacola"; });
+    var continuar = criar("button", "botao-sec");
+    continuar.type = "button";
+    continuar.textContent = "Continuar explorando";
+    continuar.addEventListener("click", function () { fecharSacola(true); });
+    gavetaPe.appendChild(finalizar);
+    gavetaPe.appendChild(continuar);
+  }
+
+  // Aviso curto ao adicionar ou tirar pelo "+" (a gaveta não abre sozinha: quem escolhe vários itens segue em frente)
+  var aviso = criar("div", "v2-aviso");
+  aviso.setAttribute("role", "status");
+  aviso.hidden = true;
+  var avisoTexto = criar("span");
+  var avisoVer = criar("button", "v2-aviso-ver");
+  avisoVer.type = "button";
+  avisoVer.textContent = "Ver sacola";
+  avisoVer.addEventListener("click", function () { abrirSacola(avisoVer); });
+  aviso.appendChild(avisoTexto);
+  aviso.appendChild(avisoVer);
+  document.body.appendChild(aviso);
+  var timerAviso = 0;
+  function esconderAviso() { clearTimeout(timerAviso); aviso.hidden = true; }
+  function avisar(texto, comBotao) {
+    avisoTexto.textContent = texto;
+    avisoVer.hidden = !comBotao;
+    aviso.hidden = false;
+    clearTimeout(timerAviso);
+    timerAviso = setTimeout(esconderAviso, 4500);
+  }
+  // com o mouse ou o foco no aviso, ele espera
+  aviso.addEventListener("pointerenter", function () { clearTimeout(timerAviso); });
+  aviso.addEventListener("pointerleave", function () { timerAviso = setTimeout(esconderAviso, 2500); });
+  aviso.addEventListener("focusin", function () { clearTimeout(timerAviso); });
+  aviso.addEventListener("focusout", function () { timerAviso = setTimeout(esconderAviso, 2500); });
+  // anúncio só para leitor de tela (dentro da gaveta)
+  var anunciador = criar("div", "v2-so-leitor");
+  anunciador.setAttribute("role", "status");
+  gaveta.appendChild(anunciador);
+  function anunciar(texto) { anunciador.textContent = ""; setTimeout(function () { anunciador.textContent = texto; }, 50); }
+  // chamado quando a área da conta muda (o catálogo atualiza o número da sacola)
+  function sacolaMudou() {
+    if (pendenteSacola && Date.now() - pendenteSacola.t < 8000) {
+      var agora = v2Catalogo.naSacola(pendenteSacola.slug);
+      if (agora !== pendenteSacola.tinha) {
+        var it = v2Catalogo.item(pendenteSacola.slug), nomeIt = it ? it.pt : "Item";
+        var n = v2Catalogo.sacola().length;
+        avisar(agora ? nomeIt + " adicionado à sacola (" + n + (n === 1 ? " item)" : " itens)") : nomeIt + " saiu da sacola", agora);
+        if (agora) { contador.classList.remove("v2-pulsa"); void contador.offsetWidth; contador.classList.add("v2-pulsa"); }
+        pendenteSacola = null;
+      }
+    }
+    if (!gaveta.hidden && !gaveta.contains(document.activeElement)) montarGaveta();
+  }
+
+  // Foco preso dentro da janela aberta (gaveta ou folha da conta): Tab e Shift+Tab dão a volta lá dentro.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab") return;
+    var caixa = !gaveta.hidden ? gaveta : (raiz.classList.contains("v2-folha-aberta") ? folhaConta.el : null);
+    if (!caixa) return;
+    var focaveis = [].slice.call(caixa.querySelectorAll('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])'))
+      .filter(function (x) { return x.getClientRects().length > 0; });
+    if (!focaveis.length) return;
+    var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1], ativo = document.activeElement;
+    if (!caixa.contains(ativo)) { e.preventDefault(); primeiro.focus(); }
+    else if (e.shiftKey && (ativo === primeiro || ativo === gavetaTitulo)) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && ativo === ultimo) { e.preventDefault(); primeiro.focus(); }
+  });
 
   // ---------- "Toda a coleção": um painel só com busca, ordem, categorias e contagem ----------
   // O catálogo redesenha a tela inteira a cada mudança; aqui os mesmos elementos dele (abas, select de

@@ -531,6 +531,61 @@ html.v2 .v2-selecao-lista li[aria-selected="true"] svg{visibility:visible}
   html.v2 .v2-selecao-lista li{min-height:52px;font-size:15px}
 }
 
+/* C15. Gaveta da sacola: abre à direita no computador e de baixo para cima no celular, sem sair da página.
+   Lista com miniatura, nome, tipo, preço de referência e "Tirar"; resumo com total estimado; "Finalizar compra"
+   leva ao pagamento (#sacola). Janela de verdade: foco no título ao abrir, Tab preso dentro, Esc/véu/"voltar"
+   fecham e o foco volta para quem abriu. Ao adicionar pelo +, um aviso curto ("Ver sacola") em vez de abrir. */
+html.v2 .v2-gaveta{position:fixed;top:0;right:0;bottom:0;z-index:845;display:flex;flex-direction:column;width:min(420px,100vw);
+  background:var(--ds-sup-1);box-shadow:var(--ds-sombra-flutuante);animation:v2GavetaLado .22s var(--ds-curva)}
+html.v2 .v2-gaveta[hidden]{display:none}
+@keyframes v2GavetaLado{from{transform:translateX(100%)}to{transform:none}}
+@keyframes v2GavetaSobe{from{transform:translateY(100%)}to{transform:none}}
+html.v2-gaveta-aberta .v2-veu{display:block;position:fixed;inset:0;z-index:830;background:var(--ds-veu);opacity:1;pointer-events:auto}
+html.v2-gaveta-aberta body{overflow:hidden}
+html.v2 .v2-gaveta-cab{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-e3);padding:var(--ds-e4) var(--ds-e3) var(--ds-e3) var(--ds-e5);border-bottom:1px solid var(--ds-fio)}
+html.v2 .v2-gaveta-cab h2{margin:0;font:800 var(--ds-t-h2) var(--ds-fonte-titulo);color:var(--ds-texto)}
+html.v2 .v2-gaveta-cab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html.v2 .v2-gaveta-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--ds-e4) var(--ds-e5)}
+html.v2 .v2-gaveta-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--ds-e2)}
+html.v2 .v2-gaveta-lista li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:var(--ds-e3);padding:var(--ds-e2);border-radius:var(--ds-raio-m);background:var(--ds-sup-2)}
+html.v2 .v2-gaveta-arte{display:grid;place-items:center;width:56px;height:56px;border-radius:var(--ds-raio-p);background:var(--ds-sup-1);overflow:hidden}
+html.v2 .v2-gaveta-arte img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:pixelated}
+html.v2 .v2-gaveta-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+html.v2 .v2-gaveta-nome{color:var(--ds-texto)!important;font:800 14px/1.3 var(--ds-fonte-texto);text-decoration:none;overflow-wrap:anywhere}
+html.v2 .v2-gaveta-nome:hover{text-decoration:underline}
+html.v2 .v2-gaveta-info small{color:var(--ds-texto-3);font:700 12px var(--ds-fonte-texto)}
+html.v2 .v2-gaveta-preco{color:var(--ds-texto-2);font:700 13px var(--ds-fonte-texto)}
+html.v2 .v2-gaveta-tirar{min-height:36px;padding:0 var(--ds-e3);border:0;border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto-2);font:700 13px var(--ds-fonte-texto);cursor:pointer;
+  transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-gaveta-tirar:hover{background:var(--ds-sup-3);color:var(--ds-perigo)}
+html.v2 .v2-gaveta-tirar:disabled{opacity:.5;cursor:wait}
+html.v2 .v2-gaveta-vazio{margin:var(--ds-e5) 0 var(--ds-e4);color:var(--ds-texto-2);text-align:center}
+html.v2 .v2-gaveta-corpo>.cta{display:flex;width:100%}
+html.v2 .v2-gaveta-pe{display:flex;flex-direction:column;gap:var(--ds-e2);padding:var(--ds-e4) var(--ds-e5) calc(var(--ds-e4) + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ds-fio)}
+html.v2 .v2-gaveta-resumo{display:flex;align-items:baseline;justify-content:space-between;color:var(--ds-texto-2);font:700 14px var(--ds-fonte-texto)}
+html.v2 .v2-gaveta-resumo b{color:var(--ds-texto);font:800 var(--ds-t-h2) var(--ds-fonte-titulo)}
+html.v2 .v2-gaveta-nota{margin:0 0 var(--ds-e2);color:var(--ds-texto-3);font:600 12px/1.4 var(--ds-fonte-texto)}
+html.v2 .v2-gaveta-pe :is(.cta,.botao-sec){width:100%}
+html.v2 .v2-so-leitor{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* aviso curto (adicionado / saiu) */
+html.v2 .v2-aviso{position:fixed;left:50%;bottom:var(--ds-e5);z-index:820;transform:translateX(-50%);display:flex;align-items:center;gap:var(--ds-e3);
+  max-width:calc(100vw - 32px);min-height:var(--ds-toque);padding:var(--ds-e1) var(--ds-e1) var(--ds-e1) var(--ds-e4);border-radius:var(--ds-raio-m);
+  background:var(--ds-sup-3);color:var(--ds-texto);box-shadow:var(--ds-sombra-flutuante);font:700 14px var(--ds-fonte-texto)}
+html.v2 .v2-aviso[hidden]{display:none}
+html.v2 .v2-aviso-ver{flex:none;min-height:36px;padding:0 var(--ds-e3);border:0;border-radius:var(--ds-raio-p);background:var(--ds-primaria-suave);color:var(--ds-primaria);font:800 13px var(--ds-fonte-texto);cursor:pointer}
+html.v2 .v2-aviso-ver:hover{background:var(--ds-primaria-suave-hover)}
+html.v2 .v2-aviso-ver[hidden]{display:none}
+html.v2 .v2-pulsa{animation:v2Pulsa .5s var(--ds-curva)}
+@keyframes v2Pulsa{50%{transform:scale(1.35)}}
+@media(max-width:760px){
+  html.v2 .v2-gaveta{top:var(--ds-e6);width:100vw;border-radius:var(--ds-raio-g) var(--ds-raio-g) 0 0;animation-name:v2GavetaSobe}
+  html.v2 .v2-gaveta-cab{padding-left:var(--ds-e4)}
+  html.v2 .v2-gaveta-corpo,html.v2 .v2-gaveta-pe{padding-left:var(--ds-e4);padding-right:var(--ds-e4)}
+  html.v2 .v2-gaveta-tirar,html.v2 .v2-aviso-ver{min-height:var(--ds-toque)}
+  html.v2 .v2-aviso{bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e3))}
+}
+@media(prefers-reduced-motion:reduce){html.v2 :is(.v2-gaveta,.v2-pulsa){animation:none}}
+
 /* C14. Botão fixo do catálogo: aparece depois de rolar a lista. O menu dele traz Buscar (primeiro), as
    categorias e Voltar ao topo, com ícone de seta para cima. Montado pelo catálogo e completado pelo /v2/sidebar.js. */
 html.v2 .botao-abas{background:var(--ds-sup-2)!important;border:0!important;box-shadow:var(--ds-sombra-flutuante)!important;color:var(--ds-texto)!important}
