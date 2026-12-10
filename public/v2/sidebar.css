@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=12");
+@import url("/v2/ds.css?v=13");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -36,6 +36,17 @@ html.v2 body{padding-left:var(--v2-larg);transition:padding-left .2s var(--ds-cu
 .v2-link[aria-current="page"]{background:var(--ds-primaria-suave);color:var(--ds-primaria)}
 html.v2:not(.v2-membro) .v2-so-membro{display:none!important}
 
+/* grupo Catálogo: o nome leva à página, a seta mostra/oculta as categorias */
+.v2-grupo-cab{display:flex;align-items:center;gap:2px}
+.v2-grupo-cab .v2-link{flex:1;min-width:0}
+.v2-alternar{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto-3);cursor:pointer;
+  transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
+.v2-alternar:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
+.v2-alternar svg{transition:transform var(--ds-duracao) var(--ds-curva)}
+.v2-alternar[aria-expanded="true"] svg{transform:rotate(180deg)}
+.v2-lista-cat{padding-left:var(--ds-e4)}
+.v2-lista-cat[hidden]{display:none}
+.v2-lateral .cat-menu button[aria-current]{background:var(--ds-sup-2);color:var(--ds-texto)}
 .v2-titulo{margin:var(--ds-e4) var(--ds-e3) var(--ds-e1);font:700 11px var(--ds-fonte-rotulo);letter-spacing:.04em;text-transform:uppercase;color:var(--ds-texto-3);white-space:nowrap}
 
 .v2-lateral .menu-cat{display:block!important;margin:0;position:static}
@@ -67,9 +78,14 @@ html.v2-recolhida .v2-recolher svg{transform:rotate(180deg)}
 html.v2-recolhida .v2-busca .busca{display:none}
 html.v2-recolhida .v2-lupa{display:inline-grid!important;margin:0 auto}
 html.v2-recolhida .v2-txt,html.v2-recolhida .v2-titulo{display:none}
-html.v2-recolhida .v2-link,html.v2-recolhida .v2-lateral .cat-menu button{justify-content:center;padding:0}
-html.v2-recolhida .v2-lateral .cat-menu button{font-size:0;gap:0}
-html.v2-recolhida .v2-titulo+.menu-cat{border-top:1px solid var(--ds-fio);margin-top:var(--ds-e2);padding-top:var(--ds-e2)}
+html.v2-recolhida .v2-link{justify-content:center;padding:0}
+html.v2-recolhida .v2-alternar{display:none}
+/* recolhida: as categorias aparecem ao lado do ícone do Catálogo (mouse ou foco), com os nomes */
+html.v2-recolhida .v2-grupo-cat{position:relative}
+html.v2-recolhida .v2-lista-cat,html.v2-recolhida .v2-lista-cat[hidden]{display:none;position:fixed;left:calc(var(--v2-recolhida) - 6px);   /* encosta no menu: o mouse passa sem a lista sumir */z-index:60;width:220px;padding:var(--ds-e1);
+  background:var(--ds-sup-1);border-radius:var(--ds-raio-m);box-shadow:var(--ds-sombra-flutuante)}
+html.v2-recolhida .v2-grupo-cat:is(:hover,:focus-within) .v2-lista-cat{display:block}
+html.v2-recolhida .v2-lista-cat .cat-menu button{justify-content:flex-start;padding:0 var(--ds-e3);font-size:14px;gap:var(--ds-e3)}
 html.v2-recolhida .v2-lateral .auth-area{flex-direction:column;flex-wrap:nowrap;justify-content:center}
 html.v2-recolhida .v2-lateral .botao-cub b{display:none}
 html.v2-recolhida .v2-lateral .auth-entrar-discord{font-size:0!important;padding:0!important;width:44px}
