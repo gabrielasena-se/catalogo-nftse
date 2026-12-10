@@ -351,6 +351,41 @@ html.v2 :is(.selo,.tag-item){min-height:28px;padding:0 var(--ds-e3);font-size:12
 html.v2 .aba:hover{background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
 html.v2 .aba[aria-selected="true"]{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
 html.v2 .barra-abas{background:var(--ds-fundo)}
+
+/* C2c. Painel da coleção (montado pelo /v2/sidebar.js): busca + ordem na primeira linha, categorias na
+   segunda, contagem e legenda de cores na terceira. Sem bordas: só superfície e um fio separando o rodapé. */
+html.v2 .v2-filtros{max-width:1120px;margin:var(--ds-e5) auto 0;padding:0 18px}
+html.v2 .v2-filtros-linha{display:flex;gap:var(--ds-e2);align-items:stretch}
+html.v2 .v2-filtros-busca{flex:1;min-width:0;display:flex;align-items:center;gap:var(--ds-e2);min-height:var(--ds-toque);padding:0 var(--ds-e2) 0 var(--ds-e3);
+  background:var(--ds-sup-1);border:1px solid transparent;border-radius:var(--ds-raio-m);color:var(--ds-texto-3);cursor:text;
+  transition:border-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-filtros-busca:hover{border-color:var(--ds-fio-forte)}
+html.v2 .v2-filtros-busca:focus-within{border-color:var(--ds-primaria)}
+html.v2 .v2-filtros-busca>svg,html.v2 .v2-filtros-limpar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html.v2 .v2-filtros-busca input{flex:1;min-width:0;min-height:0;height:40px;padding:0;background:none!important;border:0!important;outline:none;color:var(--ds-texto);font:600 15px var(--ds-fonte-texto)}
+html.v2 .v2-filtros-busca input::-webkit-search-cancel-button{display:none}
+html.v2 .v2-filtros-limpar{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:var(--ds-raio-p);background:none;color:var(--ds-texto-2);cursor:pointer}
+html.v2 .v2-filtros-limpar:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
+html.v2 .v2-filtros-limpar[hidden]{display:none}
+html.v2 .v2-filtros .ordenar{display:flex;align-items:center;gap:0;margin:0;padding:0 0 0 var(--ds-e3);background:var(--ds-sup-1);border-radius:var(--ds-raio-m);
+  font:700 13px var(--ds-fonte-texto)!important;color:var(--ds-texto-3)!important;white-space:nowrap}
+html.v2 .v2-filtros .ordenar select{min-height:var(--ds-toque);padding:0 var(--ds-e3) 0 var(--ds-e2);background-color:transparent;border:1px solid transparent;
+  color:var(--ds-texto);font:700 14px var(--ds-fonte-texto)!important;cursor:pointer}
+html.v2 .v2-filtros .barra-abas{position:static!important;padding:0;margin:var(--ds-e3) 0 0;background:none!important}
+html.v2 .v2-filtros .barra-abas .abas{max-width:none;margin:0;padding:0!important;gap:var(--ds-e2)}
+html.v2 .v2-filtros-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-e2) var(--ds-e4);margin-top:var(--ds-e4);
+  padding-top:var(--ds-e3);border-top:1px solid var(--ds-fio)}
+html.v2 .v2-filtros-rodape .contador-itens{margin:0;font:700 13px var(--ds-fonte-texto)!important;color:var(--ds-texto-2)!important}
+html.v2 .v2-filtros-rodape .legenda-cores{margin:0;gap:var(--ds-e2) var(--ds-e3);font-size:12px;color:var(--ds-texto-3)}
+html.v2 .v2-filtros + .envoltorio{padding-top:var(--ds-e4)}
+@media(max-width:760px){
+  html.v2 .v2-filtros-linha{flex-direction:column}
+  html.v2 .v2-filtros .ordenar{justify-content:space-between}
+  html.v2 .v2-filtros .barra-abas .abas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px!important;padding:0 18px!important}
+  html.v2 .v2-filtros .barra-abas .abas::-webkit-scrollbar{display:none}
+  html.v2 .v2-filtros .barra-abas .aba{flex:none}
+  html.v2 .v2-filtros-rodape .legenda-cores{display:none}
+}
 /* Aba de temporada (Natal): vem primeiro e com fundo azul suave, enquanto o tema estiver no ar */
 html.v2 .aba.aba-tema{order:-1;background:var(--ds-primaria-suave)!important;color:var(--ds-primaria)!important}
 html.v2 .aba.aba-tema:hover{background:rgba(63,216,255,.22)!important}
@@ -371,13 +406,15 @@ html.v2 .card .card-holo{opacity:0!important;animation:none!important}
 html.v2 .card .card-pt{font:800 15px/1.25 var(--ds-fonte-texto)}
 html.v2 .card .card-en,html.v2 .card .card-tipo{color:var(--ds-texto-3)}
 html.v2 .card .card-tipo{font:700 var(--ds-t-rotulo) var(--ds-fonte-texto);letter-spacing:0;text-transform:none}
+html.v2 .card .card-tipo::first-letter{text-transform:uppercase}   /* só a primeira maiúscula: "Mobi", "Visual" */
 html.v2 .card .card-preco{font:800 15px var(--ds-fonte-texto);color:var(--ds-texto)}
 html.v2 .card .card-faixa{font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);color:var(--ds-primaria)}
-/* Rótulos e títulos "overline": Nunito Sans 700, sem caixa-alta forçada e sem espaço extra entre as letras.
-   Os que eram minúsculos por causa da fonte pixel ganham um tamanho legível. */
+/* Rótulos: Nunito Sans 700, sem espaço extra entre as letras. Os que eram minúsculos por causa da fonte
+   pixel ganham um tamanho legível. Títulos "overline" (acima do título da seção): MAIÚSCULAS, 12px, 0,04em. */
 html.v2 :is(.heroi-pix,.novos-pix,.titulo-pix,.heroi-desce,.marca-sub,.card-faixa,.dica-faixa div span:first-child,.card-raro,.carta-leque .novo,.gn-fita,.mesa .card-tipo,.mesa .card-raro,.carta-leque .card-raro,.auth-sair){
   font-family:var(--ds-fonte-texto)!important;font-weight:700!important;letter-spacing:.01em!important}
-html.v2 :is(.heroi-pix,.novos-pix,.titulo-pix,.heroi-desce){font-size:13px!important}
+html.v2 .heroi-desce{font-size:13px!important}
+html.v2 :is(.heroi-pix,.novos-pix,.titulo-pix){font-size:12px!important;text-transform:uppercase;letter-spacing:.04em!important}
 html.v2 :is(.card-raro,.carta-leque .novo,.marca-sub){font-size:11px!important}
 html.v2 .gn-fita{font-size:10px!important}
 

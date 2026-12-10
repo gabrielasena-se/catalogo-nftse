@@ -501,8 +501,93 @@
       b.insertAdjacentHTML("afterbegin", svg('<path d="M15 6l-6 6 6 6"/>'));
     });
   }
+  // ---------- "Toda a coleção": um painel só com busca, ordem, categorias e contagem ----------
+  // O catálogo redesenha a tela inteira a cada mudança; aqui os mesmos elementos dele (abas, select de
+  // ordem, contador, legenda) são reagrupados no painel, então os cliques continuam os do catálogo.
+  // A busca do painel escreve no #busca de sempre (a mesma busca do menu), com uma pausa curta entre as
+  // teclas; depois do redesenho, o foco e o cursor voltam para o campo novo.
+  var buscaPainel = { foco: false, pos: 0, timer: 0, rolar: false };
+  function campoBuscaPainel() {
+    var rotulo = criar("label", "v2-filtros-busca", svg('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'));
+    var campo = criar("input");
+    campo.type = "search";
+    campo.id = "v2BuscaColecao";
+    campo.placeholder = "Buscar por nome, tag ou coleção";
+    campo.setAttribute("aria-label", "Buscar na coleção");
+    campo.autocomplete = "off";
+    campo.value = busca ? busca.value : "";
+    rotulo.appendChild(campo);
+    var limpar = criar("button", "v2-filtros-limpar", svg('<path d="M7 7l10 10M17 7L7 17"/>'));
+    limpar.type = "button";
+    limpar.setAttribute("aria-label", "Limpar busca");
+    limpar.hidden = !campo.value;
+    rotulo.appendChild(limpar);
+    var enviar = function (texto) {
+      if (!busca || busca.value === texto) return;
+      busca.value = texto;
+      buscaPainel.rolar = true;
+      busca.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    campo.addEventListener("focus", function () {
+      if (CELULAR.matches) { campo.blur(); abrirDoca(); return; }   // no celular a busca é a da barra de baixo
+      buscaPainel.foco = true;
+    });
+    campo.addEventListener("blur", function () { buscaPainel.foco = false; });
+    campo.addEventListener("input", function () {
+      limpar.hidden = !campo.value;
+      buscaPainel.pos = campo.selectionStart;
+      clearTimeout(buscaPainel.timer);
+      buscaPainel.timer = setTimeout(function () { buscaPainel.foco = document.activeElement === campo; enviar(campo.value); }, 250);
+    });
+    campo.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { clearTimeout(buscaPainel.timer); buscaPainel.foco = true; buscaPainel.pos = campo.selectionStart; enviar(campo.value); }
+    });
+    limpar.addEventListener("click", function () { campo.value = ""; buscaPainel.foco = true; buscaPainel.pos = 0; enviar(""); });
+    return rotulo;
+  }
+  function arrumarColecao() {
+    var app = document.getElementById("app");
+    if (!app || app.querySelector(".v2-filtros")) return;
+    var barra = app.querySelector(".barra-abas"), info = app.querySelector(".linha-info-grade");
+    if (!barra || !info) return;
+    var painel = criar("section", "v2-filtros");
+    painel.setAttribute("aria-label", "Buscar e filtrar a coleção");
+    barra.parentNode.insertBefore(painel, barra);
+    var linha = criar("div", "v2-filtros-linha");
+    linha.appendChild(campoBuscaPainel());
+    var ordenar = info.querySelector(".ordenar");
+    if (ordenar) {
+      // "Ordenar por" vira um rótulo curto dentro do próprio campo
+      [].slice.call(ordenar.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+      var r = criar("span", "v2-filtros-rotulo");
+      r.textContent = "Ordenar";
+      ordenar.insertBefore(r, ordenar.firstChild);
+      linha.appendChild(ordenar);
+    }
+    painel.appendChild(linha);
+    painel.appendChild(barra);
+    var rodape = criar("div", "v2-filtros-rodape");
+    var contador = info.querySelector(".contador-itens");
+    if (contador) rodape.appendChild(contador);
+    var legenda = app.querySelector("#todos .legenda-cores");
+    if (legenda) rodape.appendChild(legenda);
+    painel.appendChild(rodape);
+    info.remove();   // sobra só a dica "Clique no item…": o card já mostra que é clicável
+    if (buscaPainel.foco) {
+      var novo = painel.querySelector("#v2BuscaColecao");
+      novo.focus({ preventScroll: true });
+      try { novo.setSelectionRange(buscaPainel.pos, buscaPainel.pos); } catch (e) {}
+    }
+    if (buscaPainel.rolar) {
+      // a busca tira (ou devolve) as seções do início: o painel continua à vista
+      buscaPainel.rolar = false;
+      var topo = painel.getBoundingClientRect().top;
+      if (topo < 0 || topo > innerHeight * .6) window.scrollTo(0, Math.max(0, scrollY + topo - 16));
+    }
+  }
+
   var appEl = document.getElementById("app");
-  if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); }).observe(appEl, { childList: true, subtree: true });
+  if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); arrumarColecao(); }).observe(appEl, { childList: true, subtree: true });
   var timerDepo = 0;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var s = document.querySelector("#app .depoimentos"); if (s) medirDepoimentos(s); });   // a fonte muda a altura do texto
   window.addEventListener("resize", function () {
@@ -517,6 +602,7 @@
   acompanharConta();
   arrumarDepoimentos();
   arrumarVoltar();
+  arrumarColecao();
   avisarMudanca();
   CELULAR.addEventListener("change", function () { posicionar(); avisarMudanca(); });
 })();
