@@ -802,6 +802,9 @@ html.v2 .v2-vitrine-mais .cta:hover svg{transform:translateX(3px)}
   html.v2 .v2-vitrine-grade{display:flex;flex-direction:column;gap:var(--ds-e3)}
   html.v2 .v2-vitrine-trilho{display:flex;gap:var(--ds-e3);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--ds-margem-pagina) * -1);padding:0 var(--ds-margem-pagina) var(--ds-e1);scroll-padding:0 var(--ds-margem-pagina);scrollbar-width:none}
   html.v2 .v2-vitrine-trilho>.card{flex:0 0 72%;scroll-snap-align:start}
+  /* "Acabou de chegar": o mesmo carrossel de arrastar (uns 2 por vez, o próximo aparece na borda) */
+  html.v2 .grade-novos{display:flex;gap:var(--ds-e3);max-width:none;overflow-x:auto;scroll-snap-type:x mandatory;margin:var(--ds-e4) calc(var(--ds-margem-pagina) * -1) 0;padding:0 var(--ds-margem-pagina) var(--ds-e1);scroll-padding:0 var(--ds-margem-pagina);scrollbar-width:none}
+  html.v2 .grade-novos>.gn-item{flex:0 0 44%;scroll-snap-align:start}
   html.v2 .v2-vitrine-mais{padding:var(--ds-e4)}
 }
 
