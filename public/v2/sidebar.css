@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=13");
+@import url("/v2/ds.css?v=14");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -21,7 +21,7 @@ html.v2 body{padding-left:var(--v2-larg);transition:padding-left .2s var(--ds-cu
 .v2-lateral svg,.v2-barra svg,.v2-folha svg,.v2-app-topo svg,.v2-busca-doca svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .v2-recolher svg{transition:transform .2s var(--ds-curva)}
 
-.v2-busca{display:flex;align-items:center}
+.v2-busca{display:none}   /* a busca do computador é a do painel do catálogo; o campo segue aqui escondido e serve à doca do celular */
 .v2-busca .busca{flex:1;min-width:0;width:100%;margin:0}
 .v2-lupa{display:none!important}
 
@@ -44,7 +44,7 @@ html.v2:not(.v2-membro) .v2-so-membro{display:none!important}
 .v2-alternar:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
 .v2-alternar svg{transition:transform var(--ds-duracao) var(--ds-curva)}
 .v2-alternar[aria-expanded="true"] svg{transform:rotate(180deg)}
-.v2-lista-cat{padding-left:var(--ds-e4)}
+.v2-lista-cat{padding:var(--ds-e1) 0 var(--ds-e2) var(--ds-e4)}   /* respiro entre "Catálogo" e a 1ª categoria (os dois podem estar destacados) */
 .v2-lista-cat[hidden]{display:none}
 .v2-lateral .cat-menu button[aria-current]{background:var(--ds-sup-2);color:var(--ds-texto)}
 .v2-titulo{margin:var(--ds-e4) var(--ds-e3) var(--ds-e1);font:700 11px var(--ds-fonte-rotulo);letter-spacing:.04em;text-transform:uppercase;color:var(--ds-texto-3);white-space:nowrap}
@@ -82,9 +82,12 @@ html.v2-recolhida .v2-link{justify-content:center;padding:0}
 html.v2-recolhida .v2-alternar{display:none}
 /* recolhida: as categorias aparecem ao lado do ícone do Catálogo (mouse ou foco), com os nomes */
 html.v2-recolhida .v2-grupo-cat{position:relative}
-html.v2-recolhida .v2-lista-cat,html.v2-recolhida .v2-lista-cat[hidden]{display:none;position:fixed;left:calc(var(--v2-recolhida) - 6px);   /* encosta no menu: o mouse passa sem a lista sumir */z-index:60;width:220px;padding:var(--ds-e1);
+html.v2-recolhida .v2-lista-cat,html.v2-recolhida .v2-lista-cat[hidden]{display:block;visibility:hidden;opacity:0;pointer-events:none;
+  transition:opacity var(--ds-duracao) var(--ds-curva) .25s,visibility 0s linear .4s;position:fixed;left:calc(var(--v2-recolhida) - 6px);   /* encosta no menu: o mouse passa sem a lista sumir */z-index:60;width:220px;padding:var(--ds-e1);
   background:var(--ds-sup-1);border-radius:var(--ds-raio-m);box-shadow:var(--ds-sombra-flutuante)}
-html.v2-recolhida .v2-grupo-cat:is(:hover,:focus-within) .v2-lista-cat{display:block}
+html.v2-recolhida .v2-grupo-cat:is(:hover,:focus-within) .v2-lista-cat{visibility:visible;opacity:1;pointer-events:auto;transition:opacity var(--ds-duracao) var(--ds-curva),visibility 0s}
+/* ponte invisível entre o ícone e a lista: o mouse atravessa a folga sem sair do grupo */
+html.v2-recolhida .v2-lista-cat::before{content:"";position:absolute;top:0;bottom:0;left:-24px;width:24px}
 html.v2-recolhida .v2-lista-cat .cat-menu button{justify-content:flex-start;padding:0 var(--ds-e3);font-size:14px;gap:var(--ds-e3)}
 html.v2-recolhida .v2-lateral .auth-area{flex-direction:column;flex-wrap:nowrap;justify-content:center}
 html.v2-recolhida .v2-lateral .botao-cub b{display:none}
@@ -164,7 +167,8 @@ html.v2-recolhida .v2-lateral .auth-entrar-discord::before{content:"↪";font-si
   html.v2 :is(.avatar-flutuante,.aviso-ocultou,.admin-painel){bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e3))!important}
   html.v2 #nftseCookies{bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e2))!important}
   html.v2 #barraManutencao{bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e2))!important}
-  /* o botão redondo das abas da lista some: a aba Categorias faz esse papel */
-  html.v2 :is(.botao-abas,.menu-abas){display:none!important}
+  /* botão fixo do catálogo (aparece depois de rolar): fica acima da barra de baixo */
+  html.v2 .botao-abas{right:var(--ds-e4);bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e3))}
+  html.v2 .menu-abas{right:var(--ds-e4);bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e3) + 62px)}
 }
 @media(prefers-reduced-motion:reduce){html.v2 body,.v2-lateral,.v2-recolher svg,.v2-folha,.v2-veu,.v2-busca-doca{transition:none}}

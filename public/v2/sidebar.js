@@ -874,6 +874,40 @@ var v2Catalogo = {
       return explosaoOriginal(atual);
     };
   }
+  // Botão fixo do catálogo (aparece depois de rolar): o menu dele ganha "Buscar" em primeiro lugar e um
+  // "Voltar ao topo" com ícone de seta. O catálogo monta o menu a cada clique; a v2 completa logo depois.
+  var botaoAbas = document.querySelector(".botao-abas"), menuAbas = document.querySelector(".menu-abas");
+  if (botaoAbas && menuAbas) {
+    botaoAbas.addEventListener("click", function () {
+      if (menuAbas.hidden || menuAbas.querySelector(".v2-menu-buscar")) return;
+      var buscar = criar("button", "v2-menu-buscar", svg(ICONE.busca));
+      buscar.type = "button";
+      buscar.setAttribute("role", "menuitem");
+      var tb = criar("span");
+      tb.textContent = "Buscar";
+      buscar.appendChild(tb);
+      menuAbas.insertBefore(buscar, menuAbas.firstChild);
+      var topoBtn = menuAbas.querySelector("[data-ir-topo]");
+      if (topoBtn) {
+        topoBtn.textContent = "";
+        topoBtn.insertAdjacentHTML("afterbegin", svg('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>'));
+        var tt = criar("span");
+        tt.textContent = "Voltar ao topo";
+        topoBtn.appendChild(tt);
+      }
+    });
+    menuAbas.addEventListener("click", function (e) {
+      if (!e.target.closest(".v2-menu-buscar")) return;
+      if (CELULAR.matches) { abrirDoca(); return; }
+      var campo = document.getElementById("v2BuscaColecao");
+      if (campo) {
+        var painel = campo.closest(".v2-filtros");
+        window.scrollTo(0, Math.max(0, window.scrollY + painel.getBoundingClientRect().top - 16));
+        campo.focus({ preventScroll: true });
+      }
+    });
+  }
+
   var appEl = document.getElementById("app");
   if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); arrumarColecao(); arrumarInicio(); aplicarModo(); gravarFiltros(); }).observe(appEl, { childList: true, subtree: true });
   var timerDepo = 0;
