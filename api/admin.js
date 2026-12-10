@@ -204,8 +204,51 @@ function limparEstoque(r) {
     vendido: !!r.vendido,              // vendido: sai das contas do estoque, mas o registro fica
     venda: r.vendido ? valor(r.venda) : 0,   // quanto recebeu na venda (R$)
     dataVenda: r.vendido && /^\d{4}-\d{2}-\d{2}$/.test(r.dataVenda || "") ? r.dataVenda : "",
+    // venda registrada no Finanças com "Item do estoque": a venda que deu baixa e, se a unidade
+    // saiu de um registro com várias, o registro de onde ela saiu (para desfazer ao apagar a venda)
+    ...(r.vendido && /^[a-z0-9]{6,20}$/.test(r.financa || "") ? { financa: r.financa } : {}),
+    ...(/^[a-z0-9]{6,20}$/.test(r.origem || "") ? { origem: r.origem } : {}),
     criadoEm: Number(r.criadoEm) || Date.now()
   };
+}
+
+// Venda do Finanças ligada a um item do estoque: dá baixa em 1 unidade.
+// Registro com 1 unidade: vira vendido. Com várias: separa 1 unidade (com o custo dela) num registro
+// vendido e tira essa unidade (e o custo dela) do registro original.
+const ID_REG = /^[a-z0-9]{6,20}$/;
+const lerJSON = async (chave, id) => { try { return JSON.parse((await redis("HGET", chave, id)) || "null"); } catch { return null; } };
+const dois = n => Math.round(n * 100) / 100;
+async function baixarEstoque(estoqueId, venda) {
+  if (!ID_REG.test(String(estoqueId || ""))) return { erro: "Item do estoque inválido." };
+  const rec = await lerJSON(CHAVE_ESTOQUE, estoqueId);
+  if (!rec || rec.vendido) return { erro: "Esse item não está mais à venda no estoque. Atualize a página." };
+  const marcar = r => Object.assign(r, { vendido: true, venda: venda.valor, dataVenda: venda.data, financa: venda.id });
+  const qtd = Math.max(1, Number(rec.qtd) || 1);
+  if (qtd <= 1) {
+    await redis("HSET", CHAVE_ESTOQUE, rec.id, JSON.stringify(marcar(rec)));
+    return { id: rec.id };
+  }
+  const un = { pago: dois((rec.pago || 0) / qtd), cambios: Math.round((rec.cambios || 0) / qtd), comprado: Math.round((rec.comprado || 0) / qtd * 1e6) / 1e6 };
+  const novo = marcar({ ...rec, ...un, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), qtd: 1, origem: rec.id, criadoEm: Date.now() });
+  Object.assign(rec, { qtd: qtd - 1, pago: dois(Math.max(0, (rec.pago || 0) - un.pago)), cambios: Math.max(0, (rec.cambios || 0) - un.cambios), comprado: Math.max(0, Math.round(((rec.comprado || 0) - un.comprado) * 1e6) / 1e6) });
+  await redis("HSET", CHAVE_ESTOQUE, novo.id, JSON.stringify(novo), rec.id, JSON.stringify(rec));
+  return { id: novo.id };
+}
+// Apagou a venda: o item volta para o estoque (devolve a unidade ao registro de origem, se ainda existir).
+async function desfazerBaixa(estoqueId, financaId) {
+  if (!ID_REG.test(String(estoqueId || ""))) return;
+  const rec = await lerJSON(CHAVE_ESTOQUE, estoqueId);
+  if (!rec || rec.financa !== financaId) return;
+  const orig = rec.origem ? await lerJSON(CHAVE_ESTOQUE, rec.origem) : null;
+  if (orig && !orig.vendido) {
+    Object.assign(orig, { qtd: (Number(orig.qtd) || 1) + 1, pago: dois((orig.pago || 0) + (rec.pago || 0)), cambios: (orig.cambios || 0) + (rec.cambios || 0), comprado: Math.round(((orig.comprado || 0) + (rec.comprado || 0)) * 1e6) / 1e6 });
+    await redis("HSET", CHAVE_ESTOQUE, orig.id, JSON.stringify(orig));
+    await redis("HDEL", CHAVE_ESTOQUE, rec.id);
+    return;
+  }
+  Object.assign(rec, { vendido: false, venda: 0, dataVenda: "" });
+  delete rec.financa;
+  await redis("HSET", CHAVE_ESTOQUE, rec.id, JSON.stringify(rec));
 }
 
 // ----- Quarto da página inicial (montado na aba 🏠 Quarto do admin) -----
@@ -317,11 +360,24 @@ export default async function handler(req, res) {
   if (corpo.acao === "financas-salvar") {
     const reg = limparRegistro(corpo.registro);
     if (!reg) return res.status(400).json({ erro: "Confira o tipo e a data." });
+    // a ligação com o estoque é só do servidor: vem do registro já gravado, nunca do navegador
+    const antigo = await lerJSON(CHAVE_FINANCAS, reg.id);
+    if (antigo && antigo.estoqueId) {
+      reg.estoqueId = antigo.estoqueId;
+      const rec = await lerJSON(CHAVE_ESTOQUE, antigo.estoqueId);   // editou a venda: acompanha valor e data no estoque
+      if (rec && rec.financa === reg.id && reg.tipo === "venda") await redis("HSET", CHAVE_ESTOQUE, rec.id, JSON.stringify({ ...rec, venda: reg.valor, dataVenda: reg.data }));
+    } else if (reg.tipo === "venda" && corpo.baixaEstoque) {
+      const b = await baixarEstoque(corpo.baixaEstoque, reg);
+      if (b.erro) return res.status(400).json({ erro: b.erro });
+      reg.estoqueId = b.id;
+    }
     await redis("HSET", CHAVE_FINANCAS, reg.id, JSON.stringify(reg));
     return res.status(200).json({ registro: reg });
   }
   if (corpo.acao === "financas-apagar") {
     if (!/^[a-z0-9]{6,20}$/.test(String(corpo.id || ""))) return res.status(400).json({ erro: "Registro inválido." });
+    const antigo = await lerJSON(CHAVE_FINANCAS, corpo.id);
+    if (antigo && antigo.estoqueId) await desfazerBaixa(antigo.estoqueId, antigo.id);
     await redis("HDEL", CHAVE_FINANCAS, corpo.id);
     return res.status(200).json({ ok: true });
   }

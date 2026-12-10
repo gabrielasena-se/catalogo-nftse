@@ -16949,13 +16949,19 @@ function periodoFin(p){
 
 async function adminFinancas(alvo){
   alvo.innerHTML = `<p class="dica">Carregando...</p>`;
-  let registros = [];
+  let registros = [], estoque = [];
   try {
-    const r = await postAdmin("/api/admin", { acao: "financas" });
+    const [r, re] = await Promise.all([postAdmin("/api/admin", { acao: "financas" }), postAdmin("/api/admin", { acao: "estoque" })]);
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro || "erro");
     registros = d.registros || [];
+    if (re.ok) estoque = (await re.json()).registros || [];   // sem o estoque, a venda funciona do jeito antigo
   } catch (e) { alvo.innerHTML = `<p class="dica">Não consegui carregar agora. Tente de novo em instantes.</p>`; return; }
+  // itens do estoque à venda, para a venda puxar o custo do dia da compra (custo de 1 unidade)
+  const custoUn = x => Math.round((x.cambios ? cambiosEmReais(x.cambios) : (x.pago || 0)) / Math.max(1, x.qtd || 1) * 100) / 100;
+  const dataBr = d => d ? d.split("-").reverse().join("/") : "sem data";
+  const aVenda = estoque.filter(x => !x.vendido).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR") || (a.data || "").localeCompare(b.data || ""));
+  const estLigado = finEditando && finEditando.estoqueId ? estoque.find(x => x.id === finEditando.estoqueId) : null;
 
   const doPeriodo = registros.filter(periodoFin(finPeriodo));
   const soma = (tipo, f) => doPeriodo.filter(x => x.tipo === tipo).reduce((s, x) => s + f(x), 0);
@@ -16991,6 +16997,11 @@ async function adminFinancas(alvo){
           <select id="finTipo" class="figura">${Object.entries(TIPOS_FIN).map(([id, rot]) => `<option value="${id}" ${form.tipo === id ? "selected" : ""}>${rot}</option>`).join("")}</select>
         </label>
         <label class="admin-campo">Data<input id="finData" type="date" class="figura" value="${esc(form.data)}"></label>
+        <div id="finEstoqueCampo">${finEditando && finEditando.estoqueId
+          ? `<p class="dica" style="margin:0 0 8px">Item do estoque: <b>${esc(estLigado ? estLigado.nome : "item apagado do estoque")}</b> (já saiu do estoque; se apagar esta venda, ele volta).</p>`
+          : finEditando ? "" : `<label class="admin-campo">Item do estoque (opcional)
+          <select id="finEstoque" class="figura"><option value="">Não é do estoque (digitar o custo)</option>${aVenda.map(x => `<option value="${esc(x.id)}">${esc(x.nome)}${(x.qtd || 1) > 1 ? ` (${x.qtd} un.)` : ""} · ${esc(x.conta || "sem conta")} · ${dataBr(x.data)} · ${fmtRs(custoUn(x))}</option>`).join("")}</select>
+          <span class="dica" style="display:block;margin-top:2px">Puxa o custo do dia da compra e, ao salvar, o item sai do Estoque.</span></label>`}</div>
         <div id="finCampos"></div>
         <label class="admin-campo" id="finCompradorCampo">Comprador (opcional)<input id="finComprador" class="figura" value="${esc(form.comprador || "")}" maxlength="80"></label>
         <label class="admin-campo">Descrição (opcional)<input id="finDescricao" class="figura" value="${esc(form.descricao)}" maxlength="300"></label>
@@ -17031,6 +17042,15 @@ async function adminFinancas(alvo){
       <label class="admin-campo">${rot}<input class="figura" data-fin="${id}" inputmode="decimal" value="${esc(valorCampo(form[id]))}">
       ${dica ? `<span class="dica" style="display:block;margin-top:2px">${dica}</span>` : ""}</label>`).join("");
     document.getElementById("finCompradorCampo").style.display = tipo === "venda" ? "" : "none";
+    document.getElementById("finEstoqueCampo").style.display = tipo === "venda" ? "" : "none";
+  };
+  const selEst = document.getElementById("finEstoque");
+  if (selEst) selEst.onchange = () => {
+    const x = aVenda.find(y => y.id === selEst.value);
+    if (!x) return;
+    const custo = alvo.querySelector('[data-fin="custo"]'), desc = document.getElementById("finDescricao");
+    if (custo) custo.value = valorCampo(custoUn(x));
+    if (desc && !desc.value.trim()) desc.value = x.nome;
   };
   desenharCampos();
   document.getElementById("finTipo").onchange = desenharCampos;
@@ -17046,8 +17066,9 @@ async function adminFinancas(alvo){
     if (!(registro.valor > 0)) { aviso.textContent = "Coloque o valor."; return; }
     aviso.textContent = "Salvando...";
     try {
-      const r = await postAdmin("/api/admin", { acao: "financas-salvar", registro });
-      if (!r.ok) throw new Error("erro");
+      const baixaEstoque = registro.tipo === "venda" && selEst ? selEst.value : "";
+      const r = await postAdmin("/api/admin", { acao: "financas-salvar", registro, ...(baixaEstoque ? { baixaEstoque } : {}) });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); aviso.textContent = d.erro || "Não consegui salvar agora."; return; }
       finEditando = null;
       adminFinancas(alvo);
     } catch (e) { aviso.textContent = "Não consegui salvar agora."; }
@@ -17060,7 +17081,7 @@ async function adminFinancas(alvo){
   });
   alvo.querySelectorAll("[data-fin-apagar]").forEach(b => b.onclick = async () => {
     const x = registros.find(y => y.id === b.dataset.finApagar);
-    if (!x || !confirm(`Apagar este registro (${TIPOS_FIN[x.tipo]}, ${fmtRs(x.valor)})?`)) return;
+    if (!x || !confirm(`Apagar este registro (${TIPOS_FIN[x.tipo]}, ${fmtRs(x.valor)})?${x.estoqueId ? "\n\nO item volta para o Estoque, como não vendido." : ""}`)) return;
     try { await postAdmin("/api/admin", { acao: "financas-apagar", id: x.id }); } catch (e) {}
     if (finEditando && finEditando.id === x.id) finEditando = null;
     adminFinancas(alvo);
