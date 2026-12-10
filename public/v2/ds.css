@@ -1,0 +1,378 @@
+/* ============================================================================
+   NFT-SE · Design system da v2  (só em /v2/: tudo aqui começa com html.v2)
+   ----------------------------------------------------------------------------
+   Princípios
+   1. Identidade mantida: céu noturno azul-marinho, ciano da marca, roxo de destaque,
+      Sora nos títulos, Nunito Sans no texto, Orbitron só na marca e Silkscreen só em rótulos.
+   2. Plano: hierarquia por SUPERFÍCIE (tons do fundo), não por sombra nem borda.
+      Sombra só existe no que flutua (menus, folhas, modais, avisos).
+      Borda só em campos de formulário e separadores (fio de 1px).
+   3. Um comportamento por papel: todo botão primário, todo chip, todo card e todo campo
+      reage igual a hover, foco, toque e desabilitado. Sem brilho, sem pular, sem tremer.
+   4. Toque primeiro: alvo mínimo de 44px no celular.
+
+   Este arquivo tem três camadas:
+   A. Tokens (variáveis --ds-*) e a ponte para as variáveis antigas do catálogo.
+   B. Base: tipografia, foco, "achatamento" de sombras e bordas herdadas.
+   C. Componentes: botões, chips, cards, campos, selos, painéis, camadas flutuantes.
+   Referência visual: /v2/design-system.html
+   ========================================================================== */
+
+/* ---------- A. Tokens ---------- */
+html.v2{
+  /* cor: fundo e superfícies (do mais fundo ao mais alto) */
+  --ds-fundo:#0d1430;
+  --ds-sup-0:#111a3a;          /* barras do app (lateral, barra inferior) */
+  --ds-sup-1:#162045;          /* cards, painéis */
+  --ds-sup-2:#1e2a57;          /* hover, campos, botão secundário */
+  --ds-sup-3:#28366b;          /* pressionado */
+  --ds-fio:rgba(255,255,255,.08);       /* separadores e campos */
+  --ds-fio-forte:rgba(255,255,255,.16);
+  --ds-veu:rgba(5,8,20,.6);             /* fundo atrás de folhas e modais */
+
+  /* cor: texto */
+  --ds-texto:#f2f6ff;
+  --ds-texto-2:#a9b8d0;
+  --ds-texto-3:#7686a6;
+
+  /* cor: marca e estados */
+  --ds-primaria:#3fd8ff;               /* ciano NFT-SE */
+  --ds-primaria-hover:#7fe6ff;
+  --ds-primaria-texto:#04202e;
+  --ds-primaria-suave:rgba(63,216,255,.14);
+  --ds-destaque:#b56cff;               /* roxo NFT-SE */
+  --ds-destaque-suave:rgba(181,108,255,.16);
+  --ds-sucesso:#3ddc97;
+  --ds-aviso:#ffc93c;
+  --ds-perigo:#ff6b81;
+
+  /* tipografia */
+  --ds-fonte-titulo:Sora,"Nunito Sans",-apple-system,"Segoe UI",sans-serif;
+  --ds-fonte-texto:"Nunito Sans",-apple-system,"Segoe UI",sans-serif;
+  --ds-fonte-marca:Orbitron,Sora,sans-serif;
+  --ds-fonte-rotulo:Silkscreen,"Courier New",monospace;
+  --ds-t-display:clamp(30px,4.2vw,46px);
+  --ds-t-h1:clamp(24px,3vw,30px);
+  --ds-t-h2:20px;
+  --ds-t-h3:16px;
+  --ds-t-corpo:15px;
+  --ds-t-pequeno:13px;
+  --ds-t-rotulo:11px;
+
+  /* forma e espaço (escala de 4) */
+  --ds-raio-p:8px;
+  --ds-raio-m:12px;
+  --ds-raio-g:16px;
+  --ds-raio-pilula:999px;
+  --ds-e1:4px;--ds-e2:8px;--ds-e3:12px;--ds-e4:16px;--ds-e5:24px;--ds-e6:32px;
+  --ds-toque:44px;
+
+  /* profundidade e movimento */
+  --ds-sombra-flutuante:0 12px 32px rgba(0,0,0,.38);
+  --ds-duracao:.15s;
+  --ds-curva:cubic-bezier(.2,0,0,1);
+
+  /* ponte: as variáveis antigas do catálogo passam a apontar para os tokens */
+  --fundo:var(--ds-fundo);
+  --painel:var(--ds-sup-1);
+  --tile:var(--ds-sup-1);
+  --tile-alto:var(--ds-sup-2);
+  --linha:var(--ds-fio);
+  --texto:var(--ds-texto);
+  --mudo:var(--ds-texto-2);
+  --ouro:var(--ds-primaria);
+  --ciano:var(--ds-primaria);
+  --topo-input:var(--ds-sup-2);
+  --topo-linha:var(--ds-fio);
+}
+
+/* ---------- B. Base ---------- */
+html.v2 body{font-family:var(--ds-fonte-texto);font-size:var(--ds-t-corpo);color:var(--ds-texto);background:var(--ds-fundo);-webkit-tap-highlight-color:transparent}
+html.v2 :is(h1,h2,h3){font-family:var(--ds-fonte-titulo);letter-spacing:-.01em;text-wrap:balance}
+html.v2 :focus-visible{outline:2px solid var(--ds-primaria);outline-offset:2px}
+html.v2 ::selection{background:var(--ds-primaria-suave)}
+
+/* Fundo: mantém o céu da marca, mais calmo (o degradê fica mais próximo de um tom só). */
+html.v2 .fundo-brilho{background:linear-gradient(180deg,#0f1838 0%,#0d1430 55%,#120f2e 100%)}
+
+/* Achatamento: tira sombras e brilhos herdados e troca bordas fixas pelo fio discreto.
+   Lista explícita (barata para o navegador), gerada do CSS do catálogo, sem as ilustrações. */
+/* >>> achatamento (gerado por scripts/v2-gerar-achatamento.mjs; não edite à mão) */
+html.v2 .perfil-nft,
+html.v2 .vg-dica,
+html.v2 .aviso-entrada,
+html.v2 .barra-abas.presa,
+html.v2 .categorias-fixas.presa,
+html.v2 .quarto-dica,
+html.v2 .card[data-slug]:hover,
+html.v2 .dica-faixa,
+html.v2 .cta[data-sacola]:not(.cta-na-sacola):hover,
+html.v2 .cubos-ganhos-num,
+html.v2 .paleta-cor,
+html.v2 .avatar-flutuante,
+html.v2 .admin-painel,
+html.v2 .selo-h,
+html.v2 .sala-placa span,
+html.v2 .card[data-slug]:focus-visible,
+html.v2 .topo,
+html.v2 .marca,
+html.v2 .sino-btn .sino-qtd,
+html.v2 .sino-painel,
+html.v2 .aviso-venda.aviso-destaque,
+html.v2 .aviso-venda.aviso-precos,
+html.v2 .aviso-venda,
+html.v2 .aviso-venda.notif-cubos,
+html.v2 .botao-sacola .sacola-qtd,
+html.v2 .dica-topo,
+html.v2 .cor-coracao,
+html.v2 .conta-btn:hover,
+html.v2 .conta-btn[aria-expanded="true"],
+html.v2 .conta-menu,
+html.v2 .col-mini.tem,
+html.v2 .card-tenho,
+html.v2 .card-tenho.comprei,
+html.v2 .perf-balao,
+html.v2 .cub-niveis span.feito i,
+html.v2 .rec-saldo,
+html.v2 .rec-saldo-txt > b,
+html.v2 .rec-barra u,
+html.v2 .rec-sorteio,
+html.v2 .rec-item,
+html.v2 .rec-item:hover,
+html.v2 .cat-menu,
+html.v2 .botao-abas,
+html.v2 .menu-abas,
+html.v2 .depo-balao,
+html.v2 .convite-servidor,
+html.v2 .convite-servidor-logo,
+html.v2 .botao-servidor,
+html.v2 .gn-item,
+html.v2 .gn-fita,
+html.v2 .gn-item:hover,
+html.v2 .gn-item:focus-visible,
+html.v2 .botao-cub-anuncio,
+html.v2 .botao-pacote,
+html.v2 .bolinha-cor,
+html.v2 .provador-editor>.coluna-cores.gaveta,
+html.v2 .dica-flutuante,
+html.v2 .aviso-ocultou{box-shadow:none!important;text-shadow:none!important}
+html.v2 :where(.topo,
+.busca,
+.aba,
+.perfil-nome,
+.perfil-placar,
+.perfil-avatar,
+.perfil-espaco,
+.perfil-nft,
+.perfil-missao,
+.perfil-sug,
+.vendas-painel,
+.vendas-tile,
+.vg-dica,
+.vendas-lista,
+.item-proximo,
+.quarto-mobi,
+.sugestao,
+.quarto-botoes button,
+.quarto-zoom button,
+.outros-baloes,
+.outro-balao,
+.etiqueta-uso,
+.tag-item,
+.ordenar select,
+.grade-mais button,
+.card,
+.dica-faixa,
+.pecas-nick,
+.vitrine,
+.cta,
+.sacola-linha,
+.sacola-ok,
+.sac-qtd,
+.pix-resumo,
+.pix-carteira input,
+.cta.cta-leve,
+.pix-copia,
+.gifs figure,
+.cor-anim,
+.paleta > summary,
+.carrossel-item,
+.provador,
+.espelho,
+.avatar-flutuante,
+.pecas-visual,
+.painel-cores,
+.mini,
+.opt,
+.figura,
+.rodape,
+.auth-entrar,
+.auth-sair,
+.cartao-num,
+.admin-bloco,
+.tags-barra,
+.admin-linha,
+.calc-tabela td,
+.tag-admin,
+.admin-painel,
+.aviso-sem-imagem,
+.item-mini,
+.heroi,
+.heroi-selo,
+.botao-sec,
+.heroi-arte figcaption,
+.card-mais,
+.heroi-dica,
+.sala-balao,
+.sala-ed-palco,
+.sala-ed-sel,
+.sala-ed-item,
+.sino-painel,
+.aviso-icone,
+.aviso-venda.aviso-precos,
+.aviso-venda,
+.aviso-venda.notif-cubos,
+.sino-lista li.notif-cubos,
+.dica-topo,
+.item-cub-convite,
+.conta-menu,
+.conta-nome,
+.item-col,
+.item-xp,
+.col-mini,
+.col-card,
+.item-tenho,
+.perf-topo,
+.perf-numeros > div,
+.perf-balao,
+.cub-saldo,
+.cub-dourado,
+.cub-bloco,
+.cub-linha,
+.rec-saldo,
+.rec-prox,
+.rec-passos li,
+.rec-contagem span,
+.rec-ganhou,
+.rec-minimo,
+.rec-prorrogado,
+.rec-cancelado,
+.rec-numeros > div,
+.rec-estoque,
+.rec-venc,
+.cx-adm,
+.rec-adm-linha,
+.cub-adm-hist>div,
+.conta-sair,
+.cat-menu,
+.botao-abas,
+.menu-abas,
+.menu-abas .menu-abas-topo,
+.heroi-numeros>div,
+.depo-adm,
+.depo-balao,
+.convite-servidor li,
+.gn-txt,
+.pacote,
+.botao-pacote.sec,
+.rec-pendente,
+.ranking-curtidos,
+.provador-editor .categorias-fixas.com-mini .mini-avatar-barra,
+.botao-cores-cel,
+.bolinha-cor,
+.provador-editor>.coluna-cores.gaveta,
+.gaveta-cab,
+.espelho-nick,
+.coluna-cores,
+.coluna-cores .cores-rolagem .cor,
+.categorias-fixas,
+.provador-editor > .espelho,
+.provador-editor > .controles,
+.provador-editor > .coluna-cores,
+.lista-avatar .pecas-nick,
+.dica-flutuante,
+.provador-editor .pecas-visual .cta,
+.item-mini .ocultar-peca,
+.ver-ocultas,
+.aviso-ocultou){border-color:var(--ds-fio)}
+/* <<< achatamento */
+/* Vidro (desfoque atrás) vira superfície sólida: mais leve de desenhar e mais legível. */
+html.v2 body :where(.convite-caixa,.menu-abas,.aviso-entrada,.sino-painel,.conta-menu,.cat-menu){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Ícones não brilham ao passar o mouse. */
+html.v2 :hover > svg,html.v2 :hover svg:not(.cubo3d svg){filter:none!important}
+
+/* Camadas que flutuam: a única sombra do sistema. */
+html.v2 :is(.conta-menu,.sino-painel,.menu-abas,.convite-caixa,.aviso-entrada,.avisos-pilha>*,.dica-faixa,.dica-flutuante,.aviso-ocultou,.admin-painel,.v2-folha,.provador-editor>.coluna-cores.gaveta){
+  box-shadow:var(--ds-sombra-flutuante)!important;border:0!important;background:var(--ds-sup-1)!important;border-radius:var(--ds-raio-g)}
+html.v2 :is(.dica-faixa,.dica-flutuante){border-radius:var(--ds-raio-p)}
+
+/* ---------- C. Componentes ---------- */
+
+/* C1. Botões — 4 papéis: primário, secundário, fantasma e perigo.
+   Mapeamento dos botões do catálogo: .cta = primário; .cta-leve, .botao-sec, .cta-na-sacola,
+   .grade-mais button = secundário; .botao-experimentar, .voltar = fantasma. Pix e cartão mantêm
+   a cor do meio de pagamento, no mesmo formato. */
+html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor){
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-e2);min-height:var(--ds-toque);
+  padding:0 var(--ds-e5);border:0!important;border-radius:var(--ds-raio-m)!important;
+  font:800 14px/1 var(--ds-fonte-texto)!important;letter-spacing:0!important;text-decoration:none;cursor:pointer;
+  transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva);transform:none!important}
+html.v2 .cta{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
+html.v2 .cta:hover{background:var(--ds-primaria-hover)!important}
+html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor){background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
+html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor):hover{background:var(--ds-sup-3)!important}
+html.v2 .cta.cta-pix{background:var(--ds-sucesso)!important;color:#052618!important}
+html.v2 .cta.cta-cartao{background:var(--ds-destaque)!important;color:#1a0633!important}
+html.v2 :is(.botao-pacote,.botao-cub-anuncio){background:var(--ds-destaque)!important;color:#1a0633!important}
+html.v2 :is(.botao-pacote,.botao-cub-anuncio):hover{filter:brightness(1.08)}
+html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor):active{filter:brightness(.92)}
+html.v2 :is(.cta,.botao-sec,.grade-mais button,button):disabled{opacity:.5;cursor:not-allowed}
+html.v2 :is(.voltar,.botao-experimentar){font:700 14px var(--ds-fonte-texto)!important;color:var(--ds-texto-2)!important;letter-spacing:0!important}
+html.v2 :is(.voltar,.botao-experimentar):hover{color:var(--ds-primaria)!important}
+
+/* C2. Chips (abas de categoria, ordenação, filtros, tags). Selecionado = ciano sólido. */
+html.v2 :is(.aba,.selo,.tag-item){
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--ds-e4);border:0!important;border-radius:var(--ds-raio-pilula)!important;
+  background:var(--ds-sup-1)!important;color:var(--ds-texto-2)!important;font:700 13px var(--ds-fonte-texto)!important;letter-spacing:0!important;
+  transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
+html.v2 :is(.selo,.tag-item){min-height:28px;padding:0 var(--ds-e3);font-size:12px!important}
+html.v2 .aba:hover{background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
+html.v2 .aba[aria-selected="true"]{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
+html.v2 .barra-abas{background:var(--ds-fundo)}
+
+/* C3. Card de item: superfície, sem borda, sem pulo. Hover sobe um tom. */
+html.v2 .card{background:var(--ds-sup-1)!important;border:0!important;border-radius:var(--ds-raio-g)!important;top:0!important;
+  transition:background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .card:is(:hover,:focus-within){background:var(--ds-sup-2)!important}
+html.v2 .card .card-pt{font:800 15px/1.25 var(--ds-fonte-texto)}
+html.v2 .card .card-en,html.v2 .card .card-tipo{color:var(--ds-texto-3)}
+html.v2 .card .card-tipo{font:800 var(--ds-t-rotulo) var(--ds-fonte-texto);letter-spacing:.08em}
+html.v2 .card .card-preco{font:800 15px var(--ds-fonte-texto);color:var(--ds-texto)}
+html.v2 .card .card-faixa{font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);color:var(--ds-primaria)}
+
+/* C4. Campos */
+html.v2 :is(input[type="text"],input[type="search"],input[type="number"],input[type="email"],input:not([type]),select,textarea){
+  min-height:40px;background:var(--ds-sup-2);border:1px solid transparent;border-radius:var(--ds-raio-m);color:var(--ds-texto);
+  font:600 14px var(--ds-fonte-texto);transition:border-color var(--ds-duracao) var(--ds-curva),background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 :is(input,select,textarea):hover{border-color:var(--ds-fio-forte)}
+html.v2 :is(input,select,textarea):focus{border-color:var(--ds-primaria);outline:none}
+html.v2 :is(input,textarea)::placeholder{color:var(--ds-texto-3)}
+
+/* C5. Painéis e caixas de conteúdo: uma superfície, um raio. */
+html.v2 :is(.convite-caixa,.perfil-caixa,.pix-caixa,.rec-saldo,.rec-item,.admin-bloco,.provador,.calc-tabela,.perfil-nft,.depo-balao,.paleta-caixa){
+  border:0!important;border-radius:var(--ds-raio-g)!important;background-image:none!important;background-color:var(--ds-sup-1)!important}
+
+/* C6. Tipografia das telas */
+html.v2 .item h1{font:800 var(--ds-t-h1)/1.2 var(--ds-fonte-titulo)!important;letter-spacing:-.01em}
+html.v2 .secao-inicio-cab h2,html.v2 .titulo-todos h2{font:800 var(--ds-t-h1)/1.2 var(--ds-fonte-titulo)!important}
+html.v2 .secao h2{font:800 var(--ds-t-h3) var(--ds-fonte-titulo)!important;color:var(--ds-texto)!important}
+html.v2 :is(.secao-inicio-cab p,.contador-itens,.ordenar){color:var(--ds-texto-2)}
+
+/* C7. Contadores (sacola, sininho) */
+html.v2 :is(.sacola-qtd,.sino-qtd){background:var(--ds-destaque)!important;color:#1a0633!important;font:800 10px/16px var(--ds-fonte-texto)!important;min-width:16px;height:16px;border-radius:8px}
+
+/* C8. Menus suspensos: itens com a mesma altura e o mesmo hover. */
+html.v2 :is(.conta-menu,.menu-abas) :is(a,button){min-height:40px;border-radius:var(--ds-raio-p);transition:background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 :is(.conta-menu,.menu-abas) :is(a,button):hover{background:var(--ds-sup-2)}
+
+@media(prefers-reduced-motion:reduce){html.v2 *{transition-duration:0s!important}}
