@@ -338,14 +338,22 @@ html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,
   transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva);transform:none!important}
 html.v2 .cta{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
 html.v2 .cta:hover{background:var(--ds-primaria-hover)!important}
-/* Hover do primário no computador: degradê azul → rosa → amarelo que vai e volta devagar (Pix e cartão mantêm a cor própria) */
+/* Hover dos botões primários e roxos no computador: um degradê azul → rosa → amarelo aparece aos poucos por cima da cor
+   do botão (camada ::before) e, enquanto o mouse está ali, as cores deslizam para o lado devagar; ao sair, some aos poucos.
+   O Pix mantém o verde do meio de pagamento. */
 @media(hover:hover) and (pointer:fine){
-  html.v2 .cta:not(.cta-pix,.cta-cartao,.cta-leve,.cta-na-sacola,:disabled):hover{
-    background:linear-gradient(110deg,var(--ds-gradiente-azul),var(--ds-gradiente-rosa),var(--ds-gradiente-amarelo),var(--ds-gradiente-azul))!important;
-    background-size:300% 100%!important;animation:v2Degrade 4s ease-in-out infinite alternate}
+  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio){position:relative;isolation:isolate}
+  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio)::before{
+    content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ds-raio-m);pointer-events:none;opacity:0;
+    background:linear-gradient(110deg,var(--ds-gradiente-azul),var(--ds-gradiente-rosa),var(--ds-gradiente-amarelo),var(--ds-gradiente-azul),var(--ds-gradiente-rosa));
+    background-size:300% 100%;transition:opacity .45s var(--ds-curva);
+    animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
+  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio):not(:disabled):hover::before{opacity:1;animation-play-state:running}
+  html.v2 .cta:not(.cta-pix,.cta-leve,.cta-na-sacola):hover{background:var(--ds-primaria)!important}
+  html.v2 .cta.cta-cartao:hover,html.v2 :is(.botao-pacote,.botao-cub-anuncio):hover{background:var(--ds-destaque)!important;filter:none}
 }
 @keyframes v2Degrade{from{background-position:0% 50%}to{background-position:100% 50%}}
-@media(prefers-reduced-motion:reduce){html.v2 .cta:hover{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html.v2 :is(.cta,.botao-pacote,.botao-cub-anuncio)::before{animation:none!important}}
 html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor){background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
 html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor):hover{background:var(--ds-sup-3)!important}
 html.v2 .cta.cta-pix{background:var(--ds-sucesso)!important;color:var(--ds-sucesso-texto)!important}
