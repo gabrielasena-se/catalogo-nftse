@@ -410,6 +410,27 @@
   }
   if (auth) new MutationObserver(acompanharConta).observe(auth, { childList: true, subtree: true, characterData: true });
 
+  // ---------- quarto da página inicial: item e plaquinha reagem juntos ----------
+  // O par é quem tem o mesmo destino (data-sala). Mouse ou foco de teclado em um dos dois marca os dois.
+  var PAR = ".heroi-arte .sala :is(.sala-mobi.ativo,.sala-placa)[data-sala]", parAtual = null;
+  function focarSala(el) {
+    var destino = el ? el.dataset.sala : null;
+    if (destino === parAtual && (!el || el.classList.contains("v2-par"))) return;   // o catálogo redesenha o quarto: remarca
+    parAtual = destino;
+    document.querySelectorAll(".heroi-arte .v2-par").forEach(function (x) { x.classList.remove("v2-par"); });
+    document.querySelectorAll(".heroi-arte .sala.v2-foco").forEach(function (x) { x.classList.remove("v2-foco"); });
+    if (!el) return;
+    var sala = el.closest(".sala");
+    sala.classList.add("v2-foco");
+    sala.querySelectorAll('[data-sala="' + CSS.escape(destino) + '"]').forEach(function (x) {
+      if (x.id !== "salaBalao") x.classList.add("v2-par");
+    });
+  }
+  function alvoSala(e) { return e.target.closest ? e.target.closest(PAR) : null; }
+  document.addEventListener("pointerover", function (e) { if (e.pointerType !== "touch") focarSala(alvoSala(e)); });
+  document.addEventListener("focusin", function (e) { focarSala(alvoSala(e)); });
+  document.addEventListener("focusout", function () { focarSala(null); });
+
   // ---------- começo ----------
   topo.hidden = true;
   posicionar();

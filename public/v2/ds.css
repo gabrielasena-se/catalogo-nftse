@@ -389,4 +389,25 @@ html.v2 :is(.sacola-qtd,.sino-qtd){background:var(--ds-destaque)!important;color
 html.v2 :is(.conta-menu,.menu-abas) :is(a,button){min-height:40px;border-radius:var(--ds-raio-p);transition:background-color var(--ds-duracao) var(--ds-curva)}
 html.v2 :is(.conta-menu,.menu-abas) :is(a,button):hover{background:var(--ds-sup-2)}
 
-@media(prefers-reduced-motion:reduce){html.v2 *{transition-duration:0s!important}}
+/* C9. Quarto da página inicial: plaquinha e item formam um par.
+   - Plaquinha: superfície escura, texto claro, haste até o item; boia devagar, cada uma num tempo.
+   - Mouse no item OU na plaquinha: os dois sobem juntos e a plaquinha fica ciano; as outras se apagam
+     (o par é marcado pelo /v2/sidebar.js, pelo destino em data-sala). */
+html.v2 .heroi-arte .sala-placa{transition:margin-top .25s cubic-bezier(.3,1.6,.5,1)}
+html.v2 .sala-placa span{top:0!important;gap:10px;padding:10px 16px;border-radius:var(--ds-raio-m);background:var(--ds-sup-1);color:var(--ds-texto);
+  font:800 22px/1 var(--ds-fonte-texto);transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva),opacity .2s;
+  animation:v2Boia 3.6s ease-in-out infinite}
+html.v2 .sala-placa:nth-of-type(3n+2) span{animation-delay:-1.2s}
+html.v2 .sala-placa:nth-of-type(3n) span{animation-delay:-2.4s}
+html.v2 .sala-placa span::before{width:10px;height:10px;background:var(--ds-primaria)}
+html.v2 .sala-placa::after{width:2px;height:30px;background:var(--ds-sup-1);transition:background-color var(--ds-duracao) var(--ds-curva)}
+@keyframes v2Boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+html.v2 .heroi-arte .sala-mobi.ativo:hover{filter:none;margin-top:0}
+html.v2 .heroi-arte .sala-mobi.v2-par{filter:drop-shadow(0 0 2px #fff);margin-top:-8px}
+html.v2 .heroi-arte .sala-placa.v2-par{margin-top:-8px}
+html.v2 .sala-placa.v2-par span{background:var(--ds-primaria);color:var(--ds-primaria-texto);animation-play-state:paused}
+html.v2 .sala-placa.v2-par span::before{background:var(--ds-primaria-texto);animation:none}
+html.v2 .sala-placa.v2-par::after{background:var(--ds-primaria)}
+html.v2 .sala.v2-foco .sala-placa:not(.v2-par) span{opacity:.45;animation-play-state:paused}
+
+@media(prefers-reduced-motion:reduce){html.v2 *{transition-duration:0s!important}html.v2 .sala-placa span{animation:none}}
