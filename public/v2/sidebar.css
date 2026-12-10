@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=52");
+@import url("/v2/ds.css?v=53");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -66,6 +66,13 @@ html.v2:not(.v2-membro) .v2-so-membro{display:none!important}
 .v2-lateral .cat-menu button.v2-tema{color:var(--ds-texto)}
 .v2-lateral .cat-menu button.v2-tema::after{content:"temporada";margin-left:auto;padding:2px 6px;border-radius:var(--ds-raio-p);background:var(--ds-primaria-suave);color:var(--ds-primaria);font:700 10px/1.4 var(--ds-fonte-texto)}
 html.v2-recolhida .v2-lateral .cat-menu button.v2-tema::after{content:none}
+/* item da temporada: hover e ativo próprios, no papel de neve do cartão de Natal (azul-clarinho, letra azul-marinho),
+   sem o degradê dos botões; o selo "temporada" vira branco com letra azul */
+.v2-lateral .cat-menu button.v2-tema::before{background:var(--ds-neve);animation:none}
+.v2-lateral .cat-menu button.v2-tema:is(:hover,[aria-current]){color:var(--ds-neve-texto)}
+.v2-lateral .cat-menu button.v2-tema:is(:hover,[aria-current]) svg{color:var(--ds-neve-link)}
+.v2-lateral .cat-menu button.v2-tema:is(:hover,[aria-current])::after{background:var(--ds-neve-branco);color:var(--ds-neve-link)}
+.v2-lateral .cat-menu button.v2-tema::after{transition:background-color .45s var(--ds-curva),color .45s var(--ds-curva)}
 .v2-lateral .cat-menu,.v2-lateral .cat-menu[hidden]{display:flex!important;position:static;flex-direction:column;gap:2px;min-width:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important}
 
 .v2-pe{border-top:1px solid var(--ds-fio);padding-top:var(--ds-e3)}
