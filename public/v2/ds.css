@@ -10,6 +10,9 @@
    3. Um comportamento por papel: todo botão primário, todo chip, todo card e todo campo
       reage igual a hover, foco, toque e desabilitado. Sem brilho, sem pular, sem tremer.
    4. Toque primeiro: alvo mínimo de 44px no celular.
+   5. Uma forma só: tudo que se toca (botão, chip, aba, item de menu) tem cantos de 12px;
+      os pequenos (até 32px de altura) usam 8px. Círculo só para foto de perfil e bolinhas
+      de paginação; contador (número da sacola e do sininho) é o único elemento em cápsula.
 
    Este arquivo tem três camadas:
    A. Tokens (variáveis --ds-*) e a ponte para as variáveis antigas do catálogo.
@@ -63,7 +66,6 @@ html.v2{
   --ds-raio-p:8px;
   --ds-raio-m:12px;
   --ds-raio-g:16px;
-  --ds-raio-pilula:999px;
   --ds-e1:4px;--ds-e2:8px;--ds-e3:12px;--ds-e4:16px;--ds-e5:24px;--ds-e6:32px;
   --ds-toque:44px;
 
@@ -332,18 +334,30 @@ html.v2 :is(.voltar,.botao-experimentar):hover{color:var(--ds-primaria)!importan
 
 /* C2. Chips (abas de categoria, ordenação, filtros, tags). Selecionado = ciano sólido. */
 html.v2 :is(.aba,.selo,.tag-item){
-  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--ds-e4);border:0!important;border-radius:var(--ds-raio-pilula)!important;
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--ds-e4);border:0!important;border-radius:var(--ds-raio-m)!important;
   background:var(--ds-sup-1)!important;color:var(--ds-texto-2)!important;font:700 13px var(--ds-fonte-texto)!important;letter-spacing:0!important;
   transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
-html.v2 :is(.selo,.tag-item){min-height:28px;padding:0 var(--ds-e3);font-size:12px!important}
+html.v2 :is(.selo,.tag-item){min-height:28px;padding:0 var(--ds-e3);font-size:12px!important;border-radius:var(--ds-raio-p)!important}
 html.v2 .aba:hover{background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
 html.v2 .aba[aria-selected="true"]{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
 html.v2 .barra-abas{background:var(--ds-fundo)}
+/* Aba de temporada (Natal): vem primeiro e com fundo azul suave, enquanto o tema estiver no ar */
+html.v2 .aba.aba-tema{order:-1;background:var(--ds-primaria-suave)!important;color:var(--ds-primaria)!important}
+html.v2 .aba.aba-tema:hover{background:rgba(63,216,255,.22)!important}
+html.v2 .aba.aba-tema[aria-selected="true"]{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
+
+/* C2b. Forma única (princípio 5): o que o catálogo desenhava como cápsula vira cantos de 12px (ou 8px nos pequenos). */
+html.v2 :is(.opt,.grade-mais button,.aviso-entrada-btn,.quarto-botoes button,.quarto-zoom button,.botao-abas,.heroi-selo){border-radius:var(--ds-raio-m)!important}
+html.v2 :is(.tag-admin,.tag-admin button,.rec-selo,.card-tenho){border-radius:var(--ds-raio-p)!important}
 
 /* C3. Card de item: superfície, sem borda, sem pulo. Hover sobe um tom. */
 html.v2 .card{background:var(--ds-sup-1)!important;border:0!important;border-radius:var(--ds-raio-g)!important;top:0!important;
   transition:background-color var(--ds-duracao) var(--ds-curva)}
 html.v2 .card:is(:hover,:focus-within){background:var(--ds-sup-2)!important}
+/* Sem inclinação 3D, sem pulo e sem brilho holográfico ao passar o mouse: só o tom da superfície muda.
+   (o transform vem inline do script do catálogo; o !important da folha vence o estilo inline.) */
+html.v2 .card[data-slug]{transform:none!important;transition:background-color var(--ds-duracao) var(--ds-curva)!important}
+html.v2 .card .card-holo{opacity:0!important;animation:none!important}
 html.v2 .card .card-pt{font:800 15px/1.25 var(--ds-fonte-texto)}
 html.v2 .card .card-en,html.v2 .card .card-tipo{color:var(--ds-texto-3)}
 html.v2 .card .card-tipo{font:800 var(--ds-t-rotulo) var(--ds-fonte-texto);letter-spacing:.08em}

@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=2");
+@import url("/v2/ds.css?v=3");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -40,6 +40,10 @@ html.v2:not(.v2-membro) .v2-so-membro{display:none!important}
 
 .v2-lateral .menu-cat{display:block!important;margin:0;position:static}
 .v2-lateral .cat-btn{display:none!important}
+/* temporada (Natal) em primeiro, com selo "temporada" à direita */
+.v2-lateral .cat-menu button.v2-tema{color:var(--ds-texto)}
+.v2-lateral .cat-menu button.v2-tema::after{content:"temporada";margin-left:auto;padding:2px 6px;border-radius:var(--ds-raio-p);background:var(--ds-primaria-suave);color:var(--ds-primaria);font:700 10px/1.4 var(--ds-fonte-texto)}
+html.v2-recolhida .v2-lateral .cat-menu button.v2-tema::after{content:none}
 .v2-lateral .cat-menu,.v2-lateral .cat-menu[hidden]{display:flex!important;position:static;flex-direction:column;gap:2px;min-width:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important}
 
 .v2-pe{border-top:1px solid var(--ds-fio);padding-top:var(--ds-e3)}
@@ -96,7 +100,7 @@ html.v2-recolhida .v2-lateral .auth-entrar-discord::before{content:"↪";font-si
   .v2-aba{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:0;border:0;background:none;
     color:var(--ds-texto-3);font:700 11px var(--ds-fonte-texto);text-decoration:none;cursor:pointer;transition:color var(--ds-duracao) var(--ds-curva)}
   .v2-aba svg{width:24px;height:24px}
-  .v2-aba .v2-aba-ico{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:var(--ds-raio-pilula);transition:background-color var(--ds-duracao) var(--ds-curva)}
+  .v2-aba .v2-aba-ico{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:var(--ds-raio-m);transition:background-color var(--ds-duracao) var(--ds-curva)}
   .v2-aba[aria-current="page"],.v2-aba[aria-expanded="true"]{color:var(--ds-texto)}
   .v2-aba[aria-current="page"] .v2-aba-ico,.v2-aba[aria-expanded="true"] .v2-aba-ico{background:var(--ds-primaria-suave);color:var(--ds-primaria)}
   .v2-aba img.v2-avatar{width:30px;height:30px;object-fit:cover;object-position:center 20%;border-radius:50%;background:var(--ds-sup-2)}
@@ -124,6 +128,7 @@ html.v2-recolhida .v2-lateral .auth-entrar-discord::before{content:"↪";font-si
   .v2-grade-cat{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--ds-e2)}
   .v2-grade-cat button,.v2-grade-cat a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ds-e2);min-height:88px;padding:var(--ds-e3) var(--ds-e2);
     border:0;border-radius:var(--ds-raio-m);background:var(--ds-sup-2);color:var(--ds-texto);font:700 13px/1.2 var(--ds-fonte-texto);text-align:center;text-decoration:none;cursor:pointer}
+  .v2-grade-cat .v2-tema{grid-column:1/-1;flex-direction:row;min-height:64px;background:var(--ds-primaria-suave);color:var(--ds-primaria);font-size:15px}
   .v2-grade-cat button:active,.v2-grade-cat a:active{background:var(--ds-sup-3)}
   .v2-grade-cat svg{width:26px;height:26px;color:var(--ds-primaria)}
   /* lista da conta */

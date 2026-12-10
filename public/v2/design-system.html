@@ -67,6 +67,7 @@ html.v2 body{margin:0;padding:0}
       <div><b>Plano</b><p>Hierarquia por tom de superfície. Sombra só no que flutua por cima da página.</p></div>
       <div><b>Previsível</b><p>Todo botão, chip, card e campo reage igual a hover, foco, toque e desabilitado.</p></div>
       <div><b>Calmo</b><p>Sem brilho, sem pulo, sem tremer. Transições de 150 ms só em cor e fundo.</p></div>
+      <div><b>Uma forma só</b><p>Tudo que se toca tem cantos de 12 px (8 px nos pequenos). Círculo só para foto de perfil; cápsula só para contadores.</p></div>
       <div><b>Dedão primeiro</b><p>No celular, as ações principais ficam embaixo. Alvos de toque com no mínimo 44 px.</p></div>
     </div>
   </header>
@@ -115,8 +116,9 @@ html.v2 body{margin:0;padding:0}
   </div>
 
   <h2>Chips</h2>
-  <p class="nota">Categorias, ordenação, filtros e tags. Selecionado é ciano sólido; o resto fica em superfície.</p>
+  <p class="nota">Categorias, ordenação, filtros e tags. Selecionado é ciano sólido; o resto fica em superfície. Mesmo canto de 12 px dos botões. A aba da temporada (Natal) vem primeiro, em azul suave.</p>
   <div class="linha">
+    <button class="aba aba-tema" type="button" aria-selected="false">Natal</button>
     <button class="aba" type="button" aria-selected="true">Visuais</button>
     <button class="aba" type="button" aria-selected="false">Mobis</button>
     <button class="aba" type="button" aria-selected="false">Balões de Fala</button>
@@ -161,7 +163,7 @@ html.v2 body{margin:0;padding:0}
   <table class="tabela">
     <thead><tr><th>Grupo</th><th>Tokens</th><th>Uso</th></tr></thead>
     <tbody>
-      <tr><td>Raio</td><td>--ds-raio-p 8 · m 12 · g 16 · pílula</td><td>p: dicas; m: botões, campos, itens de menu; g: cards, painéis, folhas; pílula: chips</td></tr>
+      <tr><td>Raio</td><td>--ds-raio-p 8 · m 12 · g 16</td><td>p: selos, tags e dicas (até 32 px de altura); m: botões, chips, abas, campos, itens de menu; g: cards, painéis, folhas</td></tr>
       <tr><td>Espaço</td><td>--ds-e1 4 · e2 8 · e3 12 · e4 16 · e5 24 · e6 32</td><td>Sempre na escala de 4</td></tr>
       <tr><td>Toque</td><td>--ds-toque 44px</td><td>Altura mínima de qualquer coisa clicável no celular</td></tr>
       <tr><td>Sombra</td><td>--ds-sombra-flutuante</td><td>Só menus, folhas, modais e avisos</td></tr>
