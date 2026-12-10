@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="v2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NFT-SE · Design system da v2</title>
+<link rel="icon" type="image/png" href="/favicon.png?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Sora:wght@600;700;800&family=Orbitron:wght@800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2/ds.css?v=2">
+<style>
+/* só o esqueleto desta página de referência; os componentes vêm de ds.css */
+html.v2 body{margin:0;padding:0}
+.ref{max-width:1040px;margin:0 auto;padding:48px 24px 96px}
+.ref header{margin-bottom:48px}
+.ref .marca{font:800 22px var(--ds-fonte-marca);color:var(--ds-texto)}
+.ref h1{font:800 var(--ds-t-display)/1.1 var(--ds-fonte-titulo);margin:16px 0 12px}
+.ref h2{font:800 var(--ds-t-h2) var(--ds-fonte-titulo);margin:56px 0 8px}
+.ref .lead{color:var(--ds-texto-2);max-width:640px;line-height:1.6;margin:0}
+.ref .nota{color:var(--ds-texto-2);font-size:var(--ds-t-pequeno);line-height:1.6;max-width:720px;margin:0 0 20px}
+.rotulo{font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-texto-3)}
+.principios{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:32px}
+.principios div{background:var(--ds-sup-1);border-radius:var(--ds-raio-g);padding:20px}
+.principios b{display:block;font:800 16px var(--ds-fonte-titulo);margin-bottom:6px}
+.principios p{margin:0;color:var(--ds-texto-2);font-size:14px;line-height:1.5}
+.cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cor{border-radius:var(--ds-raio-m);overflow:hidden;background:var(--ds-sup-1)}
+.cor i{display:block;height:64px}
+.cor span{display:block;padding:10px 12px;font-size:12px;color:var(--ds-texto-2);line-height:1.4}
+.cor span b{display:block;color:var(--ds-texto);font-size:13px}
+.linha{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.tipo{display:grid;gap:14px;background:var(--ds-sup-1);border-radius:var(--ds-raio-g);padding:24px}
+.tipo div{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:baseline}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card .foto{height:120px;display:grid;place-items:center;background:var(--ds-sup-2)}
+.card .foto img{width:56px;height:56px;image-rendering:pixelated}
+.card-txt{padding:12px 14px 14px}
+.card-rodape{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}
+.tabela{width:100%;border-collapse:collapse;font-size:14px}
+.tabela th,.tabela td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--ds-fio);vertical-align:top}
+.tabela th{color:var(--ds-texto-3);font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);letter-spacing:.06em;text-transform:uppercase}
+.tabela td:first-child{font-weight:800;white-space:nowrap}
+.tabela td{color:var(--ds-texto-2)}
+.flutua{position:relative;display:inline-flex;flex-direction:column;gap:2px;min-width:200px;padding:6px}
+.flutua a{display:flex;align-items:center;padding:0 12px;color:var(--ds-texto);text-decoration:none;font-weight:700;font-size:14px}
+.celular{width:300px;border-radius:28px;background:var(--ds-fundo);border:1px solid var(--ds-fio-forte);overflow:hidden;position:relative;height:520px}
+.celular .topo-cel{height:52px;display:flex;align-items:center;padding:0 16px;background:var(--ds-sup-0);border-bottom:1px solid var(--ds-fio);font:800 16px var(--ds-fonte-marca)}
+.celular .conteudo{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.celular .conteudo i{display:block;height:110px;border-radius:var(--ds-raio-m);background:var(--ds-sup-1)}
+.celular .barra-cel{position:absolute;left:0;right:0;bottom:0;height:64px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--ds-sup-0);border-top:1px solid var(--ds-fio)}
+.celular .barra-cel span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 10px var(--ds-fonte-texto);color:var(--ds-texto-3)}
+.celular .barra-cel span::before{content:"";width:22px;height:22px;border-radius:6px;background:currentColor;opacity:.5}
+.celular .barra-cel span.ativa{color:var(--ds-primaria)}
+.celular .zona{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(0deg,rgba(63,216,255,.14),transparent);pointer-events:none}
+.celular .zona-txt{position:absolute;right:12px;bottom:76px;font-size:11px;color:var(--ds-primaria);font-weight:800}
+.lado{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.lado ul{margin:0;padding-left:18px;color:var(--ds-texto-2);line-height:1.7;max-width:460px}
+</style>
+</head>
+<body>
+<main class="ref">
+  <header>
+    <span class="marca">NFT-SE</span>
+    <h1>Design system da v2</h1>
+    <p class="lead">Mesma identidade (céu noturno, ciano e roxo, Sora e Nunito Sans), com menos ruído: superfícies no lugar de sombras e bordas, e um comportamento só para cada tipo de elemento.</p>
+    <div class="principios">
+      <div><b>Plano</b><p>Hierarquia por tom de superfície. Sombra só no que flutua por cima da página.</p></div>
+      <div><b>Previsível</b><p>Todo botão, chip, card e campo reage igual a hover, foco, toque e desabilitado.</p></div>
+      <div><b>Calmo</b><p>Sem brilho, sem pulo, sem tremer. Transições de 150 ms só em cor e fundo.</p></div>
+      <div><b>Dedão primeiro</b><p>No celular, as ações principais ficam embaixo. Alvos de toque com no mínimo 44 px.</p></div>
+    </div>
+  </header>
+
+  <h2>Cores</h2>
+  <p class="nota">Superfícies sobem de tom conforme a importância: fundo, barras do app, cards, hover e pressionado. O ciano é a única cor de ação; o roxo marca destaque (contadores, Cubos, Caixas).</p>
+  <div class="cores">
+    <div class="cor"><i style="background:var(--ds-fundo)"></i><span><b>Fundo</b>--ds-fundo</span></div>
+    <div class="cor"><i style="background:var(--ds-sup-0)"></i><span><b>Barras</b>--ds-sup-0</span></div>
+    <div class="cor"><i style="background:var(--ds-sup-1)"></i><span><b>Card / painel</b>--ds-sup-1</span></div>
+    <div class="cor"><i style="background:var(--ds-sup-2)"></i><span><b>Hover / campo</b>--ds-sup-2</span></div>
+    <div class="cor"><i style="background:var(--ds-sup-3)"></i><span><b>Pressionado</b>--ds-sup-3</span></div>
+    <div class="cor"><i style="background:var(--ds-primaria)"></i><span><b>Primária</b>--ds-primaria</span></div>
+    <div class="cor"><i style="background:var(--ds-destaque)"></i><span><b>Destaque</b>--ds-destaque</span></div>
+    <div class="cor"><i style="background:var(--ds-sucesso)"></i><span><b>Sucesso / Pix</b>--ds-sucesso</span></div>
+    <div class="cor"><i style="background:var(--ds-aviso)"></i><span><b>Aviso</b>--ds-aviso</span></div>
+    <div class="cor"><i style="background:var(--ds-perigo)"></i><span><b>Perigo</b>--ds-perigo</span></div>
+    <div class="cor"><i style="background:var(--ds-texto)"></i><span><b>Texto</b>--ds-texto</span></div>
+    <div class="cor"><i style="background:var(--ds-texto-2)"></i><span><b>Texto 2</b>--ds-texto-2</span></div>
+  </div>
+
+  <h2>Tipografia</h2>
+  <p class="nota">Sora para títulos, Nunito Sans para todo o resto. Orbitron só na marca. Silkscreen (a fonte pixel) só em rótulos pequenos, para lembrar o Habbo sem cansar a leitura.</p>
+  <div class="tipo">
+    <div><span class="rotulo">Display</span><span style="font:800 var(--ds-t-display)/1.1 var(--ds-fonte-titulo)">Entre e explore</span></div>
+    <div><span class="rotulo">Título 1</span><span style="font:800 var(--ds-t-h1) var(--ds-fonte-titulo)">Trono de Gelo</span></div>
+    <div><span class="rotulo">Título 2</span><span style="font:800 var(--ds-t-h2) var(--ds-fonte-titulo)">Novidades da semana</span></div>
+    <div><span class="rotulo">Título 3</span><span style="font:800 var(--ds-t-h3) var(--ds-fonte-titulo)">Peças deste visual</span></div>
+    <div><span class="rotulo">Corpo</span><span>Encontre mobis e visuais, experimente combinações e acompanhe os preços.</span></div>
+    <div><span class="rotulo">Pequeno</span><span style="font-size:var(--ds-t-pequeno);color:var(--ds-texto-2)">Atualizado há 15 minutos</span></div>
+    <div><span class="rotulo">Rótulo</span><span class="rotulo">Novo · programa de fidelidade</span></div>
+  </div>
+
+  <h2>Botões</h2>
+  <p class="nota">Quatro papéis. Hover clareia ou sobe um tom de superfície; toque escurece um pouco; desabilitado fica com metade da opacidade. Altura mínima de 44 px. Pix e cartão mantêm a cor do meio de pagamento, no mesmo formato.</p>
+  <div class="linha">
+    <a class="cta" href="#botoes">Colocar na sacola</a>
+    <a class="cta cta-leve" href="#botoes">Ver detalhes</a>
+    <button class="botao-experimentar" type="button">Experimentar no avatar</button>
+    <button class="cta" type="button" disabled>Esgotado</button>
+  </div>
+  <div class="linha">
+    <a class="cta cta-pix" href="#botoes">Pagar com Pix</a>
+    <a class="cta cta-cartao" href="#botoes">Pagar com cartão</a>
+    <button class="botao-pacote" type="button">Abrir Caixa Misteriosa</button>
+  </div>
+
+  <h2>Chips</h2>
+  <p class="nota">Categorias, ordenação, filtros e tags. Selecionado é ciano sólido; o resto fica em superfície.</p>
+  <div class="linha">
+    <button class="aba" type="button" aria-selected="true">Visuais</button>
+    <button class="aba" type="button" aria-selected="false">Mobis</button>
+    <button class="aba" type="button" aria-selected="false">Balões de Fala</button>
+    <button class="aba" type="button" aria-selected="false">Efeitos</button>
+    <span class="selo">LTD</span><span class="tag-item">Natal 2025</span>
+  </div>
+
+  <h2>Campos</h2>
+  <div class="linha" style="max-width:420px"><input type="search" placeholder="Buscar por nome, tipo..." style="flex:1;padding:0 14px"></div>
+
+  <h2>Card de item</h2>
+  <p class="nota">Sem borda, sem sombra e sem pulo. Hover sobe um tom de superfície. Tipo em rótulo, nome em destaque, preço à direita.</p>
+  <div class="cards">
+    <div class="card" tabindex="0"><div class="foto"><img src="/logo-cubo.png?v=2" alt=""></div><div class="card-txt"><span class="card-tipo">Mobi</span><span class="card-pt">Trono de Gelo</span><span class="card-en">Ice Throne</span><div class="card-rodape"><span class="card-faixa">LTD</span><span class="card-preco">R$ 45,00</span></div></div></div>
+    <div class="card" tabindex="0"><div class="foto"><img src="/logo-cubo.png?v=2" alt=""></div><div class="card-txt"><span class="card-tipo">Visual</span><span class="card-pt">Casaco Neon</span><span class="card-en">Neon Coat</span><div class="card-rodape"><span class="card-faixa">NFT</span><span class="card-preco">R$ 12,90</span></div></div></div>
+    <div class="card" tabindex="0"><div class="foto"><img src="/logo-cubo.png?v=2" alt=""></div><div class="card-txt"><span class="card-tipo">Balão</span><span class="card-pt">Balão Estrelado</span><span class="card-en">Starry Bubble</span><div class="card-rodape"><span class="card-faixa">RARO</span><span class="card-preco">R$ 8,00</span></div></div></div>
+  </div>
+
+  <h2>Camadas que flutuam</h2>
+  <p class="nota">Menus, folhas, modais e avisos são os únicos elementos com sombra, e todos usam a mesma.</p>
+  <div class="linha"><div class="conta-menu flutua"><a href="#menu">Meu perfil</a><a href="#menu">Meus visuais</a><a href="#menu">Favoritos</a></div></div>
+
+  <h2>Celular: jeito de app</h2>
+  <div class="lado">
+    <div class="celular" aria-hidden="true">
+      <div class="topo-cel">NFT-SE</div>
+      <div class="conteudo"><i></i><i></i><i></i><i></i></div>
+      <div class="zona"></div><span class="zona-txt">alcance do dedão</span>
+      <div class="barra-cel"><span class="ativa">Início</span><span>Categorias</span><span>Buscar</span><span>Sacola</span><span>Conta</span></div>
+    </div>
+    <ul>
+      <li><b>Barra de baixo fixa</b> com as cinco ações principais: Início, Categorias, Buscar, Sacola (com contador) e Conta (com a foto do avatar).</li>
+      <li><b>Categorias</b> abre uma folha de baixo para cima com blocos grandes: Visuais, Mobis, Balões, Emblemas, Efeitos, Pets, tema da estação e Editor de Visuais.</li>
+      <li><b>Buscar</b> encaixa o campo logo acima da barra, perto do dedão, e os resultados aparecem na tela.</li>
+      <li><b>Conta</b> abre uma folha com perfil, visuais, favoritos, Cubos, recompensas, editor, admin e sair.</li>
+      <li><b>Barra de cima</b> fica só com a marca, o sininho e o saldo de Cubos, e rola junto com a página.</li>
+      <li>Avisos, o avatar flutuante do editor e o aviso de cookies sobem para cima da barra.</li>
+    </ul>
+  </div>
+
+  <h2>Tokens</h2>
+  <table class="tabela">
+    <thead><tr><th>Grupo</th><th>Tokens</th><th>Uso</th></tr></thead>
+    <tbody>
+      <tr><td>Raio</td><td>--ds-raio-p 8 · m 12 · g 16 · pílula</td><td>p: dicas; m: botões, campos, itens de menu; g: cards, painéis, folhas; pílula: chips</td></tr>
+      <tr><td>Espaço</td><td>--ds-e1 4 · e2 8 · e3 12 · e4 16 · e5 24 · e6 32</td><td>Sempre na escala de 4</td></tr>
+      <tr><td>Toque</td><td>--ds-toque 44px</td><td>Altura mínima de qualquer coisa clicável no celular</td></tr>
+      <tr><td>Sombra</td><td>--ds-sombra-flutuante</td><td>Só menus, folhas, modais e avisos</td></tr>
+      <tr><td>Fio</td><td>--ds-fio · --ds-fio-forte</td><td>Separadores e campos; hover de campo</td></tr>
+      <tr><td>Movimento</td><td>--ds-duracao 150ms · --ds-curva</td><td>Só cor e fundo; respeita "reduzir movimento"</td></tr>
+      <tr><td>Ponte</td><td>--painel, --tile, --linha, --mudo, --ouro…</td><td>As variáveis antigas do catálogo apontam para os tokens, então telas não revisadas já herdam a paleta</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>
