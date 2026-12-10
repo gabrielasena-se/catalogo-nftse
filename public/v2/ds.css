@@ -33,20 +33,31 @@ html.v2{
   --ds-fio:rgba(255,255,255,.08);       /* separadores e campos */
   --ds-fio-forte:rgba(255,255,255,.16);
   --ds-veu:rgba(5,8,20,.6);             /* fundo atrás de folhas e modais */
+  --ds-ceu-topo:#0f1838;               /* degradê do fundo da página */
+  --ds-ceu-base:#120f2e;
+
+  /* cor: papel (balões de fala e plaquinhas do quarto, sobre a ilustração) */
+  --ds-papel:#fff;
+  --ds-papel-texto:#14213d;
+  --ds-papel-link:#1d5fb8;
+  --ds-papel-link-hover:#0d3f85;
 
   /* cor: texto */
   --ds-texto:#f2f6ff;
   --ds-texto-2:#a9b8d0;
-  --ds-texto-3:#7686a6;
+  --ds-texto-3:#8a9abc;               /* 4,9:1 até sobre --ds-sup-2 (AA para texto pequeno) */
 
   /* cor: marca e estados */
   --ds-primaria:#3fd8ff;               /* ciano NFT-SE */
   --ds-primaria-hover:#7fe6ff;
   --ds-primaria-texto:#04202e;
   --ds-primaria-suave:rgba(63,216,255,.14);
+  --ds-primaria-suave-hover:rgba(63,216,255,.22);
   --ds-destaque:#b56cff;               /* roxo NFT-SE */
   --ds-destaque-suave:rgba(181,108,255,.16);
+  --ds-destaque-texto:#1a0633;         /* texto sobre o roxo (botões de pacote/cartão, contadores) */
   --ds-sucesso:#3ddc97;
+  --ds-sucesso-texto:#052618;          /* texto sobre o verde (Pix) */
   --ds-aviso:#ffc93c;
   --ds-perigo:#ff6b81;
 
@@ -68,6 +79,7 @@ html.v2{
   --ds-raio-p:8px;
   --ds-raio-m:12px;
   --ds-raio-g:16px;
+  --ds-raio-capsula:999px;             /* só contadores (número da sacola e do sininho) */
   --ds-e1:4px;--ds-e2:8px;--ds-e3:12px;--ds-e4:16px;--ds-e5:24px;--ds-e6:32px;
   --ds-toque:44px;
 
@@ -97,7 +109,7 @@ html.v2 :focus-visible{outline:2px solid var(--ds-primaria);outline-offset:2px}
 html.v2 ::selection{background:var(--ds-primaria-suave)}
 
 /* Fundo: mantém o céu da marca, mais calmo (o degradê fica mais próximo de um tom só). */
-html.v2 .fundo-brilho{background:linear-gradient(180deg,#0f1838 0%,#0d1430 55%,#120f2e 100%)}
+html.v2 .fundo-brilho{background:linear-gradient(180deg,var(--ds-ceu-topo) 0%,var(--ds-fundo) 55%,var(--ds-ceu-base) 100%)}
 
 /* Achatamento: tira sombras e brilhos herdados e troca bordas fixas pelo fio discreto.
    Lista explícita (barata para o navegador), gerada do CSS do catálogo, sem as ilustrações. */
@@ -325,9 +337,9 @@ html.v2 .cta{background:var(--ds-primaria)!important;color:var(--ds-primaria-tex
 html.v2 .cta:hover{background:var(--ds-primaria-hover)!important}
 html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor){background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
 html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor):hover{background:var(--ds-sup-3)!important}
-html.v2 .cta.cta-pix{background:var(--ds-sucesso)!important;color:#052618!important}
-html.v2 .cta.cta-cartao{background:var(--ds-destaque)!important;color:#1a0633!important}
-html.v2 :is(.botao-pacote,.botao-cub-anuncio){background:var(--ds-destaque)!important;color:#1a0633!important}
+html.v2 .cta.cta-pix{background:var(--ds-sucesso)!important;color:var(--ds-sucesso-texto)!important}
+html.v2 .cta.cta-cartao{background:var(--ds-destaque)!important;color:var(--ds-destaque-texto)!important}
+html.v2 :is(.botao-pacote,.botao-cub-anuncio){background:var(--ds-destaque)!important;color:var(--ds-destaque-texto)!important}
 html.v2 :is(.botao-pacote,.botao-cub-anuncio):hover{filter:brightness(1.08)}
 html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor):active{filter:brightness(.92)}
 html.v2 :is(.cta,.botao-sec,.grade-mais button,button):disabled{opacity:.5;cursor:not-allowed}
@@ -352,7 +364,7 @@ html.v2 .aba:hover{background:var(--ds-sup-2)!important;color:var(--ds-texto)!im
 html.v2 .aba[aria-selected="true"]{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
 html.v2 .barra-abas{background:var(--ds-fundo)}
 
-/* C2c. Painel da coleção (montado pelo /v2/sidebar.js): busca + ordem na primeira linha, categorias na
+/* C11. Painel da coleção (montado pelo /v2/sidebar.js): busca + ordem na primeira linha, categorias na
    segunda, contagem e legenda de cores na terceira. Sem bordas: só superfície e um fio separando o rodapé. */
 html.v2 .v2-filtros{max-width:1120px;margin:var(--ds-e5) auto 0;padding:0 18px}
 html.v2 .v2-filtros-linha{display:flex;gap:var(--ds-e2);align-items:stretch}
@@ -388,7 +400,7 @@ html.v2 .v2-filtros + .envoltorio{padding-top:var(--ds-e4)}
 }
 /* Aba de temporada (Natal): vem primeiro e com fundo azul suave, enquanto o tema estiver no ar */
 html.v2 .aba.aba-tema{order:-1;background:var(--ds-primaria-suave)!important;color:var(--ds-primaria)!important}
-html.v2 .aba.aba-tema:hover{background:rgba(63,216,255,.22)!important}
+html.v2 .aba.aba-tema:hover{background:var(--ds-primaria-suave-hover)!important}
 html.v2 .aba.aba-tema[aria-selected="true"]{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
 
 /* C2b. Forma única (princípio 5): o que o catálogo desenhava como cápsula vira cantos de 12px (ou 8px nos pequenos). */
@@ -418,7 +430,7 @@ html.v2 :is(.heroi-pix,.novos-pix,.titulo-pix){font-size:12px!important;text-tra
 html.v2 :is(.card-raro,.carta-leque .novo,.marca-sub){font-size:11px!important}
 html.v2 .gn-fita{font-size:10px!important}
 
-/* C4. Campos */
+/* C4. Campos: fundo --ds-sup-2, sem borda até o hover; foco com borda ciano; texto de 14px; dica em --ds-texto-3. */
 html.v2 :is(input[type="text"],input[type="search"],input[type="number"],input[type="email"],input:not([type]),select,textarea){
   min-height:40px;background:var(--ds-sup-2);border:1px solid transparent;border-radius:var(--ds-raio-m);color:var(--ds-texto);
   font:600 14px var(--ds-fonte-texto);transition:border-color var(--ds-duracao) var(--ds-curva),background-color var(--ds-duracao) var(--ds-curva)}
@@ -430,14 +442,14 @@ html.v2 :is(input,textarea)::placeholder{color:var(--ds-texto-3)}
 html.v2 :is(.convite-caixa,.perfil-caixa,.pix-caixa,.rec-saldo,.rec-item,.admin-bloco,.provador,.calc-tabela,.perfil-nft,.paleta-caixa){
   border:0!important;border-radius:var(--ds-raio-g)!important;background-image:none!important;background-color:var(--ds-sup-1)!important}
 
-/* C6. Tipografia das telas */
+/* C6. Tipografia das telas: título da página em Sora 800 (--ds-t-h1), seção em --ds-t-h3, apoio em --ds-texto-2. */
 html.v2 .item h1{font:800 var(--ds-t-h1)/1.2 var(--ds-fonte-titulo)!important;letter-spacing:-.01em}
 html.v2 .secao-inicio-cab h2,html.v2 .titulo-todos h2{font:800 var(--ds-t-h1)/1.2 var(--ds-fonte-titulo)!important}
 html.v2 .secao h2{font:800 var(--ds-t-h3) var(--ds-fonte-titulo)!important;color:var(--ds-texto)!important}
 html.v2 :is(.secao-inicio-cab p,.contador-itens,.ordenar){color:var(--ds-texto-2)}
 
-/* C7. Contadores (sacola, sininho) */
-html.v2 :is(.sacola-qtd,.sino-qtd){background:var(--ds-destaque)!important;color:#1a0633!important;font:800 10px/16px var(--ds-fonte-texto)!important;min-width:16px;height:16px;border-radius:8px}
+/* C7. Contadores (sacola, sininho): número em cápsula roxa, único elemento com --ds-raio-capsula. */
+html.v2 :is(.sacola-qtd,.sino-qtd){background:var(--ds-destaque)!important;color:var(--ds-destaque-texto)!important;font:800 10px/16px var(--ds-fonte-texto)!important;min-width:16px;height:16px;border-radius:var(--ds-raio-capsula)}
 
 /* C8. Menus suspensos: itens com a mesma altura e o mesmo hover. */
 html.v2 :is(.conta-menu,.menu-abas) :is(a,button){min-height:40px;border-radius:var(--ds-raio-p);transition:background-color var(--ds-duracao) var(--ds-curva)}
@@ -449,17 +461,17 @@ html.v2 :is(.conta-menu,.menu-abas) :is(a,button):hover{background:var(--ds-sup-
      NADA muda de lugar no hover: o que sobe sai de baixo do cursor e o hover liga e desliga sem parar.
      Pelo mesmo motivo, com o mouse no quarto as plaquinhas param de boiar.
      (o par é marcado pelo /v2/sidebar.js, pelo destino em data-sala). */
-html.v2 .sala-placa span{top:0!important;gap:10px;padding:10px 16px;border-radius:var(--ds-raio-m);background:#fff;color:#14213d;
+html.v2 .sala-placa span{top:0!important;gap:10px;padding:10px 16px;border-radius:var(--ds-raio-m);background:var(--ds-papel);color:var(--ds-papel-texto);
   font:800 22px/1 var(--ds-fonte-texto);transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva),opacity .2s;
   animation:v2Boia 3.6s ease-in-out infinite}
 html.v2 .sala-placa:nth-of-type(3n+2) span{animation-delay:-1.2s}
 html.v2 .sala-placa:nth-of-type(3n) span{animation-delay:-2.4s}
 html.v2 .sala-placa span::before{width:10px;height:10px;background:var(--ds-primaria)}
-html.v2 .sala-placa::after{width:2px;height:30px;background:#fff;transition:background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .sala-placa::after{width:2px;height:30px;background:var(--ds-papel);transition:background-color var(--ds-duracao) var(--ds-curva)}
 @keyframes v2Boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 /* o contorno vale igual com o mouse no item ou na plaquinha (o :hover antigo não pode tirá-lo) */
 html.v2 .heroi-arte .sala-mobi.ativo,html.v2 .heroi-arte .sala-mobi.ativo:hover{filter:none;margin-top:0!important;transition:none}
-html.v2 .heroi-arte .sala-mobi.ativo.v2-par{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff)!important}
+html.v2 .heroi-arte .sala-mobi.ativo.v2-par{filter:drop-shadow(0 0 1px var(--ds-papel)) drop-shadow(0 0 2px var(--ds-papel))!important}
 html.v2 .heroi-arte .sala:hover .sala-placa span{animation-play-state:paused}
 html.v2 .sala-placa.v2-par span{background:var(--ds-primaria);color:var(--ds-primaria-texto);animation-play-state:paused}
 html.v2 .sala-placa.v2-par span::before{background:var(--ds-primaria-texto);animation:none}
@@ -469,16 +481,16 @@ html.v2 .sala.v2-foco .sala-placa:not(.v2-par) span{opacity:.45;animation-play-s
 /* C10. Depoimentos: balão branco com texto escuro e um bico simples apontando para o avatar.
    O texto tem no máximo 4 linhas; se passar disso, aparece "Ler mais", que abre a janela com o texto inteiro
    (o /v2/sidebar.js mede o texto e coloca o botão). Navegação: setas dos dois lados das bolinhas. */
-html.v2 .depo-balao{background:#fff!important;color:#14213d!important;border:0!important;border-radius:var(--ds-raio-m)!important;
+html.v2 .depo-balao{background:var(--ds-papel)!important;color:var(--ds-papel-texto)!important;border:0!important;border-radius:var(--ds-raio-m)!important;
   padding:14px 16px;font:600 15px/1.5 var(--ds-fonte-texto);box-shadow:none!important}
 html.v2 .depo-balao.cortado{cursor:auto}
 html.v2 .depo-balao.cortado:hover{filter:none}
-html.v2 .depo-card .depo-balao::before{left:-8px;top:24px;width:0;height:0;border:8px solid transparent;border-left:0;border-right:9px solid #fff}
+html.v2 .depo-card .depo-balao::before{left:-8px;top:24px;width:0;height:0;border:8px solid transparent;border-left:0;border-right:9px solid var(--ds-papel)}
 html.v2 .depo-card .depo-balao::after{content:none}
 html.v2 .depo-card .depo-txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
-html.v2 .v2-depo-ler{display:inline-block;margin-top:6px;padding:0;background:none;border:0;color:#1d5fb8;font:800 13.5px var(--ds-fonte-texto);cursor:pointer;
+html.v2 .v2-depo-ler{display:inline-block;margin-top:6px;padding:0;background:none;border:0;color:var(--ds-papel-link);font:800 13.5px var(--ds-fonte-texto);cursor:pointer;
   text-decoration:underline;text-underline-offset:3px}
-html.v2 .v2-depo-ler:hover{color:#0d3f85}
+html.v2 .v2-depo-ler:hover{color:var(--ds-papel-link-hover)}
 html.v2 .depo-janela .depo-balao{white-space:pre-line}
 html.v2 .depo-pontos{align-items:center;gap:8px;margin-top:12px}
 html.v2 .depo-pontos .v2-depo-seta{display:grid;place-items:center;width:36px;height:36px;margin:0 6px;padding:0;border:0;border-radius:var(--ds-raio-m);
