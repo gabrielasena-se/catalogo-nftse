@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=51");
+@import url("/v2/ds.css?v=52");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -34,17 +34,17 @@ html.v2 body{padding-left:var(--v2-larg);transition:padding-left .2s var(--ds-cu
 .v2-link .v2-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.v2-recolhida .v2-link{position:relative}
 html.v2-recolhida .v2-link .v2-novo{position:absolute;top:6px;right:12px;width:8px;height:8px;padding:0;border-radius:50%;font-size:0}
-/* hover do menu: o degradê dos botões (azul, rosa, amarelo) a 30%, com texto e ícone brancos; aparece e some devagar
-   (.45s) e desliza enquanto o mouse está em cima. O item ativo usa o mesmo degradê, parado. */
+/* hover do menu: o mesmo degradê dos botões (azul, rosa, amarelo), com texto e ícone escuros como no botão; aparece
+   e some devagar (.45s) e desliza enquanto o mouse está em cima. O item ativo usa o mesmo degradê, parado. */
 .v2-link,.v2-lateral .cat-menu button{position:relative;isolation:isolate}
 .v2-link::before,.v2-lateral .cat-menu button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ds-raio-m);pointer-events:none;opacity:0;
-  background:var(--ds-gradiente-menu-ativo);background-size:300% 100%;transition:opacity .45s var(--ds-curva);animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
-.v2-link:hover,.v2-lateral .cat-menu button:hover{color:var(--ds-texto)}
+  background:var(--ds-gradiente-botao);background-size:300% 100%;transition:opacity .45s var(--ds-curva);animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
+.v2-link:hover,.v2-lateral .cat-menu button:hover{color:var(--ds-primaria-texto)}
 .v2-link:hover::before,.v2-lateral .cat-menu button:hover::before{opacity:1;animation-play-state:running}
 @media(prefers-reduced-motion:reduce){.v2-link::before,.v2-lateral .cat-menu button::before{animation:none}}
 .v2-link svg,.v2-lateral .cat-menu svg{flex:none;width:20px;height:20px;stroke:currentColor!important}
-/* item ativo: o mesmo degradê, parado, com a letra branca */
-.v2-link[aria-current="page"],.v2-lateral .cat-menu button[aria-current]{background:none;color:var(--ds-texto)}
+/* item ativo: o mesmo degradê, parado, com a letra escura */
+.v2-link[aria-current="page"],.v2-lateral .cat-menu button[aria-current]{background:none;color:var(--ds-primaria-texto)}
 .v2-link[aria-current="page"]::before,.v2-lateral .cat-menu button[aria-current]::before{opacity:1}
 html.v2:not(.v2-membro) .v2-so-membro{display:none!important}
 

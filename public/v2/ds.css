@@ -70,10 +70,10 @@ html.v2{
   --ds-favorito:#ff7aa8;               /* coração marcado (favoritos) */
   --ds-favorito-suave:rgba(255,122,168,.14); /* fundo do coração marcado */
   --ds-gradiente-menu:linear-gradient(110deg,rgba(127,230,255,.16),rgba(255,163,220,.16),rgba(255,226,122,.14),rgba(127,230,255,.16)); /* fundo de cartão do menu */
-  --ds-gradiente-menu-ativo:linear-gradient(110deg,rgba(127,230,255,.3),rgba(255,163,220,.3),rgba(255,226,122,.28),rgba(127,230,255,.3)); /* hover e item ativo do menu: as cores do botão a 30% sobre o fundo; letra branca com contraste de 7:1 ou mais */
   --ds-gradiente-azul:#7fe6ff;         /* degradê do hover do botão primário (tons claros: o texto escuro continua legível) */
   --ds-gradiente-rosa:#ffa3dc;         /* degradê do hover do botão primário */
-  --ds-gradiente-amarelo:#ffe27a;      /* degradê do hover do botão primário */
+  --ds-gradiente-amarelo:#ffe27a;
+  --ds-gradiente-botao:linear-gradient(110deg,var(--ds-gradiente-azul),var(--ds-gradiente-rosa),var(--ds-gradiente-amarelo),var(--ds-gradiente-azul),var(--ds-gradiente-rosa)); /* hover dos botões e hover/ativo do menu; texto escuro (--ds-primaria-texto) */      /* degradê do hover do botão primário */
   --ds-primaria-suave:rgba(63,216,255,.14);
   --ds-primaria-suave-hover:rgba(63,216,255,.22);
   --ds-destaque:#b56cff;               /* roxo NFT-SE */
@@ -367,7 +367,7 @@ html.v2 .cta:hover{background:var(--ds-primaria-hover)!important}
   html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio){position:relative;isolation:isolate}
   html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio)::before{
     content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ds-raio-m);pointer-events:none;opacity:0;
-    background:linear-gradient(110deg,var(--ds-gradiente-azul),var(--ds-gradiente-rosa),var(--ds-gradiente-amarelo),var(--ds-gradiente-azul),var(--ds-gradiente-rosa));
+    background:var(--ds-gradiente-botao);
     background-size:300% 100%;transition:opacity .45s var(--ds-curva);
     animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
   html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio):not(:disabled):hover::before{opacity:1;animation-play-state:running}
