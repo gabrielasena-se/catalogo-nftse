@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=10");
+@import url("/v2/ds.css?v=11");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -104,7 +104,7 @@ html.v2-recolhida .v2-lateral .auth-entrar-discord::before{content:"↪";font-si
   .v2-aba[aria-current="page"],.v2-aba[aria-expanded="true"]{color:var(--ds-texto)}
   .v2-aba[aria-current="page"] .v2-aba-ico,.v2-aba[aria-expanded="true"] .v2-aba-ico{background:var(--ds-primaria-suave);color:var(--ds-primaria)}
   .v2-aba img.v2-avatar{width:30px;height:30px;object-fit:cover;object-position:center 20%;border-radius:50%;background:var(--ds-sup-2)}
-  .v2-aba .v2-contador{position:absolute;top:-2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ds-destaque);color:#1a0633;font:800 11px/18px var(--ds-fonte-texto)}
+  .v2-aba .v2-contador{position:absolute;top:-2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:var(--ds-raio-capsula);background:var(--ds-destaque);color:var(--ds-destaque-texto);font:800 11px/18px var(--ds-fonte-texto)}
   .v2-aba .v2-contador[hidden]{display:none}
 
   /* busca encaixada logo acima da barra de baixo */

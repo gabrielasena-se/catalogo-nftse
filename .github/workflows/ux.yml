@@ -1,0 +1,25 @@
+# Portão de UX, acessibilidade e design system da v2 (o mesmo do skill .claude/skills/ux-acessibilidade).
+# Roda quando a v2 ou o verificador mudam.
+name: UX
+
+on:
+  push:
+    paths: ["public/v2/**", "scripts/ux/**"]
+  pull_request:
+    paths: ["public/v2/**", "scripts/ux/**"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verificação de UX e acessibilidade da v2 (tokens, contraste, forma, movimento, documentação)
+        run: npm run ux

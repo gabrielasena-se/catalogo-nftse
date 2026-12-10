@@ -1,0 +1,59 @@
+# Experiência do usuário e acessibilidade da v2
+
+Achados, decisões e pendências de UX e acessibilidade da v2 (`/v2/`). Esta página funciona para UX como o
+`docs/seguranca.md` funciona para segurança.
+
+- **Regras:** `.claude/skills/ux-acessibilidade/SKILL.md`.
+- **Verificador:** `npm run ux` (`scripts/ux/verificar.mjs`).
+- **Documentação viva:** `https://nft-se.com/v2/design-system.html`, cuja parte "Referência gerada" vem do
+  `public/v2/ds.css` via `npm run ux:doc`.
+
+## Análise geral do fluxo (2026-12-10)
+
+**Como foi feita:**
+
+- **Método:** leitura do código da v2 e do catálogo (`privado/catalogo.html`, `public/v2/*`) e contraste calculado dos tokens.
+- **O que não foi feito:** nenhum teste com navegador, leitor de tela ou pessoas, porque o Chrome headless travava a
+  máquina de desenvolvimento.
+- **Validação manual pendente:** os itens marcados *(confirmar)* dependem de teste manual.
+
+**Fluxo analisado:** início (quarto, Novos, depoimentos) → coleção (busca, categorias, ordem) → item → sacola →
+pagamento (Pix/cartão) → conta (perfil, visuais, favoritos, Cubos, recompensas). Em cada etapa, a análise considerou o
+computador (menu lateral) e o celular (barra de baixo e folhas).
+
+### O que já está bom
+
+- **Contraste:** o texto principal tem 13,9:1 sobre os cards, o secundário 7,9:1 e o ciano 9,4:1. São níveis AAA.
+- **Foco de teclado:** contorno ciano visível em todo `:focus-visible`.
+- **Movimento:** "Reduzir movimento" do sistema é respeitado, com animações e transições desligadas.
+- **Celular:** as ações principais ficam ao alcance do dedão, na barra de baixo com alvos de 44 px. As folhas fecham
+  com Esc e com toque no véu, e o foco volta ao botão que as abriu.
+- **Nomes acessíveis:** todos os botões só de ícone criados pela v2 têm `aria-label`. A página declara `lang="pt-BR"`.
+- **Consistência:** uma forma (12 px), um comportamento por papel e superfícies no lugar de sombras.
+- **Busca:** a busca do painel e a do menu são a mesma, e o foco e o cursor sobrevivem ao redesenho da tela.
+
+### Achados, por prioridade
+
+| # | Prio. | Onde | Achado | Proposta | Situação |
+|---|---|---|---|---|---|
+| 1 | Alta | tokens | `--ds-texto-3` tinha 4,3:1 sobre cards e 3,8:1 no hover. Ele é usado na categoria do card, no "Ordenar" e na legenda, e o mínimo AA é 4,5:1. | Clarear o token. | **Corrigido**: `#8a9abc`, com 4,9:1 no pior caso. O verificador agora calcula os pares. |
+| 2 | Alta | depoimentos | O carrossel passa sozinho a cada 7 s. Ele pausa com o mouse em cima, mas não com o foco do teclado, e não tem botão de pausar (WCAG 2.2.2). O leitor de tela vê o conteúdo mudar sem aviso. | Pausar também com o foco dentro da seção e adicionar um botão pausar/continuar ao lado das setas. Ou passar sozinho só uma vez. | Pendente |
+| 3 | Alta | janelas do catálogo ("Ler mais", convites) | A janela abre sem levar o foco para dentro, não prende o Tab e não devolve o foco ao fechar. Teclado e leitor de tela ficam perdidos atrás do véu. | Ao abrir, focar o "Fechar". Prender o Tab dentro da janela e, ao fechar, devolver o foco a quem abriu. | Pendente |
+| 4 | Alta | folhas do celular | As folhas têm `aria-modal`, mas o Tab escapa para a página por trás. | Prender o Tab na folha aberta, ou marcar o resto como `inert`. | Pendente |
+| 5 | Média | coleção | Quando a busca muda o resultado, o leitor de tela não ouve nada. O contador não tem `aria-live`. | Colocar `aria-live="polite"` no contador ("1.523 itens"). | Pendente |
+| 6 | Média | coleção | O contador diz "1523 itens exibidos" enquanto só 12 aparecem na tela. | Trocar por "1.523 itens", com separador de milhar. | Pendente |
+| 7 | Média | abas de categoria | As abas usam `role="tab"` sem painel e sem setas do teclado. O leitor anuncia "aba 2 de 8", mas elas se comportam como botões. | Botões com `aria-pressed`, ou implementar o padrão completo de abas. | Pendente |
+| 8 | Média | alvos de toque | Bolinhas dos depoimentos com 8 px, setas dos depoimentos com 36 px e "+" da sacola no card *(confirmar)*. O próprio DS pede 44 px. | Área de toque de 44 px, mesmo com o desenho pequeno (padding ou pseudo-elemento). | Pendente |
+| 9 | Média | card | O card é um `div` focável com Enter. O link de dentro tem `tabindex=-1`, então o leitor anuncia algo genérico. | O link com o nome do item recebe o foco, e o "+" fica como botão à parte. | Pendente |
+| 10 | Média | computador | Há duas buscas na tela inicial (lupa do menu e campo do painel). Elas são a mesma busca, mas parecem duas. | Na tela inicial, a lupa do menu leva ao campo do painel. Nas outras telas, a lupa continua no menu. | Pendente |
+| 11 | Média | telas internas | Item, sacola, pagamento, perfil, Cubos, recompensas, editor e admin só herdam os tokens, sem revisão de hierarquia e botões. Sacola e pagamento são o caminho da compra. | Revisar primeiro item → sacola → pagamento e depois a conta. | Pendente |
+| 12 | Baixa | quarto | As plaquinhas boiam sem parar, e só "reduzir movimento" desliga. | Boiar alguns ciclos ao aparecer e parar. | Pendente |
+| 13 | Baixa | geral | A tela inteira é redesenhada a cada mudança (aba, ordem, busca). A v2 contorna isso na busca, mas o leitor de tela perde a posição. | Fica para quando o catálogo for dividido em componentes. | Registro |
+
+## Decisões
+
+- **Overline** (título pequeno acima do título da seção): MAIÚSCULAS, 12 px, Nunito Sans 700, 0,04em. Rótulos
+  repetidos, como a categoria no card, levam só a inicial maiúscula.
+- **Fonte pixel:** fora da v2, porque atrapalhava a leitura em tamanho pequeno.
+- **Hover:** nada se move sob o cursor (estabilidade). O destaque é feito por cor, tom de superfície e contorno.
+- **Cores fixas na ilustração** (balões e plaquinhas brancas): viraram tokens `--ds-papel*`.
