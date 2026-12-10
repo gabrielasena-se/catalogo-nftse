@@ -1593,6 +1593,19 @@ var v2Catalogo = {
     janela.appendChild(trilho);
     sec.appendChild(janela);
     sec.appendChild(ctrl);
+    // celular: bolinhas só de posição (enfeite, fora da ordem de leitura); quem troca é o dedo, arrastando
+    var bolinhas = criar("span", "v2-destaques-bolinhas");
+    bolinhas.setAttribute("aria-hidden", "true");
+    DESTAQUES.forEach(function () { bolinhas.appendChild(criar("i")); });
+    sec.appendChild(bolinhas);
+    var marcarBolinha = function () {
+      if (!CELULAR.matches) return;
+      var cartoes = trilho.children, passo = cartoes.length > 1 ? cartoes[1].offsetLeft - cartoes[0].offsetLeft : 1;
+      var i = Math.max(0, Math.min(cartoes.length - 1, Math.round(trilho.scrollLeft / (passo || 1))));
+      destaqueAtual = i;
+      [].forEach.call(bolinhas.children, function (b, j) { b.classList.toggle("v2-atual", j === i); });
+    };
+    trilho.addEventListener("scroll", function () { requestAnimationFrame(marcarBolinha); }, { passive: true });
     var parar = function () { destaqueParado = true; }, seguir = function () { destaqueParado = sec.matches(":hover") || sec.contains(document.activeElement); };
     sec.addEventListener("pointerenter", parar);
     sec.addEventListener("pointerleave", function () { setTimeout(seguir, 0); });
@@ -1603,25 +1616,39 @@ var v2Catalogo = {
     var toqueX = null;
     janela.addEventListener("touchstart", function (e) { toqueX = e.touches[0].clientX; destaquePausado = true; }, { passive: true });
     janela.addEventListener("touchend", function (e) {
-      if (toqueX === null) return;
+      if (toqueX === null || CELULAR.matches) { toqueX = null; return; }   // no celular o próprio trilho rola
       var dx = e.changedTouches[0].clientX - toqueX;
       toqueX = null;
       if (Math.abs(dx) < 40) return;
       destaquePausado = true;
       mostrarDestaque(destaqueAtual + (dx < 0 ? 1 : -1));
     }, { passive: true });
-    sec.v2 = { trilho: trilho, pontos: pontos };
+    sec.v2 = { trilho: trilho, pontos: pontos, marcarBolinha: marcarBolinha };
     return sec;
   }
   function mostrarDestaque(i) {
     if (!destaques) return;
     var n = DESTAQUES.length;
     destaqueAtual = (i + n) % n;
-    // computador: troca vertical (o próximo sobe), mais suave numa faixa baixa; celular: faixa compacta que esmaece
-    destaques.v2.trilho.style.transform = CELULAR.matches ? "" : "translateY(-" + (destaqueAtual * 100 / n) + "%)";
-    [].forEach.call(destaques.v2.trilho.children, function (s, j) {
-      s.inert = j !== destaqueAtual;
-      s.setAttribute("aria-hidden", j !== destaqueAtual ? "true" : "false");
+    // computador: troca vertical (o próximo sobe), mais suave numa faixa baixa; celular: o trilho rola para o lado
+    var trilho = destaques.v2.trilho, cel = CELULAR.matches;
+    trilho.style.transform = cel ? "" : "translateY(-" + (destaqueAtual * 100 / n) + "%)";
+    if (cel) {
+      // só rola se o cartão pedido não for o que já está na tela (o catálogo redesenha a página o tempo todo e
+      // isso não pode puxar o trilho de volta no meio de um arrasto)
+      var alvo = trilho.children[destaqueAtual], primeiro = trilho.firstElementChild;
+      var passo = trilho.children.length > 1 ? trilho.children[1].offsetLeft - primeiro.offsetLeft : 0;
+      var naTela = passo ? Math.round(trilho.scrollLeft / passo) : 0;
+      if (alvo && naTela !== destaqueAtual && trilho.scrollWidth > trilho.clientWidth) {
+        var suave = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        trilho.scrollTo({ left: alvo.offsetLeft - trilho.firstElementChild.offsetLeft, behavior: suave ? "smooth" : "auto" });
+      }
+      destaques.v2.marcarBolinha();
+    }
+    [].forEach.call(trilho.children, function (s, j) {
+      var escondido = !cel && j !== destaqueAtual;   // no celular todos ficam acessíveis (dá para arrastar até eles)
+      s.inert = escondido;
+      s.setAttribute("aria-hidden", escondido ? "true" : "false");
     });
     destaques.v2.pontos.forEach(function (p, j) {
       if (j === destaqueAtual) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current");
