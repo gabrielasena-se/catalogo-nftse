@@ -531,6 +531,16 @@ html.v2 .v2-selecao-lista li[aria-selected="true"] svg{visibility:visible}
   html.v2 .v2-selecao-lista li{min-height:52px;font-size:15px}
 }
 
+/* C14. Botão fixo do catálogo: aparece depois de rolar a lista. O menu dele traz Buscar (primeiro), as
+   categorias e Voltar ao topo, com ícone de seta para cima. Montado pelo catálogo e completado pelo /v2/sidebar.js. */
+html.v2 .botao-abas{background:var(--ds-sup-2)!important;border:0!important;box-shadow:var(--ds-sombra-flutuante)!important;color:var(--ds-texto)!important}
+html.v2 .menu-abas{min-width:200px;padding:var(--ds-e1)}
+html.v2 .menu-abas button{display:flex;align-items:center;gap:var(--ds-e2);min-height:44px;padding:0 var(--ds-e3);font:600 14px var(--ds-fonte-texto);color:var(--ds-texto-2)}
+html.v2 .menu-abas button[aria-selected="true"]{color:var(--ds-primaria);font-weight:800}
+html.v2 .menu-abas svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .menu-abas .v2-menu-buscar{color:var(--ds-texto);font-weight:800;border-bottom:1px solid var(--ds-fio);border-radius:var(--ds-raio-p) var(--ds-raio-p) 0 0;margin-bottom:var(--ds-e1)}
+html.v2 .menu-abas .menu-abas-topo{border-top:1px solid var(--ds-fio);margin-top:var(--ds-e1);color:var(--ds-texto-2);font-size:14px}
+
 /* C13. Início × Catálogo: duas telas na mesma rota do catálogo. No início (vitrine) a coleção some e entra um
    convite "Explorar o catálogo"; no catálogo (/v2/?catalogo) somem as seções do início e a página abre direto
    no painel de busca. O /v2/sidebar.js marca html.v2-modo-inicio ou html.v2-modo-catalogo. */
