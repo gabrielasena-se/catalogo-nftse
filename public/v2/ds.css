@@ -69,7 +69,8 @@ html.v2{
   --ds-ouro-suave:rgba(255,201,60,.16);/* fundo do ícone no tema ouro */
   --ds-favorito:#ff7aa8;               /* coração marcado (favoritos) */
   --ds-favorito-suave:rgba(255,122,168,.14); /* fundo do coração marcado */
-  --ds-gradiente-menu:linear-gradient(110deg,rgba(127,230,255,.16),rgba(255,163,220,.16),rgba(255,226,122,.14),rgba(127,230,255,.16)); /* hover do menu lateral */
+  --ds-gradiente-menu:linear-gradient(110deg,rgba(127,230,255,.16),rgba(255,163,220,.16),rgba(255,226,122,.14),rgba(127,230,255,.16)); /* fundo de cartão do menu */
+  --ds-gradiente-menu-ativo:linear-gradient(110deg,rgba(127,230,255,.3),rgba(255,163,220,.3),rgba(255,226,122,.28),rgba(127,230,255,.3)); /* hover e item ativo do menu: as cores do botão a 30% sobre o fundo; letra branca com contraste de 7:1 ou mais */
   --ds-gradiente-azul:#7fe6ff;         /* degradê do hover do botão primário (tons claros: o texto escuro continua legível) */
   --ds-gradiente-rosa:#ffa3dc;         /* degradê do hover do botão primário */
   --ds-gradiente-amarelo:#ffe27a;      /* degradê do hover do botão primário */

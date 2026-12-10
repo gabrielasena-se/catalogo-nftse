@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=50");
+@import url("/v2/ds.css?v=51");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -30,15 +30,15 @@ html.v2 body{padding-left:var(--v2-larg);transition:padding-left .2s var(--ds-cu
 /* item de navegação: um só desenho para links e categorias */
 .v2-link,.v2-lateral .cat-menu button{display:flex;align-items:center;gap:var(--ds-e3);width:100%;min-height:40px;padding:0 var(--ds-e3);border:0;border-radius:var(--ds-raio-m);
   background:none;color:var(--ds-texto-2);font:700 14px var(--ds-fonte-texto);text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer;
-  transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
+  transition:background-color var(--ds-duracao) var(--ds-curva),color .45s var(--ds-curva)}
 .v2-link .v2-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.v2-recolhida .v2-link{position:relative}
 html.v2-recolhida .v2-link .v2-novo{position:absolute;top:6px;right:12px;width:8px;height:8px;padding:0;border-radius:50%;font-size:0}
-/* hover do menu: o degradê dos botões, translúcido (as letras continuam legíveis), aparece e some devagar e desliza
-   enquanto o mouse está em cima. O item ativo usa o mesmo degradê, parado. */
+/* hover do menu: o degradê dos botões (azul, rosa, amarelo) a 30%, com texto e ícone brancos; aparece e some devagar
+   (.45s) e desliza enquanto o mouse está em cima. O item ativo usa o mesmo degradê, parado. */
 .v2-link,.v2-lateral .cat-menu button{position:relative;isolation:isolate}
 .v2-link::before,.v2-lateral .cat-menu button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ds-raio-m);pointer-events:none;opacity:0;
-  background:var(--ds-gradiente-menu);background-size:300% 100%;transition:opacity .35s var(--ds-curva);animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
+  background:var(--ds-gradiente-menu-ativo);background-size:300% 100%;transition:opacity .45s var(--ds-curva);animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
 .v2-link:hover,.v2-lateral .cat-menu button:hover{color:var(--ds-texto)}
 .v2-link:hover::before,.v2-lateral .cat-menu button:hover::before{opacity:1;animation-play-state:running}
 @media(prefers-reduced-motion:reduce){.v2-link::before,.v2-lateral .cat-menu button::before{animation:none}}
