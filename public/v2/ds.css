@@ -3,7 +3,8 @@
    ----------------------------------------------------------------------------
    Princípios
    1. Identidade mantida: céu noturno azul-marinho, ciano da marca, roxo de destaque,
-      Sora nos títulos, Nunito Sans no texto, Orbitron só na marca e Silkscreen só em rótulos.
+      Sora nos títulos, Nunito Sans no texto e nos rótulos, Orbitron só na marca.
+      A fonte pixel (Silkscreen) saiu da v2: atrapalhava a leitura em tamanho pequeno.
    2. Plano: hierarquia por SUPERFÍCIE (tons do fundo), não por sombra nem borda.
       Sombra só existe no que flutua (menus, folhas, modais, avisos).
       Borda só em campos de formulário e separadores (fio de 1px).
@@ -53,14 +54,15 @@ html.v2{
   --ds-fonte-titulo:Sora,"Nunito Sans",-apple-system,"Segoe UI",sans-serif;
   --ds-fonte-texto:"Nunito Sans",-apple-system,"Segoe UI",sans-serif;
   --ds-fonte-marca:Orbitron,Sora,sans-serif;
-  --ds-fonte-rotulo:Silkscreen,"Courier New",monospace;
+  --ds-fonte-rotulo:"Nunito Sans",system-ui,sans-serif;
+  --pixel:var(--ds-fonte-rotulo);   /* o catálogo usa --pixel em rótulos, abas e títulos: na v2, vira a fonte de texto */
   --ds-t-display:clamp(30px,4.2vw,46px);
   --ds-t-h1:clamp(24px,3vw,30px);
   --ds-t-h2:20px;
   --ds-t-h3:16px;
   --ds-t-corpo:15px;
   --ds-t-pequeno:13px;
-  --ds-t-rotulo:11px;
+  --ds-t-rotulo:12px;
 
   /* forma e espaço (escala de 4) */
   --ds-raio-p:8px;
@@ -368,9 +370,16 @@ html.v2 .card[data-slug]{transform:none!important;transition:background-color va
 html.v2 .card .card-holo{opacity:0!important;animation:none!important}
 html.v2 .card .card-pt{font:800 15px/1.25 var(--ds-fonte-texto)}
 html.v2 .card .card-en,html.v2 .card .card-tipo{color:var(--ds-texto-3)}
-html.v2 .card .card-tipo{font:800 var(--ds-t-rotulo) var(--ds-fonte-texto);letter-spacing:.08em}
+html.v2 .card .card-tipo{font:700 var(--ds-t-rotulo) var(--ds-fonte-texto);letter-spacing:0;text-transform:none}
 html.v2 .card .card-preco{font:800 15px var(--ds-fonte-texto);color:var(--ds-texto)}
 html.v2 .card .card-faixa{font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);color:var(--ds-primaria)}
+/* Rótulos e títulos "overline": Nunito Sans 700, sem caixa-alta forçada e sem espaço extra entre as letras.
+   Os que eram minúsculos por causa da fonte pixel ganham um tamanho legível. */
+html.v2 :is(.heroi-pix,.novos-pix,.titulo-pix,.heroi-desce,.marca-sub,.card-faixa,.dica-faixa div span:first-child,.card-raro,.carta-leque .novo,.gn-fita,.mesa .card-tipo,.mesa .card-raro,.carta-leque .card-raro,.auth-sair){
+  font-family:var(--ds-fonte-texto)!important;font-weight:700!important;letter-spacing:.01em!important}
+html.v2 :is(.heroi-pix,.novos-pix,.titulo-pix,.heroi-desce){font-size:13px!important}
+html.v2 :is(.card-raro,.carta-leque .novo,.marca-sub){font-size:11px!important}
+html.v2 .gn-fita{font-size:10px!important}
 
 /* C4. Campos */
 html.v2 :is(input[type="text"],input[type="search"],input[type="number"],input[type="email"],input:not([type]),select,textarea){
