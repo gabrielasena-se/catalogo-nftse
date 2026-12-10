@@ -40,6 +40,7 @@ var v2Catalogo = {
   arte: function (it) { try { return it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it); } catch (e) { return ""; } },
   tipo: function (it) { try { return categoriaDoItem(it) || (ABAS.find(function (a) { return a.id === it.tipo; }) || {}).rotulo || ""; } catch (e) { return ""; } },
   tirar: function (slug) { try { return Promise.resolve(toggleSacola(slug, true)); } catch (e) { return Promise.resolve(); } },
+  convite: function (motivo) { try { mostrarConvite(motivo); } catch (e) {} },
   pagamentoOnline: function () { try { return !!PIX_MODO; } catch (e) { return false; } },
   // a finalização de compra parte com tudo marcado (o mesmo que a gaveta mostrou)
   marcarTudo: function () { try { desmarcadosSacola.clear(); } catch (e) {} },
@@ -92,6 +93,8 @@ var v2Catalogo = {
     categorias: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     recolher: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
     abrir: '<path d="M6 9l6 6 6-6"/>',
+    pausar: '<path d="M9 6.5v11M15 6.5v11"/>',
+    tocar: '<path d="M8.5 6v12l9.5-6z"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
     lixeira: '<path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.5 7l.8 12.1c.1.8.7 1.4 1.5 1.4h6.4c.8 0 1.4-.6 1.5-1.4L17.5 7M10.2 10.5v6.5M13.8 10.5v6.5"/>'
   };
@@ -110,6 +113,7 @@ var v2Catalogo = {
     b.title = rotulo;
     return b;
   }
+  function seloNovo() { var s = criar("span", "v2-novo"); s.textContent = "Novo"; return s; }
   function linkComIcone(classe, href, icone, rotulo) {
     var a = criar("a", classe, svg(ICONE[icone]));
     a.href = href;
@@ -147,10 +151,13 @@ var v2Catalogo = {
     { href: "#sacola", rotulo: "Sacola", icone: "sacola", soMembro: true },
     { href: "#favoritos", rotulo: "Favoritos", icone: "favoritos", soMembro: true },
     { href: "#visuais", rotulo: "Meus visuais", icone: "visuais", soMembro: true },
-    { href: "#recompensas", rotulo: "Recompensas", icone: "recompensas", soMembro: true }
+    { href: "#cubos", rotulo: "Fidelidade", icone: "cubos", novo: true, convite: "cubinhos", dica: "Programa de fidelidade (Cubos)" },
+    { href: "#recompensas", rotulo: "Caixas Misteriosas", icone: "recompensas", novo: true, convite: "recompensas" }
   ].forEach(function (l) {
     var a = linkComIcone("v2-link" + (l.soMembro ? " v2-so-membro" : ""), l.href, l.icone, l.rotulo);
-    a.title = l.rotulo;
+    a.title = l.dica || l.rotulo;
+    if (l.convite) a.dataset.v2Convite = l.convite;
+    if (l.novo) a.appendChild(seloNovo());
     nav.appendChild(a);
   });
   rolagem.appendChild(nav);
@@ -336,8 +343,9 @@ var v2Catalogo = {
     var c = folhaConta.corpo;
     c.textContent = "";
     var lista = criar("div", "v2-lista");
-    function item(href, icone, rotulo) {
+    function item(href, icone, rotulo, novo) {
       var a = linkComIcone("", href, icone, rotulo);
+      if (novo) a.appendChild(seloNovo());
       a.addEventListener("click", function () { fecharFolhas(false); });
       lista.appendChild(a);
     }
@@ -363,8 +371,8 @@ var v2Catalogo = {
     item("#perfil", "perfil", "Meu perfil");
     item("#visuais", "visuais", "Meus visuais");
     item("#favoritos", "favoritos", "Favoritos");
-    item("#cubos", "cubos", "Meus Cubos");
-    item("#recompensas", "recompensas", "Recompensas");
+    item("#cubos", "cubos", "Meus Cubos (fidelidade)", true);
+    item("#recompensas", "recompensas", "Caixas Misteriosas", true);
     item("#editor", "editor", "Editor de Visuais");
     if (auth.querySelector('#contaMenu a[href="#admin"]')) item("#admin", "admin", "Admin");
     var sair = criar("button", "v2-sair", svg(ICONE.sair));
@@ -517,6 +525,8 @@ var v2Catalogo = {
   // cliques que levam ao início ou ao catálogo (com Ctrl/⌘ ou botão do meio, o navegador abre outra aba)
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var promo = e.target.closest && e.target.closest("[data-v2-convite]");
+    if (promo && v2Catalogo.visitante()) { e.preventDefault(); e.stopPropagation(); v2Catalogo.convite(promo.dataset.v2Convite); return; }
     var sac = e.target.closest && e.target.closest('.v2-lateral a.v2-link[href="#sacola"],.v2-aba[data-aba="sacola"],#authArea a.botao-sacola');
     if (sac) { e.preventDefault(); e.stopPropagation(); abrirSacola(sac); return; }
     // anota o clique em "+"/"Adicionar à sacola": quando a sacola mudar, aparece o aviso curto
@@ -1126,8 +1136,105 @@ var v2Catalogo = {
     return rotulo;
   }
   // No início (vitrine), a coleção não aparece: no lugar, um convite para o catálogo.
+  // ---------- C16. Destaques: carrossel curto no topo do início ----------
+  // Uma novidade por vez, trocando sozinha a cada 6 s. Pausa com o mouse ou o foco em cima e tem botão de pausar
+  // (WCAG 2.2.2); com "reduzir movimento" começa pausado. Só o slide visível recebe foco (os outros ficam inert).
+  var DESTAQUES = [
+    { sobre: "Programa de fidelidade", titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios.",
+      acao: "Conhecer os Cubos", href: "#cubos", convite: "cubinhos", arte: "/cubinhos/pilha-320.webp" },
+    { sobre: "Novas recompensas", titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos, escolha uma das 3 cartas e leve Cubos ou itens NFT.",
+      acao: "Ver as caixas", href: "#recompensas", convite: "recompensas", icone: "recompensas" }
+  ];
+  var destaques = null, destaqueAtual = 0, destaqueParado = false;
+  var destaquePausado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function montarDestaques() {
+    var sec = criar("section", "v2-destaques");
+    sec.setAttribute("aria-roledescription", "carrossel");
+    sec.setAttribute("aria-label", "Destaques da NFT-SE");
+    var janela = criar("div", "v2-destaques-janela");
+    var trilho = criar("div", "v2-destaques-trilho");
+    trilho.setAttribute("aria-live", "off");
+    var ctrl = criar("div", "v2-destaques-ctrl");
+    var pausa = botaoIcone("v2-destaques-pausa", "pausar", "Pausar destaques");
+    var pontos = [];
+    DESTAQUES.forEach(function (d, i) {
+      var s = criar("div", "v2-destaque");
+      s.setAttribute("role", "group");
+      s.setAttribute("aria-roledescription", "slide");
+      s.setAttribute("aria-label", (i + 1) + " de " + DESTAQUES.length + ": " + d.titulo);
+      var arte = criar("span", "v2-destaque-arte");
+      if (d.arte) { var img = criar("img"); img.alt = ""; img.loading = "lazy"; img.src = d.arte; arte.appendChild(img); }
+      else arte.innerHTML = svg(ICONE[d.icone]);
+      var txt = criar("div", "v2-destaque-txt");
+      var sobre = criar("span", "v2-destaque-sobre");
+      sobre.textContent = d.sobre;
+      sobre.appendChild(seloNovo());
+      var b = criar("b");
+      b.textContent = d.titulo;
+      var p = criar("p");
+      p.textContent = d.texto;
+      txt.appendChild(sobre);
+      txt.appendChild(b);
+      txt.appendChild(p);
+      var a = criar("a", "cta");
+      a.href = d.href;
+      a.dataset.v2Convite = d.convite;
+      a.textContent = d.acao;
+      s.appendChild(arte);
+      s.appendChild(txt);
+      s.appendChild(a);
+      trilho.appendChild(s);
+      var ponto = criar("button", "v2-destaques-ponto");
+      ponto.type = "button";
+      ponto.setAttribute("aria-label", "Destaque " + (i + 1) + ": " + d.titulo);
+      ponto.addEventListener("click", function () { mostrarDestaque(i); });
+      pontos.push(ponto);
+      ctrl.appendChild(ponto);
+    });
+    ctrl.appendChild(pausa);
+    pausa.addEventListener("click", function () {
+      destaquePausado = !destaquePausado;
+      pausa.innerHTML = svg(ICONE[destaquePausado ? "tocar" : "pausar"]);
+      var r = destaquePausado ? "Retomar destaques" : "Pausar destaques";
+      pausa.setAttribute("aria-label", r);
+      pausa.title = r;
+    });
+    if (destaquePausado) { pausa.innerHTML = svg(ICONE.tocar); pausa.setAttribute("aria-label", "Retomar destaques"); pausa.title = "Retomar destaques"; }
+    janela.appendChild(trilho);
+    sec.appendChild(janela);
+    sec.appendChild(ctrl);
+    var parar = function () { destaqueParado = true; }, seguir = function () { destaqueParado = sec.matches(":hover") || sec.contains(document.activeElement); };
+    sec.addEventListener("pointerenter", parar);
+    sec.addEventListener("pointerleave", function () { setTimeout(seguir, 0); });
+    sec.addEventListener("focusin", parar);
+    sec.addEventListener("focusout", function () { setTimeout(seguir, 0); });
+    sec.v2 = { trilho: trilho, pontos: pontos };
+    return sec;
+  }
+  function mostrarDestaque(i) {
+    if (!destaques) return;
+    var n = DESTAQUES.length;
+    destaqueAtual = (i + n) % n;
+    destaques.v2.trilho.style.transform = "translateX(-" + (destaqueAtual * 100) + "%)";
+    [].forEach.call(destaques.v2.trilho.children, function (s, j) {
+      s.inert = j !== destaqueAtual;
+      s.setAttribute("aria-hidden", j !== destaqueAtual ? "true" : "false");
+    });
+    destaques.v2.pontos.forEach(function (p, j) {
+      if (j === destaqueAtual) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current");
+    });
+  }
+  setInterval(function () {
+    if (destaques && !destaquePausado && !destaqueParado && !document.hidden && document.contains(destaques)) mostrarDestaque(destaqueAtual + 1);
+  }, 6000);
+
   function arrumarInicio() {
     var app = document.getElementById("app"), inicio = app && app.querySelector(":scope > .inicio");
+    if (inicio && !inicio.querySelector(":scope > .v2-destaques")) {
+      if (!destaques) destaques = montarDestaques();
+      inicio.insertBefore(destaques, inicio.firstChild);
+      mostrarDestaque(destaqueAtual);
+    }
     if (!inicio || app.querySelector(".v2-explorar")) return;
     var bloco = criar("section", "v2-explorar");
     var h = criar("h2");
