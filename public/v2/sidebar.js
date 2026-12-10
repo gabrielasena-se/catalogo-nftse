@@ -1295,7 +1295,9 @@ var v2Catalogo = {
       inicio.parentNode.insertBefore(bloco, inicio.nextSibling);
     }
     var n = v2Catalogo.total(), sub = bloco.querySelector(".v2-explorar-sub");
-    sub.textContent = (n ? n.toLocaleString("pt-BR") + " itens" : "Todos os itens") + " para buscar, filtrar por categoria e ordenar por preço ou novidade.";
+    // só escreve se mudou: escrever sempre dispararia o observador do #app de novo (laço sem fim)
+    var textoSub = (n ? n.toLocaleString("pt-BR") + " itens" : "Todos os itens") + " para buscar, filtrar por categoria e ordenar por preço ou novidade.";
+    if (sub.textContent !== textoSub) sub.textContent = textoSub;
     var grade = bloco.querySelector(".v2-vitrine-grade");
     if (!grade.children.length) {
       var html = v2Catalogo.vitrine(4);   // HTML dos cards do próprio catálogo (cardsHTML, que já escapa os dados)
@@ -1406,7 +1408,15 @@ var v2Catalogo = {
   }
 
   var appEl = document.getElementById("app");
-  if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); arrumarColecao(); arrumarInicio(); aplicarModo(); gravarFiltros(); }).observe(appEl, { childList: true, subtree: true });
+  // Arruma a tela depois de cada render() do catálogo. As mudanças que nós mesmos fazemos aqui são descartadas
+  // (takeRecords), senão o observador se chamaria de novo para sempre e travaria a página.
+  if (appEl) {
+    var obsApp = new MutationObserver(function () {
+      arrumarDepoimentos(); arrumarVoltar(); arrumarColecao(); arrumarInicio(); aplicarModo(); gravarFiltros();
+      obsApp.takeRecords();
+    });
+    obsApp.observe(appEl, { childList: true, subtree: true });
+  }
   var timerDepo = 0;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var s = document.querySelector("#app .depoimentos"); if (s) medirDepoimentos(s); });   // a fonte muda a altura do texto
   window.addEventListener("resize", function () {
