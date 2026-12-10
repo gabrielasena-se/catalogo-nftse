@@ -441,7 +441,9 @@ var v2Catalogo = {
   var appTopo = criar("div", "v2-app-topo");
   var nome = criar("a", "v2-nome");
   nome.href = URL_INICIO;
-  nome.textContent = "NFT-SE";
+  // o cubo da marca ao lado do nome, parado (no celular a barra de cima rola junto com a página)
+  nome.innerHTML = '<span class="cubo-logo" aria-hidden="true"><span class="cubo3d"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>';
+  nome.appendChild(document.createTextNode("NFT-SE"));
   appTopo.appendChild(nome);
   document.body.insertBefore(appTopo, lateral.nextSibling);
 
