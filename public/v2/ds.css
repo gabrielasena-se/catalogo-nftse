@@ -705,6 +705,24 @@ html.v2 .coracao-grande{min-height:var(--ds-toque);padding:0 var(--ds-e3);font-s
 html.v2 .coracao-grande svg{width:22px;height:22px}
 @media(prefers-reduced-motion:reduce){html.v2 .coracao svg{animation:none!important}}
 
+/* C20. Interruptor (switch): <button role="switch" aria-checked> com o texto dentro (a linha inteira é clicável).
+   Desligado: trilho só com contorno e bolinha apagada (contraste de componente 3:1); ligado: trilho na cor primária.
+   Uso: "Alertas na tela" logo abaixo do título do sino (computador e celular). */
+html.v2 .v2-alertas{margin-bottom:var(--ds-e2);padding-bottom:var(--ds-e2);border-bottom:1px solid var(--ds-fio)}
+html.v2 .v2-alertas-botao{display:flex;align-items:center;gap:var(--ds-e3);width:100%;min-height:var(--ds-toque);padding:var(--ds-e2);border:0;border-radius:var(--ds-raio-m);
+  background:none;color:var(--ds-texto);text-align:left;cursor:pointer;transition:background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-alertas-botao:hover{background:var(--ds-sup-2)}
+html.v2 .v2-alertas-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+html.v2 .v2-alertas-txt b{font:700 14px var(--ds-fonte-texto)}
+html.v2 .v2-alertas-txt small{color:var(--ds-texto-3);font:600 12px/1.4 var(--ds-fonte-texto)}
+html.v2 .v2-interruptor{position:relative;flex:none;width:44px;height:24px;border:2px solid var(--ds-texto-3);border-radius:var(--ds-raio-capsula);
+  transition:background-color var(--ds-duracao) var(--ds-curva),border-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-interruptor::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ds-texto-3);
+  transition:transform var(--ds-duracao) var(--ds-curva),background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 [aria-checked="true"] > .v2-interruptor{background:var(--ds-primaria);border-color:var(--ds-primaria)}
+html.v2 [aria-checked="true"] > .v2-interruptor::before{transform:translateX(20px);background:var(--ds-primaria-texto)}
+@media(prefers-reduced-motion:reduce){html.v2 .v2-interruptor,html.v2 .v2-interruptor::before{transition:none}}
+
 /* C19. Pé do menu lateral: cartão de destaque do momento (temporada) + rodapé com o Discord e as políticas.
    O cartão some quando não há nada ativo; no menu recolhido fica só o ícone do Discord. */
 html.v2 .v2-pe-destaque{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ds-e1);margin-bottom:var(--ds-e2);padding:var(--ds-e3);

@@ -115,6 +115,7 @@ var v2Catalogo = {
     inicio: '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h4.5v-5.5h3V20H18V9.5"/>',
     editor: '<path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/>',
     sacola: '<path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/><path d="M5.2 7h13.6c.6 0 1 .4 1.1 1l1 12.3c.1.9-.6 1.7-1.5 1.7H4.6c-.9 0-1.6-.8-1.5-1.7l1-12.3c.1-.6.5-1 1.1-1z"/>',
+    sino: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     favoritos: '<path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
     visuais: '<rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M7 19.5V21M17 19.5V21"/>',
     recompensas: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7.5h14v-7.5M12 8.5V20M12 8.5c-1.2-2.8-5.5-3.6-5.5-1.2 0 1.6 3 1.2 5.5 1.2zM12 8.5c1.2-2.8 5.5-3.6 5.5-1.2 0 1.6-3 1.2-5.5 1.2z"/>',
@@ -463,7 +464,8 @@ var v2Catalogo = {
     return el;
   }
   // No centro, o cubo da marca leva à página inicial (a busca fica no painel do catálogo e no botão fixo).
-  var abaFav = aba("favoritos", "favoritos", "Favoritos", "#favoritos");
+  // Favoritos fica no menu da conta; aqui entra o sino (as notificações), com o mesmo contador do sino do topo
+  var abaNotif = aba("notificacoes", "sino", "Notificações");
   var abaCat = aba("catalogo", "categorias", "Catálogo", URL_INICIO + "?catalogo");
   var abaInicio = aba("inicio", "inicio", "Início", URL_INICIO);
   abaInicio.classList.add("v2-aba-cubo");
@@ -476,6 +478,10 @@ var v2Catalogo = {
   abaSacola.querySelector(".v2-aba-ico").appendChild(contador);
   abaConta.setAttribute("aria-expanded", "false");
   document.body.appendChild(barra);
+  abaNotif.setAttribute("aria-expanded", "false");
+  var contadorNotif = criar("span", "v2-contador");
+  contadorNotif.hidden = true;
+  abaNotif.querySelector(".v2-aba-ico").appendChild(contadorNotif);
 
   // busca encaixada acima da barra de baixo
   var doca = criar("div", "v2-busca-doca");
@@ -703,7 +709,6 @@ var v2Catalogo = {
       else destacar(a, rota !== "" && a.getAttribute("href") === "#" + rota);
     });
     destacar(abaInicio, inicio);
-    destacar(abaFav, rota === "favoritos");
     destacar(abaCat, cat);
     destacar(abaSacola, rota === "sacola");
     destacar(abaConta, ROTAS_CONTA.indexOf(rota) >= 0);
@@ -804,7 +809,72 @@ var v2Catalogo = {
   window.addEventListener("hashchange", aplicarModo);
 
   // ---------- acompanha a área da conta (o catálogo redesenha ela) ----------
+  // ---------- Notificações: aba da barra de baixo + interruptor dos alertas na tela ----------
+  // Os alertas (preço de favorito, venda no mercado, Cubos ganhos) aparecem no canto da tela; com o interruptor
+  // desligado eles só entram na lista do sino. A escolha fica neste navegador (preferência de tela).
+  var CHAVE_ALERTAS = "nftse_v2_alertas";
+  function alertasLigados() { try { return localStorage.getItem(CHAVE_ALERTAS) !== "0"; } catch (e) { return true; } }
+  if (typeof window.mostrarAviso === "function") {
+    var avisoOriginal = window.mostrarAviso;
+    window.mostrarAviso = function () { if (alertasLigados()) return avisoOriginal.apply(this, arguments); };
+  }
+  function colocarInterruptor(painel) {
+    if (!painel || painel.querySelector(".v2-alertas")) return;
+    var caixa = criar("div", "v2-alertas");
+    var b = criar("button", "v2-alertas-botao");
+    b.type = "button";
+    b.setAttribute("role", "switch");
+    var txt = criar("span", "v2-alertas-txt");
+    var t1 = criar("b");
+    t1.textContent = "Alertas na tela";
+    var t2 = criar("small");
+    t2.textContent = "Desligados, os avisos ficam só aqui no sino.";
+    txt.appendChild(t1);
+    txt.appendChild(t2);
+    b.appendChild(txt);
+    b.appendChild(criar("span", "v2-interruptor"));
+    b.setAttribute("aria-checked", alertasLigados() ? "true" : "false");
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var ligar = b.getAttribute("aria-checked") !== "true";
+      try { localStorage.setItem(CHAVE_ALERTAS, ligar ? "1" : "0"); } catch (er) {}
+      b.setAttribute("aria-checked", ligar ? "true" : "false");
+      if (!ligar) { var pilha = document.getElementById("avisosPilha"); if (pilha) pilha.replaceChildren(); }
+    });
+    caixa.appendChild(b);
+    var topo = painel.querySelector(".sino-topo");   // logo abaixo do título, antes da lista
+    if (topo) topo.after(caixa); else painel.insertBefore(caixa, painel.firstChild);
+  }
+  var painelVisto = null, obsPainel = null;
+  function acompanharSino() {
+    var painel = document.getElementById("sinoPainel"), btn = document.getElementById("sinoBtn");
+    var q = document.getElementById("sinoQtd");
+    var n = q && !q.hidden ? q.textContent.trim() : "";
+    if (contadorNotif.textContent !== n) contadorNotif.textContent = n;
+    contadorNotif.hidden = !n;
+    abaNotif.setAttribute("aria-label", n ? "Notificações, " + n + " não lidas" : "Notificações");
+    abaNotif.setAttribute("aria-expanded", btn && btn.getAttribute("aria-expanded") === "true" ? "true" : "false");
+    if (painel && painel !== painelVisto) {
+      painelVisto = painel;
+      if (obsPainel) obsPainel.disconnect();
+      // o catálogo redesenha a lista a cada abertura: o interruptor volta logo depois, e a aba acompanha o abrir/fechar
+      obsPainel = new MutationObserver(function () { colocarInterruptor(painel); acompanharSino(); obsPainel.takeRecords(); });
+      obsPainel.observe(painel, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+      colocarInterruptor(painel);
+    }
+  }
+  abaNotif.addEventListener("click", function (e) {
+    e.stopPropagation();   // o clique não pode chegar ao "clique fora" do catálogo, que fecharia o sino na hora
+    if (v2Catalogo.visitante()) { v2Catalogo.convite("padrao"); return; }
+    fecharFolhas(false);
+    fecharDoca(false);
+    var btn = document.getElementById("sinoBtn");
+    if (btn) btn.click();
+    acompanharSino();
+  });
+
   function acompanharConta() {
+    acompanharSino();
     if (typeof sacolaMudou === "function") sacolaMudou();
     raiz.classList.toggle("v2-membro", membro());
     var q = auth && auth.querySelector(".botao-sacola .sacola-qtd");

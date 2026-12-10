@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=55");
+@import url("/v2/ds.css?v=56");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -153,6 +153,8 @@ html.v2-recolhida .v2-lateral .auth-entrar-discord::before{content:"↪";font-si
   .v2-app-topo .botao-cub img{width:24px;height:24px}
   .v2-app-topo .botao-cub b{font-size:14px}
   /* sininho abre como folha, perto do dedão */
+  /* no celular o sino mora na barra de baixo (aba Notificações); o do topo some, o painel continua */
+  .v2-app-topo .menu-sino .sino-btn{display:none}
   .v2-app-topo .sino-painel{position:fixed!important;left:var(--ds-e2);right:var(--ds-e2);top:auto;bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e2));width:auto;max-height:60vh;z-index:820}
 
   /* barra de baixo */
