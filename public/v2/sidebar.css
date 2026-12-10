@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=54");
+@import url("/v2/ds.css?v=55");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -145,7 +145,9 @@ html.v2-recolhida .v2-lateral .auth-entrar-discord::before{content:"↪";font-si
 
   /* barra de cima: rola junto (as ações ficam embaixo) */
   .v2-app-topo{display:flex;align-items:center;gap:var(--ds-e2);position:relative;z-index:45;height:56px;padding:0 var(--ds-e2) 0 var(--ds-e4);background:var(--ds-sup-0);border-bottom:1px solid var(--ds-fio)}
-  .v2-app-topo .v2-nome{flex:1;font:800 18px var(--ds-fonte-marca);color:var(--ds-texto);text-decoration:none;letter-spacing:.02em}
+  .v2-app-topo .v2-nome{flex:1;display:flex;align-items:center;gap:var(--ds-e2);font:800 18px var(--ds-fonte-marca);color:var(--ds-texto);text-decoration:none;letter-spacing:.02em}
+  .v2-app-topo .v2-nome .cubo-logo{margin:-4px -4px -4px -6px}
+  .v2-app-topo .v2-nome .cubo3d{animation:none}
   .v2-app-topo .auth-area{display:flex;align-items:center;gap:2px;flex-wrap:nowrap}
   .v2-app-topo :is(.botao-sacola,.menu-conta,.auth-entrar-discord){display:none!important}   /* vão para a barra de baixo */
   .v2-app-topo .botao-cub img{width:24px;height:24px}
