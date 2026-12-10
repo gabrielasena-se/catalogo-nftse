@@ -1176,7 +1176,7 @@ var v2Catalogo = {
     { titulo: "Ganhe Cubos em toda compra", texto: "Programa de fidelidade: junte Cubos, suba de nível e troque por prêmios.",
       acao: "Ver os Cubos", href: "#cubos", convite: "cubinhos", arte: "/cubinhos/pilha-320.webp" },
     { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos, escolha uma das 3 cartas e leve Cubos ou itens NFT.",
-      acao: "Ver as caixas", href: "#recompensas", convite: "recompensas", icone: "recompensas" }
+      acao: "Ver as caixas", href: "#recompensas", convite: "recompensas", icone: "recompensas", tema: "ouro" }
   ];
   var destaques = null, destaqueAtual = 0, destaqueParado = false;
   var destaquePausado = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1193,6 +1193,7 @@ var v2Catalogo = {
       var s = criar("div", "v2-destaque");
       s.setAttribute("role", "group");
       s.setAttribute("aria-roledescription", "slide");
+      if (d.tema) s.dataset.tema = d.tema;
       s.setAttribute("aria-label", (i + 1) + " de " + DESTAQUES.length + ": " + d.titulo);
       var arte = criar("span", "v2-destaque-arte");
       if (d.arte) { var img = criar("img"); img.alt = ""; img.loading = "lazy"; img.src = d.arte; arte.appendChild(img); }
