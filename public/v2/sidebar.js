@@ -92,7 +92,8 @@ var v2Catalogo = {
     categorias: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     recolher: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
     abrir: '<path d="M6 9l6 6 6-6"/>',
-    fechar: '<path d="M6 6l12 12M18 6 6 18"/>'
+    fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+    lixeira: '<path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.5 7l.8 12.1c.1.8.7 1.4 1.5 1.4h6.4c.8 0 1.4-.6 1.5-1.4L17.5 7M10.2 10.5v6.5M13.8 10.5v6.5"/>'
   };
   var ROTAS_CONTA = ["perfil", "visuais", "favoritos", "cubos", "recompensas", "admin", "editor"];
 
@@ -194,6 +195,9 @@ var v2Catalogo = {
   var pe = criar("div", "v2-pe");
   var auth = document.getElementById("authArea");
   lateral.appendChild(pe);
+  // computador: notificações, sacola, Cubos e a conta ficam fixos no canto superior direito (onde se costuma procurar)
+  var cantoConta = criar("div", "v2-canto-conta");
+  document.body.appendChild(cantoConta);
   document.body.insertBefore(lateral, document.body.firstChild);
 
   // ======================= Celular: jeito de app =======================
@@ -274,7 +278,7 @@ var v2Catalogo = {
       if (busca && busca.parentNode !== doca) doca.insertBefore(busca, fecharBusca);
       raiz.classList.remove("v2-recolhida");   // no celular não existe "recolhida"
     } else {
-      if (auth && auth.parentNode !== pe) pe.appendChild(auth);
+      if (auth && auth.parentNode !== cantoConta) cantoConta.appendChild(auth);
       if (busca && busca.parentNode !== caixaBusca) caixaBusca.appendChild(busca);
       fecharFolhas(false);
       fecharDoca(false);
@@ -901,8 +905,9 @@ var v2Catalogo = {
       li.appendChild(info);
       var tirar = criar("button", "v2-gaveta-tirar");
       tirar.type = "button";
-      tirar.textContent = "Tirar";
+      tirar.innerHTML = svg(ICONE.lixeira);
       tirar.setAttribute("aria-label", "Tirar " + it.pt + " da sacola");
+      tirar.title = "Tirar da sacola";
       tirar.addEventListener("click", function () {
         tirar.disabled = true;
         v2Catalogo.tirar(it.slug).then(function () {

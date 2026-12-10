@@ -566,10 +566,11 @@ html.v2 .v2-gaveta-nome{color:var(--ds-texto)!important;font:800 14px/1.3 var(--
 html.v2 .v2-gaveta-nome:hover{text-decoration:underline}
 html.v2 .v2-gaveta-info small{color:var(--ds-texto-3);font:700 12px var(--ds-fonte-texto)}
 html.v2 .v2-gaveta-preco{color:var(--ds-texto-2);font:700 13px var(--ds-fonte-texto)}
-html.v2 .v2-gaveta-tirar{min-height:36px;padding:0 var(--ds-e3);border:0;border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto-2);font:700 13px var(--ds-fonte-texto);cursor:pointer;
+html.v2 .v2-gaveta-tirar{display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto-2);font:700 13px var(--ds-fonte-texto);cursor:pointer;
   transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
 html.v2 .v2-gaveta-tirar:hover{background:var(--ds-sup-3);color:var(--ds-perigo)}
 html.v2 .v2-gaveta-tirar:disabled{opacity:.5;cursor:wait}
+html.v2 .v2-gaveta-tirar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html.v2 .v2-gaveta-vazio{margin:var(--ds-e5) 0 var(--ds-e4);color:var(--ds-texto-2);text-align:center}
 html.v2 .v2-gaveta-corpo>.cta{display:flex;width:100%}
 html.v2 .v2-gaveta-pe{display:flex;flex-direction:column;gap:var(--ds-e2);padding:var(--ds-e4) var(--ds-e5) calc(var(--ds-e4) + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ds-fio)}
@@ -601,7 +602,8 @@ html.v2 .v2-pulsa{animation:v2Pulsa .5s var(--ds-curva)}
   html.v2 .v2-gaveta{top:var(--ds-e6);width:100vw;border-radius:var(--ds-raio-g) var(--ds-raio-g) 0 0;animation-name:v2GavetaSobe}
   html.v2 .v2-gaveta-cab{padding-left:var(--ds-e4)}
   html.v2 .v2-gaveta-corpo,html.v2 .v2-gaveta-pe{padding-left:var(--ds-e4);padding-right:var(--ds-e4)}
-  html.v2 .v2-gaveta-tirar,html.v2 .v2-aviso-ver{min-height:var(--ds-toque)}
+  html.v2 .v2-gaveta-tirar{width:var(--ds-toque);height:var(--ds-toque)}
+  html.v2 .v2-aviso-ver{min-height:var(--ds-toque)}
   html.v2 .v2-aviso{bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e3))}
 }
 @media(prefers-reduced-motion:reduce){html.v2 :is(.v2-gaveta,.v2-pulsa){animation:none}}
