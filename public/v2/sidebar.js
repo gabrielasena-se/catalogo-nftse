@@ -48,8 +48,12 @@ var v2Catalogo = {
         .sort(function (a, b) { return chaveRecente(b) - chaveRecente(a); }).slice(0, 4).map(function (it) { return it.slug; });
       var lista = CATALOGO.filter(function (it) { return recentes.indexOf(it.slug) < 0 && !SO_TEMA.has(it.slug) && (it.preco > 0 || it.consulte); });
       lista.sort(function (a, b) { return (contagens[b.slug] || 0) - (contagens[a.slug] || 0); });
-      return lista.length ? cardsHTML(lista.slice(0, n), "") : "";
-    } catch (e) { return ""; }
+      if (!lista.length) return null;
+      var artes = lista.slice(n, n + 12).map(function (it) {
+        return it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
+      }).filter(Boolean).slice(0, 3);
+      return { html: cardsHTML(lista.slice(0, n), ""), artes: artes };
+    } catch (e) { return null; }
   },
   ligarCards: function () { try { ligarCliquesGrade(); } catch (e) {} },
   pagamentoOnline: function () { try { return !!PIX_MODO; } catch (e) { return false; } },
@@ -1184,7 +1188,6 @@ var v2Catalogo = {
     var trilho = criar("div", "v2-destaques-trilho");
     trilho.setAttribute("aria-live", "off");
     var ctrl = criar("div", "v2-destaques-ctrl");
-    var pausa = botaoIcone("v2-destaques-pausa", "pausar", "Pausar destaques");
     var pontos = [];
     DESTAQUES.forEach(function (d, i) {
       var s = criar("div", "v2-destaque");
@@ -1215,19 +1218,11 @@ var v2Catalogo = {
       var ponto = criar("button", "v2-destaques-ponto");
       ponto.type = "button";
       ponto.setAttribute("aria-label", "Destaque " + (i + 1) + ": " + d.titulo);
-      ponto.addEventListener("click", function () { mostrarDestaque(i); });
+      // escolher um destaque para a troca automática (a pessoa assumiu o controle)
+      ponto.addEventListener("click", function () { destaquePausado = true; mostrarDestaque(i); });
       pontos.push(ponto);
       ctrl.appendChild(ponto);
     });
-    ctrl.appendChild(pausa);
-    pausa.addEventListener("click", function () {
-      destaquePausado = !destaquePausado;
-      pausa.innerHTML = svg(ICONE[destaquePausado ? "tocar" : "pausar"]);
-      var r = destaquePausado ? "Retomar destaques" : "Pausar destaques";
-      pausa.setAttribute("aria-label", r);
-      pausa.title = r;
-    });
-    if (destaquePausado) { pausa.innerHTML = svg(ICONE.tocar); pausa.setAttribute("aria-label", "Retomar destaques"); pausa.title = "Retomar destaques"; }
     janela.appendChild(trilho);
     sec.appendChild(janela);
     sec.appendChild(ctrl);
@@ -1261,6 +1256,7 @@ var v2Catalogo = {
   function colocarDestaques() {
     var inicio = document.querySelector("#app > .inicio");
     var mostrar = !!inicio && raiz.classList.contains("v2-modo-inicio");
+    raiz.classList.toggle("v2-com-destaques", mostrar);
     if (!mostrar) { if (destaques) destaques.hidden = true; return; }
     if (!destaques) destaques = montarDestaques();
     destaques.hidden = false;
@@ -1269,7 +1265,37 @@ var v2Catalogo = {
     mostrarDestaque(destaqueAtual);
   }
 
-  // "Toda a coleção": 4 itens de amostra + o caminho para o catálogo completo
+  // O 4º lugar da fileira é um card "ver mais": mesmo tamanho dos cards, então lê como continuação da lista
+  function cardVerMais(artes, total) {
+    var a = criar("a", "v2-vitrine-mais v2-explorar-ir");
+    a.href = URL_INICIO + "?catalogo";
+    var pilha = criar("span", "v2-vitrine-pilha");
+    pilha.setAttribute("aria-hidden", "true");
+    artes.forEach(function (u) {
+      if (!urlSegura(u)) return;
+      var m = criar("span");
+      var img = criar("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.src = u;
+      m.appendChild(img);
+      pilha.appendChild(m);
+    });
+    var qtd = criar("b");
+    qtd.textContent = total > 3 ? "+" + (total - 3).toLocaleString("pt-BR") + " itens" : "Mais itens";
+    var sub = criar("span", "v2-vitrine-mais-sub");
+    sub.textContent = "Mobis, visuais, balões de fala, emblemas, efeitos e pets.";
+    var ir = criar("span", "cta");
+    ir.textContent = "Ver o catálogo completo";
+    ir.insertAdjacentHTML("beforeend", svg('<path d="M5 12h13M13 6l6 6-6 6"/>'));
+    a.appendChild(pilha);
+    a.appendChild(qtd);
+    a.appendChild(sub);
+    a.appendChild(ir);
+    return a;
+  }
+
+  // "Toda a coleção": 3 itens de amostra + o card "ver mais" que leva ao catálogo completo
   function arrumarInicio() {
     var app = document.getElementById("app"), inicio = app && app.querySelector(":scope > .inicio");
     if (!inicio) return;
@@ -1285,11 +1311,7 @@ var v2Catalogo = {
       var p = criar("p", "v2-explorar-sub");
       txt.appendChild(h);
       txt.appendChild(p);
-      var ir = criar("a", "cta v2-explorar-ir");
-      ir.href = URL_INICIO + "?catalogo";
-      ir.textContent = "Ver o catálogo completo";
       cab.appendChild(txt);
-      cab.appendChild(ir);
       bloco.appendChild(cab);
       bloco.appendChild(criar("div", "v2-vitrine-grade"));
       inicio.parentNode.insertBefore(bloco, inicio.nextSibling);
@@ -1300,8 +1322,12 @@ var v2Catalogo = {
     if (sub.textContent !== textoSub) sub.textContent = textoSub;
     var grade = bloco.querySelector(".v2-vitrine-grade");
     if (!grade.children.length) {
-      var html = v2Catalogo.vitrine(4);   // HTML dos cards do próprio catálogo (cardsHTML, que já escapa os dados)
-      if (html) { grade.innerHTML = html; v2Catalogo.ligarCards(); }
+      var v = v2Catalogo.vitrine(3);   // HTML dos cards do próprio catálogo (cardsHTML, que já escapa os dados)
+      if (v) {
+        grade.innerHTML = v.html;
+        grade.appendChild(cardVerMais(v.artes, n));
+        v2Catalogo.ligarCards();
+      }
     }
   }
   function arrumarColecao() {
