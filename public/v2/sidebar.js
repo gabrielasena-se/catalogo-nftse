@@ -566,6 +566,8 @@ var v2Catalogo = {
     var sac = e.target.closest && e.target.closest('.v2-lateral a.v2-link[href="#sacola"],.v2-aba[data-aba="sacola"],#authArea a.botao-sacola');
     if (sac) { e.preventDefault(); e.stopPropagation(); abrirSacola(sac); return; }
     // anota o clique em "+"/"Adicionar à sacola": quando a sacola mudar, aparece o aviso curto
+    var fav = e.target.closest && e.target.closest("[data-fav]");
+    if (fav) ultimoFav = fav.dataset.fav;
     var add = e.target.closest && e.target.closest("[data-sacola-card],.cta[data-sacola]");
     if (add) { var sl = add.dataset.sacolaCard || add.dataset.sacola; pendenteSacola = { slug: sl, t: Date.now(), tinha: v2Catalogo.naSacola(sl) }; }
     // plaquinha do quarto que leva a uma categoria: o catálogo faz o personagem falar e troca a categoria
@@ -718,8 +720,27 @@ var v2Catalogo = {
     h.textContent = "Finalizar compra";
     document.title = "Finalizar compra · NFT-SE";
   }
+  // ---------- C18. Favoritar: coração desenhado, nome acessível com o item e a contagem, "pulinho" ao marcar ----------
+  var ultimoFav = null;
+  function arrumarFavoritos() {
+    document.querySelectorAll("#app .coracao[data-fav]:not([data-v2])").forEach(function (b) {
+      b.dataset.v2 = "1";
+      var icone = b.querySelector(".coracao-icone");
+      if (icone) icone.innerHTML = svg(ICONE.favoritos);
+      var num = b.querySelector(".coracao-num"), n = num ? parseInt(num.textContent, 10) || 0 : 0;
+      var card = b.closest(".card"), nomeEl = card && card.querySelector(".card-pt");
+      var nome = nomeEl ? nomeEl.textContent.trim() : "";
+      b.setAttribute("aria-label", "Favoritar" + (nome ? " " + nome : "") + ", " + n + (n === 1 ? " curtida" : " curtidas"));
+      b.title = b.getAttribute("aria-pressed") === "true" ? "Tirar dos favoritos" : "Favoritar";
+      if (ultimoFav && b.dataset.fav === ultimoFav) {
+        if (b.getAttribute("aria-pressed") === "true") b.classList.add("v2-fav-pop");
+        ultimoFav = null;   // o card já voltou redesenhado depois do clique
+      }
+    });
+  }
   function arrumarVoltar() {
     arrumarFinalizacao();
+    arrumarFavoritos();
     document.querySelectorAll("#app .voltar:not([data-v2])").forEach(function (b) {
       b.dataset.v2 = "1";
       // "Voltar ao catálogo" volta para onde a pessoa estava (início ou catálogo): o rótulo fica só "Voltar"

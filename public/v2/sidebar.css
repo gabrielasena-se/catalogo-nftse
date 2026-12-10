@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=30");
+@import url("/v2/ds.css?v=31");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -34,7 +34,14 @@ html.v2 body{padding-left:var(--v2-larg);transition:padding-left .2s var(--ds-cu
 .v2-link .v2-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.v2-recolhida .v2-link{position:relative}
 html.v2-recolhida .v2-link .v2-novo{position:absolute;top:6px;right:12px;width:8px;height:8px;padding:0;border-radius:50%;font-size:0}
-.v2-link:hover,.v2-lateral .cat-menu button:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
+/* hover do menu: o degradê dos botões, translúcido (as letras continuam legíveis), aparece e some devagar e desliza
+   enquanto o mouse está em cima. O item ativo continua como está. */
+.v2-link,.v2-lateral .cat-menu button{position:relative;isolation:isolate}
+.v2-link::before,.v2-lateral .cat-menu button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ds-raio-m);pointer-events:none;opacity:0;
+  background:var(--ds-gradiente-menu);background-size:300% 100%;transition:opacity .35s var(--ds-curva);animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
+.v2-link:hover,.v2-lateral .cat-menu button:hover{color:var(--ds-texto)}
+.v2-link:not([aria-current]):hover::before,.v2-lateral .cat-menu button:not([aria-current]):hover::before{opacity:1;animation-play-state:running}
+@media(prefers-reduced-motion:reduce){.v2-link::before,.v2-lateral .cat-menu button::before{animation:none}}
 .v2-link svg,.v2-lateral .cat-menu svg{flex:none;width:20px;height:20px;stroke:currentColor!important}
 .v2-link[aria-current="page"]{background:var(--ds-primaria-suave);color:var(--ds-primaria)}
 html.v2:not(.v2-membro) .v2-so-membro{display:none!important}

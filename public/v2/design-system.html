@@ -205,6 +205,9 @@ html.v2 body{margin:0;padding:0}
       <tr><td><code>--ds-ouro</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:#ffc93c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>#ffc93c</code></td><td>amarelo-laranja das Caixas Misteriosas (recompensas)</td></tr>
       <tr><td><code>--ds-ouro-texto</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:#1a0f00;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>#1a0f00</code></td><td>texto sobre o ouro</td></tr>
       <tr><td><code>--ds-ouro-suave</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:rgba(255,201,60,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>rgba(255,201,60,.16)</code></td><td>fundo do ícone no tema ouro</td></tr>
+      <tr><td><code>--ds-favorito</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:#ff7aa8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>#ff7aa8</code></td><td>coração marcado (favoritos)</td></tr>
+      <tr><td><code>--ds-favorito-suave</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:rgba(255,122,168,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>rgba(255,122,168,.14)</code></td><td>fundo do coração marcado</td></tr>
+      <tr><td><code>--ds-gradiente-menu</code></td><td><code>linear-gradient(110deg,rgba(127,230,255,.16),rgba(255,163,220,.16),rgba(255,226,122,.14),rgba(127,230,255,.16))</code></td><td>hover do menu lateral</td></tr>
       <tr><td><code>--ds-gradiente-azul</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:#7fe6ff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>#7fe6ff</code></td><td>degradê do hover do botão primário (tons claros: o texto escuro continua legível)</td></tr>
       <tr><td><code>--ds-gradiente-rosa</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:#ffa3dc;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>#ffa3dc</code></td><td>degradê do hover do botão primário</td></tr>
       <tr><td><code>--ds-gradiente-amarelo</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:#ffe27a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)"></span><code>#ffe27a</code></td><td>degradê do hover do botão primário</td></tr>
@@ -277,6 +280,8 @@ html.v2 body{margin:0;padding:0}
       <tr><td><code>--ds-destaque-texto</code> sobre <code>--ds-gradiente-azul</code></td><td>13,12:1</td><td>AAA</td></tr>
       <tr><td><code>--ds-destaque-texto</code> sobre <code>--ds-gradiente-rosa</code></td><td>10,31:1</td><td>AAA</td></tr>
       <tr><td><code>--ds-destaque-texto</code> sobre <code>--ds-gradiente-amarelo</code></td><td>14,68:1</td><td>AAA</td></tr>
+      <tr><td><code>--ds-favorito</code> sobre <code>--ds-sup-1</code></td><td>6,48:1</td><td>AA</td></tr>
+      <tr><td><code>--ds-favorito</code> sobre <code>--ds-sup-2</code></td><td>5,64:1</td><td>AA</td></tr>
       <tr><td><code>--ds-ouro-texto</code> sobre <code>--ds-ouro</code></td><td>12,29:1</td><td>AAA</td></tr>
       <tr><td><code>--ds-ouro-texto</code> sobre <code>--ds-gradiente-azul</code></td><td>13,19:1</td><td>AAA</td></tr>
       <tr><td><code>--ds-ouro-texto</code> sobre <code>--ds-gradiente-rosa</code></td><td>10,36:1</td><td>AAA</td></tr>
@@ -303,6 +308,7 @@ html.v2 body{margin:0;padding:0}
       <li><b>C15. Gaveta da sacola</b> — abre à direita no computador e de baixo para cima no celular, sem sair da página. Lista com miniatura, nome, tipo, preço de referência e &quot;Tirar&quot;; resumo com total estimado; &quot;Pagar online&quot; (Pix ou cartão, em destaque) leva à página de finalização (#sacola); &quot;Comprar pelo Discord&quot; abre o ticket ali mesmo. Janela de verdade: foco no título ao abrir, Tab preso dentro, Esc/véu/&quot;voltar&quot; fecham e o foco volta para quem abriu. Ao adicionar pelo +, um aviso curto (&quot;Ver sacola&quot;) em vez de abrir.</li>
       <li><b>C16. Destaques</b> — carrossel curto no topo do início (fidelidade, caixas misteriosas...). Uma novidade por vez, troca de baixo para cima a cada 6 s; pausa com mouse/foco; clicar num ponto escolhe o destaque e para a troca. Selo &quot;Novo&quot; (.v2-novo) também marca as páginas novas no menu.</li>
       <li><b>C17. Container das páginas</b> — todas as telas usam a mesma largura máxima e o mesmo respiro lateral, e as seções de dentro do início ocupam a largura toda (hero, novidades e convite alinhados).</li>
+      <li><b>C18. Favoritar</b> — coração desenhado (vazio / cheio em rosa), área de clique de 32px, contagem ao lado. Ao marcar, um &quot;pulinho&quot;. Nome acessível: &quot;Favoritar &lt;item&gt;, N curtidas&quot; + aria-pressed.</li>
   </ul>
   <!-- <<< gerado -->
 </main>

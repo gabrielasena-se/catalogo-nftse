@@ -57,6 +57,9 @@ html.v2{
   --ds-ouro:#ffc93c;                   /* amarelo-laranja das Caixas Misteriosas (recompensas) */
   --ds-ouro-texto:#1a0f00;             /* texto sobre o ouro */
   --ds-ouro-suave:rgba(255,201,60,.16);/* fundo do ícone no tema ouro */
+  --ds-favorito:#ff7aa8;               /* coração marcado (favoritos) */
+  --ds-favorito-suave:rgba(255,122,168,.14); /* fundo do coração marcado */
+  --ds-gradiente-menu:linear-gradient(110deg,rgba(127,230,255,.16),rgba(255,163,220,.16),rgba(255,226,122,.14),rgba(127,230,255,.16)); /* hover do menu lateral */
   --ds-gradiente-azul:#7fe6ff;         /* degradê do hover do botão primário (tons claros: o texto escuro continua legível) */
   --ds-gradiente-rosa:#ffa3dc;         /* degradê do hover do botão primário */
   --ds-gradiente-amarelo:#ffe27a;      /* degradê do hover do botão primário */
@@ -630,6 +633,22 @@ html.v2 .inicio :is(.novos,.convite-servidor){margin-top:var(--ds-secao)}
    barra de baixo. O catálogo põe a altura no próprio elemento (style.top), por isso o !important. */
 html.v2 .avisos-pilha{top:auto!important;right:var(--ds-e5);bottom:var(--ds-e5)}
 @media(max-width:760px){html.v2 .avisos-pilha{right:var(--ds-e3);left:var(--ds-e3);bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e3));max-width:none}}
+
+/* C18. Favoritar: coração desenhado (vazio / cheio em rosa), área de clique de 32px, contagem ao lado.
+   Ao marcar, um "pulinho". Nome acessível: "Favoritar <item>, N curtidas" + aria-pressed. */
+html.v2 .coracao{display:inline-flex;align-items:center;gap:var(--ds-e1);min-height:32px;padding:0 var(--ds-e2);border:0;border-radius:var(--ds-raio-m);background:none;
+  color:var(--ds-texto-3);font:700 12px var(--ds-fonte-texto);cursor:pointer;transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
+html.v2 .coracao:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
+html.v2 .coracao-icone{display:inline-grid;place-items:center}
+html.v2 .coracao svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:transform var(--ds-duracao) var(--ds-curva)}
+html.v2 .coracao:hover svg{transform:scale(1.1)}
+html.v2 .coracao[aria-pressed="true"]{background:var(--ds-favorito-suave);color:var(--ds-favorito)}
+html.v2 .coracao[aria-pressed="true"] svg{fill:currentColor}
+html.v2 .coracao.v2-fav-pop svg{animation:v2FavPop .45s var(--ds-curva)}
+@keyframes v2FavPop{40%{transform:scale(1.4)}}
+html.v2 .coracao-grande{min-height:var(--ds-toque);padding:0 var(--ds-e3);font-size:14px}
+html.v2 .coracao-grande svg{width:22px;height:22px}
+@media(prefers-reduced-motion:reduce){html.v2 .coracao svg{animation:none!important}}
 
 /* C15. Gaveta da sacola: abre à direita no computador e de baixo para cima no celular, sem sair da página.
    Lista com miniatura, nome, tipo, preço de referência e "Tirar"; resumo com total estimado; "Pagar online"
