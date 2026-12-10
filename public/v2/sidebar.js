@@ -575,7 +575,11 @@ var v2Catalogo = {
     abaConta.setAttribute("aria-expanded", "false");
     if (devolverFoco && focoAntes) focoAntes.focus({ preventScroll: true });
   }
-  veu.addEventListener("click", function () { if (!gaveta.hidden) fecharSacola(true); else fecharFolhas(true); });
+  veu.addEventListener("click", function () {
+    // com o sino aberto, o próprio catálogo fecha a lista (clique fora); o foco volta para a aba Notificações
+    if (raiz.classList.contains("v2-sino-aberto")) { setTimeout(function () { abaNotif.focus({ preventScroll: true }); }, 0); return; }
+    if (!gaveta.hidden) fecharSacola(true); else fecharFolhas(true);
+  });
 
   // Conta: o que a pessoa vê depende de ter entrado ou não.
   function membro() { return !!(auth && auth.querySelector("#contaBtn")); }
@@ -854,6 +858,8 @@ var v2Catalogo = {
     contadorNotif.hidden = !n;
     abaNotif.setAttribute("aria-label", n ? "Notificações, " + n + " não lidas" : "Notificações");
     abaNotif.setAttribute("aria-expanded", btn && btn.getAttribute("aria-expanded") === "true" ? "true" : "false");
+    // celular: com a lista aberta, o fundo escurece (o mesmo véu das folhas) para a lista não se confundir com a página
+    raiz.classList.toggle("v2-sino-aberto", !!(painel && !painel.hidden && CELULAR.matches));
     if (painel && painel !== painelVisto) {
       painelVisto = painel;
       if (obsPainel) obsPainel.disconnect();
