@@ -439,11 +439,74 @@
   document.addEventListener("focusin", function (e) { focarSala(alvoSala(e)); });
   document.addEventListener("focusout", function () { focarSala(null); });
 
+  // ---------- depoimentos: texto inteiro com limite de altura, "Ler mais" e setas ----------
+  // O catálogo corta o depoimento por número de letras; aqui o balão recebe o texto inteiro (como texto, nunca
+  // HTML), o CSS limita a 4 linhas e só quem passou do limite ganha "Ler mais" (abre a janela do catálogo).
+  // As setas "clicam" na bolinha vizinha, então o passar sozinho e a pausa continuam os do catálogo.
+  function listaDepoimentos() {
+    try { return (DEPOIMENTOS || []).filter(function (d) { return d && d.nick && d.texto; }); } catch (e) { return []; }
+  }
+  function medirDepoimentos(secao) {
+    secao.querySelectorAll(".depo-card .depo-txt").forEach(function (txt) {
+      var balao = txt.closest(".depo-balao"), ler = balao.querySelector(".v2-depo-ler");
+      var passou = txt.scrollHeight > txt.clientHeight + 1;
+      if (passou && !ler) {
+        ler = criar("button", "v2-depo-ler");
+        ler.type = "button";
+        ler.textContent = "Ler mais";
+        ler.addEventListener("click", function () {
+          if (typeof abrirDepoimento === "function") abrirDepoimento(Number(balao.dataset.depoAbrir));
+        });
+        balao.appendChild(ler);
+      } else if (!passou && ler) ler.remove();
+    });
+  }
+  function arrumarDepoimentos() {
+    var secao = document.querySelector("#app .depoimentos");
+    if (!secao || secao.dataset.v2) return;
+    secao.dataset.v2 = "1";
+    var lista = listaDepoimentos();
+    secao.querySelectorAll(".depo-balao[data-depo-abrir]").forEach(function (balao) {
+      var d = lista[Number(balao.dataset.depoAbrir)], txt = balao.querySelector(".depo-txt");
+      if (!d || !txt) return;
+      txt.textContent = d.texto;
+      balao.classList.remove("cortado");
+      balao.onclick = null;
+    });
+    medirDepoimentos(secao);
+    var pontos = secao.querySelector(".depo-pontos");
+    if (pontos) {
+      var seta = function (dir, rotulo, caminho) {
+        var b = criar("button", "v2-depo-seta", svg(caminho));
+        b.type = "button";
+        b.setAttribute("aria-label", rotulo);
+        b.addEventListener("click", function () {
+          var bolinhas = [].slice.call(pontos.querySelectorAll("[data-depo-ponto]"));
+          var atual = bolinhas.findIndex(function (p) { return p.hasAttribute("aria-current"); });
+          var alvo = bolinhas[(Math.max(atual, 0) + dir + bolinhas.length) % bolinhas.length];
+          if (alvo) alvo.click();
+        });
+        return b;
+      };
+      pontos.insertBefore(seta(-1, "Depoimento anterior", '<path d="M15 6l-6 6 6 6"/>'), pontos.firstChild);
+      pontos.appendChild(seta(1, "Próximo depoimento", '<path d="M9 6l6 6-6 6"/>'));
+    }
+  }
+  var appEl = document.getElementById("app");
+  if (appEl) new MutationObserver(arrumarDepoimentos).observe(appEl, { childList: true, subtree: true });
+  var timerDepo = 0;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var s = document.querySelector("#app .depoimentos"); if (s) medirDepoimentos(s); });   // a fonte muda a altura do texto
+  window.addEventListener("resize", function () {
+    clearTimeout(timerDepo);
+    timerDepo = setTimeout(function () { var s = document.querySelector("#app .depoimentos"); if (s) medirDepoimentos(s); }, 200);
+  });
+
   // ---------- começo ----------
   topo.hidden = true;
   posicionar();
   marcarAtual();
   acompanharConta();
+  arrumarDepoimentos();
   avisarMudanca();
   CELULAR.addEventListener("change", function () { posicionar(); avisarMudanca(); });
 })();

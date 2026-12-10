@@ -373,7 +373,7 @@ html.v2 :is(input,select,textarea):focus{border-color:var(--ds-primaria);outline
 html.v2 :is(input,textarea)::placeholder{color:var(--ds-texto-3)}
 
 /* C5. Painéis e caixas de conteúdo: uma superfície, um raio. */
-html.v2 :is(.convite-caixa,.perfil-caixa,.pix-caixa,.rec-saldo,.rec-item,.admin-bloco,.provador,.calc-tabela,.perfil-nft,.depo-balao,.paleta-caixa){
+html.v2 :is(.convite-caixa,.perfil-caixa,.pix-caixa,.rec-saldo,.rec-item,.admin-bloco,.provador,.calc-tabela,.perfil-nft,.paleta-caixa){
   border:0!important;border-radius:var(--ds-raio-g)!important;background-image:none!important;background-color:var(--ds-sup-1)!important}
 
 /* C6. Tipografia das telas */
@@ -411,5 +411,25 @@ html.v2 .sala-placa.v2-par span{background:var(--ds-primaria);color:var(--ds-pri
 html.v2 .sala-placa.v2-par span::before{background:var(--ds-primaria-texto);animation:none}
 html.v2 .sala-placa.v2-par::after{background:var(--ds-primaria)}
 html.v2 .sala.v2-foco .sala-placa:not(.v2-par) span{opacity:.45;animation-play-state:paused}
+
+/* C10. Depoimentos: balão branco com texto escuro e um bico simples apontando para o avatar.
+   O texto tem no máximo 4 linhas; se passar disso, aparece "Ler mais", que abre a janela com o texto inteiro
+   (o /v2/sidebar.js mede o texto e coloca o botão). Navegação: setas dos dois lados das bolinhas. */
+html.v2 .depo-balao{background:#fff!important;color:#14213d!important;border:0!important;border-radius:var(--ds-raio-m)!important;
+  padding:14px 16px;font:600 15px/1.5 var(--ds-fonte-texto);box-shadow:none!important}
+html.v2 .depo-balao.cortado{cursor:auto}
+html.v2 .depo-balao.cortado:hover{filter:none}
+html.v2 .depo-card .depo-balao::before{left:-8px;top:24px;width:0;height:0;border:8px solid transparent;border-left:0;border-right:9px solid #fff}
+html.v2 .depo-card .depo-balao::after{content:none}
+html.v2 .depo-card .depo-txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
+html.v2 .v2-depo-ler{display:inline-block;margin-top:6px;padding:0;background:none;border:0;color:#1d5fb8;font:800 13.5px var(--ds-fonte-texto);cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px}
+html.v2 .v2-depo-ler:hover{color:#0d3f85}
+html.v2 .depo-janela .depo-balao{white-space:pre-line}
+html.v2 .depo-pontos{align-items:center;gap:8px;margin-top:12px}
+html.v2 .depo-pontos .v2-depo-seta{display:grid;place-items:center;width:36px;height:36px;margin:0 6px;padding:0;border:0;border-radius:var(--ds-raio-m);
+  background:var(--ds-sup-2);color:var(--ds-texto);cursor:pointer;transition:background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .depo-pontos .v2-depo-seta:hover{background:var(--ds-sup-3)}
+html.v2 .v2-depo-seta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 @media(prefers-reduced-motion:reduce){html.v2 *{transition-duration:0s!important}html.v2 .sala-placa span{animation:none}}
