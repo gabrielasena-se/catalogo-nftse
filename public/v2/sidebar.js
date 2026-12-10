@@ -272,6 +272,54 @@ var v2Catalogo = {
   // ---------- C19. Pé do menu lateral: destaque do momento + rodapé ----------
   // O cartão muda com o momento (hoje: a temporada no ar) e some quando não há nada; o rodapé tem o servidor
   // no Discord e as políticas. Menu recolhido: só o ícone do Discord.
+  // Neve pixelada no jeito do Habbo: 1 quadradinho = 1px, contorno preto, branco por dentro e a última
+  // linha azul-clara (sombra). Gerada na largura exata do cartão (nada estica); números fixos, sem dado de fora.
+  // Grade: k contorno, b neve, s sombra, "." vazio.
+  function desenharPixels(linhas, dx, dy) {
+    var cores = { k: "v2-px-k", b: "v2-px-b", s: "v2-px-s" }, grupos = { k: "", b: "", s: "" };
+    var w = 0;
+    linhas.forEach(function (l, y) {
+      w = Math.max(w, l.length);
+      for (var x = 0; x < l.length;) {
+        var c = l[x], e = x;
+        while (e < l.length && l[e] === c) e++;
+        if (cores[c]) grupos[c] += '<rect x="' + x + '" y="' + y + '" width="' + (e - x) + '" height="1"/>';
+        x = e;
+      }
+    });
+    return '<svg viewBox="0 0 ' + w + " " + linhas.length + '" width="' + w + '" height="' + linhas.length +
+      '" shape-rendering="crispEdges" focusable="false"><g class="v2-px-k">' + grupos.k + '</g><g class="v2-px-b">' + grupos.b +
+      '</g><g class="v2-px-s">' + grupos.s + "</g></svg>";
+  }
+  function neveDaLargura(largura) {
+    var M = 3, W = largura + 2 * M, H = 18, TOPO = 7;          // TOPO: linha da borda de cima do cartão
+    var cheio = [];
+    for (var y = 0; y < H; y++) { cheio.push([]); for (var x = 0; x < W; x++) cheio[y].push(false); }
+    for (x = 1; x < W - 1; x++) {
+      var cx = x - M;
+      var onda = 1.6 * Math.sin(cx * 0.19 + 1.1) + 1.1 * Math.sin(cx * 0.071 + 2.3) + 0.5 * Math.sin(cx * 0.53);
+      var t = Math.max(2, Math.min(TOPO - 1, Math.round(TOPO - 2.2 - onda)));
+      var b = TOPO + 3;
+      var pingo = (cx + 9) % 41;                                // pingos de 2 a 3px de largura, de tempos em tempos
+      if (pingo >= 0 && pingo < 3) b = TOPO + 5 + (pingo === 1 ? 2 : 0);
+      if (x >= W - M - 3) { b = H - 3 - (x === W - 2 ? 1 : 0); t = Math.min(t, TOPO - 2); }   // canto direito: escorre pela lateral
+      if (x <= M) { t = Math.max(t, TOPO - 2); b = TOPO + 3; }
+      for (y = t; y <= b; y++) cheio[y][x] = true;
+    }
+    var linhas = [];
+    for (y = 0; y < H; y++) {
+      var l = "";
+      for (x = 0; x < W; x++) {
+        if (cheio[y][x]) l += (y + 1 < H && cheio[y + 1][x]) ? "b" : "s";
+        else {
+          var vizinho = (y > 0 && cheio[y - 1][x]) || (y + 1 < H && cheio[y + 1][x]) || (x > 0 && cheio[y][x - 1]) || (x + 1 < W && cheio[y][x + 1]);
+          l += vizinho ? "k" : ".";
+        }
+      }
+      linhas.push(l);
+    }
+    return desenharPixels(linhas);
+  }
   // O cartão pode ser fechado (sobra espaço para o menu); a escolha vale para aquela temporada: a próxima aparece.
   var CHAVE_PE = "nftse_v2_temporada_fechada";
   function peFechado(id) { try { return localStorage.getItem(CHAVE_PE) === String(id); } catch (e) { return false; } }
@@ -300,7 +348,22 @@ var v2Catalogo = {
       // Natal: papel azul-clarinho com neve pixelada em cima, como nas letras do Habbo (desenho fixo, sem dado de fora)
       if (natal) {
         card.dataset.tema = "natal";
-        card.insertAdjacentHTML("afterbegin", '<svg class="v2-neve v2-neve-monte" viewBox="0 0 14 8" width="28" height="16" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g class="v2-neve-b"><rect x="4" y="0" width="6" height="1"/><rect x="1" y="1" width="12" height="1"/><rect x="0" y="2" width="14" height="1"/><rect x="0" y="3" width="14" height="1"/><rect x="0" y="4" width="14" height="1"/><rect x="2" y="5" width="4" height="1"/><rect x="8" y="5" width="2" height="1"/><rect x="4" y="6" width="2" height="1"/></g><g class="v2-neve-s"><rect x="0" y="5" width="2" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="10" y="5" width="4" height="1"/><rect x="2" y="6" width="2" height="1"/><rect x="8" y="6" width="2" height="1"/><rect x="4" y="7" width="2" height="1"/></g></svg><svg class="v2-neve v2-neve-canto" viewBox="0 0 22 10" width="44" height="20" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g class="v2-neve-b"><rect x="10" y="0" width="6" height="1"/><rect x="6" y="1" width="12" height="1"/><rect x="2" y="2" width="18" height="1"/><rect x="0" y="3" width="22" height="1"/><rect x="0" y="4" width="22" height="1"/><rect x="4" y="5" width="4" height="1"/><rect x="12" y="5" width="6" height="1"/><rect x="20" y="5" width="2" height="1"/><rect x="6" y="6" width="2" height="1"/><rect x="20" y="6" width="2" height="1"/><rect x="20" y="7" width="2" height="1"/><rect x="20" y="8" width="2" height="1"/></g><g class="v2-neve-s"><rect x="0" y="5" width="4" height="1"/><rect x="8" y="5" width="4" height="1"/><rect x="18" y="5" width="2" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="12" y="6" width="6" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="18" y="7" width="2" height="1"/><rect x="18" y="8" width="2" height="1"/><rect x="20" y="9" width="2" height="1"/></g></svg><svg class="v2-neve v2-neve-flocos" viewBox="0 0 9 6" width="18" height="12" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><g class="v2-neve-b"><rect x="1" y="0" width="1" height="1"/><rect x="0" y="1" width="3" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="6" y="3" width="3" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/></g><g class="v2-neve-s"></g></svg>');
+        var neve = criar("span", "v2-neve");
+        neve.setAttribute("aria-hidden", "true");
+        card.insertBefore(neve, card.firstChild);
+        var flocos = criar("span", "v2-neve-flocos");
+        flocos.setAttribute("aria-hidden", "true");
+        flocos.innerHTML = desenharPixels(["..k..", ".kbk.", "kbbbk", ".kbk.", "..k.."], 0, 0) ;
+        card.appendChild(flocos);
+        var larguraNeve = 0;
+        var pintarNeve = function () {
+          var w = card.offsetWidth;
+          if (!w || w === larguraNeve) return;
+          larguraNeve = w;
+          neve.innerHTML = neveDaLargura(w);
+        };
+        pintarNeve();
+        if (window.ResizeObserver) new ResizeObserver(pintarNeve).observe(card);
       }
       card.appendChild(fechar);
       card.appendChild(ico);
