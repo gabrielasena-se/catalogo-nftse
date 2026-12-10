@@ -51,6 +51,9 @@ html.v2{
   --ds-primaria:#3fd8ff;               /* ciano NFT-SE */
   --ds-primaria-hover:#7fe6ff;
   --ds-primaria-texto:#04202e;
+  --ds-gradiente-azul:#7fe6ff;         /* degradê do hover do botão primário (tons claros: o texto escuro continua legível) */
+  --ds-gradiente-rosa:#ffa3dc;         /* degradê do hover do botão primário */
+  --ds-gradiente-amarelo:#ffe27a;      /* degradê do hover do botão primário */
   --ds-primaria-suave:rgba(63,216,255,.14);
   --ds-primaria-suave-hover:rgba(63,216,255,.22);
   --ds-destaque:#b56cff;               /* roxo NFT-SE */
@@ -335,6 +338,14 @@ html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,
   transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva);transform:none!important}
 html.v2 .cta{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
 html.v2 .cta:hover{background:var(--ds-primaria-hover)!important}
+/* Hover do primário no computador: degradê azul → rosa → amarelo que vai e volta devagar (Pix e cartão mantêm a cor própria) */
+@media(hover:hover) and (pointer:fine){
+  html.v2 .cta:not(.cta-pix,.cta-cartao,.cta-leve,.cta-na-sacola,:disabled):hover{
+    background:linear-gradient(110deg,var(--ds-gradiente-azul),var(--ds-gradiente-rosa),var(--ds-gradiente-amarelo),var(--ds-gradiente-azul))!important;
+    background-size:300% 100%!important;animation:v2Degrade 4s ease-in-out infinite alternate}
+}
+@keyframes v2Degrade{from{background-position:0% 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){html.v2 .cta:hover{animation:none!important}}
 html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor){background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
 html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor):hover{background:var(--ds-sup-3)!important}
 html.v2 .cta.cta-pix{background:var(--ds-sucesso)!important;color:var(--ds-sucesso-texto)!important}
@@ -566,8 +577,9 @@ html.v2 .v2-gaveta-resumo{display:flex;align-items:baseline;justify-content:spac
 html.v2 .v2-gaveta-resumo b{color:var(--ds-texto);font:800 var(--ds-t-h2) var(--ds-fonte-titulo)}
 html.v2 .v2-gaveta-nota{margin:0 0 var(--ds-e2);color:var(--ds-texto-3);font:600 12px/1.4 var(--ds-fonte-texto)}
 html.v2 .v2-gaveta-pe :is(.cta,.botao-sec){width:100%}
-html.v2 .v2-gaveta-pagar{flex-direction:column;gap:0;min-height:56px;line-height:1.2}
-html.v2 .v2-gaveta-pagar small{font:700 12px var(--ds-fonte-texto);opacity:.85}
+html.v2 .cta.v2-gaveta-pagar{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:var(--ds-e2) var(--ds-e5)}
+html.v2 .v2-gaveta-pagar span{line-height:1.2}
+html.v2 .v2-gaveta-pagar small{font:700 12px/1.2 var(--ds-fonte-texto);opacity:.85}
 html.v2 .v2-gaveta-continuar{min-height:var(--ds-toque);border:0;border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto-2);font:700 14px var(--ds-fonte-texto);cursor:pointer}
 html.v2 .v2-gaveta-continuar:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
 html.v2 .v2-gaveta-erro{margin:0;color:var(--ds-perigo);font:700 13px/1.4 var(--ds-fonte-texto)}
