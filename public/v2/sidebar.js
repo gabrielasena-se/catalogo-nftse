@@ -1140,9 +1140,9 @@ var v2Catalogo = {
   // Uma novidade por vez, trocando sozinha a cada 6 s. Pausa com o mouse ou o foco em cima e tem botão de pausar
   // (WCAG 2.2.2); com "reduzir movimento" começa pausado. Só o slide visível recebe foco (os outros ficam inert).
   var DESTAQUES = [
-    { sobre: "Programa de fidelidade", titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios.",
+    { titulo: "Ganhe Cubos em toda compra", texto: "Programa de fidelidade: junte Cubos, suba de nível e troque por prêmios.",
       acao: "Conhecer os Cubos", href: "#cubos", convite: "cubinhos", arte: "/cubinhos/pilha-320.webp" },
-    { sobre: "Novas recompensas", titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos, escolha uma das 3 cartas e leve Cubos ou itens NFT.",
+    { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos, escolha uma das 3 cartas e leve Cubos ou itens NFT.",
       acao: "Ver as caixas", href: "#recompensas", convite: "recompensas", icone: "recompensas" }
   ];
   var destaques = null, destaqueAtual = 0, destaqueParado = false;
@@ -1166,15 +1166,14 @@ var v2Catalogo = {
       if (d.arte) { var img = criar("img"); img.alt = ""; img.loading = "lazy"; img.src = d.arte; arte.appendChild(img); }
       else arte.innerHTML = svg(ICONE[d.icone]);
       var txt = criar("div", "v2-destaque-txt");
-      var sobre = criar("span", "v2-destaque-sobre");
-      sobre.textContent = d.sobre;
-      sobre.appendChild(seloNovo());
+      var linha = criar("span", "v2-destaque-titulo");
       var b = criar("b");
       b.textContent = d.titulo;
+      linha.appendChild(b);
+      linha.appendChild(seloNovo());
       var p = criar("p");
       p.textContent = d.texto;
-      txt.appendChild(sobre);
-      txt.appendChild(b);
+      txt.appendChild(linha);
       txt.appendChild(p);
       var a = criar("a", "cta");
       a.href = d.href;

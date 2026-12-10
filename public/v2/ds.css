@@ -555,24 +555,24 @@ html.v2 .v2-selecao-lista li[aria-selected="true"] svg{visibility:visible}
 /* C16. Destaques: carrossel curto no topo do início (fidelidade, caixas misteriosas...). Uma novidade por vez,
    troca a cada 6 s; pausa com mouse/foco e tem botão de pausar; pontos para escolher. Selo "Novo" (.v2-novo)
    também marca as páginas novas no menu. */
-html.v2 .v2-destaques{display:flex;align-items:stretch;margin:0 0 var(--ds-e5);border:1px solid var(--ds-fio);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);overflow:hidden}
+html.v2 .v2-destaques{display:flex;align-items:stretch;max-width:calc(100% - 320px);margin:0 0 var(--ds-e4);border:1px solid var(--ds-fio);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);overflow:hidden}
 html.v2 .v2-destaques-janela{flex:1;min-width:0;overflow:hidden}
 html.v2 .v2-destaques-trilho{display:flex;transition:transform .5s var(--ds-curva)}
-html.v2 .v2-destaque{flex:0 0 100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:var(--ds-e4);padding:var(--ds-e3) var(--ds-e5)}
-html.v2 .v2-destaque-arte{display:grid;place-items:center;width:64px;height:64px;border-radius:var(--ds-raio-m);background:var(--ds-destaque-suave);color:var(--ds-destaque)}
-html.v2 .v2-destaque-arte img{width:56px;height:56px;object-fit:contain}
-html.v2 .v2-destaque-arte svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-html.v2 .v2-destaque-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-html.v2 .v2-destaque-sobre{display:flex;align-items:center;gap:var(--ds-e2);color:var(--ds-texto-3);font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);letter-spacing:.04em;text-transform:uppercase}
-html.v2 .v2-destaque-txt b{color:var(--ds-texto);font:800 18px/1.25 var(--ds-fonte-titulo)}
-html.v2 .v2-destaque-txt p{margin:0;color:var(--ds-texto-2);font:600 14px/1.4 var(--ds-fonte-texto)}
-html.v2 .v2-destaque .cta{margin:0;white-space:nowrap}
-html.v2 .v2-destaques-ctrl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 var(--ds-e1);border-left:1px solid var(--ds-fio)}
-html.v2 .v2-destaques-ponto{display:grid;place-items:center;width:32px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+html.v2 .v2-destaque{flex:0 0 100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:var(--ds-e3);padding:var(--ds-e2) var(--ds-e3)}
+html.v2 .v2-destaque-arte{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--ds-raio-m);background:var(--ds-destaque-suave);color:var(--ds-destaque)}
+html.v2 .v2-destaque-arte img{width:34px;height:34px;object-fit:contain}
+html.v2 .v2-destaque-arte svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .v2-destaque-txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+html.v2 .v2-destaque-titulo{display:flex;align-items:center;gap:var(--ds-e2);min-width:0}
+html.v2 .v2-destaque-txt b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ds-texto);font:800 15px/1.25 var(--ds-fonte-titulo)}
+html.v2 .v2-destaque-txt p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ds-texto-2);font:600 13px/1.35 var(--ds-fonte-texto)}
+html.v2 .v2-destaque .cta{min-height:36px;margin:0;padding:0 var(--ds-e4);font-size:13px!important;white-space:nowrap}
+html.v2 .v2-destaques-ctrl{display:flex;align-items:center;gap:0;padding:0 var(--ds-e1);border-left:1px solid var(--ds-fio)}
+html.v2 .v2-destaques-ponto{display:grid;place-items:center;width:24px;height:32px;padding:0;border:0;background:none;cursor:pointer}
 html.v2 .v2-destaques-ponto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ds-fio-forte);transition:background-color var(--ds-duracao) var(--ds-curva),transform var(--ds-duracao) var(--ds-curva)}
 html.v2 .v2-destaques-ponto:hover::before{background:var(--ds-texto-2)}
 html.v2 .v2-destaques-ponto[aria-current]::before{background:var(--ds-primaria);transform:scale(1.25)}
-html.v2 .v2-destaques-pausa{width:32px;height:32px}
+html.v2 .v2-destaques-pausa{width:32px;height:32px;margin-left:2px}
 html.v2 .v2-destaques-pausa svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.v2 .v2-novo{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--ds-raio-p);background:var(--ds-destaque);color:var(--ds-destaque-texto);
   font:800 10px var(--ds-fonte-rotulo);letter-spacing:.04em;text-transform:uppercase}
@@ -580,13 +580,12 @@ html.v2 .v2-link .v2-novo,html.v2 .v2-folha a .v2-novo{margin-left:auto}
 /* o início fica sem os blocos antigos de fidelidade e caixas (agora no carrossel) */
 html.v2 .novos>.cub-anuncio,html.v2 .novos-lado>.pacote{display:none!important}
 @media(max-width:760px){
-  html.v2 .v2-destaque{grid-template-columns:48px minmax(0,1fr);gap:var(--ds-e2) var(--ds-e3);padding:var(--ds-e3)}
-  html.v2 .v2-destaque-arte{width:48px;height:48px}
-  html.v2 .v2-destaque-arte img{width:42px;height:42px}
-  html.v2 .v2-destaque-txt b{font-size:16px}
-  html.v2 .v2-destaque-txt p{font-size:13px}
-  html.v2 .v2-destaque .cta{grid-column:1/-1;width:100%}
-  html.v2 .v2-destaques-ponto{height:var(--ds-toque);width:36px}
+  html.v2 .v2-destaques{max-width:none;flex-direction:column}
+  html.v2 .v2-destaque{grid-template-columns:40px minmax(0,1fr);gap:var(--ds-e2) var(--ds-e3);padding:var(--ds-e3) var(--ds-e3) var(--ds-e2)}
+  html.v2 .v2-destaque-txt p{white-space:normal}
+  html.v2 .v2-destaque .cta{grid-column:1/-1;width:100%;min-height:40px}
+  html.v2 .v2-destaques-ctrl{justify-content:center;border-left:0;border-top:1px solid var(--ds-fio)}
+  html.v2 .v2-destaques-ponto{height:36px;width:36px}
 }
 
 /* C17. Container das páginas: todas as telas usam a mesma largura máxima e o mesmo respiro lateral,
