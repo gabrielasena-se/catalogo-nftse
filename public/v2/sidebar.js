@@ -501,6 +501,126 @@
       b.insertAdjacentHTML("afterbegin", svg('<path d="M15 6l-6 6 6 6"/>'));
     });
   }
+  // ---------- C12. Seleção acessível (no lugar do <select> nativo) ----------
+  // Padrão "combobox só de seleção" do WAI-ARIA: o foco fica no botão; as setas andam pelas opções
+  // (aria-activedescendant), Enter/Espaço escolhe, Esc fecha, Home/End vão às pontas e letras pulam
+  // para a opção que começa com elas. No celular a lista abre como folha de baixo.
+  // O <select> original continua na página, escondido: a escolha vai para ele e dispara o "change"
+  // que o catálogo já escuta.
+  var selecaoAberta = null, selecaoFoco = false, selecaoSeq = 0;
+  function selecaoAcessivel(select, rotulo) {
+    if (select.dataset.v2) return;
+    select.dataset.v2 = "1";
+    var id = "v2Selecao" + (++selecaoSeq);
+    var caixa = criar("div", "v2-selecao");
+    var botao = criar("button", "v2-selecao-botao");
+    botao.type = "button";
+    botao.setAttribute("role", "combobox");
+    botao.setAttribute("aria-haspopup", "listbox");
+    botao.setAttribute("aria-expanded", "false");
+    botao.setAttribute("aria-controls", id + "Lista");
+    if (rotulo && rotulo.id) botao.setAttribute("aria-labelledby", rotulo.id);
+    var valor = criar("span", "v2-selecao-valor");
+    botao.appendChild(valor);
+    botao.insertAdjacentHTML("beforeend", svg('<path d="M6 9l6 6 6-6"/>'));
+    var painel = criar("div", "v2-selecao-painel");
+    painel.hidden = true;
+    var titulo = criar("p", "v2-selecao-titulo");
+    titulo.textContent = rotulo ? rotulo.textContent : "";
+    titulo.setAttribute("aria-hidden", "true");
+    var lista = criar("ul", "v2-selecao-lista");
+    lista.id = id + "Lista";
+    lista.setAttribute("role", "listbox");
+    lista.tabIndex = -1;
+    if (rotulo && rotulo.id) lista.setAttribute("aria-labelledby", rotulo.id);
+    var opcoes = [].slice.call(select.options).map(function (o, i) {
+      var li = criar("li", "", svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'));
+      li.id = id + "Op" + i;
+      li.setAttribute("role", "option");
+      var t = criar("span");
+      t.textContent = o.textContent;
+      li.insertBefore(t, li.firstChild);
+      li.addEventListener("click", function () { escolher(i); });
+      li.addEventListener("pointermove", function () { marcar(i); });
+      lista.appendChild(li);
+      return li;
+    });
+    painel.appendChild(titulo);
+    painel.appendChild(lista);
+    caixa.appendChild(botao);
+    caixa.appendChild(painel);
+    select.hidden = true;
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.parentNode.insertBefore(caixa, select.nextSibling);
+
+    var ativo = 0, digitado = "", timerDigitado = 0;
+    function atualizar() {
+      var i = select.selectedIndex;
+      valor.textContent = i >= 0 ? select.options[i].textContent : "";
+      opcoes.forEach(function (li, k) { li.setAttribute("aria-selected", String(k === i)); });
+    }
+    function marcar(i) {
+      ativo = Math.max(0, Math.min(opcoes.length - 1, i));
+      opcoes.forEach(function (li, k) { li.classList.toggle("ativo", k === ativo); });
+      botao.setAttribute("aria-activedescendant", opcoes[ativo].id);
+      if (opcoes[ativo].scrollIntoView) opcoes[ativo].scrollIntoView({ block: "nearest" });
+    }
+    function abrir() {
+      if (selecaoAberta && selecaoAberta.fechar !== fechar) selecaoAberta.fechar();
+      painel.hidden = false;
+      botao.setAttribute("aria-expanded", "true");
+      marcar(Math.max(0, select.selectedIndex));
+      selecaoAberta = { caixa: caixa, fechar: fechar };
+      raiz.classList.toggle("v2-selecao-folha", CELULAR.matches);
+    }
+    function fechar() {
+      painel.hidden = true;
+      botao.setAttribute("aria-expanded", "false");
+      botao.removeAttribute("aria-activedescendant");
+      raiz.classList.remove("v2-selecao-folha");
+      if (selecaoAberta && selecaoAberta.caixa === caixa) selecaoAberta = null;
+    }
+    function escolher(i) {
+      fechar();
+      botao.focus({ preventScroll: true });
+      if (i === select.selectedIndex) return;
+      select.selectedIndex = i;
+      atualizar();
+      selecaoFoco = true;   // o catálogo redesenha a tela: o foco volta para o botão novo
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    botao.addEventListener("click", function () { if (painel.hidden) abrir(); else fechar(); });
+    botao.addEventListener("keydown", function (e) {
+      var aberto = !painel.hidden, k = e.key;
+      if (!aberto) {
+        if (k === "ArrowDown" || k === "ArrowUp" || k === "Enter" || k === " ") { e.preventDefault(); abrir(); }
+        return;
+      }
+      if (k === "ArrowDown") { e.preventDefault(); marcar(ativo + 1); }
+      else if (k === "ArrowUp") { e.preventDefault(); marcar(ativo - 1); }
+      else if (k === "Home" || k === "PageUp") { e.preventDefault(); marcar(0); }
+      else if (k === "End" || k === "PageDown") { e.preventDefault(); marcar(opcoes.length - 1); }
+      else if (k === "Enter" || k === " ") { e.preventDefault(); escolher(ativo); }
+      else if (k === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); }
+      else if (k === "Tab") fechar();
+      else if (k.length === 1 && /\S/.test(k)) {
+        // letras: pula para a opção que começa com o que foi digitado
+        clearTimeout(timerDigitado);
+        digitado += k.toLowerCase();
+        timerDigitado = setTimeout(function () { digitado = ""; }, 600);
+        var achou = opcoes.findIndex(function (li) { return li.textContent.trim().toLowerCase().indexOf(digitado) === 0; });
+        if (achou >= 0) marcar(achou);
+      }
+    });
+    atualizar();
+  }
+  // um ouvinte só para a página inteira (o painel é recriado a cada redesenho)
+  document.addEventListener("pointerdown", function (e) {
+    if (selecaoAberta && !selecaoAberta.caixa.contains(e.target)) selecaoAberta.fechar();
+  });
+  window.addEventListener("resize", function () { if (selecaoAberta) selecaoAberta.fechar(); });
+
   // ---------- "Toda a coleção": um painel só com busca, ordem, categorias e contagem ----------
   // O catálogo redesenha a tela inteira a cada mudança; aqui os mesmos elementos dele (abas, select de
   // ordem, contador, legenda) são reagrupados no painel, então os cliques continuam os do catálogo.
@@ -555,14 +675,18 @@
     barra.parentNode.insertBefore(painel, barra);
     var linha = criar("div", "v2-filtros-linha");
     linha.appendChild(campoBuscaPainel());
-    var ordenar = info.querySelector(".ordenar");
-    if (ordenar) {
-      // "Ordenar por" vira um rótulo curto dentro do próprio campo
-      [].slice.call(ordenar.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+    var rotuloOrdem = info.querySelector(".ordenar"), selOrdem = rotuloOrdem && rotuloOrdem.querySelector("select");
+    if (selOrdem) {
+      // "Ordenar por" vira um rótulo curto e o <select> vira a seleção acessível do design system (C12)
+      var ordenar = criar("div", "ordenar");
       var r = criar("span", "v2-filtros-rotulo");
+      r.id = "v2RotuloOrdem";
       r.textContent = "Ordenar";
-      ordenar.insertBefore(r, ordenar.firstChild);
+      ordenar.appendChild(r);
+      ordenar.appendChild(selOrdem);
+      rotuloOrdem.remove();
       linha.appendChild(ordenar);
+      selecaoAcessivel(selOrdem, r);
     }
     painel.appendChild(linha);
     painel.appendChild(barra);
@@ -573,6 +697,11 @@
     if (legenda) rodape.appendChild(legenda);
     painel.appendChild(rodape);
     info.remove();   // sobra só a dica "Clique no item…": o card já mostra que é clicável
+    if (selecaoFoco) {
+      selecaoFoco = false;
+      var botaoOrdem = painel.querySelector(".v2-selecao-botao");
+      if (botaoOrdem) botaoOrdem.focus({ preventScroll: true });
+    }
     if (buscaPainel.foco) {
       var novo = painel.querySelector("#v2BuscaColecao");
       novo.focus({ preventScroll: true });
