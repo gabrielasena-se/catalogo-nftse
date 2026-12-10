@@ -640,7 +640,8 @@ html.v2 .coracao{display:inline-flex;align-items:center;gap:var(--ds-e1);min-hei
   color:var(--ds-texto-3);font:700 12px var(--ds-fonte-texto);cursor:pointer;transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
 html.v2 .coracao:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
 html.v2 .coracao-icone{display:inline-grid;place-items:center}
-html.v2 .coracao svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:transform var(--ds-duracao) var(--ds-curva)}
+html.v2 .coracao-num{min-width:2ch;text-align:left;font-variant-numeric:tabular-nums}   /* 9 → 10 não empurra o nome */
+html.v2 .coracao svg{width:18px;height:18px;fill:transparent;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;transition:transform var(--ds-duracao) var(--ds-curva),fill var(--ds-duracao) var(--ds-curva)}
 html.v2 .coracao:hover svg{transform:scale(1.1)}
 html.v2 .coracao[aria-pressed="true"]{background:var(--ds-favorito-suave);color:var(--ds-favorito)}
 html.v2 .coracao[aria-pressed="true"] svg{fill:currentColor}
