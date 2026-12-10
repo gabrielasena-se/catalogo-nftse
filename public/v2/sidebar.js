@@ -832,6 +832,9 @@ var v2Catalogo = {
       if (icone) icone.innerHTML = svg(ICONE.favoritos);
       var num = b.querySelector(".coracao-num"), n = num ? parseInt(num.textContent, 10) || 0 : 0;
       var card = b.closest(".card"), nomeEl = card && card.querySelector(".card-pt");
+      // no card, o coração vai para o canto de cima da imagem (o título fica com a linha inteira)
+      var palco = card && card.querySelector(".palco");
+      if (palco && b.parentNode !== palco) palco.appendChild(b);
       var nome = nomeEl ? nomeEl.textContent.trim() : "";
       b.setAttribute("aria-label", "Favoritar" + (nome ? " " + nome : "") + ", " + n + (n === 1 ? " curtida" : " curtidas"));
       b.title = b.getAttribute("aria-pressed") === "true" ? "Tirar dos favoritos" : "Favoritar";
