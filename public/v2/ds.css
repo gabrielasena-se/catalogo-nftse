@@ -611,18 +611,21 @@ html.v2 .v2-link .v2-novo,html.v2 .v2-folha a .v2-novo{margin-left:auto}
 /* o início fica sem os blocos antigos de fidelidade e caixas (agora no carrossel) */
 html.v2 .novos>.cub-anuncio,html.v2 .novos-lado>.pacote{display:none!important}
 @media(max-width:760px){
-  /* celular: faixa compacta de uma linha (não é o foco da página). A faixa inteira é o link; as duas
-     mensagens se revezam esmaecendo, no mesmo lugar. Sem bolinhas: tocar ou arrastar para a troca. */
-  html.v2 .v2-destaques{--v2-dest-alt:52px;margin:0 0 var(--ds-e4);border-radius:var(--ds-raio-m)}
+  /* celular: faixa compacta (não é o foco da página), mas com a mesma informação do computador: título e
+     frase inteiros, quebrando linha em vez de cortar. A faixa inteira é o link; as duas mensagens se revezam
+     esmaecendo no mesmo lugar (a altura é a da mais alta, nada pula). Sem bolinhas: tocar ou arrastar para a troca. */
+  html.v2 .v2-destaques{--v2-dest-alt:auto;margin:0 0 var(--ds-e4);border-radius:var(--ds-raio-m)}
   html.v2 .v2-destaques-trilho{display:grid;transform:none!important}
-  html.v2 .v2-destaque{grid-area:1/1;position:relative;grid-template-columns:32px minmax(0,1fr) auto;gap:var(--ds-e2);padding:0 var(--ds-e2) 0 var(--ds-e2);
+  html.v2 .v2-destaque{grid-area:1/1;position:relative;grid-template-columns:32px minmax(0,1fr) auto;gap:var(--ds-e3);padding:var(--ds-e2) var(--ds-e2) var(--ds-e2) var(--ds-e3);
     transition:opacity .4s var(--ds-curva),visibility .4s}
   html.v2 .v2-destaque[aria-hidden="true"]{opacity:0;visibility:hidden}
   html.v2 .v2-destaque-arte{width:32px;height:32px;border-radius:var(--ds-raio-p)}
   html.v2 .v2-destaque-arte img{width:28px;height:28px}
   html.v2 .v2-destaque-arte svg{width:18px;height:18px}
-  html.v2 .v2-destaque-txt p{display:none}
+  html.v2 .v2-destaque-titulo{flex-wrap:wrap;column-gap:var(--ds-e2);row-gap:2px}
+  html.v2 .v2-destaque-txt :is(b,p){white-space:normal;overflow:visible;text-overflow:clip}
   html.v2 .v2-destaque-txt b{font-size:14px}
+  html.v2 .v2-destaque-txt p{font-size:12px}
   html.v2 .v2-destaque .cta,html.v2 .v2-destaque[data-tema="ouro"] .cta,html.v2 .v2-destaque .cta:is(:hover,:focus-visible),html.v2 .v2-destaque[data-tema="ouro"] .cta:is(:hover,:focus-visible){
     position:static;display:grid;place-items:center;width:32px;min-height:32px;height:32px;padding:0;background:none!important;color:var(--ds-texto-2)!important;box-shadow:none}
   html.v2 .v2-destaque .cta::before{display:none}
