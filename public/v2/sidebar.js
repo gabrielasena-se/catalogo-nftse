@@ -41,6 +41,17 @@ var v2Catalogo = {
   tipo: function (it) { try { return categoriaDoItem(it) || (ABAS.find(function (a) { return a.id === it.tipo; }) || {}).rotulo || ""; } catch (e) { return ""; } },
   tirar: function (slug) { try { return Promise.resolve(toggleSacola(slug, true)); } catch (e) { return Promise.resolve(); } },
   convite: function (motivo) { try { mostrarConvite(motivo); } catch (e) {} },
+  // 4 itens para a vitrine "Toda a coleção" do início: os mais curtidos que não estão nas novidades (cards do próprio catálogo)
+  vitrine: function (n) {
+    try {
+      var recentes = CATALOGO.filter(function (it) { return !SO_TEMA.has(it.slug); })
+        .sort(function (a, b) { return chaveRecente(b) - chaveRecente(a); }).slice(0, 4).map(function (it) { return it.slug; });
+      var lista = CATALOGO.filter(function (it) { return recentes.indexOf(it.slug) < 0 && !SO_TEMA.has(it.slug) && (it.preco > 0 || it.consulte); });
+      lista.sort(function (a, b) { return (contagens[b.slug] || 0) - (contagens[a.slug] || 0); });
+      return lista.length ? cardsHTML(lista.slice(0, n), "") : "";
+    } catch (e) { return ""; }
+  },
+  ligarCards: function () { try { ligarCliquesGrade(); } catch (e) {} },
   pagamentoOnline: function () { try { return !!PIX_MODO; } catch (e) { return false; } },
   // a finalização de compra parte com tudo marcado (o mesmo que a gaveta mostrou)
   marcarTudo: function () { try { desmarcadosSacola.clear(); } catch (e) {} },
@@ -182,6 +193,15 @@ var v2Catalogo = {
   grupoCat.appendChild(cabCat);
   grupoCat.appendChild(listaCat);
   nav.insertBefore(grupoCat, linkInicio.nextSibling);
+  // menu recolhido: a lista de categorias abre na altura do ícone do Catálogo (o mouse vai reto para o lado,
+  // sem precisar de diagonal), sem passar do fim da tela
+  function alinharListaCat() {
+    if (!raiz.classList.contains("v2-recolhida")) { listaCat.style.top = ""; return; }
+    var topoCab = cabCat.getBoundingClientRect().top, max = window.innerHeight - listaCat.offsetHeight - 8;
+    listaCat.style.top = Math.max(8, Math.min(topoCab, max)) + "px";
+  }
+  grupoCat.addEventListener("pointerenter", alinharListaCat);
+  grupoCat.addEventListener("focusin", alinharListaCat);
 
   // Categorias: o mesmo menu do topo, agora dentro do grupo Catálogo.
   var menuCat = interno.querySelector(".menu-cat");
@@ -202,9 +222,16 @@ var v2Catalogo = {
   var pe = criar("div", "v2-pe");
   var auth = document.getElementById("authArea");
   lateral.appendChild(pe);
-  // computador: notificações, sacola, Cubos e a conta ficam fixos no canto superior direito (onde se costuma procurar)
+  // computador: barra de cima fixa, alinhada ao mesmo container das páginas. À esquerda, os destaques (no início);
+  // à direita, notificações, sacola, Cubos e a conta (onde se costuma procurar).
+  var barraTopo = criar("div", "v2-topo-barra");
+  var barraInt = criar("div", "v2-topo-int");
+  var slotTopo = criar("div", "v2-topo-esq");
   var cantoConta = criar("div", "v2-canto-conta");
-  document.body.appendChild(cantoConta);
+  barraInt.appendChild(slotTopo);
+  barraInt.appendChild(cantoConta);
+  barraTopo.appendChild(barraInt);
+  document.body.appendChild(barraTopo);
   document.body.insertBefore(lateral, document.body.firstChild);
 
   // ======================= Celular: jeito de app =======================
@@ -286,6 +313,7 @@ var v2Catalogo = {
       raiz.classList.remove("v2-recolhida");   // no celular não existe "recolhida"
     } else {
       if (auth && auth.parentNode !== cantoConta) cantoConta.appendChild(auth);
+      colocarDestaques();
       if (busca && busca.parentNode !== caixaBusca) caixaBusca.appendChild(busca);
       fecharFolhas(false);
       fecharDoca(false);
@@ -459,6 +487,7 @@ var v2Catalogo = {
     if (modo !== ultimoModo) { ultimoModo = modo; catAberto = null; }
     atualizarGrupoCat();
     marcarAtual();
+    colocarDestaques();
   }
   function marcarAtual() {
     var rota = rotaAtual(), cat = modoCatalogo(), inicio = rota === "" && !cat;
@@ -1141,7 +1170,7 @@ var v2Catalogo = {
   // (WCAG 2.2.2); com "reduzir movimento" começa pausado. Só o slide visível recebe foco (os outros ficam inert).
   var DESTAQUES = [
     { titulo: "Ganhe Cubos em toda compra", texto: "Programa de fidelidade: junte Cubos, suba de nível e troque por prêmios.",
-      acao: "Conhecer os Cubos", href: "#cubos", convite: "cubinhos", arte: "/cubinhos/pilha-320.webp" },
+      acao: "Ver os Cubos", href: "#cubos", convite: "cubinhos", arte: "/cubinhos/pilha-320.webp" },
     { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos, escolha uma das 3 cartas e leve Cubos ou itens NFT.",
       acao: "Ver as caixas", href: "#recompensas", convite: "recompensas", icone: "recompensas" }
   ];
@@ -1214,7 +1243,8 @@ var v2Catalogo = {
     if (!destaques) return;
     var n = DESTAQUES.length;
     destaqueAtual = (i + n) % n;
-    destaques.v2.trilho.style.transform = "translateX(-" + (destaqueAtual * 100) + "%)";
+    // troca vertical (o próximo sobe), mais suave numa faixa baixa
+    destaques.v2.trilho.style.transform = "translateY(-" + (destaqueAtual * 100 / n) + "%)";
     [].forEach.call(destaques.v2.trilho.children, function (s, j) {
       s.inert = j !== destaqueAtual;
       s.setAttribute("aria-hidden", j !== destaqueAtual ? "true" : "false");
@@ -1227,27 +1257,50 @@ var v2Catalogo = {
     if (destaques && !destaquePausado && !destaqueParado && !document.hidden && document.contains(destaques)) mostrarDestaque(destaqueAtual + 1);
   }, 6000);
 
+  // Destaques: na barra de cima (computador) ou no topo do início (celular); só aparecem no início
+  function colocarDestaques() {
+    var inicio = document.querySelector("#app > .inicio");
+    var mostrar = !!inicio && raiz.classList.contains("v2-modo-inicio");
+    if (!mostrar) { if (destaques) destaques.hidden = true; return; }
+    if (!destaques) destaques = montarDestaques();
+    destaques.hidden = false;
+    if (CELULAR.matches) { if (inicio.firstChild !== destaques) inicio.insertBefore(destaques, inicio.firstChild); }
+    else if (destaques.parentNode !== slotTopo) slotTopo.appendChild(destaques);
+    mostrarDestaque(destaqueAtual);
+  }
+
+  // "Toda a coleção": 4 itens de amostra + o caminho para o catálogo completo
   function arrumarInicio() {
     var app = document.getElementById("app"), inicio = app && app.querySelector(":scope > .inicio");
-    if (inicio && !inicio.querySelector(":scope > .v2-destaques")) {
-      if (!destaques) destaques = montarDestaques();
-      inicio.insertBefore(destaques, inicio.firstChild);
-      mostrarDestaque(destaqueAtual);
+    if (!inicio) return;
+    var bloco = app.querySelector(":scope > .v2-explorar");
+    if (!bloco) {
+      bloco = criar("section", "v2-explorar");
+      bloco.setAttribute("aria-labelledby", "v2ExplorarTitulo");
+      var cab = criar("div", "v2-explorar-cab");
+      var txt = criar("div");
+      var h = criar("h2");
+      h.id = "v2ExplorarTitulo";
+      h.textContent = "Toda a coleção";
+      var p = criar("p", "v2-explorar-sub");
+      txt.appendChild(h);
+      txt.appendChild(p);
+      var ir = criar("a", "cta v2-explorar-ir");
+      ir.href = URL_INICIO + "?catalogo";
+      ir.textContent = "Ver o catálogo completo";
+      cab.appendChild(txt);
+      cab.appendChild(ir);
+      bloco.appendChild(cab);
+      bloco.appendChild(criar("div", "v2-vitrine-grade"));
+      inicio.parentNode.insertBefore(bloco, inicio.nextSibling);
     }
-    if (!inicio || app.querySelector(".v2-explorar")) return;
-    var bloco = criar("section", "v2-explorar");
-    var h = criar("h2");
-    h.textContent = "Toda a coleção";
-    var p = criar("p");
-    var n = v2Catalogo.total();
-    p.textContent = (n ? n.toLocaleString("pt-BR") + " itens" : "Todos os itens") + " para buscar, filtrar por categoria e ordenar por preço ou novidade.";
-    var ir = criar("a", "cta v2-explorar-ir");
-    ir.href = URL_INICIO + "?catalogo";
-    ir.textContent = "Explorar o catálogo";
-    bloco.appendChild(h);
-    bloco.appendChild(p);
-    bloco.appendChild(ir);
-    inicio.parentNode.insertBefore(bloco, inicio.nextSibling);
+    var n = v2Catalogo.total(), sub = bloco.querySelector(".v2-explorar-sub");
+    sub.textContent = (n ? n.toLocaleString("pt-BR") + " itens" : "Todos os itens") + " para buscar, filtrar por categoria e ordenar por preço ou novidade.";
+    var grade = bloco.querySelector(".v2-vitrine-grade");
+    if (!grade.children.length) {
+      var html = v2Catalogo.vitrine(4);   // HTML dos cards do próprio catálogo (cardsHTML, que já escapa os dados)
+      if (html) { grade.innerHTML = html; v2Catalogo.ligarCards(); }
+    }
   }
   function arrumarColecao() {
     var app = document.getElementById("app");

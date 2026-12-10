@@ -1,9 +1,9 @@
-@import url("/v2/ds.css?v=21");
+@import url("/v2/ds.css?v=22");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
    com as ações principais ao alcance do dedão: Início, Categorias, Buscar, Sacola e Conta. */
-html.v2{--v2-larg:240px;--v2-recolhida:72px;--v2-barra-baixo:64px;--v2-seguro:env(safe-area-inset-bottom,0px);--altura-topo:0px}
+html.v2{--v2-topo:72px;--v2-larg:240px;--v2-recolhida:72px;--v2-barra-baixo:64px;--v2-seguro:env(safe-area-inset-bottom,0px);--altura-topo:0px}
 html.v2.v2-recolhida{--v2-larg:var(--v2-recolhida)}
 
 html.v2 header.topo{display:none!important}
@@ -63,9 +63,13 @@ html.v2-recolhida .v2-lateral .cat-menu button.v2-tema::after{content:none}
 .v2-pe{border-top:1px solid var(--ds-fio);padding-top:var(--ds-e3)}
 .v2-pe:empty{display:none}
 /* canto superior direito (computador): notificações, sacola, Cubos e conta, sempre à mão */
-.v2-canto-conta{position:fixed;z-index:60;top:var(--ds-e3);right:var(--ds-e4);display:flex;align-items:center;padding:var(--ds-e1);
-  border:1px solid var(--ds-fio);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);box-shadow:var(--ds-sombra-flutuante)}
-.v2-canto-conta:empty{display:none}
+/* barra de cima (computador): mesmo container das páginas; destaques à esquerda (no início), conta à direita */
+.v2-topo-barra{position:fixed;z-index:45;top:0;left:var(--v2-larg);right:0;height:var(--v2-topo);background:var(--ds-sup-0);border-bottom:1px solid var(--ds-fio);transition:left .2s var(--ds-curva)}
+.v2-topo-int{display:flex;align-items:center;gap:var(--ds-e4);height:100%;max-width:var(--ds-pagina);margin:0 auto;padding:0 var(--ds-margem-pagina)}
+.v2-topo-esq{flex:1;min-width:0}
+.v2-canto-conta{flex:none;margin-left:auto;display:flex;align-items:center}
+@media(min-width:761px){html.v2 body{padding-top:var(--v2-topo)} html.v2{scroll-padding-top:var(--v2-topo)}}
+@media(max-width:760px){.v2-topo-barra{display:none}}
 .v2-canto-conta .auth-area{display:flex;align-items:center;gap:var(--ds-e1)}
 .v2-canto-conta .sino-painel{right:0}
 /* a conta ganha uma seta: deixa claro que ali abre um menu */
