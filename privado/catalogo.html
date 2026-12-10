@@ -1522,11 +1522,11 @@ body{background:#16122e}
 .rec-adm h3{margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .cx-adm{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.02)}
 .cx-adm summary{cursor:pointer;padding:4px 0}
-.cx-adm-cab,.cx-adm-pr{display:grid;grid-template-columns:58px minmax(140px,1fr) 80px 80px 60px 70px 40px;gap:8px;align-items:center}
+.cx-adm-cab,.cx-adm-pr{display:grid;grid-template-columns:58px minmax(140px,1fr) 80px 80px 60px 150px 40px;gap:8px;align-items:center}
 .cx-adm-cab{font-size:11px;color:var(--mudo);margin:6px 0 4px}
 .cx-adm-pr{margin-bottom:6px}.cx-adm-tipo{font-size:12px;font-weight:700}
 .cx-adm-nft{--cor:#666;font-size:10.5px;text-align:center;padding:3px 2px;border-radius:7px;border:1.5px solid var(--cor);color:var(--cor);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cx-adm-chance{font-weight:800;color:#7fe3ff}
+.cx-adm-chance{font-weight:800;color:#7fe3ff;font-size:12px;white-space:nowrap}
 .cx-adm-liga{display:flex;align-items:center;gap:6px}
 @media(max-width:700px){.cx-adm-cab{display:none}.cx-adm-pr{grid-template-columns:50px 1fr 64px 64px;}.cx-adm-pr>.dica{display:none}}
 .rec-adm-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;align-items:end;margin-bottom:12px}
@@ -8060,8 +8060,9 @@ function lequeHTML(){
 
 // Caixa Misteriosa (Recompensas): a pessoa já pagou (abertura vem do servidor). A caixa abre com a mesma
 // animação de antes, as 3 cartas saem de costas e ela escolhe uma; o servidor diz o que tinha em cada uma.
-const COR_RARIDADE = { comum: "#7fb4e6", raro: "#b05cff", lendario: "#ffc93c" };
-const NOME_RARIDADE = { comum: "COMUM", raro: "RARO", lendario: "LENDÁRIO" };
+// cores das cartas = cores das raridades do catálogo (cinza, azul, rosa, dourado)
+const COR_RARIDADE = { comum: "#9aa3b5", raro: "#4fc3f7", epico: "#ff2ee0", lendario: "#ffc93c" };
+const NOME_RARIDADE = { comum: "COMUM", raro: "RARO", epico: "ÉPICO", lendario: "LENDÁRIO" };
 const NOME_CAIXA_COR = { neon: "neon", roxo: "roxa", dourado: "dourada" };
 function cartaPremioHTML(p){
   const cubos = p.tipo === "cubos";
@@ -9269,7 +9270,6 @@ async function telaCubinhos(){
         <li>A cada <b>R$ 1</b> em compras com a NFT-SE, você ganha <b>1 Cubo</b>. Compras antigas também contam.</li>
         <li>Bônus no Discord: <b>+40</b> por entrar no site com o Discord, <b>+40</b> pela verificação, <b>+20</b> para convidados e <b>+40</b> a cada mês impulsionando o servidor.</li>
         <li>O seu <b>nível</b> sobe com o total que você já comprou, e nunca desce.</li>
-        <li>O <b>Cubo Dourado</b> é um presente especial, que aparece em ocasiões únicas.</li>
         <li>Troque seus Cubos por prêmios e bilhetes de sorteio em <a href="#recompensas">Recompensas</a>. Cubos de compras ficam disponíveis 24 h depois da compra.</li>
       </ul>
     </section>`;
@@ -16086,18 +16086,10 @@ function daqui30dias20h(){ const d = new Date(); d.setDate(d.getDate() + 30); d.
 // Admin: Caixas Misteriosas (preço, cor, prêmios e chances; caixas abertas com NFT para entregar)
 // chance de cada prêmio (pela ordem dos pesos) ser o da carta escolhida; igual a chancesDaCaixa em lib/recompensas.js
 function chancesCaixaAdm(pesos, sorte){
+  // mesma conta do servidor (chancesDaCaixa): cada carta sai sozinha, pode repetir; não comuns ganham o bônus do nível
   const total = pesos.reduce((a, b) => a + b, 0) || 1;
-  const p = pesos.map(w => w * (w / total >= .25 ? 1 : 1 + sorte)), disp = pesos.map((w, i) => i).filter(i => pesos[i] > 0);
-  const ch = pesos.map(() => 0);
-  if (!disp.length) return ch;
-  const passo = (cartas, prob) => {
-    if (cartas.length === 3) { cartas.forEach(i => { ch[i] += prob / 3; }); return; }
-    const pool = disp.filter(i => !cartas.includes(i)), lista = pool.length ? pool : disp;
-    const t = lista.reduce((s, i) => s + p[i], 0);
-    lista.forEach(i => passo([...cartas, i], prob * p[i] / t));
-  };
-  passo([], 1);
-  return ch;
+  const p = pesos.map(w => w > 0 ? w * (w / total >= .30 ? 1 : 1 + sorte) : 0), t = p.reduce((a, b) => a + b, 0);
+  return p.map(x => t ? x / t : 0);
 }
 async function adminCaixas(el){
   let d;
@@ -16139,7 +16131,7 @@ async function adminCaixas(el){
   const pend = d.abertas.filter(a => !a.entregue);
   el.innerHTML = `
     <h3>📦 Caixas Misteriosas</h3>
-    <p class="dica" style="margin:0 0 10px">O <b>peso</b> decide a chance (a % ao lado já conta que saem 3 cartas diferentes e a pessoa escolhe uma, por isso os raros saem mais do que o peso sozinho indica): um prêmio com peso 50 sai 10 vezes mais que um com peso 5. A chance aparece ao lado. Os mais raros (abaixo de 25%) recebem o bônus de nível: ${Object.entries(d.sorteNivel).filter(([, v]) => v).map(([k, v]) => `${k} +${Math.round(v * 100)}%`).join(", ")}.</p>
+    <p class="dica" style="margin:0 0 10px">O <b>peso</b> decide a chance (as 3 cartas são sorteadas cada uma pelo peso e podem sair iguais): um prêmio com peso 50 sai 10 vezes mais que um com peso 5. A chance aparece ao lado. Os não comuns (abaixo de 30% do peso) recebem o bônus de nível: ${Object.entries(d.sorteNivel).filter(([, v]) => v).map(([k, v]) => `${k} +${Math.round(v * 100)}%`).join(", ")}.</p>
     ${d.caixas.map(caixaHTML).join("")}
     <h4 style="margin:16px 0 6px">Prêmios NFT para entregar ${pend.length ? `<span class="rec-adm-pend">${pend.length}</span>` : ""}</h4>
     ${d.abertas.filter(a => a.premio.tipo === "nft").length ? `<div class="rec-adm-lista">${d.abertas.filter(a => a.premio.tipo === "nft").map(a => `
@@ -16149,12 +16141,15 @@ async function adminCaixas(el){
       </label>`).join("")}</div>` : `<p class="dica">Nenhum NFT saiu ainda.</p>`}
     <p class="dica" style="margin-top:10px">Últimas caixas abertas: ${d.abertas.slice(0, 12).map(a => `${esc(a.nick || "?")} → ${esc(a.premio.nome)}`).join(" · ") || "nenhuma ainda"}</p>`;
 
-  // chance real: a mesma conta do servidor (3 cartas sem repetir, a pessoa escolhe uma às cegas)
+  // raridade da carta pela chance do prêmio na caixa (igual a raridadePorChance em lib/recompensas.js)
+  const raridadeAdm = c => c >= 0.30 ? "comum" : c >= 0.15 ? "raro" : c >= 0.05 ? "epico" : "lendario";
+  // chance real: a mesma conta do servidor (cada carta sai pelo peso, podem repetir)
   const pct = ch => (Math.round(ch * 1000) / 10).toLocaleString("pt-BR") + "%";
   const recalcular = box => {
     const linhas = [...box.querySelectorAll(".cx-adm-pr")];
     const pesos = linhas.map(l => Math.max(0, Number(l.querySelector('[data-f="peso"]').value) || 0));
     const valor = l => l.dataset.tipo === "cubos" ? Number(l.querySelector('[data-f="cubos"]').value) || 0 : 0;
+    const somaPesos = pesos.reduce((t, x) => t + x, 0);
     const base = chancesCaixaAdm(pesos, 0), lenda = chancesCaixaAdm(pesos, d.sorteNivel.lenda || 0);
     let media = 0, mediaLenda = 0, nft = 0;
     linhas.forEach((l, i) => {
@@ -16162,7 +16157,10 @@ async function adminCaixas(el){
       const rarEl = l.querySelector("[data-rar]");
       if (rarEl) { const it = CATALOGO.find(x => x.pt === l.querySelector('[data-f="item"]').value.trim()), f = it ? Math.max(1, Math.min(4, parseInt(it.faixa, 10) || 1)) : 0;
         rarEl.style.setProperty("--cor", f ? COR_FAIXA_CX[f] : "#666"); rarEl.textContent = f ? "? " + RARIDADE[f].toLowerCase() : "?"; }
-      l.querySelector("[data-chance]").textContent = pct(base[i]);
+      // moldura da carta deste prêmio (mesma conta de raridadePorChance, em lib/recompensas.js)
+      const rarCarta = raridadeAdm(pesos[i] / (somaPesos || 1)), chEl = l.querySelector("[data-chance]");
+      chEl.textContent = pct(base[i]) + " · carta " + { comum: "comum", raro: "rara", epico: "épica", lendario: "lendária" }[rarCarta];
+      chEl.style.color = COR_RARIDADE[rarCarta]; chEl.title = "Chance real de sair e a moldura da carta (pela chance dentro da caixa)";
       media += base[i] * valor(l); mediaLenda += lenda[i] * valor(l);
       if (l.dataset.tipo !== "cubos") nft += base[i];
     });
