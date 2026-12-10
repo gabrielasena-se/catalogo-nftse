@@ -863,6 +863,17 @@ var v2Catalogo = {
     }
   }
 
+  // Efeito da aba de temporada (Natal): o catálogo mede a posição do botão logo depois de redesenhar a tela,
+  // antes de a v2 montar o painel (que muda o botão de lugar). Aqui o painel é montado antes da medida,
+  // e o efeito sai centralizado no botão onde ele de fato está.
+  if (typeof window.explosaoTema === "function") {
+    var explosaoOriginal = window.explosaoTema;
+    window.explosaoTema = function (botao) {
+      arrumarColecao();
+      var atual = document.querySelector("#app .v2-filtros .aba-tema") || botao;
+      return explosaoOriginal(atual);
+    };
+  }
   var appEl = document.getElementById("app");
   if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); arrumarColecao(); arrumarInicio(); aplicarModo(); gravarFiltros(); }).observe(appEl, { childList: true, subtree: true });
   var timerDepo = 0;
