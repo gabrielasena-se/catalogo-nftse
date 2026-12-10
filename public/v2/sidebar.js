@@ -1390,7 +1390,11 @@ var v2Catalogo = {
       var a = criar("a", "cta");
       a.href = d.href;
       a.dataset.v2Convite = d.convite;
-      a.textContent = d.acao;
+      // no celular a faixa inteira é o link: o texto da ação fica para o leitor de tela e aparece só a setinha
+      var acao = criar("span", "v2-destaque-acao");
+      acao.textContent = d.acao;
+      a.appendChild(acao);
+      a.insertAdjacentHTML("beforeend", svg('<path d="M9.5 6l6 6-6 6"/>'));
       s.appendChild(arte);
       s.appendChild(txt);
       s.appendChild(a);
@@ -1412,8 +1416,9 @@ var v2Catalogo = {
     sec.addEventListener("focusin", parar);
     sec.addEventListener("focusout", function () { setTimeout(seguir, 0); });
     // celular: arrastar com o dedo passa para o próximo/anterior (e para a troca automática)
+    // (tocar já para a troca automática: quem está lendo não perde o texto)
     var toqueX = null;
-    janela.addEventListener("touchstart", function (e) { toqueX = e.touches[0].clientX; }, { passive: true });
+    janela.addEventListener("touchstart", function (e) { toqueX = e.touches[0].clientX; destaquePausado = true; }, { passive: true });
     janela.addEventListener("touchend", function (e) {
       if (toqueX === null) return;
       var dx = e.changedTouches[0].clientX - toqueX;
@@ -1429,8 +1434,8 @@ var v2Catalogo = {
     if (!destaques) return;
     var n = DESTAQUES.length;
     destaqueAtual = (i + n) % n;
-    // computador: troca vertical (o próximo sobe), mais suave numa faixa baixa; celular: passa para o lado
-    destaques.v2.trilho.style.transform = CELULAR.matches ? "translateX(-" + (destaqueAtual * 100) + "%)" : "translateY(-" + (destaqueAtual * 100 / n) + "%)";
+    // computador: troca vertical (o próximo sobe), mais suave numa faixa baixa; celular: faixa compacta que esmaece
+    destaques.v2.trilho.style.transform = CELULAR.matches ? "" : "translateY(-" + (destaqueAtual * 100 / n) + "%)";
     [].forEach.call(destaques.v2.trilho.children, function (s, j) {
       s.inert = j !== destaqueAtual;
       s.setAttribute("aria-hidden", j !== destaqueAtual ? "true" : "false");
