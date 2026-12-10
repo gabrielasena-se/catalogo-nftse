@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=33");
+@import url("/v2/ds.css?v=35");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -106,7 +106,8 @@ html.v2 #barraManutencao{left:auto!important;right:14px;box-shadow:none!importan
 /* recolhida: só ícones */
 html.v2-recolhida .v2-cabeca{flex-direction:column;padding-left:0}
 html.v2-recolhida .v2-cabeca .marca{flex:none;font-size:0!important;gap:0}
-html.v2-recolhida .v2-recolher svg{transform:rotate(180deg)}
+.v2-recolher .v2-seta{transform-box:fill-box;transform-origin:center;transition:transform .2s var(--ds-curva)}
+html.v2-recolhida .v2-recolher .v2-seta{transform:rotate(180deg)}
 html.v2-recolhida .v2-busca .busca{display:none}
 html.v2-recolhida .v2-lupa{display:inline-grid!important;margin:0 auto}
 html.v2-recolhida .v2-txt,html.v2-recolhida .v2-titulo{display:none}

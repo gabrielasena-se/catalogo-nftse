@@ -651,6 +651,25 @@ html.v2 .coracao-grande{min-height:var(--ds-toque);padding:0 var(--ds-e3);font-s
 html.v2 .coracao-grande svg{width:22px;height:22px}
 @media(prefers-reduced-motion:reduce){html.v2 .coracao svg{animation:none!important}}
 
+/* C19. Pé do menu lateral: cartão de destaque do momento (temporada) + rodapé com o Discord e as políticas.
+   O cartão some quando não há nada ativo; no menu recolhido fica só o ícone do Discord. */
+html.v2 .v2-pe-destaque{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ds-e1);margin-bottom:var(--ds-e2);padding:var(--ds-e3);
+  border:1px solid var(--ds-fio);border-radius:var(--ds-raio-m);background:var(--ds-gradiente-menu),var(--ds-sup-1)}
+html.v2 .v2-pe-destaque-ico{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--ds-raio-m);background:var(--ds-primaria-suave);color:var(--ds-primaria)}
+html.v2 .v2-pe-destaque-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .v2-pe-destaque b{color:var(--ds-texto);font:800 14px/1.3 var(--ds-fonte-titulo)}
+html.v2 .v2-pe-destaque p{margin:0;color:var(--ds-texto-2);font:600 12px/1.4 var(--ds-fonte-texto)}
+html.v2 .v2-pe-destaque-ir{display:inline-flex;align-items:center;gap:var(--ds-e1);min-height:32px;margin-top:var(--ds-e1);padding:0 var(--ds-e2);margin-left:calc(var(--ds-e2) * -1);border:0;border-radius:var(--ds-raio-m);
+  background:none;color:var(--ds-primaria);font:700 13px var(--ds-fonte-texto);cursor:pointer;transition:background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-pe-destaque-ir:hover{background:var(--ds-primaria-suave)}
+html.v2 .v2-pe-destaque-ir svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-pe-destaque-ir:hover svg{transform:translateX(3px)}
+html.v2 .v2-pe-discord svg .v2-cheio{fill:currentColor;stroke:none}
+html.v2 .v2-pe-legal{margin:var(--ds-e1) var(--ds-e3) 0;color:var(--ds-texto-3);font:600 12px/1.6 var(--ds-fonte-texto)}
+html.v2 .v2-pe-legal :is(a,button){padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+html.v2 .v2-pe-legal :is(a,button):hover{color:var(--ds-texto);text-decoration:underline}
+html.v2-recolhida .v2-pe-destaque,html.v2-recolhida .v2-pe-legal{display:none}
+
 /* C15. Gaveta da sacola: abre à direita no computador e de baixo para cima no celular, sem sair da página.
    Lista com miniatura, nome, tipo, preço de referência e "Tirar"; resumo com total estimado; "Pagar online"
    (Pix ou cartão, em destaque) leva à página de finalização (#sacola); "Comprar pelo Discord" abre o ticket ali mesmo. Janela de verdade: foco no título ao abrir, Tab preso dentro, Esc/véu/"voltar"
