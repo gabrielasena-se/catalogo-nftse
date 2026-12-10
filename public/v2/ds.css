@@ -48,6 +48,7 @@ html.v2{
   --ds-neve-borda:#9fd2f5;
   --ds-neve-sombra:#a9d6f3;
   --ds-neve-branco:#fff;
+  --ds-neve-contorno:#000;              /* contorno de 1px, como nos desenhos do Habbo */
   --ds-neve-texto:#14213d;
   --ds-neve-texto-2:#34507a;
   --ds-neve-link:#1d5fb8;
@@ -708,13 +709,13 @@ html.v2 .v2-pe-destaque{position:relative}
 html.v2 .v2-pe-destaque-fechar{position:absolute;top:var(--ds-e1);right:var(--ds-e1);width:32px;height:32px}
 /* Natal: fundo azul-clarinho, faixa de neve no topo e montinhos pixelados (um no canto escorrendo pela lateral) */
 html.v2 .v2-pe-destaque[data-tema="natal"]{margin-top:var(--ds-e3);padding-top:var(--ds-e4);border-color:var(--ds-neve-borda);background:var(--ds-neve)}
-html.v2 .v2-pe-destaque[data-tema="natal"]::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:6px;border-radius:var(--ds-raio-m) var(--ds-raio-m) 0 0;background:var(--ds-neve-branco);border-bottom:2px solid var(--ds-neve-sombra)}
-html.v2 .v2-neve{position:absolute;pointer-events:none;stroke:none}
-html.v2 .v2-neve-b{fill:var(--ds-neve-branco)}
-html.v2 .v2-neve-s{fill:var(--ds-neve-sombra)}
-html.v2 .v2-neve-canto{top:-7px;right:-3px;width:44px;height:20px}
-html.v2 .v2-neve-monte{top:-5px;left:22px;width:28px;height:16px}
-html.v2 .v2-neve-flocos{right:var(--ds-e3);bottom:var(--ds-e3);width:18px;height:12px;opacity:.9}
+/* pixels de 1px de verdade (Habbo): a grade é gerada na largura do cartão; o cartão começa 7px abaixo do topo dela */
+html.v2 .v2-neve{position:absolute;top:-8px;left:-4px;line-height:0;pointer-events:none}
+html.v2 :is(.v2-neve,.v2-neve-flocos) svg{display:block;width:auto;height:auto;stroke:none;image-rendering:pixelated}
+html.v2 .v2-px-k{fill:var(--ds-neve-contorno)}
+html.v2 .v2-px-b{fill:var(--ds-neve-branco)}
+html.v2 .v2-px-s{fill:var(--ds-neve-sombra)}
+html.v2 .v2-neve-flocos{position:absolute;right:var(--ds-e4);bottom:var(--ds-e4);line-height:0;pointer-events:none}
 html.v2 .v2-pe-destaque[data-tema="natal"] .v2-pe-destaque-fechar{top:var(--ds-e3);color:var(--ds-neve-texto-2)}
 html.v2 .v2-pe-destaque[data-tema="natal"] .v2-pe-destaque-fechar:hover{background:var(--ds-neve-suave);color:var(--ds-neve-texto)}
 html.v2 .v2-pe-destaque[data-tema="natal"] .v2-pe-destaque-ico{background:var(--ds-neve-branco);color:var(--ds-neve-link)}
