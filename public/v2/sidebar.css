@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=27");
+@import url("/v2/ds.css?v=30");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -68,7 +68,8 @@ html.v2-recolhida .v2-lateral .cat-menu button.v2-tema::after{content:none}
 .v2-topo-int{display:flex;align-items:center;gap:var(--ds-e4);height:100%;max-width:var(--ds-pagina);margin:0 auto;padding:0 var(--ds-margem-pagina)}
 .v2-topo-esq{flex:1;min-width:0}
 .v2-canto-conta{flex:none;margin-left:auto;display:flex;align-items:center}
-@media(min-width:761px){html.v2 body{padding-top:var(--v2-topo)} html.v2{scroll-padding-top:var(--v2-topo)}}
+/* o espaço da barra só existe com a faixa de destaques (início); nas outras telas a página começa lá em cima */
+@media(min-width:761px){html.v2.v2-com-destaques body{padding-top:var(--v2-topo)} html.v2.v2-com-destaques{scroll-padding-top:var(--v2-topo)}}
 /* telas sem destaques: nada de faixa inteira; só os botões da direita, no mesmo lugar, com um fundinho */
 html.v2:not(.v2-com-destaques) .v2-topo-barra{background:none;border-bottom-color:transparent;pointer-events:none}
 html.v2:not(.v2-com-destaques) .v2-canto-conta{pointer-events:auto;padding:var(--ds-e1);border:1px solid var(--ds-fio);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);box-shadow:var(--ds-sombra-flutuante)}

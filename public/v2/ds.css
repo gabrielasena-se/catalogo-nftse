@@ -626,6 +626,11 @@ html.v2 .inicio :is(.novos,.convite-servidor){margin-top:var(--ds-secao)}
 @media(min-width:761px){html.v2 .inicio .heroi-txt{padding:0}}
 @media(max-width:760px){html.v2{--ds-margem-pagina:16px;--ds-secao:32px} html.v2 #app>.inicio{padding-top:var(--ds-e4)}}
 
+/* Avisos (notificações que chegam): no canto de baixo, à direita, longe do menu da conta; no celular, acima da
+   barra de baixo. O catálogo põe a altura no próprio elemento (style.top), por isso o !important. */
+html.v2 .avisos-pilha{top:auto!important;right:var(--ds-e5);bottom:var(--ds-e5)}
+@media(max-width:760px){html.v2 .avisos-pilha{right:var(--ds-e3);left:var(--ds-e3);bottom:calc(var(--v2-barra-baixo) + var(--v2-seguro) + var(--ds-e3));max-width:none}}
+
 /* C15. Gaveta da sacola: abre à direita no computador e de baixo para cima no celular, sem sair da página.
    Lista com miniatura, nome, tipo, preço de referência e "Tirar"; resumo com total estimado; "Pagar online"
    (Pix ou cartão, em destaque) leva à página de finalização (#sacola); "Comprar pelo Discord" abre o ticket ali mesmo. Janela de verdade: foco no título ao abrir, Tab preso dentro, Esc/véu/"voltar"
@@ -662,8 +667,13 @@ html.v2 .v2-gaveta-resumo{display:flex;align-items:baseline;justify-content:spac
 html.v2 .v2-gaveta-resumo b{color:var(--ds-texto);font:800 var(--ds-t-h2) var(--ds-fonte-titulo)}
 html.v2 .v2-gaveta-nota{margin:0 0 var(--ds-e2);color:var(--ds-texto-3);font:600 12px/1.4 var(--ds-fonte-texto)}
 html.v2 .v2-gaveta-pe :is(.cta,.botao-sec){width:100%}
-html.v2 .cta.v2-gaveta-pagar{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:var(--ds-e2) var(--ds-e5)}
+html.v2 .cta.v2-gaveta-pagar{justify-content:center;gap:var(--ds-e3);min-height:56px;padding:var(--ds-e2) var(--ds-e5)}
+html.v2 .v2-pagar-txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
 html.v2 .v2-gaveta-pagar span{line-height:1.2}
+html.v2 :is(.v2-gaveta-pagar,.v2-gaveta-seguro) svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.v2 .v2-gaveta-discord svg{flex:none;width:20px;height:20px}
+html.v2 .v2-gaveta-seguro{display:flex;align-items:center;justify-content:center;gap:var(--ds-e1);margin:calc(var(--ds-e1) * -1) 0 var(--ds-e1);color:var(--ds-sucesso);font:700 12px var(--ds-fonte-texto)}
+html.v2 .v2-gaveta-seguro svg{width:16px;height:16px}
 html.v2 .v2-gaveta-pagar small{font:700 12px/1.2 var(--ds-fonte-texto);opacity:.85}
 html.v2 .v2-gaveta-continuar{min-height:var(--ds-toque);border:0;border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto-2);font:700 14px var(--ds-fonte-texto);cursor:pointer}
 html.v2 .v2-gaveta-continuar:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
@@ -709,6 +719,13 @@ html.v2-modo-inicio #app>:is(#todos,.titulo-todos,.v2-filtros,.barra-abas,.envol
 html.v2-modo-catalogo #app>:is(.inicio,.v2-explorar){display:none}
 html:not(.v2-modo-inicio) .v2-explorar{display:none}
 html.v2-modo-catalogo #app>.titulo-todos{margin-top:var(--ds-e5)}
+/* computador, telas sem a faixa de destaques: a primeira linha (Voltar ou o título do catálogo) fica centrada
+   na mesma altura dos botões da conta, que flutuam no canto (centro a --v2-topo / 2 do topo) */
+@media(min-width:761px){
+  html.v2:not(.v2-com-destaques) #app>.envoltorio{padding-top:calc((var(--v2-topo) - 40px) / 2)}
+  html.v2:not(.v2-com-destaques) #app>.envoltorio>.voltar:first-child{height:40px;margin-top:0}
+  html.v2-modo-catalogo:not(.v2-com-destaques) #app>.titulo-todos{display:flex;flex-direction:column;justify-content:center;min-height:var(--v2-topo);margin-top:0}
+}
 html.v2 .v2-explorar{margin-top:var(--ds-secao);margin-bottom:var(--ds-secao)}
 html.v2 .v2-explorar-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--ds-e4);margin:0 0 var(--ds-e4)}
 html.v2 .v2-explorar h2{margin:0 0 var(--ds-e1);font:800 var(--ds-t-h1)/1.2 var(--ds-fonte-titulo)}
