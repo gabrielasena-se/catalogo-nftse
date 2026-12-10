@@ -85,6 +85,7 @@ const PARES_EXTRA = [
   ["primaria-texto", "primaria"], ["destaque-texto", "destaque"], ["sucesso-texto", "sucesso"],
   ["papel-texto", "papel"], ["papel-link", "papel"], ["papel-link-hover", "papel"],
   ["primaria-texto", "gradiente-azul"], ["primaria-texto", "gradiente-rosa"], ["primaria-texto", "gradiente-amarelo"],
+  ["destaque-texto", "gradiente-azul"], ["destaque-texto", "gradiente-rosa"], ["destaque-texto", "gradiente-amarelo"],
 ];
 const paresContraste = [
   ...TEXTOS.flatMap((t) => SUPERFICIES.map((s) => [t, s])),
