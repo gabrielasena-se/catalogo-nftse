@@ -153,6 +153,24 @@ var v2Catalogo = {
     b.title = rotulo;
     return b;
   }
+  // Celular: arrastar um carrossel não pode abrir o card. Se o dedo andou de lado (ou o carrossel rolou) há
+  // menos de 0,4 s, o "clique" que o navegador gera ao soltar é ignorado. Toque parado continua abrindo.
+  var CARROSSEIS = ".v2-vitrine-trilho,.v2-destaques,.fila,.grade-novos";
+  var toqueIni = null, arrastouEm = 0;
+  document.addEventListener("touchstart", function (e) { var p = e.touches[0]; toqueIni = { x: p.clientX, y: p.clientY }; }, { passive: true, capture: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!toqueIni) return;
+    var p = e.touches[0];
+    if (Math.abs(p.clientX - toqueIni.x) > 10 && Math.abs(p.clientX - toqueIni.x) > Math.abs(p.clientY - toqueIni.y)) arrastouEm = Date.now();
+  }, { passive: true, capture: true });
+  document.addEventListener("scroll", function (e) {
+    if (e.target && e.target.nodeType === 1 && e.target.matches(CARROSSEIS)) arrastouEm = Date.now();
+  }, { passive: true, capture: true });
+  document.addEventListener("click", function (e) {
+    if (Date.now() - arrastouEm > 400 || !(e.target.closest && e.target.closest(CARROSSEIS))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, true);
   function seloNovo() { var s = criar("span", "v2-novo"); s.textContent = "Novo"; return s; }
   function linkComIcone(classe, href, icone, rotulo) {
     var a = criar("a", classe, svg(ICONE[icone]));
