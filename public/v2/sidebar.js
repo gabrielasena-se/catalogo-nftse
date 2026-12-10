@@ -39,7 +39,27 @@ var v2Catalogo = {
   dinheiro: function (v) { try { return fmtPreco(v); } catch (e) { return "R$ " + v.toFixed(2); } },
   arte: function (it) { try { return it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it); } catch (e) { return ""; } },
   tipo: function (it) { try { return categoriaDoItem(it) || (ABAS.find(function (a) { return a.id === it.tipo; }) || {}).rotulo || ""; } catch (e) { return ""; } },
-  tirar: function (slug) { try { return Promise.resolve(toggleSacola(slug, true)); } catch (e) { return Promise.resolve(); } }
+  tirar: function (slug) { try { return Promise.resolve(toggleSacola(slug, true)); } catch (e) { return Promise.resolve(); } },
+  pagamentoOnline: function () { try { return !!PIX_MODO; } catch (e) { return false; } },
+  // a finalização de compra parte com tudo marcado (o mesmo que a gaveta mostrou)
+  marcarTudo: function () { try { desmarcadosSacola.clear(); } catch (e) {} },
+  // "Comprar pelo Discord" direto da gaveta: a mesma chamada da página de finalização (POST /api/sacola, acao "perguntar")
+  comprarDiscord: function () {
+    var lista = Array.from(minhaSacola).map(itemPorSlug).filter(Boolean);
+    var qtds = {};
+    lista.forEach(function (it) { qtds[it.slug] = qtdNaSacola[it.slug] || 1; });
+    return apiFetch(API_BASE + "/api/sacola", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ acao: "perguntar", modo: PIX_MODO ? "comprar" : "", qtds: PIX_MODO ? qtds : undefined,
+        itens: lista.map(function (it) { return { slug: it.slug, nome: it.pt, nomeIngles: it.en, tipo: it.tipo }; }) })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        var texto = (PIX_MODO ? "Quero comprar:\n" : "Quero saber o preço de:\n") +
+          lista.map(function (it) { var q = qtds[it.slug]; return "• " + (PIX_MODO && q > 1 ? q + "× " : "") + it.pt + " (" + it.en + ")"; }).join("\n");
+        return { ok: r.ok, dados: d, texto: texto };
+      });
+    });
+  }
 };
 
 (function () {
@@ -638,7 +658,17 @@ var v2Catalogo = {
     }
   }
   // Botões "< Voltar ao catálogo": troca o "<" de texto por uma seta desenhada.
+  // Na v2 a revisão da sacola é a gaveta; a página #sacola é a finalização de compra
+  function arrumarFinalizacao() {
+    if (location.hash !== "#sacola") return;
+    var h = document.querySelector("#app h1.cub-h1:not([data-v2])");
+    if (!h) return;
+    h.dataset.v2 = "1";
+    h.textContent = "Finalizar compra";
+    document.title = "Finalizar compra · NFT-SE";
+  }
   function arrumarVoltar() {
+    arrumarFinalizacao();
     document.querySelectorAll("#app .voltar:not([data-v2])").forEach(function (b) {
       b.dataset.v2 = "1";
       // "Voltar ao catálogo" volta para onde a pessoa estava (início ou catálogo): o rótulo fica só "Voltar"
@@ -902,16 +932,88 @@ var v2Catalogo = {
     nota.textContent = (consultar ? "+ " + consultar + (consultar === 1 ? " item" : " itens") + " com preço a consultar. " : "") +
       "Valor estimado no Pix; o total final aparece no pagamento.";
     gavetaPe.appendChild(nota);
-    var finalizar = criar("button", "cta");
-    finalizar.type = "button";
-    finalizar.textContent = "Finalizar compra";
-    finalizar.addEventListener("click", function () { sairDaGaveta(); location.hash = "sacola"; });
-    var continuar = criar("button", "botao-sec");
+    // Duas formas de comprar: online (Pix ou cartão, na página de finalização) em destaque, ou pelo Discord (ticket)
+    var online = v2Catalogo.pagamentoOnline() && total > 0;
+    if (online) {
+      var pagar = criar("button", "cta v2-gaveta-pagar");
+      pagar.type = "button";
+      var pagarRot = criar("span");
+      pagarRot.textContent = "Pagar online";
+      var pagarDica = criar("small");
+      pagarDica.textContent = "Pix ou cartão · mais rápido";
+      pagar.appendChild(pagarRot);
+      pagar.appendChild(pagarDica);
+      pagar.addEventListener("click", function () { v2Catalogo.marcarTudo(); sairDaGaveta(); location.hash = "sacola"; });
+      gavetaPe.appendChild(pagar);
+    }
+    var discord = criar("button", online ? "botao-sec" : "cta");
+    discord.type = "button";
+    discord.textContent = v2Catalogo.pagamentoOnline() ? "Comprar pelo Discord" : "Perguntar o preço pelo Discord";
+    discord.addEventListener("click", function () { comprarPeloDiscord(discord); });
+    gavetaPe.appendChild(discord);
+    var continuar = criar("button", "v2-gaveta-continuar");
     continuar.type = "button";
     continuar.textContent = "Continuar explorando";
     continuar.addEventListener("click", function () { fecharSacola(true); });
-    gavetaPe.appendChild(finalizar);
     gavetaPe.appendChild(continuar);
+  }
+
+  // Abre o ticket com os itens da sacola e mostra o resultado na própria gaveta
+  function comprarPeloDiscord(botao) {
+    var rotulo = botao.textContent;
+    botao.disabled = true;
+    botao.textContent = "Enviando...";
+    var linkSeguro = function (u) { return typeof u === "string" && /^https:\/\//.test(u) ? u : ""; };
+    var falhou = function (msg) {
+      botao.disabled = false;
+      botao.textContent = rotulo;
+      anunciar(msg);
+      var p = gavetaPe.querySelector(".v2-gaveta-erro") || criar("p", "v2-gaveta-erro");
+      p.textContent = msg;
+      gavetaPe.insertBefore(p, botao);
+    };
+    v2Catalogo.comprarDiscord().then(function (res) {
+      if (!res.ok) return falhou((res.dados && typeof res.dados.erro === "string" && res.dados.erro.slice(0, 200)) || "Não consegui enviar agora. Tente de novo em instantes.");
+      var bot = res.dados.modo === "bot", link = linkSeguro(res.dados.link);
+      var copia = bot || !navigator.clipboard ? Promise.resolve(false)
+        : navigator.clipboard.writeText(res.texto).then(function () { return true; }, function () { return false; });
+      return copia.then(function (copiou) {
+        gavetaPe.textContent = "";
+        var ok = criar("div", "v2-gaveta-ok");
+        ok.tabIndex = -1;
+        var b = criar("b");
+        b.textContent = bot ? "Pronto! Seu ticket foi aberto no Discord." : "Enviamos a sua lista para o atendimento da NFT-SE!";
+        var p = criar("p");
+        p.textContent = bot ? "A equipe vai te responder por lá." :
+          "Agora é só abrir um ticket no Discord" + (copiou ? " e colar a lista (ela já está copiada)." : " e colar a lista abaixo.");
+        ok.appendChild(b);
+        ok.appendChild(p);
+        if (!bot && !copiou) {
+          var area = criar("textarea", "v2-gaveta-lista-texto");
+          area.readOnly = true;
+          area.rows = 5;
+          area.value = res.texto;
+          area.setAttribute("aria-label", "Lista de itens para colar no ticket");
+          ok.appendChild(area);
+        }
+        gavetaPe.appendChild(ok);
+        if (link) {
+          var ir = criar("a", "cta");
+          ir.href = link;
+          ir.target = "_blank";
+          ir.rel = "noopener";
+          ir.textContent = bot ? "Ir para o ticket" : "Abrir o canal de tickets";
+          gavetaPe.appendChild(ir);
+        }
+        var voltar = criar("button", "v2-gaveta-continuar");
+        voltar.type = "button";
+        voltar.textContent = "Continuar explorando";
+        voltar.addEventListener("click", function () { fecharSacola(true); });
+        gavetaPe.appendChild(voltar);
+        ok.focus({ preventScroll: true });
+        anunciar(b.textContent + " " + p.textContent);
+      });
+    }).catch(function () { falhou("Não consegui enviar agora. Tente de novo em instantes."); });
   }
 
   // Aviso curto ao adicionar ou tirar pelo "+" (a gaveta não abre sozinha: quem escolhe vários itens segue em frente)
