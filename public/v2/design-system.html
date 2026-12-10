@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>NFT-SE · Design system da v2</title>
 <link rel="icon" type="image/png" href="/favicon.png?v=3">
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Sora:wght@600;700;800&family=Orbitron:wght@800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?Sora:wght@600;700;800&family=Orbitron:wght@800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/v2/ds.css?v=2">
 <style>
 /* só o esqueleto desta página de referência; os componentes vêm de ds.css */
@@ -18,7 +18,7 @@ html.v2 body{margin:0;padding:0}
 .ref h2{font:800 var(--ds-t-h2) var(--ds-fonte-titulo);margin:56px 0 8px}
 .ref .lead{color:var(--ds-texto-2);max-width:640px;line-height:1.6;margin:0}
 .ref .nota{color:var(--ds-texto-2);font-size:var(--ds-t-pequeno);line-height:1.6;max-width:720px;margin:0 0 20px}
-.rotulo{font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);letter-spacing:.06em;text-transform:uppercase;color:var(--ds-texto-3)}
+.rotulo{font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);letter-spacing:.01em;color:var(--ds-texto-3)}
 .principios{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:32px}
 .principios div{background:var(--ds-sup-1);border-radius:var(--ds-raio-g);padding:20px}
 .principios b{display:block;font:800 16px var(--ds-fonte-titulo);margin-bottom:6px}
@@ -38,7 +38,7 @@ html.v2 body{margin:0;padding:0}
 .card-rodape{display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px}
 .tabela{width:100%;border-collapse:collapse;font-size:14px}
 .tabela th,.tabela td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--ds-fio);vertical-align:top}
-.tabela th{color:var(--ds-texto-3);font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);letter-spacing:.06em;text-transform:uppercase}
+.tabela th{color:var(--ds-texto-3);font:700 var(--ds-t-rotulo) var(--ds-fonte-rotulo);letter-spacing:.01em}
 .tabela td:first-child{font-weight:800;white-space:nowrap}
 .tabela td{color:var(--ds-texto-2)}
 .flutua{position:relative;display:inline-flex;flex-direction:column;gap:2px;min-width:200px;padding:6px}
@@ -90,7 +90,7 @@ html.v2 body{margin:0;padding:0}
   </div>
 
   <h2>Tipografia</h2>
-  <p class="nota">Sora para títulos, Nunito Sans para todo o resto. Orbitron só na marca. Silkscreen (a fonte pixel) só em rótulos pequenos, para lembrar o Habbo sem cansar a leitura.</p>
+  <p class="nota">Sora para títulos, Nunito Sans para todo o resto. Orbitron só na marca. Rótulos e títulos pequenos (overline) também em Nunito Sans 700, 12–13 px, sem caixa-alta forçada e sem espaço extra entre as letras: a fonte pixel saiu porque atrapalhava a leitura.</p>
   <div class="tipo">
     <div><span class="rotulo">Display</span><span style="font:800 var(--ds-t-display)/1.1 var(--ds-fonte-titulo)">Entre e explore</span></div>
     <div><span class="rotulo">Título 1</span><span style="font:800 var(--ds-t-h1) var(--ds-fonte-titulo)">Trono de Gelo</span></div>
