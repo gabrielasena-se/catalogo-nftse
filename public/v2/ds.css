@@ -532,8 +532,8 @@ html.v2 .v2-selecao-lista li[aria-selected="true"] svg{visibility:visible}
 }
 
 /* C15. Gaveta da sacola: abre à direita no computador e de baixo para cima no celular, sem sair da página.
-   Lista com miniatura, nome, tipo, preço de referência e "Tirar"; resumo com total estimado; "Finalizar compra"
-   leva ao pagamento (#sacola). Janela de verdade: foco no título ao abrir, Tab preso dentro, Esc/véu/"voltar"
+   Lista com miniatura, nome, tipo, preço de referência e "Tirar"; resumo com total estimado; "Pagar online"
+   (Pix ou cartão, em destaque) leva à página de finalização (#sacola); "Comprar pelo Discord" abre o ticket ali mesmo. Janela de verdade: foco no título ao abrir, Tab preso dentro, Esc/véu/"voltar"
    fecham e o foco volta para quem abriu. Ao adicionar pelo +, um aviso curto ("Ver sacola") em vez de abrir. */
 html.v2 .v2-gaveta{position:fixed;top:0;right:0;bottom:0;z-index:845;display:flex;flex-direction:column;width:min(420px,100vw);
   background:var(--ds-sup-1);box-shadow:var(--ds-sombra-flutuante);animation:v2GavetaLado .22s var(--ds-curva)}
@@ -566,6 +566,14 @@ html.v2 .v2-gaveta-resumo{display:flex;align-items:baseline;justify-content:spac
 html.v2 .v2-gaveta-resumo b{color:var(--ds-texto);font:800 var(--ds-t-h2) var(--ds-fonte-titulo)}
 html.v2 .v2-gaveta-nota{margin:0 0 var(--ds-e2);color:var(--ds-texto-3);font:600 12px/1.4 var(--ds-fonte-texto)}
 html.v2 .v2-gaveta-pe :is(.cta,.botao-sec){width:100%}
+html.v2 .v2-gaveta-pagar{flex-direction:column;gap:0;min-height:56px;line-height:1.2}
+html.v2 .v2-gaveta-pagar small{font:700 12px var(--ds-fonte-texto);opacity:.85}
+html.v2 .v2-gaveta-continuar{min-height:var(--ds-toque);border:0;border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto-2);font:700 14px var(--ds-fonte-texto);cursor:pointer}
+html.v2 .v2-gaveta-continuar:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
+html.v2 .v2-gaveta-erro{margin:0;color:var(--ds-perigo);font:700 13px/1.4 var(--ds-fonte-texto)}
+html.v2 .v2-gaveta-ok{display:flex;flex-direction:column;gap:var(--ds-e1);padding:var(--ds-e3);border-radius:var(--ds-raio-m);background:var(--ds-sup-2);color:var(--ds-texto)}
+html.v2 .v2-gaveta-ok p{margin:0;color:var(--ds-texto-2);font:600 13px/1.4 var(--ds-fonte-texto)}
+html.v2 .v2-gaveta-lista-texto{width:100%;resize:none;border:1px solid var(--ds-fio);border-radius:var(--ds-raio-p);background:var(--ds-sup-1);color:var(--ds-texto);font:600 13px/1.4 var(--ds-fonte-texto);padding:var(--ds-e2)}
 html.v2 .v2-so-leitor{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* aviso curto (adicionado / saiu) */
 html.v2 .v2-aviso{position:fixed;left:50%;bottom:var(--ds-e5);z-index:820;transform:translateX(-50%);display:flex;align-items:center;gap:var(--ds-e3);
