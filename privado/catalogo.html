@@ -1525,6 +1525,7 @@ body{background:#16122e}
 .cx-adm-cab,.cx-adm-pr{display:grid;grid-template-columns:58px minmax(140px,1fr) 80px 80px 60px 70px 40px;gap:8px;align-items:center}
 .cx-adm-cab{font-size:11px;color:var(--mudo);margin:6px 0 4px}
 .cx-adm-pr{margin-bottom:6px}.cx-adm-tipo{font-size:12px;font-weight:700}
+.cx-adm-nft{--cor:#666;font-size:10.5px;text-align:center;padding:3px 2px;border-radius:7px;border:1.5px solid var(--cor);color:var(--cor);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-adm-chance{font-weight:800;color:#7fe3ff}
 .cx-adm-liga{display:flex;align-items:center;gap:6px}
 @media(max-width:700px){.cx-adm-cab{display:none}.cx-adm-pr{grid-template-columns:50px 1fr 64px 64px;}.cx-adm-pr>.dica{display:none}}
@@ -1944,6 +1945,8 @@ a.botao-pacote{display:inline-block;text-decoration:none}
 .rec-cp img{max-width:34px;max-height:34px;image-rendering:pixelated}
 .rec-cp b{position:absolute;bottom:-2px;right:-4px;font-size:9.5px;background:#0e1630;border-radius:6px;padding:0 3px;color:#fff}
 .rec-cp[data-esgotado]{opacity:.35}
+.rec-cp-nft{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--cor) 35%,transparent),rgba(255,255,255,.03) 70%)}
+.rec-cp-nft i{font:900 22px var(--corpo);font-style:normal;color:var(--cor);text-shadow:0 0 8px color-mix(in srgb,var(--cor) 80%,transparent)}
 .rec-pendente{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin:0 0 12px;border-radius:14px;background:rgba(255,201,60,.12);border:1px solid rgba(255,201,60,.35)}
 /* com a caixa fechada: só um X pequeno, embaixo à direita */
 .mesa-xis{position:absolute;right:0;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);display:grid;place-items:center;cursor:pointer;padding:0;transition:color .2s,background .2s}
@@ -9487,16 +9490,19 @@ function sorteioHTML(s, d, logado){
 }
 
 // Caixas Misteriosas na página de Recompensas
+const COR_FAIXA_CX = ["", "#9aa3b5", "#4fc3f7", "#ff2ee0", "#ffc93c"];   // comum, raro, épico, lendário (cores das cartas)
 function caixaRecHTML(c, d, logado){
   const falta = logado ? Math.max(0, c.preco - d.saldo) : 0;
-  const pct = ch => ch >= .1 ? Math.round(ch * 100) + "%" : (Math.round(ch * 1000) / 10).toLocaleString("pt-BR") + "%";
+  // Cubos aparecem com o valor; item NFT é surpresa: um "?" na cor da raridade do item (as mesmas cores das cartas do catálogo)
+  const chip = p => p.tipo === "cubos"
+    ? `<span class="rec-cp" style="--cor:${COR_RARIDADE[p.raridade]}" data-dica="${fmtCub(p.cubos)} Cubos" tabindex="0"><img src="${esc(arteRecompensa(p))}" alt="" loading="lazy"><b>${fmtCub(p.cubos)}</b></span>`
+    : `<span class="rec-cp rec-cp-nft" style="--cor:${COR_FAIXA_CX[p.faixa] || COR_FAIXA_CX[1]}" data-dica="Item NFT ${(RARIDADE[p.faixa] || "COMUM").toLowerCase()} surpresa${p.esgotado ? " (esgotado)" : ""}" tabindex="0"${p.esgotado ? ' data-esgotado="1"' : ""}><i>?</i></span>`;
   return `
     <article class="rec-caixa" data-cor="${esc(c.cor)}">
       <div class="rec-caixa-arte"><img src="/caixa-neon/interior.webp?v=2" alt=""><img src="/caixa-neon/frente.webp?v=3" alt=""><img src="/caixa-neon/tampa.webp?v=5" alt=""><img src="/caixa-neon/lacre.webp?v=1" alt=""></div>
       <h3>${esc(c.nome)}</h3>
       ${c.descricao ? `<p class="dica">${esc(c.descricao)}</p>` : ""}
-      <ul class="rec-chances" aria-label="O que pode sair e a chance de cada um">${c.premios.map(p => `
-        <li style="--cor:${COR_RARIDADE[p.raridade]}"${p.esgotado ? ' class="esgotado"' : ""}><img src="${esc(arteRecompensa(p))}" alt="" loading="lazy"><span>${esc(p.tipo === "cubos" ? fmtCub(p.cubos) + " Cubos" : p.nome)}</span><b>${p.esgotado ? "esgotado" : pct(p.chance || 0)}</b></li>`).join("")}</ul>
+      <div class="rec-caixa-premios" aria-label="O que pode sair">${c.premios.map(chip).join("")}</div>
       <div class="rec-item-fim">
         ${falta ? `<small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
         <div class="rec-item-pe">${moedaRec(c.preco)}<button type="button" class="cta" data-rec-caixa="${esc(c.id)}">Abrir</button></div>
@@ -16103,7 +16109,7 @@ async function adminCaixas(el){
   const nomeDoSlug = slug => (itemPorSlug(slug) || {}).pt || "";
   const linhaPremio = p => `
     <div class="cx-adm-pr" data-pr="${esc(p.id || "")}" data-tipo="${p.tipo}">
-      <span class="cx-adm-tipo">${p.tipo === "cubos" ? "Cubos" : "NFT"}</span>
+      ${p.tipo === "cubos" ? `<span class="cx-adm-tipo">Cubos</span>` : `<span class="cx-adm-tipo cx-adm-nft" data-rar title="Raridade do item: é a cor do ? que aparece no site">?</span>`}
       ${p.tipo === "cubos" ? `<input class="figura" type="number" min="1" data-f="cubos" value="${p.cubos || ""}" placeholder="Quantos Cubos">`
         : `<input class="figura" data-f="item" list="recCatalogo" value="${esc(nomeDoSlug(p.slug) || p.nome || "")}" placeholder="Item do catálogo">`}
       <input class="figura" type="number" min="0" data-f="peso" value="${p.peso ?? 10}" title="Peso da chance: quanto maior, mais sai">
@@ -16152,6 +16158,10 @@ async function adminCaixas(el){
     const base = chancesCaixaAdm(pesos, 0), lenda = chancesCaixaAdm(pesos, d.sorteNivel.lenda || 0);
     let media = 0, mediaLenda = 0, nft = 0;
     linhas.forEach((l, i) => {
+      // item NFT: mostra a raridade do item escolhido (a cor do "?" no site)
+      const rarEl = l.querySelector("[data-rar]");
+      if (rarEl) { const it = CATALOGO.find(x => x.pt === l.querySelector('[data-f="item"]').value.trim()), f = it ? Math.max(1, Math.min(4, parseInt(it.faixa, 10) || 1)) : 0;
+        rarEl.style.setProperty("--cor", f ? COR_FAIXA_CX[f] : "#666"); rarEl.textContent = f ? "? " + RARIDADE[f].toLowerCase() : "?"; }
       l.querySelector("[data-chance]").textContent = pct(base[i]);
       media += base[i] * valor(l); mediaLenda += lenda[i] * valor(l);
       if (l.dataset.tipo !== "cubos") nft += base[i];
