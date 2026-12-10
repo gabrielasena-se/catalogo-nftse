@@ -41,6 +41,22 @@ var v2Catalogo = {
   tipo: function (it) { try { return categoriaDoItem(it) || (ABAS.find(function (a) { return a.id === it.tipo; }) || {}).rotulo || ""; } catch (e) { return ""; } },
   tirar: function (slug) { try { return Promise.resolve(toggleSacola(slug, true)); } catch (e) { return Promise.resolve(); } },
   convite: function (motivo) { try { mostrarConvite(motivo); } catch (e) {} },
+  // favoritar sem render(): a mesma chamada do catálogo (POST /api/favoritos); a v2 atualiza só o botão
+  podeFavoritar: function () { try { return !VISITANTE && estadoSessao === "ATIVA"; } catch (e) { return false; } },
+  favoritar: function (slug) {
+    try {
+      return apiFetch(API_BASE + "/api/favoritos", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: slug })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) return { erro: typeof d.erro === "string" ? d.erro.slice(0, 200) : "Não consegui favoritar agora." };
+          contagens[slug] = d.contagem;
+          if (d.favoritado) meusFavoritos.add(slug); else meusFavoritos.delete(slug);
+          return { favoritado: !!d.favoritado, contagem: d.contagem };
+        });
+      }).catch(function () { return { erro: "Não consegui favoritar agora." }; });
+    } catch (e) { return Promise.resolve({ erro: "Não consegui favoritar agora." }); }
+  },
   // 4 itens para a vitrine "Toda a coleção" do início: os mais curtidos que não estão nas novidades (cards do próprio catálogo)
   vitrine: function (n) {
     try {
@@ -566,8 +582,8 @@ var v2Catalogo = {
     var sac = e.target.closest && e.target.closest('.v2-lateral a.v2-link[href="#sacola"],.v2-aba[data-aba="sacola"],#authArea a.botao-sacola');
     if (sac) { e.preventDefault(); e.stopPropagation(); abrirSacola(sac); return; }
     // anota o clique em "+"/"Adicionar à sacola": quando a sacola mudar, aparece o aviso curto
-    var fav = e.target.closest && e.target.closest("[data-fav]");
-    if (fav) ultimoFav = fav.dataset.fav;
+    var fav = e.target.closest && e.target.closest(".coracao[data-fav]");
+    if (fav && v2Catalogo.podeFavoritar()) { e.preventDefault(); e.stopPropagation(); favoritar(fav); return; }
     var add = e.target.closest && e.target.closest("[data-sacola-card],.cta[data-sacola]");
     if (add) { var sl = add.dataset.sacolaCard || add.dataset.sacola; pendenteSacola = { slug: sl, t: Date.now(), tinha: v2Catalogo.naSacola(sl) }; }
     // plaquinha do quarto que leva a uma categoria: o catálogo faz o personagem falar e troca a categoria
@@ -721,7 +737,36 @@ var v2Catalogo = {
     document.title = "Finalizar compra · NFT-SE";
   }
   // ---------- C18. Favoritar: coração desenhado, nome acessível com o item e a contagem, "pulinho" ao marcar ----------
-  var ultimoFav = null;
+  // O clique muda o próprio botão na hora (sem redesenhar a página: nada pisca nem muda de altura);
+  // o servidor confirma depois e, se der erro, o botão volta como estava.
+  function pintarCoracao(b, marcado, n, pular) {
+    b.setAttribute("aria-pressed", marcado ? "true" : "false");
+    b.title = marcado ? "Tirar dos favoritos" : "Favoritar";
+    var num = b.querySelector(".coracao-num");
+    if (num) num.textContent = String(n);
+    var card = b.closest(".card"), nomeEl = card && card.querySelector(".card-pt"), nome = nomeEl ? nomeEl.textContent.trim() : "";
+    b.setAttribute("aria-label", "Favoritar" + (nome ? " " + nome : "") + ", " + n + (n === 1 ? " curtida" : " curtidas"));
+    b.classList.remove("v2-fav-pop");
+    if (pular) { void b.offsetWidth; b.classList.add("v2-fav-pop"); }
+  }
+  function favoritar(b) {
+    if (b.dataset.v2Ocupado) return;
+    var slug = b.dataset.fav, antes = b.getAttribute("aria-pressed") === "true";
+    var num = b.querySelector(".coracao-num"), nAntes = num ? parseInt(num.textContent, 10) || 0 : 0;
+    var todos = function () { return [].filter.call(document.querySelectorAll(".coracao[data-fav]"), function (x) { return x.dataset.fav === slug; }); };
+    todos().forEach(function (x) { pintarCoracao(x, !antes, Math.max(0, nAntes + (antes ? -1 : 1)), x === b && !antes); });
+    b.dataset.v2Ocupado = "1";
+    v2Catalogo.favoritar(slug).then(function (r) {
+      delete b.dataset.v2Ocupado;
+      if (!r || r.erro) {
+        todos().forEach(function (x) { pintarCoracao(x, antes, nAntes, false); });
+        avisar(r && r.erro ? r.erro : "Não consegui favoritar agora.", false);
+        return;
+      }
+      todos().forEach(function (x) { pintarCoracao(x, r.favoritado, r.contagem, false); });
+      if (rotaAtual() === "favoritos" && !r.favoritado) v2Catalogo.desenhar();   // na lista de favoritos, o item sai
+    });
+  }
   function arrumarFavoritos() {
     document.querySelectorAll("#app .coracao[data-fav]:not([data-v2])").forEach(function (b) {
       b.dataset.v2 = "1";
@@ -732,10 +777,6 @@ var v2Catalogo = {
       var nome = nomeEl ? nomeEl.textContent.trim() : "";
       b.setAttribute("aria-label", "Favoritar" + (nome ? " " + nome : "") + ", " + n + (n === 1 ? " curtida" : " curtidas"));
       b.title = b.getAttribute("aria-pressed") === "true" ? "Tirar dos favoritos" : "Favoritar";
-      if (ultimoFav && b.dataset.fav === ultimoFav) {
-        if (b.getAttribute("aria-pressed") === "true") b.classList.add("v2-fav-pop");
-        ultimoFav = null;   // o card já voltou redesenhado depois do clique
-      }
     });
   }
   function arrumarVoltar() {
