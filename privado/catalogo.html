@@ -8717,15 +8717,21 @@ function htmlSala(sala, { editar = false, nick = "" } = {}){
     </div></div>`;
 }
 
+// Só na página de teste /v2/: aba "Todos" (a coleção inteira) e busca sem resultado com sugestões em "Todos".
+// O catálogo oficial (/) continua exatamente igual.
+const EM_V2 = /^\/v2(\/|$)/.test(location.pathname);
+
 function telaGrade(){
   const busca = semAcento(termo.trim());
-  if (aba !== "roupa" && !ABAS.some(a => a.id === aba) && !(ABA_TEMA && aba === ABA_TEMA.id)) aba = "roupa";
+  if (aba !== "roupa" && !(EM_V2 && aba === "todos") && !ABAS.some(a => a.id === aba) && !(ABA_TEMA && aba === ABA_TEMA.id)) aba = "roupa";
   // na prévia, os itens de Halloween mais antigos vêm só para a aba do tema
-  const naAba = ABA_TEMA && aba === ABA_TEMA.id ? itemDoTema : (it => it.tipo === aba && !SO_TEMA.has(it.slug));
+  const naAba = EM_V2 && aba === "todos" ? (() => true)
+    : ABA_TEMA && aba === ABA_TEMA.id ? itemDoTema : (it => it.tipo === aba && !SO_TEMA.has(it.slug));
   const lista = ordenarLista(CATALOGO.filter(it => naAba(it) && textoDeBusca(it).includes(busca)));
   const qtdGrade = qtdGradeInicial();
 
-  const abas = ABAS.map(a => `
+  const abas = (EM_V2 ? `
+    <button class="aba" role="tab" aria-selected="${aba === "todos"}" data-aba="todos">Todos</button>` : "") + ABAS.map(a => `
     <button class="aba" role="tab" aria-selected="${a.id===aba}" data-aba="${a.id}">
       ${a.rotulo}
     </button>`).join("") + (ABA_TEMA ? `
@@ -8733,7 +8739,16 @@ function telaGrade(){
       ${ABA_TEMA.icone ? ABA_TEMA.icone + " " : ""}${ABA_TEMA.rotulo}
     </button>` : "");
 
-  const rotuloAba = ABA_TEMA && aba === ABA_TEMA.id ? ABA_TEMA.rotulo : ((ABAS.find(a => a.id === aba) || {}).rotulo || "");
+  const rotuloAba = EM_V2 && aba === "todos" ? "Todos" : ABA_TEMA && aba === ABA_TEMA.id ? ABA_TEMA.rotulo : ((ABAS.find(a => a.id === aba) || {}).rotulo || "");
+  // v2: a busca não achou nada nesta categoria, mas acha em "Todos": avisa e sugere os resultados de lá
+  const emTodos = EM_V2 && busca && !lista.length && aba !== "todos" ? ordenarLista(CATALOGO.filter(it => textoDeBusca(it).includes(busca))) : [];
+  const conteudoGrade = emTodos.length ? `
+        <div class="sem-resultado-filtro" role="status">
+          <p>Nada encontrado para “${esc(termo.trim())}” em <b>${esc(rotuloAba)}</b>.</p>
+          <p>Mas há ${emTodos.length} ${emTodos.length === 1 ? "resultado" : "resultados"} em outras categorias:</p>
+          <button type="button" class="botao-sec" data-aba="todos">Ver ${emTodos.length === 1 ? "o resultado" : "os " + emTodos.length + " resultados"} em Todos</button>
+        </div>${cardsHTML(emTodos.slice(0, 8), "")}`
+    : `${cardsHTML(lista.slice(0, qtdGrade), `Nenhum item encontrado para “${esc(termo)}”.`)}${botaoMaisGradeHTML(lista.length - qtdGrade)}`;
 
   // Página inicial (sem busca): destaque e fileiras de novidades, tema e mais curtidos, antes do catálogo completo
   const fila = itens => `<div class="fila">${cardsHTML(itens, "")}</div>`;
@@ -8831,7 +8846,7 @@ function telaGrade(){
           </g>
         </svg> Clique no item para ver mais detalhes</p>
       </div>
-      <div class="grade">${cardsHTML(lista.slice(0, qtdGrade), `Nenhum item encontrado para “${esc(termo)}”.`)}${botaoMaisGradeHTML(lista.length - qtdGrade)}</div>
+      <div class="grade">${conteudoGrade}</div>
     </div>`;
 
   app.querySelectorAll("[data-aba]").forEach(b =>

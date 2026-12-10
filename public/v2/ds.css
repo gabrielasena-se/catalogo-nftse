@@ -412,6 +412,15 @@ html.v2 .v2-filtros .barra-abas{position:static!important;padding:0;margin:var(-
 html.v2 .v2-filtros .barra-abas .abas{max-width:none;margin:0;padding:0!important;gap:var(--ds-e2)}
 html.v2 .v2-filtros-rodape{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-e2) var(--ds-e4);margin-top:var(--ds-e4);
   padding-top:var(--ds-e3);border-top:1px solid var(--ds-fio)}
+html.v2 .v2-limpar-filtros{display:inline-flex;align-items:center;gap:var(--ds-e1);min-height:32px;margin-right:auto;padding:0 var(--ds-e2);border:0;border-radius:var(--ds-raio-m);background:none;
+  color:var(--ds-primaria);font:700 13px var(--ds-fonte-texto);cursor:pointer;transition:background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-limpar-filtros:hover{background:var(--ds-primaria-suave)}
+html.v2 .v2-limpar-filtros svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* busca sem resultado na categoria: aviso + caminho para "Todos" (as sugestões vêm logo abaixo, na grade) */
+html.v2 .sem-resultado-filtro{grid-column:1/-1;padding:var(--ds-e4) var(--ds-e5);border:1px solid var(--ds-fio);border-radius:var(--ds-raio-g);background:var(--ds-sup-1)}
+html.v2 .sem-resultado-filtro p{margin:0 0 var(--ds-e1);color:var(--ds-texto-2)}
+html.v2 .sem-resultado-filtro p:first-child{color:var(--ds-texto);font:800 16px var(--ds-fonte-titulo)}
+html.v2 .sem-resultado-filtro .botao-sec{margin-top:var(--ds-e3)}
 html.v2 .v2-filtros-rodape .contador-itens{margin:0;font:700 13px var(--ds-fonte-texto)!important;color:var(--ds-texto-2)!important}
 html.v2 .v2-filtros-rodape .legenda-cores{margin:0;gap:var(--ds-e2) var(--ds-e3);font-size:12px;color:var(--ds-texto-3)}
 html.v2 .v2-filtros + .envoltorio{padding-top:var(--ds-e4)}
@@ -432,7 +441,10 @@ html.v2 .aba.aba-tema[aria-selected="true"]{background:var(--ds-primaria)!import
 html.v2 :is(.opt,.grade-mais button,.aviso-entrada-btn,.quarto-botoes button,.quarto-zoom button,.botao-abas,.heroi-selo){border-radius:var(--ds-raio-m)!important}
 html.v2 :is(.tag-admin,.tag-admin button,.rec-selo,.card-tenho){border-radius:var(--ds-raio-p)!important}
 
-/* C3. Card de item: superfície, sem borda, sem pulo. Hover sobe um tom. */
+/* C3. Card de item: superfície, sem borda, sem pulo. Hover sobe um tom. Preço e "+" sempre no pé do card
+   (o texto ocupa o espaço que sobra), alinhados entre cards da mesma linha mesmo com nomes de 1 ou 2 linhas. */
+html.v2 .card[data-slug] .card-txt{flex:1;display:flex;flex-direction:column}
+html.v2 .card[data-slug] .card-rodape{margin-top:auto;padding-top:var(--ds-e3)}
 html.v2 .card{background:var(--ds-sup-1)!important;border:0!important;border-radius:var(--ds-raio-g)!important;top:0!important;
   transition:background-color var(--ds-duracao) var(--ds-curva)}
 html.v2 .card:is(:hover,:focus-within){background:var(--ds-sup-2)!important}
@@ -704,11 +716,9 @@ html.v2 .v2-explorar-sub{margin:0;color:var(--ds-texto-2)}
 html.v2 .v2-explorar .cta{flex:none;margin:0}
 html.v2 .v2-vitrine-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-e3)}
 html.v2 .v2-vitrine-grade:empty{display:none}
-/* card "ver mais": continuação da fileira, com miniaturas de outros itens e o caminho para o catálogo */
-html.v2 .v2-vitrine-mais{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ds-e2);padding:var(--ds-e5) var(--ds-e4);text-align:center;text-decoration:none;
-  border:1px dashed var(--ds-fio-forte);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);color:var(--ds-texto);
-  transition:border-color var(--ds-duracao) var(--ds-curva),background-color var(--ds-duracao) var(--ds-curva)}
-html.v2 .v2-vitrine-mais:hover{border-color:var(--ds-primaria);background:var(--ds-sup-2)}
+/* card "ver mais": continuação da fileira, com miniaturas de outros itens; só o botão leva ao catálogo (o card não reage ao mouse) */
+html.v2 .v2-vitrine-mais{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ds-e2);padding:var(--ds-e5) var(--ds-e4);text-align:center;
+  border:1px dashed var(--ds-fio-forte);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);color:var(--ds-texto)}
 html.v2 .v2-vitrine-pilha{display:flex;justify-content:center;margin-bottom:var(--ds-e1)}
 html.v2 .v2-vitrine-pilha span{display:grid;place-items:center;width:56px;height:56px;margin-left:-14px;border:2px solid var(--ds-sup-1);border-radius:var(--ds-raio-m);background:var(--ds-sup-3);overflow:hidden}
 html.v2 .v2-vitrine-pilha span:first-child{margin-left:0}
@@ -717,7 +727,7 @@ html.v2 .v2-vitrine-mais b{font:800 var(--ds-t-h2) var(--ds-fonte-titulo)}
 html.v2 .v2-vitrine-mais-sub{max-width:220px;color:var(--ds-texto-2);font:600 13px/1.4 var(--ds-fonte-texto)}
 html.v2 .v2-vitrine-mais .cta{margin-top:var(--ds-e2)}
 html.v2 .v2-vitrine-mais .cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--ds-duracao) var(--ds-curva)}
-html.v2 .v2-vitrine-mais:hover .cta svg{transform:translateX(3px)}
+html.v2 .v2-vitrine-mais .cta:hover svg{transform:translateX(3px)}
 @media(max-width:760px){
   html.v2 .v2-explorar-cab{flex-direction:column;align-items:stretch}
   html.v2 .v2-vitrine-grade{grid-template-columns:repeat(2,minmax(0,1fr))}

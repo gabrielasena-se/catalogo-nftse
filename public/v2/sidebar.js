@@ -12,7 +12,7 @@
 // enxerga essas variáveis no nível de cima (fora de função com nomes iguais), por isso a ponte fica aqui.
 var v2Catalogo = {
   ler: function () { try { return { aba: aba, ordem: ordem, termo: termo }; } catch (e) { return null; } },
-  abas: function () { try { return ABAS.map(function (a) { return a.id; }).concat(ABA_TEMA ? [ABA_TEMA.id] : []); } catch (e) { return []; } },
+  abas: function () { try { return ["todos"].concat(ABAS.map(function (a) { return a.id; }), ABA_TEMA ? [ABA_TEMA.id] : []); } catch (e) { return []; } },
   ordens: function () { try { return ORDENS.map(function (o) { return o.id; }); } catch (e) { return []; } },
   total: function () { try { return CATALOGO.length; } catch (e) { return 0; } },
   por: function (o) {
@@ -527,6 +527,7 @@ var v2Catalogo = {
     if (!p.has("catalogo") || !e) return false;
     var mud = {}, c = p.get("cat"), o = p.get("ordem"), q = (p.get("q") || "").slice(0, 80);
     if (c && v2Catalogo.abas().indexOf(c) >= 0 && c !== e.aba) mud.aba = c;
+    else if (!c && e.aba !== "todos") mud.aba = "todos";   // catálogo sem categoria = a coleção inteira
     if (o && v2Catalogo.ordens().indexOf(o) >= 0 && o !== e.ordem) mud.ordem = o;
     if (q !== e.termo) { mud.termo = q; if (busca) busca.value = q; }
     if (!Object.keys(mud).length) return false;
@@ -536,7 +537,7 @@ var v2Catalogo = {
   function irCatalogo(cat, ordemNova) {
     fecharFolhas(false);
     var mud = {};
-    if (cat && v2Catalogo.abas().indexOf(cat) >= 0) mud.aba = cat;
+    mud.aba = cat && v2Catalogo.abas().indexOf(cat) >= 0 ? cat : "todos";   // "Catálogo" sem categoria abre tudo
     if (ordemNova && v2Catalogo.ordens().indexOf(ordemNova) >= 0) mud.ordem = ordemNova;
     v2Catalogo.por(mud);
     if (rotaAtual() !== "" || !parametros().has("catalogo")) history.pushState(null, "", URL_INICIO + "?catalogo");
@@ -581,6 +582,7 @@ var v2Catalogo = {
   // buscar de qualquer tela leva ao catálogo (com uma entrada no histórico, para o "voltar" funcionar)
   document.addEventListener("input", function (e) {
     if (e.target !== busca || parametros().has("catalogo")) return;
+    v2Catalogo.por({ aba: "todos" });   // buscar a partir do início procura na coleção inteira
     history.pushState(null, "", URL_INICIO + "?catalogo");
   }, true);
   window.addEventListener("popstate", function () {
@@ -1266,10 +1268,9 @@ var v2Catalogo = {
     mostrarDestaque(destaqueAtual);
   }
 
-  // O 4º lugar da fileira é um card "ver mais": mesmo tamanho dos cards, então lê como continuação da lista
+  // O 4º lugar da fileira é um card "ver mais" (mesmo tamanho dos cards, lê como continuação da lista); só o botão leva ao catálogo
   function cardVerMais(artes, total) {
-    var a = criar("a", "v2-vitrine-mais v2-explorar-ir");
-    a.href = URL_INICIO + "?catalogo";
+    var a = criar("div", "v2-vitrine-mais");
     var pilha = criar("span", "v2-vitrine-pilha");
     pilha.setAttribute("aria-hidden", "true");
     artes.forEach(function (u) {
@@ -1286,7 +1287,8 @@ var v2Catalogo = {
     qtd.textContent = total > 3 ? "+" + (total - 3).toLocaleString("pt-BR") + " itens" : "Mais itens";
     var sub = criar("span", "v2-vitrine-mais-sub");
     sub.textContent = "Mobis, visuais, balões de fala, emblemas, efeitos e pets.";
-    var ir = criar("span", "cta");
+    var ir = criar("a", "cta v2-explorar-ir");   // só o botão é clicável
+    ir.href = URL_INICIO + "?catalogo";
     ir.textContent = "Ver o catálogo completo";
     ir.insertAdjacentHTML("beforeend", svg('<path d="M5 12h13M13 6l6 6-6 6"/>'));
     a.appendChild(pilha);
@@ -1367,6 +1369,24 @@ var v2Catalogo = {
     var rodape = criar("div", "v2-filtros-rodape");
     var contador = info.querySelector(".contador-itens");
     if (contador) rodape.appendChild(contador);
+    var estado = v2Catalogo.ler();
+    if (estado && (estado.aba !== "todos" || estado.termo.trim())) {
+      // filtro ativo (categoria ou busca): um clique volta para a coleção inteira
+      var limparTudo = criar("button", "v2-limpar-filtros", svg(ICONE.fechar));
+      limparTudo.type = "button";
+      var tl = criar("span");
+      tl.textContent = "Limpar filtros";
+      limparTudo.appendChild(tl);
+      limparTudo.addEventListener("click", function () {
+        v2Catalogo.por({ aba: "todos", termo: "" });
+        if (busca) busca.value = "";
+        buscaPainel.foco = true;
+        buscaPainel.pos = 0;
+        v2Catalogo.desenhar();
+        gravarFiltros();
+      });
+      if (contador) contador.after(limparTudo); else rodape.appendChild(limparTudo);
+    }
     var legenda = app.querySelector("#todos .legenda-cores");
     if (legenda) rodape.appendChild(legenda);
     painel.appendChild(rodape);
