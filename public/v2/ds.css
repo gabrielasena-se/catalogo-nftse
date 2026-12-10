@@ -46,7 +46,6 @@ html.v2{
   --ds-neve:#dff2fd;
   --ds-neve-suave:#c6e7fa;
   --ds-neve-borda:#9fd2f5;
-  --ds-neve-sombra:#a9d6f3;
   --ds-neve-branco:#fff;
   --ds-neve-contorno:#000;              /* contorno de 1px, como nos desenhos do Habbo */
   --ds-neve-texto:#14213d;
@@ -709,14 +708,9 @@ html.v2 .v2-pe-destaque{position:relative}
 html.v2 .v2-pe-destaque-fechar{position:absolute;top:var(--ds-e1);right:var(--ds-e1);width:32px;height:32px}
 /* Natal: fundo azul-clarinho, faixa de neve no topo e montinhos pixelados (um no canto escorrendo pela lateral) */
 html.v2 .v2-pe-destaque[data-tema="natal"]{margin-top:var(--ds-e3);padding-top:var(--ds-e4);border-color:var(--ds-neve-borda);background:var(--ds-neve)}
-/* neve em pixel de 1px (arte 222×18, contorno preto): a linha 7 da arte é a borda de cima do cartão (cartão de 216px) */
-html.v2 .v2-neve{position:absolute;top:-8px;left:-4px;line-height:0;pointer-events:none}
-html.v2 .v2-neve img{display:block;width:222px;height:18px;max-width:none;image-rendering:pixelated}
-html.v2 :is(.v2-neve,.v2-neve-flocos) svg{display:block;width:auto;height:auto;stroke:none;image-rendering:pixelated}
-html.v2 .v2-px-k{fill:var(--ds-neve-contorno)}
-html.v2 .v2-px-b{fill:var(--ds-neve-branco)}
-html.v2 .v2-px-s{fill:var(--ds-neve-sombra)}
-html.v2 .v2-neve-flocos{position:absolute;right:var(--ds-e4);bottom:var(--ds-e4);line-height:0;pointer-events:none}
+/* neve em pixel (arte 260×18, contorno preto), pintada em canvas na resolução real da tela pelo sidebar.js */
+html.v2 .v2-neve{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none;color:var(--ds-neve-contorno)}   /* a cor do contorno pinta o floquinho */
+html.v2 .v2-neve canvas{position:absolute;display:block;max-width:none;image-rendering:pixelated}
 html.v2 .v2-pe-destaque[data-tema="natal"] .v2-pe-destaque-fechar{top:var(--ds-e3);color:var(--ds-neve-texto-2)}
 html.v2 .v2-pe-destaque[data-tema="natal"] .v2-pe-destaque-fechar:hover{background:var(--ds-neve-suave);color:var(--ds-neve-texto)}
 html.v2 .v2-pe-destaque[data-tema="natal"] .v2-pe-destaque-ico{background:var(--ds-neve-branco);color:var(--ds-neve-link)}

@@ -272,22 +272,90 @@ var v2Catalogo = {
   // ---------- C19. Pé do menu lateral: destaque do momento + rodapé ----------
   // O cartão muda com o momento (hoje: a temporada no ar) e some quando não há nada; o rodapé tem o servidor
   // no Discord e as políticas. Menu recolhido: só o ícone do Discord.
-  // Pixels no jeito do Habbo (1 quadradinho = 1px, contorno preto). Grade: k contorno, b neve, s sombra, "." vazio.
-  function desenharPixels(linhas, dx, dy) {
-    var cores = { k: "v2-px-k", b: "v2-px-b", s: "v2-px-s" }, grupos = { k: "", b: "", s: "" };
-    var w = 0;
-    linhas.forEach(function (l, y) {
-      w = Math.max(w, l.length);
-      for (var x = 0; x < l.length;) {
-        var c = l[x], e = x;
-        while (e < l.length && l[e] === c) e++;
-        if (cores[c]) grupos[c] += '<rect x="' + x + '" y="' + y + '" width="' + (e - x) + '" height="1"/>';
-        x = e;
+  // ---------- Neve pixelada do cartão de Natal (estilo Habbo: 1 quadradinho = 1px, contorno preto) ----------
+  // Pixel art de 1px distorce em escalas quebradas do Windows (125%, 150%): cada pixel viraria 1 ou 2 da tela.
+  // Por isso a neve é pintada num canvas na resolução real da tela: 1 pixel da arte = k pixels da tela (k inteiro)
+  // e o canvas fica encaixado na grade de pixels da tela. A arte (260×18) é ajustada à largura do cartão
+  // tirando ou repetindo trechos entre duas colunas iguais, então a emenda não aparece.
+  var FLOCO = ["..k..", ".kbk.", "kbbbk", ".kbk.", "..k.."];
+  function colunasDaNeve(base, n) {
+    var assin = [], x, y, o;
+    for (x = 0; x < base.w; x++) {
+      var s = "";
+      for (y = 0; y < base.h; y++) { o = (y * base.w + x) * 4; s += base.px[o + 3] ? base.px[o] + "," + base.px[o + 1] + "," + base.px[o + 2] + ";" : "-;"; }
+      assin.push(s);
+    }
+    var cols = [];
+    for (x = 0; x < base.w; x++) cols.push(x);
+    for (var volta = 0; cols.length !== n && volta < 60; volta++) {
+      var falta = n - cols.length, meio = cols.length / 2, melhor = null;
+      for (var d = Math.min(Math.abs(falta), 120); d >= 1 && !melhor; d--) {
+        for (var i = 12; i + d < cols.length - 12; i++) {
+          if (assin[cols[i]] === assin[cols[i + d]] && (!melhor || Math.abs(i - meio) < Math.abs(melhor.i - meio))) melhor = { i: i, d: d };
+        }
       }
-    });
-    return '<svg viewBox="0 0 ' + w + " " + linhas.length + '" width="' + w + '" height="' + linhas.length +
-      '" shape-rendering="crispEdges" focusable="false"><g class="v2-px-k">' + grupos.k + '</g><g class="v2-px-b">' + grupos.b +
-      '</g><g class="v2-px-s">' + grupos.s + "</g></svg>";
+      if (!melhor) break;
+      if (falta < 0) cols.splice(melhor.i, melhor.d);                                               // tira [i, i+d)
+      else cols.splice.apply(cols, [melhor.i, 0].concat(cols.slice(melhor.i, melhor.i + melhor.d)));   // repete [i, i+d)
+    }
+    return cols;
+  }
+  function montarNeve(card, caixa) {
+    var faixa = criar("canvas"), floco = criar("canvas"), base = null, chave = "";
+    caixa.appendChild(faixa);
+    caixa.appendChild(floco);
+    // encaixa o canvas na grade da tela: (xTela, yTela) em pixels da tela, medidos da janela
+    function encaixar(cv, r, dpr, xTela, yTela) {
+      cv.style.left = (xTela / dpr - r.left - card.clientLeft) + "px";
+      cv.style.top = (yTela / dpr - r.top - card.clientTop) + "px";
+      cv.style.width = (cv.width / dpr) + "px";
+      cv.style.height = (cv.height / dpr) + "px";
+    }
+    function pintar() {
+      var r = card.getBoundingClientRect();
+      if (!base || !r.width) return;
+      var dpr = window.devicePixelRatio || 1, k = Math.max(1, Math.round(dpr));
+      var n = Math.round(r.width * dpr / k) + 6, nova = n + "|" + k;
+      if (nova !== chave) {
+        chave = nova;
+        var cols = colunasDaNeve(base, n);
+        faixa.width = cols.length * k;
+        faixa.height = base.h * k;
+        var cx = faixa.getContext("2d"), img = cx.createImageData(faixa.width, faixa.height), d = img.data;
+        for (var y = 0; y < faixa.height; y++) {
+          for (var x = 0; x < faixa.width; x++) {
+            var o = (((y / k) | 0) * base.w + cols[(x / k) | 0]) * 4, i = (y * faixa.width + x) * 4;
+            d[i] = base.px[o]; d[i + 1] = base.px[o + 1]; d[i + 2] = base.px[o + 2]; d[i + 3] = base.px[o + 3];
+          }
+        }
+        cx.putImageData(img, 0, 0);
+        floco.width = FLOCO[0].length * k;
+        floco.height = FLOCO.length * k;
+        var fx = floco.getContext("2d"), estilo = getComputedStyle(caixa);
+        var cores = { k: estilo.color, b: estilo.getPropertyValue("--ds-neve-branco").trim() };
+        FLOCO.forEach(function (linha, yy) {
+          for (var xx = 0; xx < linha.length; xx++) if (cores[linha[xx]]) { fx.fillStyle = cores[linha[xx]]; fx.fillRect(xx * k, yy * k, k, k); }
+        });
+      }
+      // a linha 7 da arte é a borda de cima do cartão; a arte passa 3 pixels dela para cada lado
+      encaixar(faixa, r, dpr, Math.round(r.left * dpr) - 3 * k, Math.round(r.top * dpr) - 7 * k);
+      encaixar(floco, r, dpr, Math.round((r.right - 16) * dpr) - floco.width, Math.round((r.bottom - 16) * dpr) - floco.height);
+    }
+    var arte = new Image();
+    arte.onload = function () {
+      try {
+        var tmp = document.createElement("canvas");
+        tmp.width = arte.naturalWidth;
+        tmp.height = arte.naturalHeight;
+        var tc = tmp.getContext("2d");
+        tc.drawImage(arte, 0, 0);
+        base = { w: tmp.width, h: tmp.height, px: tc.getImageData(0, 0, tmp.width, tmp.height).data };
+        pintar();
+      } catch (e) { /* sem canvas: o cartão fica só com o fundo azul-clarinho */ }
+    };
+    arte.src = "/v2/neve-natal.png?v=2";
+    if (window.ResizeObserver) { var ro = new ResizeObserver(pintar); ro.observe(card); ro.observe(lateral); }
+    window.addEventListener("resize", pintar);   // zoom e troca de escala do Windows também chegam aqui
   }
   // O cartão pode ser fechado (sobra espaço para o menu); a escolha vale para aquela temporada: a próxima aparece.
   var CHAVE_PE = "nftse_v2_temporada_fechada";
@@ -320,17 +388,7 @@ var v2Catalogo = {
         var neve = criar("span", "v2-neve");
         neve.setAttribute("aria-hidden", "true");
         card.insertBefore(neve, card.firstChild);
-        var flocos = criar("span", "v2-neve-flocos");
-        flocos.setAttribute("aria-hidden", "true");
-        flocos.innerHTML = desenharPixels(["..k..", ".kbk.", "kbbbk", ".kbk.", "..k.."], 0, 0) ;
-        card.appendChild(flocos);
-        // arte da neve em pixel (222×18, 1x): a linha 7 é a borda de cima do cartão; passa 3px de cada lado
-        var arteNeve = criar("img");
-        arteNeve.src = "/v2/neve-natal.png?v=1";
-        arteNeve.alt = "";
-        arteNeve.width = 222;
-        arteNeve.height = 18;
-        neve.appendChild(arteNeve);
+        montarNeve(card, neve);
       }
       card.appendChild(fechar);
       card.appendChild(ico);
