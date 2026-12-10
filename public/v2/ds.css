@@ -555,6 +555,10 @@ html.v2 .v2-depo-pos{display:none}
   /* como os outros carrosséis: o trilho vaza até a borda da tela e o primeiro balão alinha com o container */
   html.v2 .depo-trilho{grid-auto-columns:85%;gap:var(--ds-e3);margin:0 calc(var(--ds-margem-pagina) * -1);padding:4px var(--ds-margem-pagina);scroll-padding:0 var(--ds-margem-pagina)}
   html.v2 .depo-card{scroll-snap-align:start;grid-template-columns:64px minmax(0,1fr);gap:var(--ds-e2);padding-right:var(--ds-e2)}
+  /* o boneco sobe para o topo do balão: a seta fica sempre na altura da boca, seja qual for o tamanho do texto */
+  html.v2 .depo-card{align-items:start}
+  html.v2 .depo-fala{align-self:start}
+  html.v2 .depo-card .depo-balao::before{top:28px}
   html.v2 .depo-boneco{height:124px}
   html.v2 .depo-boneco::after{width:56px;height:14px}
   html.v2 .depo-boneco img{width:64px;margin-bottom:4px}
