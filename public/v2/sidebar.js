@@ -492,8 +492,17 @@
       pontos.appendChild(seta(1, "Próximo depoimento", '<path d="M9 6l6 6-6 6"/>'));
     }
   }
+  // Botões "< Voltar ao catálogo": troca o "<" de texto por uma seta desenhada.
+  function arrumarVoltar() {
+    document.querySelectorAll("#app .voltar:not([data-v2])").forEach(function (b) {
+      b.dataset.v2 = "1";
+      var texto = b.textContent.replace(/^\s*[<‹←]\s*/, "").trim();
+      b.textContent = texto;
+      b.insertAdjacentHTML("afterbegin", svg('<path d="M15 6l-6 6 6 6"/>'));
+    });
+  }
   var appEl = document.getElementById("app");
-  if (appEl) new MutationObserver(arrumarDepoimentos).observe(appEl, { childList: true, subtree: true });
+  if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); }).observe(appEl, { childList: true, subtree: true });
   var timerDepo = 0;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var s = document.querySelector("#app .depoimentos"); if (s) medirDepoimentos(s); });   // a fonte muda a altura do texto
   window.addEventListener("resize", function () {
@@ -507,6 +516,7 @@
   marcarAtual();
   acompanharConta();
   arrumarDepoimentos();
+  arrumarVoltar();
   avisarMudanca();
   CELULAR.addEventListener("change", function () { posicionar(); avisarMudanca(); });
 })();

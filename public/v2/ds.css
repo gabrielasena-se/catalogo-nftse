@@ -312,7 +312,7 @@ html.v2 :is(.dica-faixa,.dica-flutuante){border-radius:var(--ds-raio-p)}
 
 /* C1. Botões — 4 papéis: primário, secundário, fantasma e perigo.
    Mapeamento dos botões do catálogo: .cta = primário; .cta-leve, .botao-sec, .cta-na-sacola,
-   .grade-mais button = secundário; .botao-experimentar, .voltar = fantasma. Pix e cartão mantêm
+   .grade-mais button = secundário; .botao-experimentar = fantasma; .voltar = botão neutro com seta. Pix e cartão mantêm
    a cor do meio de pagamento, no mesmo formato. */
 html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor){
   display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-e2);min-height:var(--ds-toque);
@@ -329,8 +329,16 @@ html.v2 :is(.botao-pacote,.botao-cub-anuncio){background:var(--ds-destaque)!impo
 html.v2 :is(.botao-pacote,.botao-cub-anuncio):hover{filter:brightness(1.08)}
 html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor):active{filter:brightness(.92)}
 html.v2 :is(.cta,.botao-sec,.grade-mais button,button):disabled{opacity:.5;cursor:not-allowed}
-html.v2 :is(.voltar,.botao-experimentar){font:700 14px var(--ds-fonte-texto)!important;color:var(--ds-texto-2)!important;letter-spacing:0!important}
-html.v2 :is(.voltar,.botao-experimentar):hover{color:var(--ds-primaria)!important}
+html.v2 .botao-experimentar{font:700 14px var(--ds-fonte-texto)!important;color:var(--ds-texto-2)!important;letter-spacing:0!important}
+html.v2 .botao-experimentar:hover{color:var(--ds-primaria)!important}
+/* Voltar (topo das páginas internas): botão neutro, mesmo formato dos outros, seta desenhada no lugar do "<"
+   (o /v2/sidebar.js troca o caractere pelo ícone). */
+html.v2 .voltar{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px 0 10px;border:0!important;border-radius:var(--ds-raio-m)!important;
+  background:var(--ds-sup-1)!important;color:var(--ds-texto-2)!important;font:700 14px var(--ds-fonte-texto)!important;letter-spacing:0!important;cursor:pointer;
+  transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
+html.v2 .voltar:hover{background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
+html.v2 .voltar:active{background:var(--ds-sup-3)!important}
+html.v2 .voltar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* C2. Chips (abas de categoria, ordenação, filtros, tags). Selecionado = ciano sólido. */
 html.v2 :is(.aba,.selo,.tag-item){
