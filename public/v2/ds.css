@@ -554,7 +554,7 @@ html.v2 .v2-selecao-lista li[aria-selected="true"] svg{visibility:visible}
 }
 
 /* C16. Destaques: carrossel curto no topo do início (fidelidade, caixas misteriosas...). Uma novidade por vez,
-   troca a cada 6 s; pausa com mouse/foco e tem botão de pausar; pontos para escolher. Selo "Novo" (.v2-novo)
+   troca de baixo para cima a cada 6 s; pausa com mouse/foco; clicar num ponto escolhe o destaque e para a troca. Selo "Novo" (.v2-novo)
    também marca as páginas novas no menu. */
 html.v2 .v2-destaques{--v2-dest-alt:54px;display:flex;align-items:stretch;margin:0;border:1px solid var(--ds-fio);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);overflow:hidden}
 html.v2 .v2-destaques[hidden]{display:none}
@@ -574,8 +574,6 @@ html.v2 .v2-destaques-ponto{display:grid;place-items:center;width:24px;height:32
 html.v2 .v2-destaques-ponto::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ds-fio-forte);transition:background-color var(--ds-duracao) var(--ds-curva),transform var(--ds-duracao) var(--ds-curva)}
 html.v2 .v2-destaques-ponto:hover::before{background:var(--ds-texto-2)}
 html.v2 .v2-destaques-ponto[aria-current]::before{background:var(--ds-primaria);transform:scale(1.25)}
-html.v2 .v2-destaques-pausa{width:32px;height:32px;margin-left:2px}
-html.v2 .v2-destaques-pausa svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.v2 .v2-novo{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--ds-raio-p);background:var(--ds-destaque);color:var(--ds-destaque-texto);
   font:800 10px var(--ds-fonte-rotulo);letter-spacing:.04em;text-transform:uppercase}
 html.v2 .v2-link .v2-novo,html.v2 .v2-folha a .v2-novo{margin-left:auto}
@@ -588,7 +586,6 @@ html.v2 .novos>.cub-anuncio,html.v2 .novos-lado>.pacote{display:none!important}
   html.v2 .v2-destaque .cta{padding:0 var(--ds-e3)}
   html.v2 .v2-destaques-ctrl{flex-direction:column;justify-content:center}
   html.v2 .v2-destaques-ponto{width:36px;height:24px}
-  html.v2 .v2-destaques-pausa{margin:0}
 }
 
 /* C17. Container das páginas: todas as telas usam a mesma largura máxima e o mesmo respiro lateral,
@@ -694,6 +691,20 @@ html.v2 .v2-explorar-sub{margin:0;color:var(--ds-texto-2)}
 html.v2 .v2-explorar .cta{flex:none;margin:0}
 html.v2 .v2-vitrine-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-e3)}
 html.v2 .v2-vitrine-grade:empty{display:none}
+/* card "ver mais": continuação da fileira, com miniaturas de outros itens e o caminho para o catálogo */
+html.v2 .v2-vitrine-mais{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ds-e2);padding:var(--ds-e5) var(--ds-e4);text-align:center;text-decoration:none;
+  border:1px dashed var(--ds-fio-forte);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);color:var(--ds-texto);
+  transition:border-color var(--ds-duracao) var(--ds-curva),background-color var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-vitrine-mais:hover{border-color:var(--ds-primaria);background:var(--ds-sup-2)}
+html.v2 .v2-vitrine-pilha{display:flex;justify-content:center;margin-bottom:var(--ds-e1)}
+html.v2 .v2-vitrine-pilha span{display:grid;place-items:center;width:56px;height:56px;margin-left:-14px;border:2px solid var(--ds-sup-1);border-radius:var(--ds-raio-m);background:var(--ds-sup-3);overflow:hidden}
+html.v2 .v2-vitrine-pilha span:first-child{margin-left:0}
+html.v2 .v2-vitrine-pilha img{max-width:48px;max-height:48px;object-fit:contain;image-rendering:pixelated}
+html.v2 .v2-vitrine-mais b{font:800 var(--ds-t-h2) var(--ds-fonte-titulo)}
+html.v2 .v2-vitrine-mais-sub{max-width:220px;color:var(--ds-texto-2);font:600 13px/1.4 var(--ds-fonte-texto)}
+html.v2 .v2-vitrine-mais .cta{margin-top:var(--ds-e2)}
+html.v2 .v2-vitrine-mais .cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-vitrine-mais:hover .cta svg{transform:translateX(3px)}
 @media(max-width:760px){
   html.v2 .v2-explorar-cab{flex-direction:column;align-items:stretch}
   html.v2 .v2-vitrine-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
