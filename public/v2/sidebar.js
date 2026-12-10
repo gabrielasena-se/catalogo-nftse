@@ -41,6 +41,9 @@ var v2Catalogo = {
   tipo: function (it) { try { return categoriaDoItem(it) || (ABAS.find(function (a) { return a.id === it.tipo; }) || {}).rotulo || ""; } catch (e) { return ""; } },
   tirar: function (slug) { try { return Promise.resolve(toggleSacola(slug, true)); } catch (e) { return Promise.resolve(); } },
   convite: function (motivo) { try { mostrarConvite(motivo); } catch (e) {} },
+  // temporada no ar (Natal, Halloween...): só id, nome e cor, para o cartão do menu
+  tema: function () { try { return ABA_TEMA ? { id: ABA_TEMA.id, rotulo: ABA_TEMA.rotulo, cor: ABA_TEMA.cor } : null; } catch (e) { return null; } },
+  discord: function () { try { return /^https:\/\/discord\.(gg|com)\//.test(CONVITE_DISCORD) ? CONVITE_DISCORD : ""; } catch (e) { return ""; } },
   // favoritar sem render(): a mesma chamada do catálogo (POST /api/favoritos); a v2 atualiza só o botão
   podeFavoritar: function () { try { return !VISITANTE && estadoSessao === "ATIVA"; } catch (e) { return false; } },
   favoritar: function (slug) {
@@ -122,11 +125,15 @@ var v2Catalogo = {
     entrar: '<path d="M10 4.5h7.5A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5H10"/><path d="M4 12h10M10.5 8.5 14 12l-3.5 3.5"/>',
     busca: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
     categorias: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
-    recolher: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
+    // painel lateral com a setinha dentro (não confunde com o "Voltar"); recolhido, só a setinha vira
+    recolher: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/><path class="v2-seta" d="M15.5 9.5 13 12l2.5 2.5"/>',
     abrir: '<path d="M6 9l6 6 6-6"/>',
     pausar: '<path d="M9 6.5v11M15 6.5v11"/>',
     tocar: '<path d="M8.5 6v12l9.5-6z"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+    floco: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+    brilho: '<path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/>',
+    discord: '<path class="v2-cheio" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25 19.74 19.74 0 0 0-4.88 1.52C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 6.11 3.08c.46-.63.87-1.3 1.22-1.99a13.1 13.1 0 0 1-1.92-.92l.37-.29c3.93 1.79 8.18 1.79 12.06 0l.37.29a12.3 12.3 0 0 1-1.92.92c.36.7.77 1.36 1.22 1.99a19.84 19.84 0 0 0 6.03-3.09c.5-5.18-.84-9.67-3.55-13.69zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/>',
     cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/>',
     escudo: '<path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6z"/><path d="m8.8 12 2.3 2.3 4.3-4.5"/>',
     lixeira: '<path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7"/><path d="M6.5 7l.8 12.1c.1.8.7 1.4 1.5 1.4h6.4c.8 0 1.4-.6 1.5-1.4L17.5 7M10.2 10.5v6.5M13.8 10.5v6.5"/>'
@@ -244,6 +251,57 @@ var v2Catalogo = {
   var pe = criar("div", "v2-pe");
   var auth = document.getElementById("authArea");
   lateral.appendChild(pe);
+  // ---------- C19. Pé do menu lateral: destaque do momento + rodapé ----------
+  // O cartão muda com o momento (hoje: a temporada no ar) e some quando não há nada; o rodapé tem o servidor
+  // no Discord e as políticas. Menu recolhido: só o ícone do Discord.
+  (function montarPe() {
+    var tema = v2Catalogo.tema();
+    if (tema) {
+      var natal = tema.cor === "natal";
+      var card = criar("div", "v2-pe-destaque");
+      var ico = criar("span", "v2-pe-destaque-ico", svg(ICONE[natal ? "floco" : "brilho"]));
+      var tt = criar("b");
+      tt.textContent = "Temporada de " + tema.rotulo;
+      var tx = criar("p");
+      tx.textContent = "Os itens de " + tema.rotulo + " reunidos numa categoria só.";
+      var ir = criar("button", "v2-pe-destaque-ir");
+      ir.type = "button";
+      ir.textContent = "Ver itens de " + tema.rotulo;
+      ir.insertAdjacentHTML("beforeend", svg('<path d="M5 12h13M13 6l6 6-6 6"/>'));
+      ir.addEventListener("click", function () { irCatalogo(tema.id); });
+      card.appendChild(ico);
+      card.appendChild(tt);
+      card.appendChild(tx);
+      card.appendChild(ir);
+      pe.appendChild(card);
+    }
+    var url = v2Catalogo.discord();
+    if (url) {
+      var dc = linkComIcone("v2-link v2-pe-discord", url, "discord", "Servidor no Discord");
+      dc.target = "_blank";
+      dc.rel = "noopener";
+      dc.title = "Servidor no Discord (abre em outra aba)";
+      pe.appendChild(dc);
+    }
+    var legal = criar("p", "v2-pe-legal");
+    var priv = criar("a");
+    priv.href = "/privacidade.html";
+    priv.textContent = "Privacidade";
+    var cook = criar("a");
+    cook.href = "/cookies.html";
+    cook.textContent = "Cookies";
+    var pref = criar("button");
+    pref.type = "button";
+    pref.setAttribute("data-preferencias-cookies", "");   // o consentimento.js abre as preferências
+    pref.textContent = "Preferências";
+    legal.appendChild(priv);
+    legal.appendChild(document.createTextNode(" · "));
+    legal.appendChild(cook);
+    legal.appendChild(document.createTextNode(" · "));
+    legal.appendChild(pref);
+    pe.appendChild(legal);
+  })();
+
   // computador: barra de cima fixa, alinhada ao mesmo container das páginas. À esquerda, os destaques (no início);
   // à direita, notificações, sacola, Cubos e a conta (onde se costuma procurar).
   var barraTopo = criar("div", "v2-topo-barra");
