@@ -822,6 +822,13 @@ var v2Catalogo = {
       // o catálogo para a troca automática com o mouse em cima; no celular não há mouse: para de vez
       if (CELULAR.matches && typeof secao.onmouseenter === "function") secao.onmouseenter();
     }
+    // Celular: boneco no tamanho médio do Habbo (64px, nítido no tamanho real), sobrando mais largura para o texto
+    if (CELULAR.matches) {
+      secao.querySelectorAll(".depo-boneco img").forEach(function (img) {
+        var src = img.getAttribute("src") || "", novo = src.replace(/([?&])size=l(&|$)/, "$1size=m$2");
+        if (novo !== src) img.setAttribute("src", novo);
+      });
+    }
   }
   // Botões "< Voltar ao catálogo": troca o "<" de texto por uma seta desenhada.
   // Na v2 a revisão da sacola é a gaveta; a página #sacola é a finalização de compra
