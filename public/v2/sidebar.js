@@ -131,7 +131,7 @@ var v2Catalogo = {
     pausar: '<path d="M9 6.5v11M15 6.5v11"/>',
     tocar: '<path d="M8.5 6v12l9.5-6z"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
-    floco: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
+    floco: '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.4 4.6 12 7.2 14.6 4.6M17.1 6 16.2 9.6 19.7 10.6M19.7 13.4 16.2 14.4 17.1 18M14.6 19.4 12 16.8 9.4 19.4M6.9 18 7.8 14.4 4.3 13.4M4.3 10.6 7.8 9.6 6.9 6"/>',
     brilho: '<path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z"/>',
     discord: '<path class="v2-cheio" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25 19.74 19.74 0 0 0-4.88 1.52C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 6.11 3.08c.46-.63.87-1.3 1.22-1.99a13.1 13.1 0 0 1-1.92-.92l.37-.29c3.93 1.79 8.18 1.79 12.06 0l.37.29a12.3 12.3 0 0 1-1.92.92c.36.7.77 1.36 1.22 1.99a19.84 19.84 0 0 0 6.03-3.09c.5-5.18-.84-9.67-3.55-13.69zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/>',
     cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/>',
@@ -272,9 +272,12 @@ var v2Catalogo = {
   // ---------- C19. Pé do menu lateral: destaque do momento + rodapé ----------
   // O cartão muda com o momento (hoje: a temporada no ar) e some quando não há nada; o rodapé tem o servidor
   // no Discord e as políticas. Menu recolhido: só o ícone do Discord.
+  // O cartão pode ser fechado (sobra espaço para o menu); a escolha vale para aquela temporada: a próxima aparece.
+  var CHAVE_PE = "nftse_v2_temporada_fechada";
+  function peFechado(id) { try { return localStorage.getItem(CHAVE_PE) === String(id); } catch (e) { return false; } }
   (function montarPe() {
     var tema = v2Catalogo.tema();
-    if (tema) {
+    if (tema && !peFechado(tema.id)) {
       var natal = tema.cor === "natal";
       var card = criar("div", "v2-pe-destaque");
       var ico = criar("span", "v2-pe-destaque-ico", svg(ICONE[natal ? "floco" : "brilho"]));
@@ -287,6 +290,14 @@ var v2Catalogo = {
       ir.textContent = "Ver itens de " + tema.rotulo;
       ir.insertAdjacentHTML("beforeend", svg('<path d="M5 12h13M13 6l6 6-6 6"/>'));
       ir.addEventListener("click", function () { irCatalogo(tema.id); });
+      var fechar = botaoIcone("v2-pe-destaque-fechar", "fechar", "Fechar o aviso da Temporada de " + tema.rotulo);
+      fechar.addEventListener("click", function () {
+        try { localStorage.setItem(CHAVE_PE, String(tema.id)); } catch (e) {}
+        card.remove();
+        var proximo = pe.querySelector("a,button") || nav.querySelector("a.v2-link");
+        if (proximo) proximo.focus();
+      });
+      card.appendChild(fechar);
       card.appendChild(ico);
       card.appendChild(tt);
       card.appendChild(tx);
