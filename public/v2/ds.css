@@ -536,6 +536,14 @@ html.v2 .depo-pontos{align-items:center;gap:8px;margin-top:12px}
 html.v2 .depo-pontos .v2-depo-seta{display:grid;place-items:center;width:36px;height:36px;margin:0 6px;padding:0;border:0;border-radius:var(--ds-raio-m);
   background:var(--ds-sup-2);color:var(--ds-texto);cursor:pointer;transition:background-color var(--ds-duracao) var(--ds-curva)}
 html.v2 .depo-pontos .v2-depo-seta:hover{background:var(--ds-sup-3)}
+html.v2 .v2-depo-pos{display:none}
+@media(max-width:760px){
+  /* depoimentos no celular: carrossel de arrastar (balão de 85%, o próximo na borda), sem setas nem bolinhas */
+  html.v2 .depo-trilho{grid-auto-columns:85%;gap:var(--ds-e3)}
+  html.v2 .depo-card{scroll-snap-align:start}
+  html.v2 .depoimentos .depo-pontos{display:none}
+  html.v2 .v2-depo-pos{display:block;margin:var(--ds-e2) 0 0;text-align:center;color:var(--ds-texto-3);font:700 12px var(--ds-fonte-texto)}
+}
 html.v2 .v2-depo-seta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* C12. Seleção: lista suspensa própria no lugar do <select> nativo (que abria branca e ilegível).
