@@ -776,6 +776,8 @@ html.v2 .v2-explorar-sub{margin:0;color:var(--ds-texto-2)}
 html.v2 .v2-explorar .cta{flex:none;margin:0}
 html.v2 .v2-vitrine-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ds-e3)}
 html.v2 .v2-vitrine-grade:empty{display:none}
+html.v2 .v2-vitrine-trilho{display:contents}   /* computador: os 3 cards e o "ver mais" na mesma grade de 4 */
+html.v2 .v2-vitrine-mais .cta{white-space:nowrap}
 /* card "ver mais": continuação da fileira, com miniaturas de outros itens; só o botão leva ao catálogo (o card não reage ao mouse) */
 html.v2 .v2-vitrine-mais{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ds-e2);padding:var(--ds-e5) var(--ds-e4);text-align:center;
   border:1px dashed var(--ds-fio-forte);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);color:var(--ds-texto)}
@@ -790,7 +792,11 @@ html.v2 .v2-vitrine-mais .cta svg{width:18px;height:18px;fill:none;stroke:curren
 html.v2 .v2-vitrine-mais .cta:hover svg{transform:translateX(3px)}
 @media(max-width:760px){
   html.v2 .v2-explorar-cab{flex-direction:column;align-items:stretch}
-  html.v2 .v2-vitrine-grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* celular: os 3 cards num carrossel de arrastar (o próximo aparece na borda); o "ver mais" embaixo, largura toda */
+  html.v2 .v2-vitrine-grade{display:flex;flex-direction:column;gap:var(--ds-e3)}
+  html.v2 .v2-vitrine-trilho{display:flex;gap:var(--ds-e3);overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--ds-margem-pagina) * -1);padding:0 var(--ds-margem-pagina) var(--ds-e1);scroll-padding:0 var(--ds-margem-pagina);scrollbar-width:none}
+  html.v2 .v2-vitrine-trilho>.card{flex:0 0 72%;scroll-snap-align:start}
+  html.v2 .v2-vitrine-mais{padding:var(--ds-e4)}
 }
 
 @media(prefers-reduced-motion:reduce){html.v2 *{transition-duration:0s!important}html.v2 .sala-placa span{animation:none}}

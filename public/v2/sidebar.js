@@ -1473,7 +1473,10 @@ var v2Catalogo = {
     if (!grade.children.length) {
       var v = v2Catalogo.vitrine(3);   // HTML dos cards do próprio catálogo (cardsHTML, que já escapa os dados)
       if (v) {
-        grade.innerHTML = v.html;
+        // os cards ficam num trilho próprio (no celular vira carrossel de arrastar); o "ver mais" fica fora dele
+        var trilhoV = criar("div", "v2-vitrine-trilho");
+        trilhoV.innerHTML = v.html;
+        grade.appendChild(trilhoV);
         grade.appendChild(cardVerMais(v.artes, n));
         v2Catalogo.ligarCards();
       }
