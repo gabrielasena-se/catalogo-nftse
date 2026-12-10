@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=19");
+@import url("/v2/ds.css?v=20");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -31,6 +31,9 @@ html.v2 body{padding-left:var(--v2-larg);transition:padding-left .2s var(--ds-cu
 .v2-link,.v2-lateral .cat-menu button{display:flex;align-items:center;gap:var(--ds-e3);width:100%;min-height:40px;padding:0 var(--ds-e3);border:0;border-radius:var(--ds-raio-m);
   background:none;color:var(--ds-texto-2);font:700 14px var(--ds-fonte-texto);text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer;
   transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva)}
+.v2-link .v2-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v2-recolhida .v2-link{position:relative}
+html.v2-recolhida .v2-link .v2-novo{position:absolute;top:6px;right:12px;width:8px;height:8px;padding:0;border-radius:50%;font-size:0}
 .v2-link:hover,.v2-lateral .cat-menu button:hover{background:var(--ds-sup-2);color:var(--ds-texto)}
 .v2-link svg,.v2-lateral .cat-menu svg{flex:none;width:20px;height:20px;stroke:currentColor!important}
 .v2-link[aria-current="page"]{background:var(--ds-primaria-suave);color:var(--ds-primaria)}
