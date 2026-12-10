@@ -412,7 +412,9 @@
 
   // ---------- quarto da página inicial: item e plaquinha reagem juntos ----------
   // O par é quem tem o mesmo destino (data-sala). Mouse ou foco de teclado em um dos dois marca os dois.
-  var PAR = ".heroi-arte .sala :is(.sala-mobi.ativo,.sala-placa)[data-sala]", parAtual = null;
+  // Estável: trocar de um par para outro é na hora; apagar (mouse saiu para o chão ou para fora) espera 180 ms,
+  // então passar pela fresta entre dois itens não pisca.
+  var PAR = ".heroi-arte .sala :is(.sala-mobi.ativo,.sala-placa)[data-sala]", parAtual = null, timerApagar = 0;
   function focarSala(el) {
     var destino = el ? el.dataset.sala : null;
     if (destino === parAtual && (!el || el.classList.contains("v2-par"))) return;   // o catálogo redesenha o quarto: remarca
@@ -427,7 +429,13 @@
     });
   }
   function alvoSala(e) { return e.target.closest ? e.target.closest(PAR) : null; }
-  document.addEventListener("pointerover", function (e) { if (e.pointerType !== "touch") focarSala(alvoSala(e)); });
+  document.addEventListener("pointerover", function (e) {
+    if (e.pointerType === "touch") return;
+    var el = alvoSala(e);
+    clearTimeout(timerApagar);
+    if (el) focarSala(el);
+    else if (parAtual) timerApagar = setTimeout(function () { focarSala(null); }, 180);
+  });
   document.addEventListener("focusin", function (e) { focarSala(alvoSala(e)); });
   document.addEventListener("focusout", function () { focarSala(null); });
 
