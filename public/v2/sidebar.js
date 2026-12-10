@@ -107,6 +107,10 @@
     rolagem.appendChild(tituloCat);
     rolagem.appendChild(menuCat);
     if (catMenu) catMenu.querySelectorAll("button[data-cat]").forEach(function (b) { b.title = b.textContent.trim(); });
+    // Temporada (Natal, enquanto o tema estiver no ar): sobe para o topo da lista, para não ficar escondida
+    // pela rolagem. Continua dentro do #catMenu, onde o catálogo escuta o clique.
+    var temporada = catMenu && catMenu.querySelector('button[data-cat="tema"]');
+    if (temporada) { temporada.classList.add("v2-tema"); catMenu.insertBefore(temporada, catMenu.firstChild); }
   }
   lateral.appendChild(rolagem);
 
@@ -257,7 +261,7 @@
     folhaCat.corpo.textContent = "";
     var grade = criar("div", "v2-grade-cat");
     if (catMenu) catMenu.querySelectorAll("button[data-cat]").forEach(function (orig) {
-      var b = criar("button");
+      var b = criar("button", orig.classList.contains("v2-tema") ? "v2-tema" : "");
       b.type = "button";
       var s = orig.querySelector("svg");
       if (s) b.appendChild(s.cloneNode(true));
