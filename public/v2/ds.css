@@ -498,4 +498,37 @@ html.v2 .depo-pontos .v2-depo-seta{display:grid;place-items:center;width:36px;he
 html.v2 .depo-pontos .v2-depo-seta:hover{background:var(--ds-sup-3)}
 html.v2 .v2-depo-seta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
+/* C12. Seleção: lista suspensa própria no lugar do <select> nativo (que abria branca e ilegível).
+   Botão com o valor escolhido e uma seta; a lista mostra uma marca na opção escolhida e um tom de superfície
+   na opção ativa (mouse ou setas). Teclado: setas, Home/End, letras, Enter/Espaço escolhe, Esc fecha.
+   No celular a lista abre como folha de baixo, com opções de 52px. Montada pelo /v2/sidebar.js. */
+html.v2 option{background-color:var(--ds-sup-1);color:var(--ds-texto)}   /* selects nativos que sobrarem */
+html.v2 .v2-selecao{position:relative;display:flex;align-items:stretch}
+html.v2 .v2-selecao-botao{display:flex;align-items:center;gap:var(--ds-e2);min-height:var(--ds-toque);padding:0 var(--ds-e3) 0 var(--ds-e2);border:0;
+  border-radius:var(--ds-raio-m);background:none;color:var(--ds-texto);font:700 14px var(--ds-fonte-texto);cursor:pointer;white-space:nowrap}
+html.v2 .v2-selecao-botao svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform var(--ds-duracao) var(--ds-curva)}
+html.v2 .v2-selecao-botao[aria-expanded="true"] svg{transform:rotate(180deg)}
+html.v2 .v2-selecao-painel{position:absolute;top:calc(100% + 6px);right:0;z-index:70;min-width:max(100%,240px);padding:var(--ds-e1);
+  background:var(--ds-sup-1);border-radius:var(--ds-raio-m);box-shadow:var(--ds-sombra-flutuante)}
+html.v2 .v2-selecao-painel[hidden]{display:none}
+html.v2 .v2-selecao-titulo{display:none}
+html.v2 .v2-selecao-lista{list-style:none;margin:0;padding:0;max-height:min(360px,60vh);overflow-y:auto}   /* o foco fica no botão (aria-activedescendant), nunca na lista */
+html.v2 .v2-selecao-lista li{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-e3);min-height:40px;padding:0 var(--ds-e3);
+  border-radius:var(--ds-raio-p);color:var(--ds-texto-2);font:600 14px var(--ds-fonte-texto);cursor:pointer}
+html.v2 .v2-selecao-lista li.ativo{background:var(--ds-sup-2);color:var(--ds-texto)}
+html.v2 .v2-selecao-lista li[aria-selected="true"]{color:var(--ds-primaria);font-weight:800}
+html.v2 .v2-selecao-lista li svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+html.v2 .v2-selecao-lista li[aria-selected="true"] svg{visibility:visible}
+@media(max-width:760px){
+  html.v2 .v2-selecao{position:static}
+  html.v2 .v2-selecao-botao{flex:1;justify-content:flex-end}
+  html.v2 .v2-selecao-painel{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:850;min-width:0;padding:var(--ds-e4) var(--ds-e4) calc(var(--ds-e4) + env(safe-area-inset-bottom,0px));
+    border-radius:var(--ds-raio-g) var(--ds-raio-g) 0 0;box-shadow:0 0 0 3000px var(--ds-veu)}
+  html.v2 .v2-selecao-titulo{display:block;margin:0 0 var(--ds-e2) var(--ds-e3);font:800 var(--ds-t-h3) var(--ds-fonte-titulo);color:var(--ds-texto)}
+  html.v2 .v2-selecao-lista{max-height:60vh}
+  html.v2-selecao-folha body{overflow:hidden}   /* com a folha aberta, a página atrás não rola */
+  html.v2 .v2-selecao-lista li{min-height:52px;font-size:15px}
+}
+
 @media(prefers-reduced-motion:reduce){html.v2 *{transition-duration:0s!important}html.v2 .sala-placa span{animation:none}}

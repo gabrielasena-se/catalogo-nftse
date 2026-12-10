@@ -57,3 +57,4 @@ computador (menu lateral) e o celular (barra de baixo e folhas).
 - **Fonte pixel:** fora da v2, porque atrapalhava a leitura em tamanho pequeno.
 - **Hover:** nada se move sob o cursor (estabilidade). O destaque é feito por cor, tom de superfície e contorno.
 - **Cores fixas na ilustração** (balões e plaquinhas brancas): viraram tokens `--ds-papel*`.
+- **Seleção (C12):** o `<select>` nativo abria com fundo branco e texto claro (ilegível) e não segue o visual. A v2 usa uma seleção própria no padrão "combobox só de seleção" do WAI-ARIA: o foco fica no botão, as setas andam pelas opções, Enter escolhe e Esc fecha. No celular a lista abre como folha de baixo. O `<select>` original continua escondido e recebe a escolha.
