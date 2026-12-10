@@ -84,6 +84,7 @@ const SUPERFICIES = ["fundo", "sup-0", "sup-1", "sup-2"];
 const PARES_EXTRA = [
   ["primaria-texto", "primaria"], ["destaque-texto", "destaque"], ["sucesso-texto", "sucesso"],
   ["papel-texto", "papel"], ["papel-link", "papel"], ["papel-link-hover", "papel"],
+  ["neve-texto", "neve"], ["neve-texto-2", "neve"], ["neve-link", "neve"], ["neve-link", "neve-suave"], ["neve-link", "neve-branco"], ["neve-texto", "neve-suave"],
   ["primaria-texto", "gradiente-azul"], ["primaria-texto", "gradiente-rosa"], ["primaria-texto", "gradiente-amarelo"],
   ["destaque-texto", "gradiente-azul"], ["destaque-texto", "gradiente-rosa"], ["destaque-texto", "gradiente-amarelo"],
   ["favorito", "sup-0"], ["favorito", "sup-1"], ["favorito", "sup-2"],
