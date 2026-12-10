@@ -600,6 +600,12 @@ html.v2 .novos>.cub-anuncio,html.v2 .novos-lado>.pacote{display:none!important}
 html.v2 :is(#app>.inicio,#app>.envoltorio,#app>.titulo-todos,#app>.v2-filtros,#app>.v2-explorar){
   max-width:var(--ds-pagina);margin-left:auto;margin-right:auto;padding-left:var(--ds-margem-pagina);padding-right:var(--ds-margem-pagina)}
 html.v2 .inicio :is(.novos,.convite-servidor){max-width:none;margin-left:0;margin-right:0}
+/* rodapé: mesmo container. A linha de cima e o texto alinham com a borda do conteúdo (a largura já desconta o respiro) */
+html.v2 .rodape{width:calc(100% - 2 * var(--ds-margem-pagina));max-width:calc(var(--ds-pagina) - 2 * var(--ds-margem-pagina));
+  margin:var(--ds-secao) auto 0;padding:var(--ds-e5) 0 var(--ds-e6);color:var(--ds-texto-3);font:600 13px/1.6 var(--ds-fonte-texto)}
+html.v2 .rodape .aviso-rodape{margin-top:var(--ds-e2);opacity:1}
+html.v2 .rodape a{color:var(--ds-texto-2)}
+html.v2 .rodape a:hover{color:var(--ds-texto)}
 /* ritmo: o mesmo espaço (--ds-secao) entre as seções; o hero não força altura (antes 600px de mínimo) */
 html.v2 #app>.inicio{padding-top:var(--ds-e5)}
 html.v2 .inicio .heroi{min-height:0}
