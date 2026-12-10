@@ -541,7 +541,8 @@ html.v2 .depo-pontos .v2-depo-seta:hover{background:var(--ds-sup-3)}
 html.v2 .v2-depo-pos{display:none}
 @media(max-width:760px){
   /* depoimentos no celular: carrossel de arrastar (balão de 85%, o próximo na borda), sem setas nem bolinhas */
-  html.v2 .depo-trilho{grid-auto-columns:85%;gap:var(--ds-e3)}
+  /* como os outros carrosséis: o trilho vaza até a borda da tela e o primeiro balão alinha com o container */
+  html.v2 .depo-trilho{grid-auto-columns:85%;gap:var(--ds-e3);margin:0 calc(var(--ds-margem-pagina) * -1);padding:4px var(--ds-margem-pagina);scroll-padding:0 var(--ds-margem-pagina)}
   html.v2 .depo-card{scroll-snap-align:start}
   html.v2 .depoimentos .depo-pontos{display:none}
   html.v2 .v2-depo-pos{display:block;margin:var(--ds-e2) 0 0;text-align:center;color:var(--ds-texto-3);font:700 12px var(--ds-fonte-texto)}
