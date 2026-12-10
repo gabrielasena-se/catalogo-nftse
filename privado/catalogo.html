@@ -8890,7 +8890,7 @@ function telaGrade(){
 // O botão "Mostrar mais" fica no lugar para teclado, leitor de tela e navegador sem IntersectionObserver.
 // Quantos cards já estavam na tela fica guardado por aba + busca + ordem: ao voltar de um item, a lista
 // reabre do mesmo tamanho e a posição do scroll (posicaoLista) continua batendo.
-const LOTE_GRADE = 9;
+const LOTE_GRADE = 12;   // múltiplo de 4, 3 e 2: fecha as linhas no computador, no tablet e no celular
 const ESPERA_IMAGENS_MS = 4000;     // imagem que não chega não trava a lista mais que isso
 const MOSTRAR_CUBO_APOS_MS = 250;   // lote rápido não pisca o cubo
 let gradeVisivel = { chave: "", qtd: LOTE_GRADE }, observadorGrade = null;
