@@ -1,11 +1,31 @@
 /* NFT-SE v2 — estrutura do app (só em /v2/; a página de entrada põe este arquivo no fim do catálogo).
    Computador: menu lateral (abre aberto; recolhe para ícones).
-   Celular: barra de cima simples e barra de baixo fixa com Início, Categorias, Buscar, Sacola e Conta.
+   Celular: barra de cima simples e barra de baixo fixa com Início, Catálogo, Buscar, Sacola e Conta.
+   Início e Catálogo são telas separadas: /v2/ é a vitrine e /v2/?catalogo é a busca (com cat, ordem e q
+   no endereço). O catálogo continua desenhando as duas na rota "" e a v2 mostra uma ou outra.
    Nada é copiado do catálogo: os elementos do topo (marca, busca, categorias, área da conta) MUDAM
    de lugar. Assim os cliques e o renderAuthArea() do catálogo continuam funcionando sem mudança.
    Nada é gravado no navegador.
    Segurança: innerHTML só recebe textos fixos deste arquivo. Nome e foto da pessoa são lidos do
    que o catálogo já mostrou e entram por textContent / propriedade src. */
+// Ponte com o estado do catálogo. aba, ordem e termo são "let" do script do catálogo: outro script só
+// enxerga essas variáveis no nível de cima (fora de função com nomes iguais), por isso a ponte fica aqui.
+var v2Catalogo = {
+  ler: function () { try { return { aba: aba, ordem: ordem, termo: termo }; } catch (e) { return null; } },
+  abas: function () { try { return ABAS.map(function (a) { return a.id; }).concat(ABA_TEMA ? [ABA_TEMA.id] : []); } catch (e) { return []; } },
+  ordens: function () { try { return ORDENS.map(function (o) { return o.id; }); } catch (e) { return []; } },
+  total: function () { try { return CATALOGO.length; } catch (e) { return 0; } },
+  por: function (o) {
+    try {
+      if (o.aba !== undefined) aba = o.aba;
+      if (o.ordem !== undefined) ordem = o.ordem;
+      if (o.termo !== undefined) termo = o.termo;
+      return true;
+    } catch (e) { return false; }
+  },
+  desenhar: function () { try { if (typeof render === "function") render(); } catch (e) {} }
+};
+
 (function () {
   "use strict";
   if (!/^\/v2(\/|$)/.test(location.pathname)) return;
@@ -35,6 +55,7 @@
     busca: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
     categorias: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     recolher: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
+    abrir: '<path d="M6 9l6 6 6-6"/>',
     fechar: '<path d="M6 6l12 12M18 6 6 18"/>'
   };
   var ROTAS_CONTA = ["perfil", "visuais", "favoritos", "cubos", "recompensas", "admin", "editor"];
@@ -85,7 +106,6 @@
   var nav = criar("nav", "v2-nav");
   nav.setAttribute("aria-label", "Páginas");
   [
-    { href: "#", rotulo: "Catálogo", icone: "inicio" },
     { href: "#editor", rotulo: "Editor de Visuais", icone: "editor" },
     { href: "#sacola", rotulo: "Sacola", icone: "sacola", soMembro: true },
     { href: "#favoritos", rotulo: "Favoritos", icone: "favoritos", soMembro: true },
@@ -98,14 +118,32 @@
   });
   rolagem.appendChild(nav);
 
-  // Categorias: o mesmo menu do topo (o clique já vem ligado pelo catálogo), sempre aberto.
+  // Início (vitrine) e o grupo Catálogo: o nome leva à página; a seta só mostra/oculta as categorias.
+  var URL_INICIO = location.pathname.replace(/\/?$/, "/");
+  var linkInicio = linkComIcone("v2-link v2-ir-inicio", URL_INICIO, "inicio", "Início");
+  linkInicio.title = "Início";
+  nav.insertBefore(linkInicio, nav.firstChild);
+  var grupoCat = criar("div", "v2-grupo-cat");
+  var cabCat = criar("div", "v2-grupo-cab");
+  var linkCat = linkComIcone("v2-link v2-ir-catalogo", URL_INICIO + "?catalogo", "categorias", "Catálogo");
+  linkCat.title = "Catálogo";
+  var alternarCat = criar("button", "v2-alternar", svg(ICONE.abrir));
+  alternarCat.type = "button";
+  alternarCat.setAttribute("aria-label", "Mostrar categorias");   // o texto acompanha o estado (atualizarGrupoCat)
+  alternarCat.setAttribute("aria-controls", "v2ListaCat");
+  cabCat.appendChild(linkCat);
+  cabCat.appendChild(alternarCat);
+  var listaCat = criar("div", "v2-lista-cat");
+  listaCat.id = "v2ListaCat";
+  grupoCat.appendChild(cabCat);
+  grupoCat.appendChild(listaCat);
+  nav.insertBefore(grupoCat, linkInicio.nextSibling);
+
+  // Categorias: o mesmo menu do topo, agora dentro do grupo Catálogo.
   var menuCat = interno.querySelector(".menu-cat");
   var catMenu = document.getElementById("catMenu");
   if (menuCat) {
-    var tituloCat = criar("div", "v2-titulo");
-    tituloCat.textContent = "Categorias";
-    rolagem.appendChild(tituloCat);
-    rolagem.appendChild(menuCat);
+    listaCat.appendChild(menuCat);
     if (catMenu) catMenu.querySelectorAll("button[data-cat]").forEach(function (b) { b.title = b.textContent.trim(); });
     // Temporada (Natal, enquanto o tema estiver no ar): sobe para o topo da lista, para não ficar escondida
     // pela rolagem. Continua dentro do #catMenu, onde o catálogo escuta o clique.
@@ -126,7 +164,7 @@
   // barra de cima: marca + (sininho e Cubos da área da conta)
   var appTopo = criar("div", "v2-app-topo");
   var nome = criar("a", "v2-nome");
-  nome.href = "#";
+  nome.href = URL_INICIO;
   nome.textContent = "NFT-SE";
   appTopo.appendChild(nome);
   document.body.insertBefore(appTopo, lateral.nextSibling);
@@ -146,15 +184,14 @@
     barra.appendChild(el);
     return el;
   }
-  var abaInicio = aba("inicio", "inicio", "Início", "#");
-  var abaCat = aba("categorias", "categorias", "Categorias");
+  var abaInicio = aba("inicio", "inicio", "Início", URL_INICIO);
+  var abaCat = aba("catalogo", "categorias", "Catálogo", URL_INICIO + "?catalogo");
   var abaBusca = aba("busca", "busca", "Buscar");
   var abaSacola = aba("sacola", "sacola", "Sacola", "#sacola");
   var abaConta = aba("conta", "perfil", "Conta");
   var contador = criar("span", "v2-contador");
   contador.hidden = true;
   abaSacola.querySelector(".v2-aba-ico").appendChild(contador);
-  abaCat.setAttribute("aria-expanded", "false");
   abaBusca.setAttribute("aria-expanded", "false");
   abaConta.setAttribute("aria-expanded", "false");
   document.body.appendChild(barra);
@@ -191,9 +228,7 @@
     document.body.appendChild(f);
     return { el: f, corpo: corpo, titulo: h };
   }
-  var folhaCat = folha("v2FolhaCat", "Categorias");
   var folhaConta = folha("v2FolhaConta", "Sua conta");
-  abaCat.setAttribute("aria-controls", "v2FolhaCat");
   abaConta.setAttribute("aria-controls", "v2FolhaConta");
 
   // ---------- onde fica cada peça (muda com o tamanho da tela) ----------
@@ -248,39 +283,12 @@
     if (primeiro) setTimeout(function () { primeiro.focus({ preventScroll: true }); }, 60);
   }
   function fecharFolhas(devolverFoco) {
-    [folhaCat, folhaConta].forEach(function (f) { f.el.classList.remove("aberta"); });
+    [folhaConta].forEach(function (f) { f.el.classList.remove("aberta"); });
     raiz.classList.remove("v2-folha-aberta");
-    abaCat.setAttribute("aria-expanded", "false");
     abaConta.setAttribute("aria-expanded", "false");
     if (devolverFoco && focoAntes) focoAntes.focus({ preventScroll: true });
   }
   veu.addEventListener("click", function () { fecharFolhas(true); });
-
-  // Categorias: monta a partir dos botões do catálogo; tocar num bloco "clica" no botão original.
-  function montarCategorias() {
-    folhaCat.corpo.textContent = "";
-    var grade = criar("div", "v2-grade-cat");
-    if (catMenu) catMenu.querySelectorAll("button[data-cat]").forEach(function (orig) {
-      var b = criar("button", orig.classList.contains("v2-tema") ? "v2-tema" : "");
-      b.type = "button";
-      var s = orig.querySelector("svg");
-      if (s) b.appendChild(s.cloneNode(true));
-      var t = criar("span");
-      t.textContent = orig.textContent.trim();
-      b.appendChild(t);
-      b.addEventListener("click", function () { fecharFolhas(false); orig.click(); });
-      grade.appendChild(b);
-    });
-    var editor = linkComIcone("", "#editor", "editor", "Editor de Visuais");
-    editor.addEventListener("click", function () { fecharFolhas(false); });
-    grade.appendChild(editor);
-    folhaCat.corpo.appendChild(grade);
-  }
-  abaCat.addEventListener("click", function () {
-    if (folhaCat.el.classList.contains("aberta")) { fecharFolhas(true); return; }
-    montarCategorias();
-    abrirFolha(folhaCat, abaCat);
-  });
 
   // Conta: o que a pessoa vê depende de ter entrado ou não.
   function membro() { return !!(auth && auth.querySelector("#contaBtn")); }
@@ -370,21 +378,134 @@
   }, true);
 
   // ---------- página atual em destaque (lateral e barra de baixo) ----------
-  function marcarAtual() {
-    var rota = location.hash.replace(/^#/, "").split("/")[0];
-    var inicio = rota === "" || rota === "item";
-    nav.querySelectorAll("a").forEach(function (a) {
-      var alvo = a.getAttribute("href").replace(/^#/, "");
-      var atual = alvo === "" ? inicio : rota === alvo;
-      if (atual) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  // ---------- Início × Catálogo (duas telas na rota "" do catálogo) ----------
+  function rotaAtual() { return location.hash.replace(/^#\/?/, "").split("/")[0]; }
+  function parametros() { return new URLSearchParams(location.search); }
+  function modoCatalogo() {
+    if (rotaAtual() !== "") return false;
+    var e = v2Catalogo.ler();
+    return parametros().has("catalogo") || !!(e && e.termo.trim());
+  }
+  var ultimoModo = null, catAberto = null;   // catAberto: null = automático (aberto no catálogo)
+  function atualizarGrupoCat() {
+    var aberto = catAberto !== null ? catAberto : modoCatalogo();
+    listaCat.hidden = !aberto;
+    alternarCat.setAttribute("aria-expanded", String(aberto));
+    alternarCat.setAttribute("aria-label", aberto ? "Ocultar categorias" : "Mostrar categorias");
+    alternarCat.title = alternarCat.getAttribute("aria-label");
+    var e = v2Catalogo.ler(), noCat = modoCatalogo();
+    if (catMenu) catMenu.querySelectorAll("button[data-cat]").forEach(function (b) {
+      if (noCat && e && b.dataset.cat === e.aba) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
     });
+  }
+  alternarCat.addEventListener("click", function () {
+    catAberto = listaCat.hidden;   // estava oculto: abre (e vice-versa); vale até mudar de tela
+    atualizarGrupoCat();
+  });
+  function aplicarModo() {
+    var rota = rotaAtual(), cat = modoCatalogo();
+    raiz.classList.toggle("v2-modo-catalogo", cat);
+    raiz.classList.toggle("v2-modo-inicio", rota === "" && !cat);
+    var modo = rota === "" ? (cat ? "catalogo" : "inicio") : rota;
+    if (modo !== ultimoModo) { ultimoModo = modo; catAberto = null; }
+    atualizarGrupoCat();
+    marcarAtual();
+  }
+  function marcarAtual() {
+    var rota = rotaAtual(), cat = modoCatalogo(), inicio = rota === "" && !cat;
     function destacar(el, sim) { if (sim) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current"); }
+    nav.querySelectorAll("a.v2-link").forEach(function (a) {
+      if (a === linkInicio) destacar(a, inicio);
+      else if (a === linkCat) destacar(a, cat);
+      else destacar(a, rota !== "" && a.getAttribute("href") === "#" + rota);
+    });
     destacar(abaInicio, inicio);
+    destacar(abaCat, cat);
     destacar(abaSacola, rota === "sacola");
     destacar(abaConta, ROTAS_CONTA.indexOf(rota) >= 0);
     if (rota) fecharDoca(false);   // abriu um item ou outra tela: a busca sai da frente
   }
-  window.addEventListener("hashchange", marcarAtual);
+  // Filtros no endereço: /v2/?catalogo&cat=furni&ordem=preco&q=trono (o "voltar" do navegador e links
+  // compartilhados reabrem a mesma lista). Só valores conhecidos entram; a busca é cortada em 80 letras.
+  function gravarFiltros() {
+    if (rotaAtual() !== "") return;
+    var e = v2Catalogo.ler();
+    if (!e) return;
+    var p = parametros();
+    if (!p.has("catalogo") && !e.termo.trim()) return;
+    p.set("catalogo", "");
+    p.set("cat", e.aba);
+    p.set("ordem", e.ordem);
+    if (e.termo.trim()) p.set("q", e.termo.trim().slice(0, 80)); else p.delete("q");
+    var url = location.pathname + "?" + p.toString().replace(/(^|&)catalogo=(?=&|$)/, "$1catalogo");
+    if (url !== location.pathname + location.search) history.replaceState(history.state, "", url + location.hash);
+  }
+  function lerFiltros() {
+    var p = parametros(), e = v2Catalogo.ler();
+    if (!p.has("catalogo") || !e) return false;
+    var mud = {}, c = p.get("cat"), o = p.get("ordem"), q = (p.get("q") || "").slice(0, 80);
+    if (c && v2Catalogo.abas().indexOf(c) >= 0 && c !== e.aba) mud.aba = c;
+    if (o && v2Catalogo.ordens().indexOf(o) >= 0 && o !== e.ordem) mud.ordem = o;
+    if (q !== e.termo) { mud.termo = q; if (busca) busca.value = q; }
+    if (!Object.keys(mud).length) return false;
+    return v2Catalogo.por(mud);
+  }
+  function aoTopo() { setTimeout(function () { window.scrollTo(0, 0); }, 0); }   // depois da rolagem que o catálogo agenda
+  function irCatalogo(cat, ordemNova) {
+    fecharFolhas(false);
+    var mud = {};
+    if (cat && v2Catalogo.abas().indexOf(cat) >= 0) mud.aba = cat;
+    if (ordemNova && v2Catalogo.ordens().indexOf(ordemNova) >= 0) mud.ordem = ordemNova;
+    v2Catalogo.por(mud);
+    if (rotaAtual() !== "" || !parametros().has("catalogo")) history.pushState(null, "", URL_INICIO + "?catalogo");
+    v2Catalogo.desenhar();
+    aplicarModo();
+    gravarFiltros();
+    aoTopo();
+  }
+  function irInicio() {
+    fecharFolhas(false);
+    fecharDoca(false);
+    var e = v2Catalogo.ler();
+    if (e && e.termo) { v2Catalogo.por({ termo: "" }); if (busca) busca.value = ""; }
+    if (location.search || location.hash) history.pushState(null, "", URL_INICIO);
+    v2Catalogo.desenhar();
+    aplicarModo();
+    aoTopo();
+  }
+  // cliques que levam ao início ou ao catálogo (com Ctrl/⌘ ou botão do meio, o navegador abre outra aba)
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    // plaquinha do quarto que leva a uma categoria: o catálogo faz o personagem falar e troca a categoria
+    // (550 ms); logo depois a v2 abre a tela do catálogo, já na categoria escolhida
+    var placa = e.target.closest && e.target.closest(".heroi-arte [data-sala]");
+    if (placa) { if (v2Catalogo.abas().indexOf(placa.dataset.sala) >= 0) setTimeout(function () { irCatalogo(); }, 620); return; }
+    var alvo = e.target.closest && e.target.closest(".v2-ir-inicio,.v2-ir-catalogo,.v2-lateral .marca,.v2-nome,.v2-aba[data-aba='inicio'],.v2-aba[data-aba='catalogo'],[data-ver-aba],[data-ir-todos],#catMenu button[data-cat],.v2-explorar-ir");
+    if (!alvo) return;
+    e.preventDefault();
+    e.stopPropagation();   // o catálogo não trata este clique (ele rolaria a página até a lista)
+    if (alvo.matches("#catMenu button[data-cat]")) irCatalogo(alvo.dataset.cat);
+    else if (alvo.hasAttribute("data-ver-aba")) irCatalogo(alvo.dataset.verAba, "recentes");
+    else if (alvo.matches(".v2-ir-catalogo,.v2-aba[data-aba='catalogo'],[data-ir-todos],.v2-explorar-ir")) irCatalogo();
+    else irInicio();
+  }, true);
+  // buscar de qualquer tela leva ao catálogo (com uma entrada no histórico, para o "voltar" funcionar)
+  document.addEventListener("input", function (e) {
+    if (e.target !== busca || parametros().has("catalogo")) return;
+    history.pushState(null, "", URL_INICIO + "?catalogo");
+  }, true);
+  window.addEventListener("popstate", function () {
+    // voltou para o início: a busca que estava aberta no catálogo não vale mais
+    var e = v2Catalogo.ler();
+    if (!parametros().has("catalogo") && rotaAtual() === "" && e && e.termo) {
+      v2Catalogo.por({ termo: "" });
+      if (busca) busca.value = "";
+      v2Catalogo.desenhar();
+    }
+    if (lerFiltros()) v2Catalogo.desenhar();
+    aplicarModo();
+  });
+  window.addEventListener("hashchange", aplicarModo);
 
   // ---------- acompanha a área da conta (o catálogo redesenha ela) ----------
   function acompanharConta() {
@@ -496,7 +617,8 @@
   function arrumarVoltar() {
     document.querySelectorAll("#app .voltar:not([data-v2])").forEach(function (b) {
       b.dataset.v2 = "1";
-      var texto = b.textContent.replace(/^\s*[<‹←]\s*/, "").trim();
+      // "Voltar ao catálogo" volta para onde a pessoa estava (início ou catálogo): o rótulo fica só "Voltar"
+      var texto = b.textContent.replace(/^\s*[<‹←]\s*/, "").replace(/\s+ao catálogo$/i, "").trim();
       b.textContent = texto;
       b.insertAdjacentHTML("afterbegin", svg('<path d="M15 6l-6 6 6 6"/>'));
     });
@@ -665,11 +787,37 @@
     limpar.addEventListener("click", function () { campo.value = ""; buscaPainel.foco = true; buscaPainel.pos = 0; enviar(""); });
     return rotulo;
   }
+  // No início (vitrine), a coleção não aparece: no lugar, um convite para o catálogo.
+  function arrumarInicio() {
+    var app = document.getElementById("app"), inicio = app && app.querySelector(":scope > .inicio");
+    if (!inicio || app.querySelector(".v2-explorar")) return;
+    var bloco = criar("section", "v2-explorar");
+    var h = criar("h2");
+    h.textContent = "Toda a coleção";
+    var p = criar("p");
+    var n = v2Catalogo.total();
+    p.textContent = (n ? n.toLocaleString("pt-BR") + " itens" : "Todos os itens") + " para buscar, filtrar por categoria e ordenar por preço ou novidade.";
+    var ir = criar("a", "cta v2-explorar-ir");
+    ir.href = URL_INICIO + "?catalogo";
+    ir.textContent = "Explorar o catálogo";
+    bloco.appendChild(h);
+    bloco.appendChild(p);
+    bloco.appendChild(ir);
+    inicio.parentNode.insertBefore(bloco, inicio.nextSibling);
+  }
   function arrumarColecao() {
     var app = document.getElementById("app");
     if (!app || app.querySelector(".v2-filtros")) return;
     var barra = app.querySelector(".barra-abas"), info = app.querySelector(".linha-info-grade");
     if (!barra || !info) return;
+    if (!app.querySelector("#todos")) {
+      // buscando: o catálogo tira o título; a página continua com um
+      var titulo = criar("div", "titulo-todos");
+      var h = criar("h2");
+      h.textContent = "Resultados da busca";
+      titulo.appendChild(h);
+      barra.parentNode.insertBefore(titulo, barra);
+    }
     var painel = criar("section", "v2-filtros");
     painel.setAttribute("aria-label", "Buscar e filtrar a coleção");
     barra.parentNode.insertBefore(painel, barra);
@@ -716,7 +864,7 @@
   }
 
   var appEl = document.getElementById("app");
-  if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); arrumarColecao(); }).observe(appEl, { childList: true, subtree: true });
+  if (appEl) new MutationObserver(function () { arrumarDepoimentos(); arrumarVoltar(); arrumarColecao(); arrumarInicio(); aplicarModo(); gravarFiltros(); }).observe(appEl, { childList: true, subtree: true });
   var timerDepo = 0;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var s = document.querySelector("#app .depoimentos"); if (s) medirDepoimentos(s); });   // a fonte muda a altura do texto
   window.addEventListener("resize", function () {
@@ -727,11 +875,14 @@
   // ---------- começo ----------
   topo.hidden = true;
   posicionar();
-  marcarAtual();
+  if (lerFiltros() && document.querySelector("#app .barra-abas")) v2Catalogo.desenhar();
+  aplicarModo();
   acompanharConta();
   arrumarDepoimentos();
   arrumarVoltar();
   arrumarColecao();
+  arrumarInicio();
+  gravarFiltros();
   avisarMudanca();
   CELULAR.addEventListener("change", function () { posicionar(); avisarMudanca(); });
 })();

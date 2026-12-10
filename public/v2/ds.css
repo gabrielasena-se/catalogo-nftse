@@ -531,4 +531,16 @@ html.v2 .v2-selecao-lista li[aria-selected="true"] svg{visibility:visible}
   html.v2 .v2-selecao-lista li{min-height:52px;font-size:15px}
 }
 
+/* C13. Início × Catálogo: duas telas na mesma rota do catálogo. No início (vitrine) a coleção some e entra um
+   convite "Explorar o catálogo"; no catálogo (/v2/?catalogo) somem as seções do início e a página abre direto
+   no painel de busca. O /v2/sidebar.js marca html.v2-modo-inicio ou html.v2-modo-catalogo. */
+html.v2-modo-inicio #app>:is(#todos,.titulo-todos,.v2-filtros,.barra-abas,.envoltorio){display:none}
+html.v2-modo-catalogo #app>:is(.inicio,.v2-explorar){display:none}
+html:not(.v2-modo-inicio) .v2-explorar{display:none}
+html.v2-modo-catalogo #app>.titulo-todos{margin-top:var(--ds-e5)}
+html.v2 .v2-explorar{max-width:1120px;margin:var(--ds-e6) auto var(--ds-e6);padding:var(--ds-e5) 18px;text-align:center}
+html.v2 .v2-explorar h2{margin:0 0 var(--ds-e2);font:800 var(--ds-t-h1)/1.2 var(--ds-fonte-titulo)}
+html.v2 .v2-explorar p{margin:0 auto var(--ds-e4);max-width:520px;color:var(--ds-texto-2)}
+html.v2 .v2-explorar .cta{margin:0}
+
 @media(prefers-reduced-motion:reduce){html.v2 *{transition-duration:0s!important}html.v2 .sala-placa span{animation:none}}
