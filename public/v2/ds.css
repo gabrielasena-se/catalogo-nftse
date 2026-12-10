@@ -543,7 +543,10 @@ html.v2 .v2-depo-pos{display:none}
   /* depoimentos no celular: carrossel de arrastar (balão de 85%, o próximo na borda), sem setas nem bolinhas */
   /* como os outros carrosséis: o trilho vaza até a borda da tela e o primeiro balão alinha com o container */
   html.v2 .depo-trilho{grid-auto-columns:85%;gap:var(--ds-e3);margin:0 calc(var(--ds-margem-pagina) * -1);padding:4px var(--ds-margem-pagina);scroll-padding:0 var(--ds-margem-pagina)}
-  html.v2 .depo-card{scroll-snap-align:start}
+  html.v2 .depo-card{scroll-snap-align:start;grid-template-columns:64px minmax(0,1fr);gap:var(--ds-e2);padding-right:var(--ds-e2)}
+  html.v2 .depo-boneco{height:124px}
+  html.v2 .depo-boneco::after{width:56px;height:14px}
+  html.v2 .depo-boneco img{width:64px;margin-bottom:4px}
   html.v2 .depoimentos .depo-pontos{display:none}
   html.v2 .v2-depo-pos{display:block;margin:var(--ds-e2) 0 0;text-align:center;color:var(--ds-texto-3);font:700 12px var(--ds-fonte-texto)}
 }
