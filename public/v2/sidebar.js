@@ -356,15 +356,18 @@ var v2Catalogo = {
     barra.appendChild(el);
     return el;
   }
-  var abaInicio = aba("inicio", "inicio", "Início", URL_INICIO);
+  // No centro, o cubo da marca leva à página inicial (a busca fica no painel do catálogo e no botão fixo).
+  var abaFav = aba("favoritos", "favoritos", "Favoritos", "#favoritos");
   var abaCat = aba("catalogo", "categorias", "Catálogo", URL_INICIO + "?catalogo");
-  var abaBusca = aba("busca", "busca", "Buscar");
+  var abaInicio = aba("inicio", "inicio", "Início", URL_INICIO);
+  abaInicio.classList.add("v2-aba-cubo");
+  abaInicio.querySelector(".v2-aba-ico").innerHTML = '<span class="cubo-logo" aria-hidden="true"><span class="cubo3d"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>';
+  abaInicio.querySelector(".v2-aba-txt").className = "v2-so-leitor";
   var abaSacola = aba("sacola", "sacola", "Sacola", "#sacola");
   var abaConta = aba("conta", "perfil", "Conta");
   var contador = criar("span", "v2-contador");
   contador.hidden = true;
   abaSacola.querySelector(".v2-aba-ico").appendChild(contador);
-  abaBusca.setAttribute("aria-expanded", "false");
   abaConta.setAttribute("aria-expanded", "false");
   document.body.appendChild(barra);
 
@@ -374,7 +377,6 @@ var v2Catalogo = {
   var fecharBusca = botaoIcone("v2-fechar-busca", "fechar", "Fechar busca");
   doca.appendChild(fecharBusca);
   document.body.appendChild(doca);
-  abaBusca.setAttribute("aria-controls", "v2BuscaDoca");
 
   // folhas: véu + Categorias + Conta
   var veu = criar("div", "v2-veu");
@@ -521,22 +523,21 @@ var v2Catalogo = {
   });
 
   // ---------- celular: busca ----------
-  function abrirDoca() {
+  // Quem abriu a busca (o item "Buscar" do botão fixo) recebe o foco de volta ao fechar.
+  var origemBusca = null;
+  function abrirDoca(origem) {
     fecharFolhas(false);
+    origemBusca = origem || null;
     raiz.classList.add("v2-buscando");
-    abaBusca.setAttribute("aria-expanded", "true");
     if (busca) busca.focus();
   }
   function fecharDoca(devolverFoco) {
     if (!raiz.classList.contains("v2-buscando")) return;
     raiz.classList.remove("v2-buscando");
-    abaBusca.setAttribute("aria-expanded", "false");
     if (busca) busca.blur();
-    if (devolverFoco) abaBusca.focus({ preventScroll: true });
+    var volta = origemBusca && document.contains(origemBusca) ? origemBusca : document.querySelector(".botao-abas");
+    if (devolverFoco && volta) volta.focus({ preventScroll: true });
   }
-  abaBusca.addEventListener("click", function () {
-    if (raiz.classList.contains("v2-buscando")) fecharDoca(true); else abrirDoca();
-  });
   fecharBusca.addEventListener("click", function () { fecharDoca(true); });
 
   document.addEventListener("keydown", function (e) {
@@ -596,6 +597,7 @@ var v2Catalogo = {
       else destacar(a, rota !== "" && a.getAttribute("href") === "#" + rota);
     });
     destacar(abaInicio, inicio);
+    destacar(abaFav, rota === "favoritos");
     destacar(abaCat, cat);
     destacar(abaSacola, rota === "sacola");
     destacar(abaConta, ROTAS_CONTA.indexOf(rota) >= 0);
@@ -800,6 +802,25 @@ var v2Catalogo = {
       };
       pontos.insertBefore(seta(-1, "Depoimento anterior", '<path d="M15 6l-6 6 6 6"/>'), pontos.firstChild);
       pontos.appendChild(seta(1, "Próximo depoimento", '<path d="M9 6l6 6-6 6"/>'));
+    }
+    // Celular: arrastar é o jeito natural. Balões de 85% (o próximo aparece na borda), sem setas nem bolinhas,
+    // um "2 de 5" discreto e sem troca automática (ler e ver o texto mudar no meio irrita).
+    var trilho = secao.querySelector(".depo-trilho"), cartoes = trilho ? trilho.querySelectorAll(".depo-card") : [];
+    if (trilho && cartoes.length > 1) {
+      var pos = criar("p", "v2-depo-pos");
+      pos.setAttribute("aria-hidden", "true");   // é só um indicador visual; cada depoimento já se lê sozinho
+      secao.appendChild(pos);
+      var marcarPos = function () {
+        if (!CELULAR.matches) return;
+        var passo = cartoes[1].offsetLeft - cartoes[0].offsetLeft || trilho.clientWidth;
+        var i = Math.max(0, Math.min(cartoes.length - 1, Math.round(trilho.scrollLeft / passo)));
+        var txt = (i + 1) + " de " + cartoes.length;
+        if (pos.textContent !== txt) pos.textContent = txt;
+      };
+      trilho.addEventListener("scroll", function () { requestAnimationFrame(marcarPos); }, { passive: true });
+      marcarPos();
+      // o catálogo para a troca automática com o mouse em cima; no celular não há mouse: para de vez
+      if (CELULAR.matches && typeof secao.onmouseenter === "function") secao.onmouseenter();
     }
   }
   // Botões "< Voltar ao catálogo": troca o "<" de texto por uma seta desenhada.
@@ -1614,7 +1635,7 @@ var v2Catalogo = {
     });
     menuAbas.addEventListener("click", function (e) {
       if (!e.target.closest(".v2-menu-buscar")) return;
-      if (CELULAR.matches) { abrirDoca(); return; }
+      if (CELULAR.matches) { abrirDoca(botaoAbas); return; }
       var campo = document.getElementById("v2BuscaColecao");
       if (campo) {
         var painel = campo.closest(".v2-filtros");
