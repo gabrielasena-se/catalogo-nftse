@@ -1,4 +1,4 @@
-@import url("/v2/ds.css?v=17");
+@import url("/v2/ds.css?v=18");
 /* NFT-SE v2 — estrutura do app (só em /v2/; veja sidebar.js e ds.css).
    Computador: menu lateral fixo, aberto ao abrir, que recolhe para uma faixa de ícones.
    Celular: jeito de app — barra de cima simples (marca + sininho + Cubos) e barra de baixo fixa
@@ -58,6 +58,19 @@ html.v2-recolhida .v2-lateral .cat-menu button.v2-tema::after{content:none}
 .v2-lateral .cat-menu,.v2-lateral .cat-menu[hidden]{display:flex!important;position:static;flex-direction:column;gap:2px;min-width:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important}
 
 .v2-pe{border-top:1px solid var(--ds-fio);padding-top:var(--ds-e3)}
+.v2-pe:empty{display:none}
+/* canto superior direito (computador): notificações, sacola, Cubos e conta, sempre à mão */
+.v2-canto-conta{position:fixed;z-index:60;top:var(--ds-e3);right:var(--ds-e4);display:flex;align-items:center;padding:var(--ds-e1);
+  border:1px solid var(--ds-fio);border-radius:var(--ds-raio-g);background:var(--ds-sup-1);box-shadow:var(--ds-sombra-flutuante)}
+.v2-canto-conta:empty{display:none}
+.v2-canto-conta .auth-area{display:flex;align-items:center;gap:var(--ds-e1)}
+.v2-canto-conta .sino-painel{right:0}
+/* a conta ganha uma seta: deixa claro que ali abre um menu */
+.v2-canto-conta .conta-btn{width:auto!important;gap:var(--ds-e1);padding:0 var(--ds-e2) 0 2px!important;border-radius:var(--ds-raio-m)!important;color:var(--ds-texto-2);
+  transition:background-color var(--ds-duracao) var(--ds-curva)}
+.v2-canto-conta .conta-btn::after{content:"";width:7px;height:7px;margin:0 2px 4px var(--ds-e1);border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform var(--ds-duracao) var(--ds-curva)}
+.v2-canto-conta .conta-btn[aria-expanded="true"]::after{transform:translateY(4px) rotate(225deg)}
+.v2-canto-conta .conta-btn:is(:hover,[aria-expanded="true"]){background:var(--ds-sup-2)!important;color:var(--ds-texto)}
 .v2-lateral .auth-area{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-e1)}
 .v2-lateral .auth-area>.auth-entrar-discord{flex:1}
 .v2 .auth-entrar-discord{display:inline-flex!important;align-items:center;justify-content:center;min-height:var(--ds-toque);background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important;border-radius:var(--ds-raio-m)!important;font:800 14px var(--ds-fonte-texto)!important}
