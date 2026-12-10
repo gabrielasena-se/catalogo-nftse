@@ -391,9 +391,10 @@ html.v2 :is(.conta-menu,.menu-abas) :is(a,button):hover{background:var(--ds-sup-
 
 /* C9. Quarto da página inicial: plaquinha e item formam um par.
    - Plaquinha: superfície escura, texto claro, haste até o item; boia devagar, cada uma num tempo.
-   - Mouse no item OU na plaquinha: os dois sobem juntos e a plaquinha fica ciano; as outras se apagam
+   - Mouse no item OU na plaquinha: a plaquinha e a haste ficam ciano, o item ganha contorno e as outras se apagam.
+     NADA muda de lugar no hover: o que sobe sai de baixo do cursor e o hover liga e desliga sem parar.
+     Pelo mesmo motivo, com o mouse no quarto as plaquinhas param de boiar.
      (o par é marcado pelo /v2/sidebar.js, pelo destino em data-sala). */
-html.v2 .heroi-arte .sala-placa{transition:margin-top .25s cubic-bezier(.3,1.6,.5,1)}
 html.v2 .sala-placa span{top:0!important;gap:10px;padding:10px 16px;border-radius:var(--ds-raio-m);background:var(--ds-sup-1);color:var(--ds-texto);
   font:800 22px/1 var(--ds-fonte-texto);transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva),opacity .2s;
   animation:v2Boia 3.6s ease-in-out infinite}
@@ -402,9 +403,9 @@ html.v2 .sala-placa:nth-of-type(3n) span{animation-delay:-2.4s}
 html.v2 .sala-placa span::before{width:10px;height:10px;background:var(--ds-primaria)}
 html.v2 .sala-placa::after{width:2px;height:30px;background:var(--ds-sup-1);transition:background-color var(--ds-duracao) var(--ds-curva)}
 @keyframes v2Boia{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-html.v2 .heroi-arte .sala-mobi.ativo:hover{filter:none;margin-top:0}
-html.v2 .heroi-arte .sala-mobi.v2-par{filter:drop-shadow(0 0 2px #fff);margin-top:-8px}
-html.v2 .heroi-arte .sala-placa.v2-par{margin-top:-8px}
+html.v2 .heroi-arte .sala-mobi.ativo,html.v2 .heroi-arte .sala-mobi.ativo:hover{filter:none;margin-top:0!important;transition:none}
+html.v2 .heroi-arte .sala-mobi.v2-par{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}
+html.v2 .heroi-arte .sala:hover .sala-placa span{animation-play-state:paused}
 html.v2 .sala-placa.v2-par span{background:var(--ds-primaria);color:var(--ds-primaria-texto);animation-play-state:paused}
 html.v2 .sala-placa.v2-par span::before{background:var(--ds-primaria-texto);animation:none}
 html.v2 .sala-placa.v2-par::after{background:var(--ds-primaria)}
