@@ -602,12 +602,16 @@ html.v2 .v2-link .v2-novo,html.v2 .v2-folha a .v2-novo{margin-left:auto}
 /* o início fica sem os blocos antigos de fidelidade e caixas (agora no carrossel) */
 html.v2 .novos>.cub-anuncio,html.v2 .novos-lado>.pacote{display:none!important}
 @media(max-width:760px){
-  html.v2 .v2-destaques{--v2-dest-alt:84px;margin:0 0 var(--ds-e4)}
-  html.v2 .v2-destaque{gap:var(--ds-e2)}
-  html.v2 .v2-destaque-txt p{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px}
-  html.v2 .v2-destaque .cta{padding:0 var(--ds-e3)}
-  html.v2 .v2-destaques-ctrl{flex-direction:column;justify-content:center}
-  html.v2 .v2-destaques-ponto{width:36px;height:24px}
+  /* celular: texto inteiro, botão embaixo, passa para o lado (e com o dedo) */
+  html.v2 .v2-destaques{flex-direction:column;margin:0 0 var(--ds-e4)}
+  html.v2 .v2-destaques-janela{height:auto}
+  html.v2 .v2-destaques-trilho{flex-direction:row;transition-duration:.45s}
+  html.v2 .v2-destaque{flex:0 0 100%;height:auto;grid-template-columns:40px minmax(0,1fr);align-items:start;gap:var(--ds-e3);padding:var(--ds-e3) var(--ds-e4) var(--ds-e2)}
+  html.v2 .v2-destaque-titulo{flex-wrap:wrap}
+  html.v2 .v2-destaque-txt :is(b,p){white-space:normal;overflow:visible}
+  html.v2 .v2-destaque .cta{grid-column:1/-1;width:100%;min-height:var(--ds-toque)}
+  html.v2 .v2-destaques-ctrl{justify-content:center;padding:0 0 var(--ds-e1);border-left:0}
+  html.v2 .v2-destaques-ponto{width:32px;height:32px}
 }
 
 /* C17. Container das páginas: todas as telas usam a mesma largura máxima e o mesmo respiro lateral,

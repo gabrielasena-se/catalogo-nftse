@@ -1369,6 +1369,17 @@ var v2Catalogo = {
     sec.addEventListener("pointerleave", function () { setTimeout(seguir, 0); });
     sec.addEventListener("focusin", parar);
     sec.addEventListener("focusout", function () { setTimeout(seguir, 0); });
+    // celular: arrastar com o dedo passa para o próximo/anterior (e para a troca automática)
+    var toqueX = null;
+    janela.addEventListener("touchstart", function (e) { toqueX = e.touches[0].clientX; }, { passive: true });
+    janela.addEventListener("touchend", function (e) {
+      if (toqueX === null) return;
+      var dx = e.changedTouches[0].clientX - toqueX;
+      toqueX = null;
+      if (Math.abs(dx) < 40) return;
+      destaquePausado = true;
+      mostrarDestaque(destaqueAtual + (dx < 0 ? 1 : -1));
+    }, { passive: true });
     sec.v2 = { trilho: trilho, pontos: pontos };
     return sec;
   }
@@ -1376,8 +1387,8 @@ var v2Catalogo = {
     if (!destaques) return;
     var n = DESTAQUES.length;
     destaqueAtual = (i + n) % n;
-    // troca vertical (o próximo sobe), mais suave numa faixa baixa
-    destaques.v2.trilho.style.transform = "translateY(-" + (destaqueAtual * 100 / n) + "%)";
+    // computador: troca vertical (o próximo sobe), mais suave numa faixa baixa; celular: passa para o lado
+    destaques.v2.trilho.style.transform = CELULAR.matches ? "translateX(-" + (destaqueAtual * 100) + "%)" : "translateY(-" + (destaqueAtual * 100 / n) + "%)";
     [].forEach.call(destaques.v2.trilho.children, function (s, j) {
       s.inert = j !== destaqueAtual;
       s.setAttribute("aria-hidden", j !== destaqueAtual ? "true" : "false");
