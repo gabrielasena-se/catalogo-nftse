@@ -1474,6 +1474,7 @@ body{background:#16122e}
 .rec-item.esgotado{opacity:.55}
 .rec-estoque{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--linha);color:var(--mudo)}
 .rec-item-arte{position:relative;width:130px;height:112px;display:grid;place-items:center;margin:16px auto 4px;background:radial-gradient(circle at 50% 54%,color-mix(in srgb,var(--cor,#b56cff) 40%,transparent),transparent 68%)}
+img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;image-rendering:pixelated}
 .rec-item-arte img{position:relative;z-index:1;max-width:100px;max-height:92px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 8px rgba(181,108,255,.45));top:0;transition:top .25s}
 .rec-item:hover .rec-item-arte img{top:-4px}
 .rec-item h3{margin:2px 0 0;font-size:15px}
@@ -9656,6 +9657,79 @@ function arteSozinha(it){
   if (it.peca) return urlAvatar(figura(prov, pecaDoItem(it, it.genero || "M")), { dir: 2, size: "l", genero: it.genero || "M" });
   return arteDoItem(it);
 }
+// Roupas nas Recompensas: a peça num manequim transparente (só o contorno, como na arte da token), sem o boneco
+// nem o fundo. A Habbo libera as imagens do boneco para o nosso site (CORS): o navegador desenha o corpo careca e sem
+// roupa com e sem a peça; o corpo vira o manequim azulado e o que muda (a peça) vai por cima com as cores dela.
+function attrSoPeca(x){
+  if (!x || x.tipo === "cubos" || x.imagem || !x.slug) return "";
+  const it = itemPorSlug(x.slug);
+  // rosto/pele (hd) muda o boneco inteiro: continua no boneco
+  return it && it.peca && !(it.tipo === "furni" && MEDIDAS_MOBIS[it.slug]) && !/^hd-/.test(pecaDoItem(it, it.genero || "M")) ? ` data-so-peca="${esc(it.slug)}"` : "";
+}
+const PECA_SOZINHA = new Map();
+function pecaSozinha(it){
+  if (PECA_SOZINHA.has(it.slug)) return PECA_SOZINHA.get(it.slug);
+  const gen = it.genero || "M", o = { dir: 2, size: "l", genero: gen }, corpo = (BASE_POR_GENERO[gen] || BASE_POR_GENERO.M).hd + ".lg-3136-1408";   // de cueca branca justa (lg-3136): sem ela a Habbo põe um shortinho largo
+  const abrir = src => new Promise((ok, erro) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = erro; im.src = src + "&recorte=1"; });   // endereço próprio: a cópia em cache da <img> comum não tem a liberação (CORS)
+  const p = Promise.all([abrir(urlAvatar(vestirPecas(corpo.split("."), pecaDoItem(it, gen)).join("."), o)), abrir(urlAvatar(corpo, o))]).then(([com, sem]) => {
+    const W = com.naturalWidth, H = com.naturalHeight;
+    if (!W || sem.naturalWidth !== W || sem.naturalHeight !== H) return null;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(sem, 0, 0); const b = g.getImageData(0, 0, W, H).data;
+    g.clearRect(0, 0, W, H); g.drawImage(com, 0, 0);
+    const img = g.getImageData(0, 0, W, H), a = img.data, out = new Uint8ClampedArray(a.length);
+    const cheio = (d, x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 10;
+    // altura do pescoço: o rosto (olhos, boca) fica liso no manequim
+    let topo = H, base = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (b[(y * W + x) * 4 + 3] > 10) { if (y < topo) topo = y; base = y; }
+    const cabeca = topo + (base - topo) * .3;
+    // faixa da cueca em cada linha (de onde a onde tem cinza/branco): os riscos pretos dentro dela também somem
+    const cuecaDe = new Int16Array(H).fill(W), cuecaAte = new Int16Array(H).fill(-1);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = (y * W + x) * 4; if (b[q + 3] > 10 && b[q] > 100 && Math.abs(b[q] - b[q + 1]) < 14 && Math.abs(b[q + 1] - b[q + 2]) < 14) { if (x < cuecaDe[y]) cuecaDe[y] = x; cuecaAte[y] = x; } }
+    const naCueca = (x, y) => [y - 1, y, y + 1].some(yy => yy >= 0 && yy < H && x >= cuecaDe[yy] - 1 && x <= cuecaAte[yy] + 1);
+    let x0 = W, y0 = H, x1 = -1, y1 = -1, temPeca = false;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const k = (y * W + x) * 4;
+      const dif = Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) + Math.abs(a[k + 3] - b[k + 3]);
+      if (a[k + 3] > 10 && dif >= 24) { out[k] = a[k]; out[k + 1] = a[k + 1]; out[k + 2] = a[k + 2]; out[k + 3] = a[k + 3]; temPeca = true; }   // a peça, com as cores dela
+      else if (b[k + 3] > 10) {   // o corpo: manequim azulado translúcido, com a borda mais clara
+        const borda = !cheio(b, x - 1, y) || !cheio(b, x + 1, y) || !cheio(b, x, y - 1) || !cheio(b, x, y + 1);
+        // os contornos pretos da Habbo dão forma a braços e pernas e viram linhas claras; os do rosto e os da cueca cinza
+        // somem, para o manequim ficar liso
+        const cinza = (xx, yy) => { if (!cheio(b, xx, yy)) return false; const q = (yy * W + xx) * 4; return b[q] > 100 && Math.abs(b[q] - b[q + 1]) < 14 && Math.abs(b[q + 1] - b[q + 2]) < 14; };
+        const preto = b[k] + b[k + 1] + b[k + 2] < 90, luz = .75;
+        const linha = preto && y > cabeca && !naCueca(x, y) && !cinza(x - 1, y) && !cinza(x + 1, y) && !cinza(x, y - 1) && !cinza(x, y + 1);
+        out[k] = 170 + luz * 60; out[k + 1] = 205 + luz * 45; out[k + 2] = 255; out[k + 3] = borda ? 190 : linha ? 120 : 30 + luz * 36;
+      } else continue;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    if (!temPeca) return null;
+    img.data.set(out); g.putImageData(img, 0, 0);
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, fim = document.createElement("canvas"); fim.width = w; fim.height = h;
+    fim.getContext("2d").drawImage(c, x0, y0, w, h, 0, 0, w, h);
+    return { src: fim.toDataURL("image/png"), w, h };
+  }).catch(() => null);
+  PECA_SOZINHA.set(it.slug, p);
+  return p;
+}
+// troca cada imagem marcada pela peça sozinha, ampliada em pixels inteiros para caber no espaço dela (sem borrar)
+function trocarPorPeca(raiz){
+  raiz.querySelectorAll("img[data-so-peca]").forEach(im => {
+    const it = itemPorSlug(im.dataset.soPeca); im.removeAttribute("data-so-peca");
+    if (!it) return;
+    pecaSozinha(it).then(r => {
+      if (!r || !im.isConnected) return;
+      const caixa = im.parentElement, bw = (caixa.clientWidth || 100) * .78, bh = (caixa.clientHeight || 90) * .78;
+      const s = Math.min(bw / r.w, bh / r.h), k = s >= 1 ? Math.min(4, Math.floor(s)) : s;
+      im.src = r.src; im.classList.add("so-peca");
+      im.style.width = r.w * k + "px"; im.style.height = r.h * k + "px";
+    });
+  });
+}
+new MutationObserver(lista => {
+  for (const m of lista) for (const no of m.addedNodes)
+    if (no.nodeType === 1 && (no.matches("img[data-so-peca]") || no.querySelector("img[data-so-peca]"))) { trocarPorPeca(no.parentElement || no); }
+}).observe(document.documentElement, { childList: true, subtree: true });
 function arteRecompensa(x){
   if (x.tipo === "cubos") return ARTE_PILHA;
   const it = x.slug ? itemPorSlug(x.slug) : null;
@@ -9699,7 +9773,7 @@ async function telaRecompensas(recarregar = true){
   const alvo = logado ? abertos.filter(x => x.preco > d.saldo).sort((a, b) => a.preco - b.preco)[0] : null;
   const proxHTML = alvo ? `
           <div class="rec-prox">
-            <span class="rec-prox-arte"><img src="${esc(arteRecompensa(alvo))}" alt=""></span>
+            <span class="rec-prox-arte"><img src="${esc(arteRecompensa(alvo))}"${attrSoPeca(alvo)} alt=""></span>
             <div class="rec-prox-txt">
               <span class="cub-rotulo">Próximo prêmio</span><b>${esc(alvo.nome)}</b>
               <i class="rec-barra"><u style="width:${Math.max(3, Math.min(100, d.saldo / alvo.preco * 100))}%"></u></i>
@@ -9759,7 +9833,7 @@ ${caixasRecHTML(d, logado)}
         <h2 class="rec-titulo">Últimos vencedores</h2>
         <div class="rec-vencedores">${d.vencedores.map(v => `
           <div class="rec-venc">
-            <img src="${esc(arteRecompensa(v))}" alt="">
+            <img src="${esc(arteRecompensa(v))}"${attrSoPeca(v)} alt="">
             <div><b>${esc(v.nick)}</b><span>ganhou ${esc(v.premio)}</span>${v.bilhetes ? `<em>com ${fmtCub(v.bilhetes)} ${plural(v.bilhetes, "bilhete", "bilhetes")}${v.total ? ` de ${fmtCub(v.total)}` : ""}</em>` : ""}<small>${quandoRec(v.quando - d.diferenca)}</small></div>
           </div>`).join("")}</div>
       </section>` : ""}
@@ -9826,7 +9900,7 @@ function sorteioHTML(s, d, logado){
     <section class="rec-sorteio">
       <div class="rec-sorteio-premio">
         <span class="rec-selo">Sorteio</span>
-        <div class="rec-premio-arte${s.premio.tipo === "cubos" ? " rec-premio-cubos" : ""}"><img src="${esc(arteRecompensa(s.premio))}" alt=""></div>
+        <div class="rec-premio-arte${s.premio.tipo === "cubos" ? " rec-premio-cubos" : ""}"><img src="${esc(arteRecompensa(s.premio))}"${attrSoPeca(s.premio)} alt=""></div>
         <span class="rec-rot">Prêmio · 1 vencedor</span>
         <h2>${esc(s.premio.nome)}</h2>
         ${premioValor ? `<p class="dica">${premioValor}</p>` : ""}
@@ -9863,7 +9937,7 @@ function caixaRecHTML(c, d, logado){
   const falta = logado ? Math.max(0, c.preco - d.saldo) : 0;
   // Cubos aparecem com o valor; item NFT é surpresa: um "?" na cor da raridade do item (as mesmas cores das cartas do catálogo)
   const chip = p => p.tipo === "cubos"
-    ? `<span class="rec-cp" style="--cor:${COR_RARIDADE[p.raridade]}" data-dica="${fmtCub(p.cubos)} Cubos" tabindex="0"><img src="${esc(arteRecompensa(p))}" alt="" loading="lazy"><b>${fmtCub(p.cubos)}</b></span>`
+    ? `<span class="rec-cp" style="--cor:${COR_RARIDADE[p.raridade]}" data-dica="${fmtCub(p.cubos)} Cubos" tabindex="0"><img src="${esc(arteRecompensa(p))}"${attrSoPeca(p)} alt="" loading="lazy"><b>${fmtCub(p.cubos)}</b></span>`
     : `<span class="rec-cp rec-cp-nft" style="--cor:${COR_FAIXA_CX[p.faixa] || COR_FAIXA_CX[1]}" data-dica="Item NFT ${(RARIDADE[p.faixa] || "COMUM").toLowerCase()} surpresa${p.esgotado ? " (esgotado)" : ""}" tabindex="0"${p.esgotado ? ' data-esgotado="1"' : ""}><i>?</i></span>`;
   return `
     <article class="rec-caixa" data-cor="${esc(c.cor)}">
@@ -9933,7 +10007,7 @@ function itemRecHTML(x, d, logado){
     <article class="rec-item f${f}${esgotado ? " esgotado" : ""}${pode ? " pode" : ""}">
       ${RARIDADE[f] ? `<span class="card-raro rec-raro">${RARIDADE[f]}</span>` : ""}
       <span class="rec-estoque">${esgotado ? "Esgotado" : `Restam ${x.restam}`}</span>
-      <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}" alt="" loading="lazy"></div>
+      <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}"${attrSoPeca(x)} alt="" loading="lazy"></div>
       <h3>${esc(x.nome)}</h3>
       ${x.descricao ? `<p class="dica">${esc(x.descricao)}</p>` : ""}
       ${x.limite ? `<small class="rec-limite">${x.limite === 1 ? "1 por pessoa" : `Até ${x.limite} por pessoa`}</small>` : ""}
@@ -10024,7 +10098,7 @@ function confirmarTroca(x){
   fundo.innerHTML = `
     <div class="convite-caixa pix-caixa rec-confirma" role="dialog" aria-modal="true" aria-label="Trocar Cubos">
       <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
-      <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}" alt=""></div>
+      <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}"${attrSoPeca(x)} alt=""></div>
       <h2>${esc(x.nome)}</h2>
       <p class="rec-confirma-preco">${moedaRec(x.preco)}</p>
       ${pode ? `<p>Seu saldo fica em <b>${fmtCub(saldo - x.preco)} Cubos</b>. Depois da troca, abrimos um ticket no Discord e entregamos o item na sua carteira em até <b>${x.prazo} ${plural(x.prazo, "dia", "dias")}</b>.</p>`
@@ -10046,7 +10120,7 @@ function confirmarTroca(x){
       saldoCubinhos = y.saldo; mostrarSaldoCubinhos();
       fundo.querySelector(".convite-caixa").innerHTML = `
         <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
-        <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}" alt=""></div>
+        <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}"${attrSoPeca(x)} alt=""></div>
         <h2>Troca feita! 🎉</h2>
         <p><b>${esc(x.nome)}</b> é seu. ${y.ticket ? "Abrimos um ticket no Discord só seu para combinar a entrega" : "A nossa equipe vai te chamar no Discord para combinar a entrega"}, em até <b>${y.prazo} ${plural(y.prazo, "dia", "dias")}</b>.</p>
         <div class="pix-botoes">${y.ticket ? `<a class="cta cta-leve" href="${esc(y.ticket)}" target="_blank" rel="noopener">Ver meu ticket</a>` : ""}<button type="button" class="cta" id="recTrocaOk">Continuar</button></div>`;
@@ -16636,7 +16710,7 @@ async function adminRecompensas(alvo){
       </div>
       ${d.sorteios.length ? `<div class="rec-adm-lista">${d.sorteios.map(s => `
         <div class="rec-adm-linha">
-          <img src="${esc(arteRecompensa(s.premio))}" alt="">
+          <img src="${esc(arteRecompensa(s.premio))}"${attrSoPeca(s.premio)} alt="">
           <div><b>${esc(s.premio.nome)}</b><span class="dica">${faseTxt[s.fase] || s.fase} · bilhete ${fmtCub(s.preco)} Cubos · ${fmtCub(s.total)} bilhetes de ${s.pessoas} ${plural(s.pessoas, "pessoa", "pessoas")}<br>${quandoRec(s.inicio)} → ${quandoRec(s.fim)}${s.minimo ? ` · mínimo ${fmtCub(s.minimo)}` : ""}${s.prorrogado && s.status === "aberto" ? " · ⏳ prorrogado" : ""}${s.motivoCancelado === "minimo" ? " · não chegou ao mínimo (Cubos devolvidos)" : ""}${s.vencedor ? ` · 🏆 <b>${esc(s.vencedor.nick || s.vencedor.discordId)}</b> (${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")})${s.ticket ? ` · <a href="${esc(s.ticket)}" target="_blank" rel="noopener">ticket</a>` : ""}` : s.status === "sorteado" ? " · ninguém participou" : ""}</span></div>
           ${s.status === "aberto" ? `<div class="rec-adm-acoes"><button type="button" class="opt" data-s-editar="${esc(s.id)}">Editar</button><button type="button" class="opt" data-s-sortear="${esc(s.id)}">Sortear agora</button><button type="button" class="opt" data-s-cancelar="${esc(s.id)}">Cancelar</button></div>` : ""}
         </div>`).join("")}</div>` : `<p class="dica">Nenhum sorteio ainda.</p>`}
@@ -16659,7 +16733,7 @@ async function adminRecompensas(alvo){
       </div>
       ${d.itens.length ? `<div class="rec-adm-lista">${d.itens.map(i => `
         <div class="rec-adm-linha${i.ativo ? "" : " apagado"}">
-          <img src="${esc(arteRecompensa(i))}" alt="">
+          <img src="${esc(arteRecompensa(i))}"${attrSoPeca(i)} alt="">
           <div><b>${esc(i.nome)}</b><span class="dica">${fmtCub(i.preco)} Cubos · saíram ${i.vendidos} de ${i.estoque}${i.limite ? ` · ${i.limite} por pessoa` : ""}${i.ativo ? "" : " · escondido da loja"}</span></div>
           <div class="rec-adm-acoes"><button type="button" class="opt" data-i-editar="${esc(i.id)}">Editar</button><button type="button" class="opt" data-i-ativo="${esc(i.id)}">${i.ativo ? "Esconder" : "Mostrar"}</button><button type="button" class="opt" data-i-apagar="${esc(i.id)}">Apagar</button></div>
         </div>`).join("")}</div>` : `<p class="dica">Nenhum item na loja ainda.</p>`}
