@@ -426,6 +426,9 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
   color:var(--mudo);padding:0;margin-bottom:16px;
 }
 .voltar:hover{color:var(--ouro)}
+.voltar{display:inline-flex;align-items:center;gap:6px;cursor:pointer}   /* seta em ícone, no lugar do sinal de menor */
+.voltar-ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.voltar:hover .voltar-ico{transform:translateX(-3px)}
 .item{display:grid;gap:22px;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
 @media(max-width:760px){.item{grid-template-columns:1fr}}
 .vitrine{
@@ -1400,6 +1403,7 @@ body{background:#16122e}
 .rec-passos li{display:flex;align-items:center;gap:10px;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mudo)}
 .rec-passos li > b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3fd8ff,#b56cff);color:#10131c;font-weight:800}
 .rec-passos strong{display:block;color:var(--texto);font-size:13.5px}
+.rec-h1{text-wrap:balance}   /* título quebra em linhas do mesmo tamanho */
 .rec-secao{margin:0 0 18px}
 .rec-titulo{font-size:18px;margin:0 0 10px}
 .rec-rot{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo)}
@@ -1508,6 +1512,8 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .rec-confirma-preco .rec-cubos b{font-size:22px}
 .rec-confirma-preco .rec-cubos img{width:28px;height:28px}
 .rec-confirma p{color:#dfe7ff}
+.rec-confirma{background:radial-gradient(ellipse at 20% 0,rgba(63,140,255,.22),transparent 60%),radial-gradient(ellipse at 85% 100%,rgba(255,60,200,.12),transparent 55%),linear-gradient(160deg,rgba(20,28,68,.96),rgba(29,20,66,.96));border-color:rgba(160,140,255,.3)}   /* azul-escuro com roxo, igual à janela das caixas */
+.rec-confirma .pix-botoes:empty{display:none}
 .rec-confirma .pix-botoes{flex-wrap:nowrap}.rec-confirma .pix-botoes > *{flex:1;box-sizing:border-box;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;font:800 14px var(--corpo);margin:0}
 .rec-confirma .pix-botoes .cta:not(.cta-leve){border-bottom-width:2px}
 @media (max-width:700px){
@@ -1523,7 +1529,12 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .rec-adm h3{margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .cx-adm{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.02)}
 .cx-adm summary{cursor:pointer;padding:4px 0}
-.cx-adm-cab,.cx-adm-pr{display:grid;grid-template-columns:58px minmax(140px,1fr) 80px 80px 170px 70px 40px;gap:8px;align-items:center}
+.cx-adm-cab,.cx-adm-pr{display:grid;grid-template-columns:58px minmax(140px,1fr) 80px 80px 170px 70px 70px 40px;gap:8px;align-items:center}
+.cx-adm-ord{display:inline-flex;gap:4px}.cx-adm-ord .opt{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.cx-adm-ord svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cx-adm-pr:first-child [data-pr-mover="-1"],.cx-adm-pr:last-child [data-pr-mover="1"]{opacity:.3;pointer-events:none}
+.cx-adm-pr:nth-child(n+6){opacity:.6}   /* do 6º em diante não aparece no site */
+.cx-adm-pr:nth-child(n+6):focus-within{opacity:1}
 .cx-adm-f{display:block;min-width:0}.cx-adm-f input{width:100%;box-sizing:border-box}.cx-adm-rot{display:none}
 .cx-adm-x{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .cx-adm-cab{font-size:11px;color:var(--mudo);margin:6px 0 4px}
@@ -1536,11 +1547,12 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 /* celular: cada prêmio vira um cartãozinho, com o nome em cima de cada campo */
 @media(max-width:700px){
   .cx-adm-cab{display:none}
-  .cx-adm-pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"tipo chance chance x" "v v p p" "saiu saiu saiu saiu";gap:8px 10px;padding:10px;border:1px solid var(--linha);border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:10px}
+  .cx-adm-pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"tipo chance chance x" "v v p p" "ord saiu saiu saiu";gap:8px 10px;padding:10px;border:1px solid var(--linha);border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:10px}
   .cx-adm-pr>.cx-adm-tipo{grid-area:tipo;justify-self:start}.cx-adm-pr>.cx-adm-chance{grid-area:chance;justify-self:end;text-align:right}
   .cx-adm-pr>.cx-adm-x{grid-area:x;justify-self:end}.cx-adm-v{grid-area:v}.cx-adm-p{grid-area:p}.cx-adm-e{grid-area:e}.cx-adm-saiu{grid-area:saiu;align-self:end;font-size:11px}
   .cx-adm-pr[data-tipo="cubos"]>.cx-adm-e{display:none}.cx-adm-saiu:empty{display:none}
-  .cx-adm-pr[data-tipo="nft"]{grid-template-areas:"tipo chance chance x" "v v v v" "p e saiu saiu"}
+  .cx-adm-pr[data-tipo="nft"]{grid-template-areas:"tipo chance chance x" "v v v v" "p e saiu saiu" "ord ord ord ord"}
+  .cx-adm-pr>.cx-adm-ord{grid-area:ord;justify-self:start}
   .cx-adm-pr[data-tipo="nft"]>.cx-adm-tipo{max-width:120px}
   .cx-adm-rot{display:block;font-size:11px;color:var(--mudo);margin-bottom:3px}
 }
@@ -2021,6 +2033,10 @@ a.botao-pacote{display:inline-block;text-decoration:none}
   border:1px solid rgba(160,140,255,.3);box-shadow:0 0 40px rgba(120,90,255,.15)}
 .rec-vitrine .rec-titulo{font-size:26px;margin:2px 0 6px}
 .rec-vitrine .rec-caixa{background:rgba(8,12,30,.45);border-color:rgba(255,255,255,.12);align-items:stretch}
+/* botão Abrir das caixas: no tom das janelinhas 1-2-3 (painel escuro com borda), sem cor forte */
+.rec-vitrine .rec-caixa .cta[data-rec-caixa]{background:var(--painel);border:1px solid var(--linha);color:var(--texto);transition:border-color .2s,box-shadow .2s}
+.rec-vitrine .rec-caixa .cta[data-rec-caixa]:hover{border-color:rgba(160,140,255,.6);box-shadow:0 0 12px rgba(160,140,255,.25)}
+.rec-vitrine .rec-caixa .cta[data-rec-caixa]:active{transform:translateY(1px)}
 .rec-vitrine .rec-caixa[data-cor="azul"]{box-shadow:inset 0 -60px 80px -40px rgba(70,150,255,.35)}
 .rec-vitrine .rec-caixa[data-cor="rosa"]{box-shadow:inset 0 -60px 80px -40px rgba(255,80,210,.32)}
 .rec-vitrine .rec-caixa[data-cor="dourado"]{box-shadow:inset 0 -60px 80px -40px rgba(255,190,60,.32)}
@@ -9498,7 +9514,7 @@ function ligarMinhasColecoes(){
 async function telaPerfil(){
   app.innerHTML = `
     <div class="envoltorio perf-tela">
-      <button class="voltar" id="voltarPerf">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltarPerf"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <header class="perf-topo">
         <div class="perf-avatar"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&size=l&direction=2&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></div>
         <div class="perf-nome"><span class="rec-rot">Meu perfil</span><h1>${esc(sessao.habboName)}</h1><p class="dica">Os NFTs do Habbo que você tem e o que já é seu no catálogo.</p></div>
@@ -9596,7 +9612,7 @@ function desenharPerfil(msg = ""){
 async function telaCubinhos(){
   app.innerHTML = `
     <div class="envoltorio cub-tela">
-      <button class="voltar" id="voltarCub">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltarCub"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <h1 class="cub-h1" style="margin:0 0 6px">Meus Cubos</h1>
       <div id="cubConteudo"><p class="dica">Carregando...</p></div>
     </div>`;
@@ -9772,7 +9788,7 @@ async function telaRecompensas(recarregar = true){
   if (recarregar || !recDados) {
     app.innerHTML = `
       <div class="envoltorio rec-tela">
-        <button class="voltar" id="voltarRec">&lt; Voltar ao catálogo</button>
+        <button class="voltar" id="voltarRec"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
         <p class="dica">Carregando as recompensas...</p>
       </div>`;
     document.getElementById("voltarRec").onclick = () => { location.hash = ""; };
@@ -9809,12 +9825,12 @@ async function telaRecompensas(recarregar = true){
 
   app.innerHTML = `
     <div class="envoltorio rec-tela">
-      <button class="voltar" id="voltarRec">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltarRec"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <header class="rec-topo">
         <div class="rec-topo-txt">
           <span class="rec-sobre">Recompensas</span>
-          <h1>Troque seus Cubos por prêmios</h1>
-          <p class="dica">Participe do sorteio, escolha itens na loja ou resgate um código de campanha.</p>
+          <h1 class="rec-h1">Acumule Cubos e troque por prêmios</h1>
+          <p class="dica rec-h1">Participe de sorteios, abra caixas misteriosas e resgate itens na loja.</p>
         </div>
         ${saldoHTML}
       </header>
@@ -9974,7 +9990,7 @@ function caixasRecHTML(d, logado){
       <section class="rec-secao rec-vitrine">
         <span class="rec-sobre">✦ Tente a sorte</span>
         <h2 class="rec-titulo">Caixas Misteriosas</h2>
-        <p class="dica rec-caixas-sobre">Abra uma caixa, escolha <b>uma</b> das 3 cartas e leve o prêmio. Depois, vire as outras para ver o que tinha nelas.
+        <p class="dica rec-caixas-sobre">Abra uma caixa, escolha <b>uma</b> das 3 cartas e leve o prêmio. Prêmios em Cubos vão direto para o seu saldo.
           ${logado ? (sorte ? `<span class="rec-sorte">Seu nível <b>${esc(d.nivel.nome)}</b> dá <b>+${Math.round(sorte * 100)}%</b> de chance nos prêmios raros e lendários.</span>` : `<span class="rec-sorte">Quanto maior o seu nível, maior a chance de prêmios raros e lendários.</span>`) : ""}</p>
         ${d.caixaPendente ? `<div class="rec-pendente"><span>Sua <b>${esc(d.caixaPendente.nome)}</b> está aberta esperando você escolher uma carta.</span><button type="button" class="cta" data-rec-pendente>Escolher agora</button></div>` : ""}
         <div class="rec-cx-trilho">
@@ -10011,12 +10027,12 @@ function confirmarCaixa(c){
       <p class="rec-confirma-preco">${moedaRec(c.preco)}</p>
       ${pode ? `<p>Seu saldo fica em <b>${fmtCub(saldo - c.preco)} Cubos</b>. Saem 3 cartas e você escolhe uma: ela é o seu prêmio.</p>`
         : saldo >= c.preco ? `<p>Seus Cubos de compras recentes ainda estão sendo liberados (leva 24 h depois da compra). Agora você pode usar <b>${fmtCub(livre)} Cubos</b>.</p>`
-        : `<p>Faltam <b>${fmtCub(c.preco - saldo)} Cubos</b> para essa caixa. Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
+        : `<p>Faltam <b>${fmtCub(c.preco - saldo)} Cubos</b> para essa caixa.<br>Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
       <p class="rec-msg" id="recTrocaMsg"></p>
-      <div class="pix-botoes">${pode ? `<button type="button" class="cta cta-leve" id="recTrocaNao">Voltar</button><button type="button" class="cta" id="recTrocaSim">Abrir a caixa</button>` : `<button type="button" class="cta" id="recTrocaNao">Entendi</button>`}</div>
+      <div class="pix-botoes">${pode ? `<button type="button" class="cta cta-leve" id="recTrocaNao">Voltar</button><button type="button" class="cta" id="recTrocaSim">Abrir a caixa</button>` : ""}</div>
     </div>`;
   document.body.appendChild(fundo);
-  document.getElementById("pixFechar").onclick = document.getElementById("recTrocaNao").onclick = fecharPix;
+  fundo.querySelectorAll("#pixFechar, #recTrocaNao").forEach(b => { b.onclick = fecharPix; });   // sem saldo: só o × fecha (não tem mais o Entendi)
   const sim = document.getElementById("recTrocaSim");
   if (sim) sim.onclick = async () => {
     const msg = document.getElementById("recTrocaMsg");
@@ -10136,12 +10152,12 @@ function confirmarTroca(x){
       <p class="rec-confirma-preco">${moedaRec(x.preco)}</p>
       ${pode ? `<p>Seu saldo fica em <b>${fmtCub(saldo - x.preco)} Cubos</b>. Depois da troca, abrimos um ticket no Discord e entregamos o item na sua carteira em até <b>${x.prazo} ${plural(x.prazo, "dia", "dias")}</b>.</p>`
         : saldo >= x.preco ? `<p>Seus Cubos de compras recentes ainda estão sendo liberados (leva 24 h depois da compra). Agora você pode usar <b>${fmtCub(livre)} Cubos</b>.</p>`
-        : `<p>Faltam <b>${fmtCub(x.preco - saldo)} Cubos</b> para esse item. Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
+        : `<p>Faltam <b>${fmtCub(x.preco - saldo)} Cubos</b> para esse item.<br>Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
       <p class="rec-msg" id="recTrocaMsg"></p>
-      <div class="pix-botoes">${pode ? `<button type="button" class="cta cta-leve" id="recTrocaNao">Voltar</button><button type="button" class="cta" id="recTrocaSim">Confirmar troca</button>` : `<button type="button" class="cta" id="recTrocaNao">Entendi</button>`}</div>
+      <div class="pix-botoes">${pode ? `<button type="button" class="cta cta-leve" id="recTrocaNao">Voltar</button><button type="button" class="cta" id="recTrocaSim">Confirmar troca</button>` : ""}</div>
     </div>`;
   document.body.appendChild(fundo);
-  document.getElementById("pixFechar").onclick = document.getElementById("recTrocaNao").onclick = fecharPix;
+  fundo.querySelectorAll("#pixFechar, #recTrocaNao").forEach(b => { b.onclick = fecharPix; });   // sem saldo: só o × fecha (não tem mais o Entendi)
   const sim = document.getElementById("recTrocaSim");
   if (sim) sim.onclick = async () => {
     const msg = document.getElementById("recTrocaMsg");
@@ -10170,7 +10186,7 @@ function telaSacola(){
 
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltarSacola">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltarSacola"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <h1 class="cub-h1" style="margin:0 0 6px">Minha sacola</h1>
       ${PIX_MODO ? `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e pague aqui mesmo com <b>Pix</b> ou <b>cartão</b>, ou clique em <b>Comprar pelo Discord</b> para comprar com o atendimento da NFT-SE.</p>` : `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e clique em <b>Perguntar o preço</b>: você será redirecionado para o atendimento da NFT-SE, que receberá sua lista.</p>`}
       ${!itens.length ? `<p style="color:var(--mudo)">Sua sacola está vazia. Abra um item e clique em <b>Adicionar à sacola</b>.</p>` : `
@@ -10367,7 +10383,7 @@ function telaFavoritos(){
 
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltarFav">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltarFav"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <h1 class="cub-h1" style="margin:0 0 16px">Meus favoritos</h1>
       <div class="abas" role="tablist" style="padding:0;margin:0 0 12px">${abas}</div>
       <input class="busca busca-favoritos" id="buscaFav" type="search" placeholder="Buscar nos favoritos..." value="${esc(favTermo)}">
@@ -10491,7 +10507,7 @@ function itensDoVisualHTML(figura){
 
 async function telaVisuais(){
   const cabecalho = `
-    <button class="voltar" id="voltarVisuais">&lt; Voltar ao catálogo</button>
+    <button class="voltar" id="voltarVisuais"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
     <h1 class="cub-h1" style="margin:0 0 6px">Meus visuais</h1>
     <p class="dica" style="margin:0 0 16px">Os visuais que você salvou no <a href="#editor">Editor de Visuais</a>.</p>`;
 
@@ -13858,7 +13874,7 @@ function telaEditor(){
   const linhaCel = celularEd ? `<div class="linha-cel-editor">${buscaHTML}${painelCores ? `<button type="button" class="botao-cores-cel" id="abrirCoresEditor" aria-label="Trocar a cor da peça"><span class="bolinha-cor" style="background:${esc(corAtualHex)}"></span>Cores</button>` : ""}</div>` : "";
   app.innerHTML = `
     <div class="envoltorio envoltorio-editor">
-      <button class="voltar" id="voltarEditor">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltarEditor"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <h1 style="margin:0 0 6px">Editor de Visuais</h1>
       <p class="dica dica-editor-curta" style="margin:0 0 12px">Monte, experimente e salve seus visuais.</p>
       <p class="dica dica-editor-longa" style="margin:0 0 16px">
@@ -14892,7 +14908,7 @@ function telaItem(it){
 
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltar">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltar"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <div class="item">
         <div class="vitrine${it.img ? " vitrine-cheia" : ""}">${cardArte(it)}</div>
         <div>
@@ -16347,7 +16363,7 @@ function telaAdmin(){
   if (!souAdmin) {
     app.innerHTML = `
       <div class="envoltorio">
-        <button class="voltar" id="voltarAdmin">&lt; Voltar ao catálogo</button>
+        <button class="voltar" id="voltarAdmin"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
         <h1 style="margin:0 0 10px">Administração</h1>
         <p class="dica">Esta página é só para quem tem o cargo <b>Administrador</b> no Discord da NFT-SE.</p>
         <details style="margin-top:14px;max-width:360px">
@@ -16377,7 +16393,7 @@ function telaAdmin(){
   const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"], ["cubinhos", "🧊 Cubos"], ["recompensas", "🎁 Recompensas"], ["depoimentos", "💬 Depoimentos"]];
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltarAdmin">&lt; Voltar ao catálogo</button>
+      <button class="voltar" id="voltarAdmin"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <h1 style="margin:0 0 14px">Administração</h1>
       <div class="abas" role="tablist" style="padding:0;margin:0 0 18px">
         ${abas.map(([id, rotulo]) => `<button class="aba" role="tab" aria-selected="${id === abaAdmin}" data-aba-admin="${id}">${rotulo}</button>`).join("")}
@@ -16583,6 +16599,7 @@ async function adminCaixas(el){
       ${p.tipo === "nft" ? `<label class="cx-adm-f cx-adm-e"><span class="cx-adm-rot">Estoque</span><input class="figura" type="number" min="0" data-f="estoque" value="${p.estoque || 1}" title="Quantos podem sair"></label>` : `<span class="cx-adm-e"></span>`}
       <span class="cx-adm-chance" data-chance></span>
       <span class="dica cx-adm-saiu">${p.saiu ? `saíram ${p.saiu}` : ""}</span>
+      <span class="cx-adm-ord"><button type="button" class="opt" data-pr-mover="-1" aria-label="Subir prêmio" title="Subir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" class="opt" data-pr-mover="1" aria-label="Descer prêmio" title="Descer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
       <button type="button" class="opt cx-adm-x" data-pr-tirar aria-label="Tirar prêmio">✕</button>
     </div>`;
   const caixaHTML = c => `
@@ -16596,7 +16613,8 @@ async function adminCaixas(el){
         <label class="admin-campo">Descrição (opcional)<input class="figura" data-c="descricao" maxlength="160" value="${esc(c.descricao || "")}"></label>
         <label class="admin-campo cx-adm-liga"><input type="checkbox" data-c="ativo" ${c.ativo ? "checked" : ""}> Mostrar no site</label>
       </div>
-      <div class="cx-adm-cab"><span>Prêmio</span><span>Valor / item</span><span>Peso</span><span>Estoque</span><span>Chance</span><span></span><span></span></div>
+      <p class="dica" style="margin:4px 0 0">A ordem daqui é a ordem dos quadradinhos no site. Aparecem só os <b>5 primeiros</b>; use as setinhas para mudar.</p>
+      <div class="cx-adm-cab"><span>Prêmio</span><span>Valor / item</span><span>Peso</span><span>Estoque</span><span>Chance</span><span></span><span>Ordem</span><span></span></div>
       <div class="cx-adm-premios">${c.premios.map(linhaPremio).join("")}</div>
       <div class="rec-adm-botoes"><button type="button" class="opt" data-add="cubos">+ Prêmio em Cubos</button><button type="button" class="opt" data-add="nft">+ Item NFT</button></div>
       <p class="dica cx-adm-media" data-media></p>
@@ -16652,6 +16670,12 @@ async function adminCaixas(el){
       if (add) { box.querySelector(".cx-adm-premios").insertAdjacentHTML("beforeend", linhaPremio({ tipo: add.dataset.add, peso: 5, estoque: 1 })); recalcular(box); return; }
       const tirar = e.target.closest("[data-pr-tirar]");
       if (tirar) { tirar.closest(".cx-adm-pr").remove(); recalcular(box); return; }
+      const mover = e.target.closest("[data-pr-mover]");
+      if (mover) {
+        const l = mover.closest(".cx-adm-pr"), viz = mover.dataset.prMover === "-1" ? l.previousElementSibling : l.nextElementSibling;
+        if (viz) { mover.dataset.prMover === "-1" ? viz.before(l) : viz.after(l); recalcular(box); mover.focus(); }
+        return;
+      }
       if (e.target.closest("[data-apagar-caixa]")) {
         const nome = box.querySelector('[data-c="nome"]').value || "esta caixa", msg = box.querySelector("[data-msg]");
         if (!confirm(`Apagar "${nome}"? Não dá para desfazer. As caixas que já foram abertas continuam no histórico. (Se quiser só tirar do site, desmarque "Mostrar no site".)`)) return;
