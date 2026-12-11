@@ -1818,6 +1818,9 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .voo{perspective:1400px;position:relative;z-index:1}
 /* janela de cada carta: corta a parte que ainda está abaixo da borda da frente da caixa (a parede é transparente) */
 .voo-janela{position:relative;z-index:1}
+/* nuvem de poeirinha fina que acompanha a carta escolhida: nasce na cor do verso e muda para a cor da frente */
+.voo-nuvem{position:absolute;inset:-18%;pointer-events:none;z-index:5;transition:color 1s ease}
+.voo-nuvem i{position:absolute;width:2px;height:2px;margin:-1px 0 0 -1px;border-radius:50%;background:currentColor;box-shadow:0 0 3px currentColor;opacity:0}
 .mesa.guardadas .voo{opacity:0}
 .virar{width:220px;height:330px;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform:rotateY(180deg)}
 .virar.aberta{transform:none}
@@ -1909,10 +1912,11 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 /* as outras cartas apagam no suspense e continuam apagadas (sem piscar) até o resultado; toda mudança de brilho é suave */
 .mesa.cartas-cx .voo{transition:opacity .5s}
 .mesa.suspense .voo:not(.escolhida){opacity:.45}
-.mesa.cartas-cx .voo.carregando .costas{animation:cartaCarrega .45s ease-in-out infinite alternate}
-@keyframes cartaCarrega{from{filter:drop-shadow(0 16px 22px rgba(0,0,0,.5)) drop-shadow(0 0 6px var(--cs))}to{filter:drop-shadow(0 16px 22px rgba(0,0,0,.5)) drop-shadow(0 0 26px var(--cs)) brightness(1.18)}}
+.mesa.cartas-cx .voo.carregando .costas{animation:cartaCarrega 1.1s ease-in-out infinite alternate}   /* luz atrás mais calma (11/12/2026) */
+@keyframes cartaCarrega{from{filter:drop-shadow(0 16px 22px rgba(0,0,0,.5)) drop-shadow(0 0 6px var(--cs))}to{filter:drop-shadow(0 16px 22px rgba(0,0,0,.5)) drop-shadow(0 0 14px var(--cs)) brightness(1.07)}}
 .poeira-festa{position:fixed;inset:0;pointer-events:none;z-index:950;mix-blend-mode:screen;contain:strict}
 .poeira-festa i{position:absolute;left:0;top:0;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#fff;box-shadow:0 0 4px 1px var(--c);opacity:0}
+.poeira-festa i.fina{width:2px;height:2px;margin:-1px 0 0 -1px;background:var(--c);box-shadow:0 0 3px var(--c)}   /* poeira fina na cor da carta */
 .poeira-festa i.br{width:4px;height:4px;margin:-2px 0 0 -2px;box-shadow:0 0 4px 1px #fff,0 0 10px 3px var(--c)}
 .poeira-festa b{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 16px var(--c),inset 0 0 16px var(--c);opacity:0}
 /* moedas voando da carta para o menu (ficam atrás da carta ganha, z 3, e na frente do resto) */
@@ -1989,7 +1993,9 @@ a.botao-pacote{display:inline-block;text-decoration:none}
 .mesa-ganhou{text-align:center;margin:22px auto 0;max-width:560px;display:flex;flex-direction:column;gap:4px;animation:outroAparece .4s ease-out}
 .mesa-ganhou strong{font-size:22px;color:#fff}.mesa-ganhou b{color:#ffc93c}
 .mesa-ganhou span{color:#c9d6ee}.mesa-ganhou a{color:#7fe3ff}
-.mesa-fundo[data-cx] .mesa-ganhou{margin-top:56px}.mesa-fundo[data-cx] .mesa-ganhou b{color:#3fd8ff}
+.mesa-fundo[data-cx] .mesa-ganhou{margin-top:56px}.mesa-fundo[data-cx] .mesa-ganhou[hidden]{display:none}
+/* enquanto escolhe, o lugar dos botões do resultado não conta: cartas + texto ficam no meio da tela */
+.mesa-fundo[data-cx] .mesa:not(.resultado) ~ .mesa-botoes{min-height:0;margin-top:0}.mesa-fundo[data-cx] .mesa-ganhou b{color:#3fd8ff}
 .festa{position:fixed;inset:0;pointer-events:none;z-index:950}
 .festa i{position:absolute;width:9px;height:9px;border-radius:2px}
 /* carta de prêmio (frente) */
@@ -8289,6 +8295,15 @@ function precarregarCaixa(kit){
 }
 const esperarCaixa = kit => Promise.race([precarregarCaixa(kit), new Promise(r => setTimeout(r, 5000))]);
 async function abrirCaixaQuandoPronta(ab){ await esperarCaixa(kitCaixa(ab.cor)); abrirCaixaMisteriosa(ab); }
+// quando o texto "Escolha uma carta" aparece, o conjunto se recentraliza na tela: em vez de pular, desliza devagar até o lugar novo
+function subirSuave(el, mudar, assenta = false){
+  const antes = el.getBoundingClientRect().top; mudar();
+  const dif = antes - el.getBoundingClientRect().top;
+  if (dif && !matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate(assenta
+    // passa um pouquinho do lugar e desce de volta, como quem se ajeita (termina exatamente no centro)
+    ? [{ transform: `translateY(${dif}px)`, easing: "cubic-bezier(.33,0,.25,1)" }, { transform: `translateY(${-Math.sign(dif) * Math.min(14, Math.abs(dif) * .35)}px)`, offset: .55, easing: "cubic-bezier(.45,0,.35,1)" }, { transform: "translateY(0)" }]
+    : [{ transform: `translateY(${dif}px)` }, { transform: "translateY(0)" }], { duration: assenta ? 1600 : 900, easing: assenta ? "linear" : "cubic-bezier(.33,0,.2,1)" });
+}
 function abrirCaixaMisteriosa(ab){
   document.querySelectorAll(".mesa-fundo").forEach(m => m.remove());
   const caixa = (recDados && recDados.caixas || []).find(c => c.id === ab.caixa);
@@ -8312,7 +8327,7 @@ function abrirCaixaMisteriosa(ab){
   };
   fundo.addEventListener("keydown", e => { const c = e.target.closest && e.target.closest(".mesa.escolhendo .voo"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); escolher(Number(c.dataset.carta)); } });
   addEventListener("hashchange", fechar);
-  const prontoParaEscolher = () => { mesa.classList.add("escolhendo"); dica.hidden = false; fundo.querySelectorAll(".voo").forEach(v => v.tabIndex = 0); };
+  const prontoParaEscolher = () => { mesa.classList.add("escolhendo"); subirSuave(mesa, () => { dica.hidden = false; }, true); dica.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: "ease" }); fundo.querySelectorAll(".voo").forEach(v => v.tabIndex = 0); };
   async function escolher(i){
     if (ocupado || resultado) return; ocupado = true;
     // trava a mesa onde ela está: daqui em diante textos aparecem e somem embaixo (Virando..., Você ganhou, botões)
@@ -8337,13 +8352,15 @@ function abrirCaixaMisteriosa(ab){
     // coloca o prêmio de verdade na frente de cada carta e vira a escolhida
     cartas.forEach((c, j) => { const f = c.querySelector(".carta-premio"); f.outerHTML = cartaPremioHTML(resultado.cartas[j]); if (j !== resultado.escolhida) c.classList.add("perdida"); });
     const ganha = cartas[resultado.escolhida];
+    const nuvem = nuvemCarta(ganha, COR_PO_CAIXA[fundo.dataset.cx] || COR_PO_CAIXA.comum);   // cor do verso
     await explosaoCarga(ganha, COR_PO_CAIXA[fundo.dataset.cx] || COR_PO_CAIXA.comum);
     if (!fundo.isConnected) return;
     dica.hidden = true;
     ganha.classList.add("revelando"); ganha.querySelector(".virar").classList.add("aberta");
     setTimeout(() => {
-      susp.soltar(); ganha.classList.add("ganhou"); mesa.classList.add("resultado");
+      susp.soltar(); ganha.classList.add("ganhou"); subirSuave(mesa, () => mesa.classList.add("resultado"));
       const pg = resultado.cartas[resultado.escolhida];
+      nuvem.mudarCor(COR_RARIDADE[pg.raridade] || COR_RARIDADE.lendario); setTimeout(() => nuvem.sumir(), 3500);   // vira a cor da frente e depois se desfaz
       if (pg.raridade === "epico" || pg.raridade === "lendario") { ganha.style.setProperty("--cor-f", COR_RARIDADE[pg.raridade]); ganha.classList.add("forte"); }
       // a ganha vai para o meio (troca de lugar com a do meio), maior; as outras ficam menores
       const jans = cartas.map(c => c.parentNode), centro = jans[1].offsetLeft, gi = resultado.escolhida;
@@ -8362,8 +8379,7 @@ function abrirCaixaMisteriosa(ab){
       ganhou.innerHTML = resultado.obs === "esgotado"
         ? `<strong>Que azar: esse item acabou de esgotar</strong><span>Devolvemos os Cubos da caixa para você abrir outra.</span>`
         : `<strong>Você ganhou ${cubos ? `<b>${fmtCub(p.cubos)} Cubos</b>` : `<b>${esc(p.nome)}</b>`}!</strong><span>${cubos ? `Confira seu saldo em <a href="#cubos">Meus Cubos</a>.` : resultado.ticket ? `Abrimos um ticket no Discord para a entrega. <a href="${esc(resultado.ticket)}" target="_blank" rel="noopener">Ver meu ticket</a>` : "A nossa equipe vai te chamar no Discord para a entrega."}</span>`;
-      ganhou.hidden = false;
-      fundo.querySelectorAll("[data-depois]").forEach(b => b.hidden = false);
+      subirSuave(mesa, () => { ganhou.hidden = false; fundo.querySelectorAll("[data-depois]").forEach(b => b.hidden = false); });   // recentraliza deslizando
     }, 2300);
   }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) { fundo.querySelectorAll(".cx4,.cx4-toque,.cx4-dica").forEach(c => c.remove()); prontoParaEscolher(); return; }
@@ -8582,7 +8598,7 @@ function suspenseCarta(fundo, voo){
   let camada = null, erguida = null; const ERGUIDA = "translateY(-16px) scale(1.1)";
   if (!reduzido) {
     const q = [{ transform: "none" }, { transform: "translateY(-16px) scale(1.05)", offset: .16, easing: "ease-out" }];
-    for (let n = 0; n < 13; n++) q.push({ transform: `translateY(-16px) scale(${(1.05 + n * .004).toFixed(3)}) rotate(${((n % 2 ? -1 : 1) * (.3 + n * .22)).toFixed(2)}deg)`, offset: +(.22 + n * .058).toFixed(3) });
+    for (let n = 0; n < 13; n++) q.push({ transform: `translateY(-16px) scale(${(1.05 + n * .004).toFixed(3)}) rotate(${((n % 2 ? -1 : 1) * (.2 + n * .07)).toFixed(2)}deg)`, offset: +(.22 + n * .058).toFixed(3) });
     q.push({ transform: "translateY(-16px) scale(1.1)" });
     anims.push(voo.animate(q, { duration: MIN, fill: "forwards" }));
     camada = document.createElement("div"); camada.className = "poeira-festa"; document.body.appendChild(camada);
@@ -8699,25 +8715,49 @@ function enfeitesRevelacao(fundo, ganha, cores, forte){
 // clarão na carta na hora em que ela vira
 // Fim do suspense: a carta "estoura" de energia. Um clarão rápido e uma nuvem de poeira brilhante enche a carta
 // (nasce do meio e se espalha por ela toda); a poeira fica cintilando enquanto a carta vira. Resolve na hora de virar.
+// poeirinha fina em volta da carta, presa nela (vai junto quando a carta vai para o meio e cresce)
+function nuvemCarta(voo, cor){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return { mudarCor(){}, sumir(){} };
+  const rnd = (a, b) => a + Math.random() * (b - a), nuvem = document.createElement("div");
+  nuvem.className = "voo-nuvem"; nuvem.style.color = cor; voo.appendChild(nuvem);
+  let viva = true;
+  const grao = () => {
+    if (!viva || !nuvem.isConnected) return;
+    const p = document.createElement("i"), ang = Math.random() * Math.PI * 2, raio = rnd(.36, .5);
+    const x = 50 + Math.cos(ang) * raio * 100, y = 50 + Math.sin(ang) * raio * 100;
+    p.style.left = x + "%"; p.style.top = y + "%"; nuvem.appendChild(p);
+    const dx = Math.cos(ang) * rnd(6, 22), dy = Math.sin(ang) * rnd(6, 22) - rnd(10, 30);
+    p.animate([{ opacity: 0, transform: "translate(0,0)" }, { opacity: rnd(.6, 1), transform: `translate(${dx * .4}px,${dy * .4}px)`, offset: .35 },
+      { opacity: 0, transform: `translate(${dx}px,${dy}px)` }], { duration: rnd(1600, 2600), easing: "ease-out", fill: "forwards" }).finished.then(() => p.remove(), () => {});
+  };
+  for (let n = 0; n < 40; n++) setTimeout(grao, n * 25);
+  const tique = setInterval(() => { for (let n = 0; n < 4; n++) grao(); }, 90);
+  return {
+    mudarCor(c){ nuvem.style.color = c; },
+    sumir(){ viva = false; clearInterval(tique); setTimeout(() => nuvem.remove(), 2800); }
+  };
+}
 function explosaoCarga(voo, cor){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
   const r = voo.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, rnd = (a, b) => a + Math.random() * (b - a);
   const camada = document.createElement("div"); camada.className = "poeira-festa"; document.body.appendChild(camada);
   const costas = voo.querySelector(".costas");
-  if (costas) costas.animate([{ filter: "brightness(1)" }, { filter: "brightness(2.1) saturate(1.3)", offset: .25 }, { filter: "brightness(1)" }], { duration: 650, easing: "ease-out" });
+  if (costas) costas.animate([{ filter: "brightness(1)" }, { filter: "brightness(2.1) saturate(1.3)", offset: .25 }, { filter: "brightness(1)" }], { duration: 1100, easing: "ease-out" });
   const anel = document.createElement("b"); anel.style.cssText = `left:${cx}px;top:${cy}px;--c:${cor}`; camada.appendChild(anel);
-  anel.style.borderWidth = "1.5px"; anelFino(anel, 12, r.width * 1.3, { duration: 600, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+  // no lugar do círculo nítido: um brilho difuso que se espalha e some (11/12/2026, pedido dela)
+  anel.style.border = "none"; anel.style.background = `radial-gradient(circle, color-mix(in srgb, ${cor} 45%, transparent) 0%, color-mix(in srgb, ${cor} 18%, transparent) 45%, transparent 70%)`; anel.style.filter = "blur(6px)";
+  anelFino(anel, 30, r.width * 1.5, { duration: 1300, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
   emLotes(190, 50, () => {
     const p = document.createElement("i"), fx = rnd(-.55, .55), fy = rnd(-.55, .55), dx = fx * r.width, dy = fy * r.height, s = rnd(.25, .65);
     p.style.cssText = `left:${cx}px;top:${cy}px;--c:${Math.random() < .45 ? "#ffffff" : cor}`; if (Math.random() < .12) p.className = "br";
     camada.appendChild(p);
     p.animate([{ opacity: 0, transform: "translate(0,0) scale(.2)" },
-      { opacity: 1, transform: `translate(${dx * .85}px,${dy * .85}px) scale(${s * 1.3})`, offset: .18, easing: "cubic-bezier(.2,.7,.3,1)" },
+      { opacity: 1, transform: `translate(${dx * .85}px,${dy * .85}px) scale(${s * 1.3})`, offset: .3, easing: "cubic-bezier(.2,.7,.3,1)" },
       { opacity: rnd(.5, .9), transform: `translate(${dx}px,${dy - rnd(4, 18)}px) scale(${s})`, offset: .55 },
-      { opacity: 0, transform: `translate(${dx * 1.08}px,${dy - rnd(20, 45)}px) scale(.3)` }], { duration: rnd(1300, 2100), easing: "ease-out", fill: "forwards" }).finished.then(() => p.remove(), () => {});
+      { opacity: 0, transform: `translate(${dx * 1.08}px,${dy - rnd(20, 45)}px) scale(.3)` }], { duration: rnd(2000, 3000), easing: "ease-out", fill: "forwards" }).finished.then(() => p.remove(), () => {});
   });
-  setTimeout(() => camada.remove(), 2600);
-  return new Promise(ok => setTimeout(ok, 260));
+  setTimeout(() => camada.remove(), 3400);   // explosão mais lenta (11/12/2026, pedido dela)
+  return new Promise(ok => setTimeout(ok, 480));
 }
 // comemoração: explosão de poeira brilhante saindo da carta ganha (cores do prêmio e da caixa), com uma onda de luz;
 // épico e lendário ganham mais poeira e uma segunda onda
@@ -8733,6 +8773,7 @@ function explosaoPoeira(alvo, cores, forte){
   const rnd = (a, b) => a + Math.random() * (b - a);
   for (let n = 0; n < (forte ? 2 : 1); n++) {
     const b = document.createElement("b"); b.style.cssText = `left:${cx}px;top:${cy}px;--c:${cores[n % cores.length]}`; camada.appendChild(b);
+    b.style.borderWidth = "4px"; b.style.filter = "blur(5px) opacity(.55)";   // onda de luz difusa, sem o círculo nítido (11/12/2026)
     anelFino(b, 8, (forte ? 13 : 9) * 40, { duration: 900 + n * 300, delay: n * 160, easing: "cubic-bezier(.1,.7,.3,1)", fill: "both" });
   }
   const N = forte ? 260 : 160;
@@ -8746,7 +8787,16 @@ function explosaoPoeira(alvo, cores, forte){
       ...(brilha ? [{ opacity: 1, transform: em(.7, s * 1.9), offset: .32 }, { opacity: .6, transform: em(.76, s), offset: .4 }] : []),
       { opacity: .55, transform: em(.9, s * .8), offset: .62 }, { opacity: 0, transform: em(1, .2) }], { duration: rnd(1500, 2900), easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
   });
-  setTimeout(() => camada.remove(), 3300);
+  // poeira bem fina na cor da carta que saiu (raridade): sai das bordas da carta e flutua devagar para fora e para cima
+  emLotes(forte ? 170 : 120, 40, () => {
+    const p = document.createElement("i"), lado = Math.random() * Math.PI * 2;
+    const x0 = Math.cos(lado) * r.width * .5, y0 = Math.sin(lado) * r.height * .5, dist = rnd(30, 140), dx = Math.cos(lado) * dist, dy = Math.sin(lado) * dist * .7 - rnd(30, 90);
+    p.className = "fina"; p.style.cssText = `left:${(cx + x0).toFixed(1)}px;top:${(cy + y0).toFixed(1)}px;--c:${cores[0]}`;   // cor da carta que saiu (raridade)
+    camada.appendChild(p);
+    p.animate([{ opacity: 0, transform: "translate(0,0) scale(.6)" }, { opacity: rnd(.7, 1), transform: `translate(${dx * .3}px,${dy * .3}px) scale(1)`, offset: .2 },
+      { opacity: 0, transform: `translate(${dx}px,${dy}px) scale(.5)` }], { duration: rnd(2200, 3400), delay: rnd(0, 500), easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" });
+  });
+  setTimeout(() => camada.remove(), 4400);
 }
 // deixa as imagens da caixa já baixadas (a da cor mais comum), para ela não aparecer pela metade na primeira vez
 setTimeout(() => { ["sombra", "reflexo", "interno", "externo", "repouso", "pulso", "tampa", "luz"].forEach(n => { new Image().src = `/caixas/comum/${n}.webp?v=1`; }); }, 2500);
@@ -10076,7 +10126,7 @@ function confirmarCaixa(c){
       <p class="rec-confirma-preco">${moedaRec(c.preco)}</p>
       <h2>${esc(c.nome)}</h2>
       ${pode ? `<p>Cada caixa contém 3 cartas misteriosas.<br>Escolha uma para ganhar seu prêmio.</p>`
-        : saldo >= c.preco ? `<p>Seus Cubos de compras recentes ainda estão sendo liberados (leva 24 h depois da compra). Agora você pode usar <b>${fmtCub(livre)} Cubos</b>.</p>`
+        : saldo >= c.preco ? `<p>Seus Cubos de compras recentes não estão disponíveis para trocas e resgates. Aguarde o período de até 24 horas para utilizá-los.</p><p>Você possui <b>${fmtCub(livre)} ${livre === 1 ? "Cubo disponível" : "Cubos disponíveis"}</b> para usar.</p>`
         : `<p>Faltam <b>${fmtCub(c.preco - saldo)} Cubos</b> para essa caixa.<br>Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
       <p class="rec-msg" id="recTrocaMsg"></p>
       <div class="pix-botoes">${pode ? `<button type="button" class="cta" id="recTrocaSim">Abrir a caixa</button>` : ""}</div>
@@ -10202,7 +10252,7 @@ function confirmarTroca(x){
       <p class="rec-confirma-preco">${moedaRec(x.preco)}</p>
       <h2>${esc(x.nome)}</h2>
       ${pode ? `<p>Seu saldo fica em <b>${fmtCub(saldo - x.preco)} Cubos</b>. Depois da troca, abrimos um ticket no Discord e entregamos o item na sua carteira em até <b>${x.prazo} ${plural(x.prazo, "dia", "dias")}</b>.</p>`
-        : saldo >= x.preco ? `<p>Seus Cubos de compras recentes ainda estão sendo liberados (leva 24 h depois da compra). Agora você pode usar <b>${fmtCub(livre)} Cubos</b>.</p>`
+        : saldo >= x.preco ? `<p>Seus Cubos de compras recentes não estão disponíveis para trocas e resgates. Aguarde o período de até 24 horas para utilizá-los.</p><p>Você possui <b>${fmtCub(livre)} ${livre === 1 ? "Cubo disponível" : "Cubos disponíveis"}</b> para usar.</p>`
         : `<p>Faltam <b>${fmtCub(x.preco - saldo)} Cubos</b> para esse item.<br>Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
       <p class="rec-msg" id="recTrocaMsg"></p>
       <div class="pix-botoes">${pode ? `<button type="button" class="cta" id="recTrocaSim">Confirmar troca</button>` : ""}</div>
