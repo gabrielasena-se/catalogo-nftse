@@ -1522,13 +1522,26 @@ body{background:#16122e}
 .rec-adm h3{margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .cx-adm{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,255,255,.02)}
 .cx-adm summary{cursor:pointer;padding:4px 0}
-.cx-adm-cab,.cx-adm-pr{display:grid;grid-template-columns:58px minmax(140px,1fr) 80px 80px 60px 150px 40px;gap:8px;align-items:center}
+.cx-adm-cab,.cx-adm-pr{display:grid;grid-template-columns:58px minmax(140px,1fr) 80px 80px 170px 70px 40px;gap:8px;align-items:center}
+.cx-adm-f{display:block;min-width:0}.cx-adm-f input{width:100%;box-sizing:border-box}.cx-adm-rot{display:none}
+.cx-adm-x{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .cx-adm-cab{font-size:11px;color:var(--mudo);margin:6px 0 4px}
 .cx-adm-pr{margin-bottom:6px}.cx-adm-tipo{font-size:12px;font-weight:700}
 .cx-adm-nft{--cor:#666;font-size:10.5px;text-align:center;padding:3px 2px;border-radius:7px;border:1.5px solid var(--cor);color:var(--cor);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-adm-chance{font-weight:800;color:#7fe3ff;font-size:12px;white-space:nowrap}
-.cx-adm-liga{display:flex;align-items:center;gap:6px}
-@media(max-width:700px){.cx-adm-cab{display:none}.cx-adm-pr{grid-template-columns:50px 1fr 64px 64px;}.cx-adm-pr>.dica{display:none}}
+.cx-adm-liga{display:flex;align-items:center;gap:8px;color:var(--texto,#fff);font-size:14px;cursor:pointer}
+.admin-campo.cx-adm-liga input{width:20px;height:20px;margin:0;flex:none}
+/* celular: cada prêmio vira um cartãozinho, com o nome em cima de cada campo */
+@media(max-width:700px){
+  .cx-adm-cab{display:none}
+  .cx-adm-pr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 36px;grid-template-areas:"tipo chance chance x" "v v p p" "saiu saiu saiu saiu";gap:8px 10px;padding:10px;border:1px solid var(--linha);border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:10px}
+  .cx-adm-pr>.cx-adm-tipo{grid-area:tipo;justify-self:start}.cx-adm-pr>.cx-adm-chance{grid-area:chance;justify-self:end;text-align:right}
+  .cx-adm-pr>.cx-adm-x{grid-area:x;justify-self:end}.cx-adm-v{grid-area:v}.cx-adm-p{grid-area:p}.cx-adm-e{grid-area:e}.cx-adm-saiu{grid-area:saiu;align-self:end;font-size:11px}
+  .cx-adm-pr[data-tipo="cubos"]>.cx-adm-e{display:none}.cx-adm-saiu:empty{display:none}
+  .cx-adm-pr[data-tipo="nft"]{grid-template-areas:"tipo chance chance x" "v v v v" "p e saiu saiu"}
+  .cx-adm-pr[data-tipo="nft"]>.cx-adm-tipo{max-width:120px}
+  .cx-adm-rot{display:block;font-size:11px;color:var(--mudo);margin-bottom:3px}
+}
 .rec-adm-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 12px;align-items:end;margin-bottom:12px}
 .rec-adm-form [hidden]{display:none}
 .rec-adm-botoes{display:flex;gap:8px;align-items:center}
@@ -16456,13 +16469,13 @@ async function adminCaixas(el){
   const linhaPremio = p => `
     <div class="cx-adm-pr" data-pr="${esc(p.id || "")}" data-tipo="${p.tipo}">
       ${p.tipo === "cubos" ? `<span class="cx-adm-tipo">Cubos</span>` : `<span class="cx-adm-tipo cx-adm-nft" data-rar title="Raridade do item: é a cor do ? que aparece no site">?</span>`}
-      ${p.tipo === "cubos" ? `<input class="figura" type="number" min="1" data-f="cubos" value="${p.cubos || ""}" placeholder="Quantos Cubos">`
-        : `<input class="figura" data-f="item" list="recCatalogo" value="${esc(nomeDoSlug(p.slug) || p.nome || "")}" placeholder="Item do catálogo">`}
-      <input class="figura" type="number" min="0" data-f="peso" value="${p.peso ?? 10}" title="Peso da chance: quanto maior, mais sai">
-      ${p.tipo === "nft" ? `<input class="figura" type="number" min="0" data-f="estoque" value="${p.estoque || 1}" title="Quantos podem sair">` : `<span></span>`}
+      <label class="cx-adm-f cx-adm-v"><span class="cx-adm-rot">${p.tipo === "cubos" ? "Quantos Cubos" : "Item do catálogo"}</span>${p.tipo === "cubos" ? `<input class="figura" type="number" min="1" data-f="cubos" value="${p.cubos || ""}" placeholder="Quantos Cubos">`
+        : `<input class="figura" data-f="item" list="recCatalogo" value="${esc(nomeDoSlug(p.slug) || p.nome || "")}" placeholder="Item do catálogo">`}</label>
+      <label class="cx-adm-f cx-adm-p"><span class="cx-adm-rot">Peso</span><input class="figura" type="number" min="0" data-f="peso" value="${p.peso ?? 10}" title="Peso da chance: quanto maior, mais sai"></label>
+      ${p.tipo === "nft" ? `<label class="cx-adm-f cx-adm-e"><span class="cx-adm-rot">Estoque</span><input class="figura" type="number" min="0" data-f="estoque" value="${p.estoque || 1}" title="Quantos podem sair"></label>` : `<span class="cx-adm-e"></span>`}
       <span class="cx-adm-chance" data-chance></span>
-      <span class="dica">${p.saiu ? `saíram ${p.saiu}` : ""}</span>
-      <button type="button" class="opt" data-pr-tirar aria-label="Tirar prêmio">✕</button>
+      <span class="dica cx-adm-saiu">${p.saiu ? `saíram ${p.saiu}` : ""}</span>
+      <button type="button" class="opt cx-adm-x" data-pr-tirar aria-label="Tirar prêmio">✕</button>
     </div>`;
   const caixaHTML = c => `
     <details class="cx-adm" data-caixa="${esc(c.id)}" ${c.ativo ? "" : "open"}>
