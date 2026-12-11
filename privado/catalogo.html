@@ -1469,8 +1469,6 @@ body{background:#16122e}
 .rec-item:hover{top:-4px;border-color:var(--cor);box-shadow:0 12px 28px rgba(0,0,0,.4),0 0 24px color-mix(in srgb,var(--cor) 45%,transparent)}
 .rec-item .rec-raro{top:8px;left:8px;background:var(--cor);color:#0b1020}
 .rec-item .rec-estoque{left:auto;right:8px}
-/* dá para trocar: brilho dourado pulsando por cima da moldura da raridade */
-.rec-item.pode{box-shadow:0 0 18px rgba(255,205,90,.28),inset 0 0 0 1px rgba(255,215,106,.35);animation:podeBrilha 2.4s ease-in-out infinite}
 @keyframes podeBrilha{50%{box-shadow:0 0 30px rgba(255,205,90,.5),inset 0 0 0 1px rgba(255,215,106,.6)}}
 @media(prefers-reduced-motion:reduce){.rec-item.pode{animation:none}}
 .rec-da{display:block;font-size:12px;font-weight:800;color:#ffd76a;margin-bottom:5px}
@@ -9781,6 +9779,8 @@ const ARTE_PILHA = "/cubinhos/pilha-chao-336.webp";
 const moedaRec = (n, cls = "") => `<span class="rec-cubos ${cls}"><b>${fmtCub(n)}</b><img src="/cubinhos/virada-64.webp?v=2" alt="Cubos"></span>`;
 const plural = (n, um, varios) => n === 1 ? um : varios;
 // o item sozinho, sem o fundo da carta (o brilho atrás é da página): mobi recortado ou o avatar vestindo a peça
+// peças de cabeça (cabelo, chapéu, acessório de cabeça, óculos, rosto): mostra o busto (cabeça, pescoço e colo), maior (11/12/2026)
+const ehPecaDeCabeca = it => !!(it && it.peca && /^(hr|ha|he|ea|fa)-/.test(pecaDoItem(it, it.genero || "M")));
 function arteSozinha(it){
   if (it.tipo === "furni" && MEDIDAS_MOBIS[it.slug]) return "/mobis/" + it.slug + ".png";
   if (it.peca) return urlAvatar(figura(prov, pecaDoItem(it, it.genero || "M")), { dir: 2, size: "l", genero: it.genero || "M" });
@@ -9833,6 +9833,7 @@ function pecaSozinha(it){
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
     if (!temPeca) return null;
+    if (ehPecaDeCabeca(it)) y1 = Math.min(y1, Math.round(topo + (base - topo) * .46));   // peça de cabeça: corta no peito (busto)
     img.data.set(out); g.putImageData(img, 0, 0);
     const w = x1 - x0 + 1, h = y1 - y0 + 1, fim = document.createElement("canvas"); fim.width = w; fim.height = h;
     fim.getContext("2d").drawImage(c, x0, y0, w, h, 0, 0, w, h);
@@ -10163,10 +10164,10 @@ function itemRecHTML(x, d, logado){
       ${x.limite ? `<small class="rec-limite">${x.limite === 1 ? "1 por pessoa" : `Até ${x.limite} por pessoa`}</small>` : ""}
       <div class="rec-item-fim">
         ${!esgotado && falta ? `<i class="rec-barra"><u style="width:${Math.max(3, Math.min(100, d.saldo / x.preco * 100))}%"></u></i><small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
-        ${pode ? `<small class="rec-da">✦ Dá para trocar!</small>` : ""}
+        ${pode ? `<small class="rec-da">✦ Disponível para resgate</small>` : ""}
         <div class="rec-item-pe">
           ${moedaRec(x.preco)}
-          <button type="button" class="cta" data-rec-trocar="${esc(x.id)}" ${esgotado ? "disabled" : ""}>${esgotado ? "Esgotado" : "Trocar"}</button>
+          <button type="button" class="cta" data-rec-trocar="${esc(x.id)}" ${esgotado ? "disabled" : ""}>${esgotado ? "Esgotado" : "Resgatar"}</button>
         </div>
       </div>
     </article>`;
