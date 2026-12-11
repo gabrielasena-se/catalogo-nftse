@@ -352,38 +352,40 @@ html.v2 :is(.dica-faixa,.dica-flutuante){border-radius:var(--ds-raio-p)}
 /* C1. Botões — 4 papéis: primário, secundário, fantasma e perigo.
    Mapeamento dos botões do catálogo: .cta = primário; .cta-leve, .botao-sec, .cta-na-sacola,
    .grade-mais button = secundário; .botao-experimentar = fantasma; .voltar = botão neutro com seta. Pix e cartão mantêm
-   a cor do meio de pagamento, no mesmo formato. */
-html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor){
+   a cor do meio de pagamento, no mesmo formato. Aviso de cookies (/consentimento.js, o mesmo do site oficial):
+   "Aceitar todos" (.nc-pri) = primário; "Só os necessários", "Personalizar" e "Salvar escolhas" = secundário. */
+html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor,#nftseCookies button){
   display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-e2);min-height:var(--ds-toque);
   padding:0 var(--ds-e5);border:0!important;border-radius:var(--ds-raio-m)!important;
   font:800 14px/1 var(--ds-fonte-texto)!important;letter-spacing:0!important;text-decoration:none;cursor:pointer;
   transition:background-color var(--ds-duracao) var(--ds-curva),color var(--ds-duracao) var(--ds-curva);transform:none!important}
-html.v2 .cta{background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
-html.v2 .cta:hover{background:var(--ds-primaria-hover)!important}
+html.v2 :is(.cta,#nftseCookies .nc-pri){background:var(--ds-primaria)!important;color:var(--ds-primaria-texto)!important}
+html.v2 :is(.cta,#nftseCookies .nc-pri):hover{background:var(--ds-primaria-hover)!important}
 /* Hover dos botões primários e roxos no computador: um degradê azul → rosa → amarelo aparece aos poucos por cima da cor
    do botão (camada ::before) e, enquanto o mouse está ali, as cores deslizam para o lado devagar; ao sair, some aos poucos.
    O Pix mantém o verde do meio de pagamento. */
 @media(hover:hover) and (pointer:fine){
-  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio){position:relative;isolation:isolate}
-  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio)::before{
+  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),#nftseCookies .nc-pri,.botao-pacote,.botao-cub-anuncio){position:relative;isolation:isolate}
+  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),#nftseCookies .nc-pri,.botao-pacote,.botao-cub-anuncio)::before{
     content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ds-raio-m);pointer-events:none;opacity:0;
     background:var(--ds-gradiente-botao);
     background-size:300% 100%;transition:opacity .45s var(--ds-curva);
     animation:v2Degrade 6s ease-in-out infinite alternate;animation-play-state:paused}
-  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),.botao-pacote,.botao-cub-anuncio):not(:disabled):hover::before{opacity:1;animation-play-state:running}
-  html.v2 .cta:not(.cta-pix,.cta-leve,.cta-na-sacola):hover{background:var(--ds-primaria)!important}
+  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),#nftseCookies .nc-pri,.botao-pacote,.botao-cub-anuncio):not(:disabled):hover::before{opacity:1;animation-play-state:running}
+  html.v2 :is(.cta:not(.cta-pix,.cta-leve,.cta-na-sacola),#nftseCookies .nc-pri):hover{background:var(--ds-primaria)!important}
   html.v2 .cta.cta-cartao:hover,html.v2 :is(.botao-pacote,.botao-cub-anuncio):hover{background:var(--ds-destaque)!important;filter:none}
 }
 @keyframes v2Degrade{from{background-position:0% 50%}to{background-position:100% 50%}}
-@media(prefers-reduced-motion:reduce){html.v2 :is(.cta,.botao-pacote,.botao-cub-anuncio)::before{animation:none!important}}
-html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor){background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
-html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor):hover{background:var(--ds-sup-3)!important}
+@media(prefers-reduced-motion:reduce){html.v2 :is(.cta,#nftseCookies .nc-pri,.botao-pacote,.botao-cub-anuncio)::before{animation:none!important}}
+html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor,#nftseCookies button:not(.nc-pri)){background:var(--ds-sup-2)!important;color:var(--ds-texto)!important}
+html.v2 :is(.cta.cta-leve,.cta.cta-na-sacola,.botao-sec,.grade-mais button,.botao-servidor,#nftseCookies button:not(.nc-pri)):hover{background:var(--ds-sup-3)!important}
 html.v2 .cta.cta-pix{background:var(--ds-sucesso)!important;color:var(--ds-sucesso-texto)!important}
 html.v2 .cta.cta-cartao{background:var(--ds-destaque)!important;color:var(--ds-destaque-texto)!important}
 html.v2 :is(.botao-pacote,.botao-cub-anuncio){background:var(--ds-destaque)!important;color:var(--ds-destaque-texto)!important}
 html.v2 :is(.botao-pacote,.botao-cub-anuncio):hover{filter:brightness(1.08)}
-html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor):active{filter:brightness(.92)}
+html.v2 :is(.cta,.botao-sec,.grade-mais button,.botao-pacote,.botao-cub-anuncio,.botao-servidor,#nftseCookies button):active{filter:brightness(.92)}
 html.v2 :is(.cta,.botao-sec,.grade-mais button,button):disabled{opacity:.5;cursor:not-allowed}
+html.v2 #nftseCookies button:focus-visible{outline:2px solid var(--ds-primaria);outline-offset:2px}
 html.v2 .botao-experimentar{font:700 14px var(--ds-fonte-texto)!important;color:var(--ds-texto-2)!important;letter-spacing:0!important}
 html.v2 .botao-experimentar:hover{color:var(--ds-primaria)!important}
 /* Voltar (topo das páginas internas): botão neutro, mesmo formato dos outros, seta desenhada no lugar do "<"
