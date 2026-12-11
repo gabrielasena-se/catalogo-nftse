@@ -1529,6 +1529,7 @@ body{background:#16122e}
 .cx-adm-pr{margin-bottom:6px}.cx-adm-tipo{font-size:12px;font-weight:700}
 .cx-adm-nft{--cor:#666;font-size:10.5px;text-align:center;padding:3px 2px;border-radius:7px;border:1.5px solid var(--cor);color:var(--cor);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cx-adm-chance{font-weight:800;color:#7fe3ff;font-size:12px;white-space:nowrap}
+.rec-adm-botoes .opt.cx-adm-apagar{margin-left:auto;color:#ff8a9b;border-color:rgba(255,138,155,.4)}
 .cx-adm-liga{display:flex;align-items:center;gap:8px;color:var(--texto,#fff);font-size:14px;cursor:pointer}
 .admin-campo.cx-adm-liga input{width:20px;height:20px;margin:0;flex:none}
 /* celular: cada prêmio vira um cartãozinho, com o nome em cima de cada campo */
@@ -16492,7 +16493,7 @@ async function adminCaixas(el){
       <div class="cx-adm-premios">${c.premios.map(linhaPremio).join("")}</div>
       <div class="rec-adm-botoes"><button type="button" class="opt" data-add="cubos">+ Prêmio em Cubos</button><button type="button" class="opt" data-add="nft">+ Item NFT</button></div>
       <p class="dica cx-adm-media" data-media></p>
-      <div class="rec-adm-botoes"><button type="button" class="cta" data-salvar>Salvar caixa</button></div>
+      <div class="rec-adm-botoes"><button type="button" class="cta" data-salvar>Salvar caixa</button><button type="button" class="opt cx-adm-apagar" data-apagar-caixa>Apagar caixa</button></div>
       <p class="dica rec-adm-msg" data-msg></p>
     </details>`;
   const pend = d.abertas.filter(a => !a.entregue);
@@ -16500,6 +16501,8 @@ async function adminCaixas(el){
     <h3>📦 Caixas Misteriosas</h3>
     <p class="dica" style="margin:0 0 10px">O <b>peso</b> decide a chance (as 3 cartas são sorteadas cada uma pelo peso e podem sair iguais): um prêmio com peso 50 sai 10 vezes mais que um com peso 5. A chance aparece ao lado. Os não comuns (abaixo de 30% do peso) recebem o bônus de nível: ${Object.entries(d.sorteNivel).filter(([, v]) => v).map(([k, v]) => `${k} +${Math.round(v * 100)}%`).join(", ")}.</p>
     ${d.caixas.map(caixaHTML).join("")}
+    <div class="rec-adm-botoes"><button type="button" class="opt" data-nova-caixa>+ Nova caixa</button></div>
+    <p class="dica rec-adm-msg" data-msg-nova></p>
     <h4 style="margin:16px 0 6px">Prêmios NFT para entregar ${pend.length ? `<span class="rec-adm-pend">${pend.length}</span>` : ""}</h4>
     ${d.abertas.filter(a => a.premio.tipo === "nft").length ? `<div class="rec-adm-lista">${d.abertas.filter(a => a.premio.tipo === "nft").map(a => `
       <label class="rec-adm-linha rec-adm-troca${a.entregue ? " apagado" : ""}">
@@ -16542,6 +16545,18 @@ async function adminCaixas(el){
       if (add) { box.querySelector(".cx-adm-premios").insertAdjacentHTML("beforeend", linhaPremio({ tipo: add.dataset.add, peso: 5, estoque: 1 })); recalcular(box); return; }
       const tirar = e.target.closest("[data-pr-tirar]");
       if (tirar) { tirar.closest(".cx-adm-pr").remove(); recalcular(box); return; }
+      if (e.target.closest("[data-apagar-caixa]")) {
+        const nome = box.querySelector('[data-c="nome"]').value || "esta caixa", msg = box.querySelector("[data-msg]");
+        if (!confirm(`Apagar "${nome}"? Não dá para desfazer. As caixas que já foram abertas continuam no histórico. (Se quiser só tirar do site, desmarque "Mostrar no site".)`)) return;
+        msg.textContent = "Apagando...";
+        try {
+          const r = await postAdmin("/api/admin", { acao: "recompensas-caixa-apagar", id: box.dataset.caixa });
+          const y = await r.json();
+          if (!r.ok) throw new Error(y.erro || "Não deu certo.");
+          recDados = null; adminCaixas(el);
+        } catch (err) { msg.textContent = err.message; }
+        return;
+      }
       if (!e.target.closest("[data-salvar]")) return;
       const v = k => box.querySelector(`[data-c="${k}"]`);
       const premios = [...box.querySelectorAll(".cx-adm-pr")].map(l => {
@@ -16562,6 +16577,20 @@ async function adminCaixas(el){
       } catch (err) { msg.textContent = err.message; }
     });
   });
+  const nova = el.querySelector("[data-nova-caixa]");
+  if (nova) nova.onclick = async () => {
+    const msg = el.querySelector("[data-msg-nova]");
+    nova.disabled = true; msg.textContent = "Criando...";
+    try {
+      const r = await postAdmin("/api/admin", { acao: "recompensas-caixa-nova" });
+      const y = await r.json();
+      if (!r.ok) throw new Error(y.erro || "Não deu certo.");
+      await adminCaixas(el);
+      // abre a caixa nova e leva até ela
+      const box = [...el.querySelectorAll(".cx-adm")].find(b => b.dataset.caixa === y.caixa.id);
+      if (box) { box.open = true; box.scrollIntoView({ behavior: "smooth", block: "start" }); const n = box.querySelector('[data-c="nome"]'); if (n) n.select(); }
+    } catch (err) { msg.textContent = err.message; nova.disabled = false; }
+  };
   el.querySelectorAll("[data-cx-entregue]").forEach(c => c.onchange = async () => {
     c.closest(".rec-adm-linha").classList.toggle("apagado", c.checked);
     try { await postAdmin("/api/admin", { acao: "recompensas-caixa-entregue", id: c.dataset.cxEntregue, entregue: c.checked }); } catch {}
