@@ -32,9 +32,9 @@ const redirecionamento = () => (process.env.LOGIN_REDIRECT_URL || "https://nft-s
 const configurado = () => !!(process.env.DISCORD_APPLICATION_ID && process.env.DISCORD_CLIENT_SECRET &&
   process.env.DISCORD_TOKEN && process.env.DISCORD_GUILD_ID);
 
-// Página para onde a pessoa volta: "/" ou "/v2/" (versão em teste com menu lateral).
-// Só esses dois valores existem; nada vindo da URL vira endereço.
-const PAGINAS = { v1: "/", v2: "/v2/" };
+// Página para onde a pessoa volta: "/", "/v2/" (versão em teste com menu lateral) ou "/v3/" (principal com
+// as ideias aprovadas da v2, para comparar). Só esses valores existem; nada vindo da URL vira endereço.
+const PAGINAS = { v1: "/", v2: "/v2/", v3: "/v3/" };
 
 // volta para a página de entrada com o motivo (ela mostra a mensagem certa)
 function voltar(res, motivo, pagina = "v1") {
@@ -57,7 +57,7 @@ export default async function handler(req, res) {
   if (!q.code) {
     if (!(await dentroDoLimite(req, "login", { max: 20, segundos: 60 }))) return voltar(res, "erro");
     const state = randomBytes(18).toString("base64url");
-    await redis("SET", `login:state:${state}`, q.volta === "v2" ? "v2" : "v1", "EX", 600);
+    await redis("SET", `login:state:${state}`, q.volta === "v2" || q.volta === "v3" ? q.volta : "v1", "EX", 600);
     const url = new URL("https://discord.com/oauth2/authorize");
     url.searchParams.set("client_id", process.env.DISCORD_APPLICATION_ID.trim());
     url.searchParams.set("response_type", "code");
@@ -75,7 +75,7 @@ export default async function handler(req, res) {
   if (!/^[A-Za-z0-9_-]{10,60}$/.test(state)) return voltar(res, "expirou");
   const guardado = await redis("GET", `login:state:${state}`);
   if (!(await redis("DEL", `login:state:${state}`))) return voltar(res, "expirou");   // só vale uma vez
-  const pagina = guardado === "v2" ? "v2" : "v1";
+  const pagina = guardado === "v2" || guardado === "v3" ? guardado : "v1";
 
   try {
     // troca o código pelo acesso e descobre quem é a pessoa

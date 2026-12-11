@@ -84,3 +84,21 @@ computador (menu lateral) e o celular (barra de baixo e folhas).
 - **Sino no celular escurece o fundo (dez/2026).** Com a lista de notificações aberta, o véu das folhas cobre a página (a barra de cima, onde a lista mora, sobe acima dele); tocar no véu fecha a lista e devolve o foco à aba Notificações.
 
 - **11/12/2026 — Aviso de cookies na v2 segue o C1.** Os botões do `/consentimento.js` (o mesmo do site oficial) eram cápsulas com borda roxa e um degradê próprio. Na v2, só por CSS no `ds.css` (o site oficial não muda): "Aceitar todos" vira botão primário (com o degradê de hover dos primários) e "Só os necessários", "Personalizar" e "Salvar escolhas" viram secundários: mesma altura de toque, raio, fonte e foco dos outros botões.
+
+## v3 (`/v3/`) — a principal com as ideias aprovadas da v2 (2026-12-11)
+
+Página de comparação: o catálogo principal com uma camada própria (`public/v3/v3.css` e `public/v3/v3.js`, ligados
+pelo `public/index.html` só em `/v3/`). Não usa o design system da v2: mantém o visual, as fontes, o avatar, os
+ícones da barra, o efeito dos cards e o selo "Já tenho" da principal. A v2 continua igual.
+
+O que a v3 traz (numeração do plano da Gabriela): 1. início sem as propagandas dos Cubos e das Caixas;
+2/3. menu lateral sempre fechado, que abre ao clicar, por cima da página, e fecha quando o mouse sai (só no
+computador), com Editor de Visuais em destaque e Categorias; 4. "Toda a coleção" no início com 3 itens + card do
+catálogo completo (`/v3/?catalogo`); 5. bordas de raridade mais finas e coração em SVG; 6. categorias no formato
+de botões da v2, sem "Todos"; 7. sacola em gaveta lateral com "Ver sacola completa"; 8. interruptor "Alertas na
+tela" no sino (`nftse_alertas`); 9. botão "Voltar" que volta à página anterior; 11. botão "Voltar ao topo".
+O item 10 (janelas) ficou só no comparativo de prints, sem mudança.
+
+Prévia de opções, só para comparar (não fica gravado): `/v3/?ativo=a|b|c` (destaque do item ativo do menu:
+barrinha ciano, contorno lilás ou fundo ciano suave) e `/v3/?marca=lateral` (marca NFT-SE no menu lateral).
+Quando uma ideia for aprovada, ela vai para `privado/catalogo.html` e sai da camada da v3.

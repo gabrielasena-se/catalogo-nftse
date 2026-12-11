@@ -157,8 +157,8 @@ test('LGPD: ID de visitante só é gravado com consentimento de estatísticas', 
   assert.match(html, /<script src="\/consentimento\.js/);
 });
 
-// ---------- Login com Discord: volta só para "/" ou "/v2/" (sem redirecionamento aberto) ----------
-test('login: "volta" só aceita v2; qualquer outro valor volta para "/"', async () => {
+// ---------- Login com Discord: volta só para "/", "/v2/" ou "/v3/" (sem redirecionamento aberto) ----------
+test('login: "volta" só aceita v2 e v3; qualquer outro valor volta para "/"', async () => {
   Object.assign(process.env, { DISCORD_APPLICATION_ID: '1', DISCORD_CLIENT_SECRET: 's', DISCORD_TOKEN: 't', DISCORD_GUILD_ID: '2' });
   const { default: login } = await import('../api/login-discord.js');
   const estados = async (volta) => {
@@ -168,6 +168,9 @@ test('login: "volta" só aceita v2; qualquer outro valor volta para "/"', async 
     return { state, guardado: dados.get(`login:state:${state}`) };
   };
   assert.equal((await estados('v2')).guardado, 'v2');
+  assert.equal((await estados('v3')).guardado, 'v3');
+  assert.equal((await estados('v4')).guardado, 'v1');
+  assert.equal((await estados('/v3/')).guardado, 'v1');
   assert.equal((await estados('https://mal.exemplo/')).guardado, 'v1');
   assert.equal((await estados('//mal.exemplo')).guardado, 'v1');
 

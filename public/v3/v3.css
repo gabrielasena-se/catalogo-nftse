@@ -1,0 +1,238 @@
+/* NFT-SE v3 — só em /v3/ (veja o cabeçalho de v3.js). O visual é o da página principal: as cores abaixo são
+   as mesmas do catálogo (azul-noite das janelas, ciano de ação, lilás de destaque). Nada de fontes novas. */
+html.v3{
+  --v3-janela:#141c3a;                  /* fundo das janelas e menus da principal */
+  --v3-janela-2:#1b2550;                /* hover dentro das janelas */
+  --v3-fio:rgba(255,255,255,.16);       /* borda das janelas da principal */
+  --v3-fio-suave:rgba(255,255,255,.08);
+  --v3-texto:#f2f6ff;
+  --v3-mudo:#a9b8d0;
+  --v3-ciano:#3fd8ff;
+  --v3-ciano-suave:rgba(63,216,255,.12);
+  --v3-lilas:#b56cff;
+  --v3-lilas-suave:rgba(181,108,255,.14);
+  --v3-escuro:#0b1530;                  /* texto sobre o ciano */
+  --v3-lateral:64px;                    /* largura do menu fechado */
+  --v3-lateral-aberta:268px;
+}
+
+/* ---------- 1. Início sem as propagandas dos Cubos e das Caixas ---------- */
+html.v3 .novos > .cub-anuncio,html.v3 .novos .novos-lado .pacote{display:none}
+html.v3 .novos{grid-template-areas:"txt lado" "leque lado"}
+@media(max-width:900px){html.v3 .novos{grid-template-areas:"txt" "leque" "lado"}}
+
+/* ---------- 5. Cards: bordas de raridade mais finas e sutis; coração em SVG ---------- */
+html.v3 .card[data-slug]{border-width:1px;border-color:color-mix(in srgb,var(--cor) 45%,transparent)}
+html.v3 .card[data-slug]:hover,html.v3 .card[data-slug]:focus-visible{border-color:color-mix(in srgb,var(--cor) 80%,transparent);
+  box-shadow:0 14px 30px rgba(0,0,0,.4),0 0 16px color-mix(in srgb,var(--cor) 22%,transparent)}
+@media(max-width:640px){html.v3 .card[data-slug]{border-width:1px}}
+html.v3 .coracao{gap:4px;border-radius:8px}
+html.v3 .coracao-icone{display:inline-flex}
+html.v3 .coracao-svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;transition:fill .15s,transform .15s}
+html.v3 .coracao-grande .coracao-svg{width:22px;height:22px}
+html.v3 .coracao:hover{color:#ff7ab8}
+html.v3 .coracao[aria-pressed="true"]{color:#ff5fa2}
+html.v3 .coracao[aria-pressed="true"] .coracao-svg{fill:currentColor}
+
+/* ---------- 9. Botão "Voltar" de verdade (no tom das janelas) ---------- */
+html.v3 .voltar{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px;margin-bottom:18px;
+  background:var(--v3-janela);border:1px solid var(--v3-fio);border-radius:10px;color:var(--v3-texto);
+  font:700 14px "Nunito Sans",-apple-system,"Segoe UI",sans-serif;letter-spacing:0;cursor:pointer;transition:background-color .15s,border-color .15s}
+html.v3 .voltar:hover{background:var(--v3-janela-2);border-color:rgba(63,216,255,.45);color:#fff}
+html.v3 .voltar:focus-visible{outline:2px solid var(--v3-ciano);outline-offset:2px}
+html.v3 .voltar .voltar-ico{width:18px;height:18px;color:var(--v3-ciano)}
+
+/* ---------- 4. Início × Catálogo ---------- */
+/* início: o quarto, os novos e a vitrine de 3 itens; a grade inteira fica na tela do catálogo */
+html.v3-modo-inicio #app > .titulo-todos,html.v3-modo-inicio #app > .barra-abas,html.v3-modo-inicio #app > .envoltorio{display:none}
+html.v3-modo-catalogo #app > .inicio,html.v3-modo-catalogo #app > .v3-explorar{display:none}
+html.v3:not(.v3-modo-inicio) #app > .v3-explorar{display:none}
+html.v3-modo-catalogo #app > .titulo-todos{margin-top:34px}
+html.v3 .v3-explorar{padding-bottom:10px}
+html.v3 .v3-explorar-sub{margin:4px 0 0}
+html.v3 .v3-vitrine{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1120px;margin:0 auto;padding:18px}
+@media(max-width:880px){html.v3 .v3-vitrine{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){html.v3 .v3-vitrine{grid-template-columns:1fr}}
+/* 4º card: leva ao catálogo completo */
+html.v3 .v3-vitrine-mais{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:22px 18px;text-align:center;
+  border:1px dashed rgba(122,174,242,.4);border-radius:16px;background:rgba(14,22,48,.6)}
+html.v3 .v3-vitrine-pilha{display:flex;margin-bottom:6px}
+html.v3 .v3-vitrine-pilha span{width:46px;height:46px;border-radius:10px;overflow:hidden;background:#111a2e;border:2px solid #16122e;margin-left:-10px}
+html.v3 .v3-vitrine-pilha span:first-child{margin-left:0}
+html.v3 .v3-vitrine-pilha img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+html.v3 .v3-vitrine-mais b{font-size:24px;line-height:1.1;color:#fff}
+html.v3 .v3-vitrine-mais-sub{color:var(--v3-mudo);font-size:13.5px;line-height:1.45;max-width:230px}
+html.v3 .v3-vitrine-mais .v3-botao{margin-top:8px;padding:0 16px;white-space:nowrap}
+@media(max-width:640px){html.v3 .v3-vitrine-mais{padding:18px 12px}html.v3 .v3-vitrine-mais b{font-size:20px}html.v3 .v3-vitrine-mais .v3-botao{white-space:normal;padding:8px 14px;line-height:1.25;border-radius:14px}}
+
+/* botão principal da v3 (o mesmo ciano dos botões da principal) */
+html.v3 .v3-botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 20px;border:0;border-radius:999px;
+  background:linear-gradient(90deg,#3fd8ff,#7aaef2);color:var(--v3-escuro);font:800 14px "Nunito Sans",-apple-system,"Segoe UI",sans-serif;
+  text-decoration:none;cursor:pointer;transition:filter .15s,box-shadow .15s}
+html.v3 .v3-botao:hover{filter:brightness(1.06);box-shadow:0 0 14px rgba(63,216,255,.35)}
+html.v3 .v3-botao svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+html.v3 .v3-botao-sec{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 18px;border:1px solid var(--v3-fio);border-radius:999px;
+  background:rgba(255,255,255,.04);color:var(--v3-texto);font:800 14px "Nunito Sans",-apple-system,"Segoe UI",sans-serif;cursor:pointer;transition:background-color .15s,border-color .15s}
+html.v3 .v3-botao-sec:hover{background:rgba(255,255,255,.08);border-color:rgba(63,216,255,.45)}
+html.v3 .v3-botao-sec svg{width:18px;height:18px;flex:none}
+
+/* ---------- 6. Categorias do catálogo no formato da v2 (cantos arredondados, ativo em ciano) ---------- */
+html.v3 .barra-abas .abas{gap:8px}
+html.v3 .barra-abas .aba{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border:0;border-radius:12px;
+  background:rgba(255,255,255,.06);color:#c9d4ef;font-weight:700;font-size:13.5px;transition:background-color .15s,color .15s}
+html.v3 .barra-abas .aba:hover{background:rgba(255,255,255,.11);color:#fff}
+html.v3 .barra-abas .aba[aria-selected="true"]{background:var(--v3-ciano);color:var(--v3-escuro);border:0}
+html.v3 .barra-abas .aba.aba-tema{order:-1;background:var(--v3-ciano-suave);color:var(--v3-ciano)}
+html.v3 .barra-abas .aba.aba-tema:hover{background:rgba(63,216,255,.2)}
+html.v3 .barra-abas .aba.aba-tema[aria-selected="true"]{background:var(--v3-ciano);color:var(--v3-escuro)}
+@media(max-width:760px){
+  html.v3 .barra-abas .abas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-left:18px;padding-right:18px}
+  html.v3 .barra-abas .abas::-webkit-scrollbar{display:none}
+  html.v3 .barra-abas .aba{flex:none}
+}
+
+/* ---------- 11. Voltar ao topo: botão redondo acima do ≡ ---------- */
+html.v3 .v3-topo{position:fixed;right:20px;bottom:var(--fundo-botao,18px);z-index:40;width:46px;height:46px;border-radius:50%;padding:0;
+  display:grid;place-items:center;border:1px solid rgba(122,174,242,.45);background:linear-gradient(145deg,#24407a,#2e2860);color:#fff;cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .2s,transform .2s,bottom .2s}
+html.v3.v3-com-abas .v3-topo{bottom:calc(var(--fundo-botao,18px) + 66px)}
+html.v3 .v3-topo:hover{border-color:var(--v3-ciano);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 12px rgba(63,216,255,.35)}
+html.v3 .v3-topo:focus-visible{outline:2px solid var(--v3-ciano);outline-offset:3px}
+html.v3 .v3-topo[hidden]{display:grid;opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden}
+html.v3 .v3-topo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* com o ≡ aberto, a lista dele sobe acima do botão do topo */
+html.v3.v3-com-abas .menu-abas{bottom:calc(var(--fundo-botao,18px) + 122px)}
+
+/* ---------- 8. Interruptor "Alertas na tela" dentro do sino ---------- */
+html.v3 .v3-alertas{margin:0 0 6px;padding:0 0 6px;border-bottom:1px solid var(--v3-fio-suave)}
+html.v3 .v3-alertas-botao{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px;border:0;border-radius:10px;background:none;
+  color:var(--v3-texto);text-align:left;cursor:pointer;font-family:inherit}
+html.v3 .v3-alertas-botao:hover{background:var(--v3-janela-2)}
+html.v3 .v3-alertas-botao:focus-visible{outline:2px solid var(--v3-ciano);outline-offset:-2px}
+html.v3 .v3-alertas-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+html.v3 .v3-alertas-txt b{font-size:14px}
+html.v3 .v3-alertas-txt small{color:var(--v3-mudo);font-size:12px;line-height:1.4}
+html.v3 .v3-interruptor{position:relative;flex:none;width:42px;height:24px;border-radius:999px;border:2px solid var(--v3-mudo);transition:background-color .15s,border-color .15s}
+html.v3 .v3-interruptor::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--v3-mudo);transition:transform .15s,background-color .15s}
+html.v3 [aria-checked="true"] > .v3-interruptor{background:var(--v3-ciano);border-color:var(--v3-ciano)}
+html.v3 [aria-checked="true"] > .v3-interruptor::before{transform:translateX(18px);background:var(--v3-escuro)}
+
+/* ---------- 7. Gaveta da sacola ---------- */
+html.v3 .v3-veu{position:fixed;inset:0;z-index:95;background:rgba(5,8,22,.55)}
+html.v3 .v3-veu[hidden],html.v3 .v3-gaveta[hidden]{display:none}
+html.v3 .v3-gaveta{position:fixed;top:0;right:0;bottom:0;z-index:96;width:min(400px,100vw);display:flex;flex-direction:column;
+  background:var(--v3-janela);border-left:1px solid var(--v3-fio);box-shadow:-12px 0 30px rgba(0,0,0,.45);color:var(--v3-texto);
+  font-family:"Nunito Sans",-apple-system,"Segoe UI",sans-serif;animation:v3Gaveta .22s ease-out}
+@keyframes v3Gaveta{from{transform:translateX(30px);opacity:0}}
+html.v3 .v3-gaveta-cab{display:flex;align-items:center;gap:8px;padding:16px 14px 14px 20px;border-bottom:1px solid var(--v3-fio-suave)}
+html.v3 .v3-gaveta-cab h2{flex:1;margin:0;font-size:19px;outline:none}
+html.v3 .v3-gaveta-completa{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:9px;color:var(--v3-ciano);
+  font-weight:700;font-size:13px;text-decoration:none}
+html.v3 .v3-gaveta-completa:hover{background:var(--v3-ciano-suave)}
+html.v3 .v3-gaveta-completa svg,html.v3 .v3-gaveta-fechar svg,html.v3 .v3-gaveta-tirar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.v3 .v3-gaveta-fechar,html.v3 .v3-gaveta-tirar{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:9px;background:none;color:var(--v3-mudo);cursor:pointer;flex:none}
+html.v3 .v3-gaveta-fechar:hover,html.v3 .v3-gaveta-tirar:hover{background:var(--v3-janela-2);color:#fff}
+html.v3 .v3-gaveta :focus-visible{outline:2px solid var(--v3-ciano);outline-offset:2px}
+html.v3 .v3-gaveta-corpo{flex:1;overflow-y:auto;padding:8px 12px}
+html.v3 .v3-gaveta-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+html.v3 .v3-gaveta-lista li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px}
+html.v3 .v3-gaveta-lista li:hover{background:rgba(255,255,255,.04)}
+html.v3 .v3-gaveta-arte{width:56px;height:56px;flex:none;border-radius:10px;overflow:hidden;background:#111a2e;display:grid;place-items:center}
+html.v3 .v3-gaveta-arte img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+html.v3 .v3-gaveta-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+html.v3 .v3-gaveta-nome{color:#fff;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v3 .v3-gaveta-nome:hover{text-decoration:underline}
+html.v3 .v3-gaveta-info small{color:var(--v3-mudo);font-size:12px}
+html.v3 .v3-gaveta-preco{font-weight:800;font-size:14px;color:#8fe6ff}
+html.v3 .v3-gaveta-vazio{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 16px;text-align:center;color:var(--v3-mudo)}
+html.v3 .v3-gaveta-vazio > svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+html.v3 .v3-gaveta-vazio p{margin:0;line-height:1.5}
+html.v3 .v3-gaveta-pe{display:flex;flex-direction:column;gap:10px;padding:16px 20px 20px;border-top:1px solid var(--v3-fio-suave)}
+html.v3 .v3-gaveta-pe:empty{display:none}
+html.v3 .v3-gaveta-resumo{display:flex;align-items:baseline;justify-content:space-between;font-size:14px;color:var(--v3-mudo)}
+html.v3 .v3-gaveta-resumo b{font-size:22px;color:#fff}
+html.v3 .v3-gaveta-nota{margin:-4px 0 4px;font-size:12px;line-height:1.45;color:var(--v3-mudo)}
+html.v3 .v3-gaveta-pagar{min-height:52px;border-radius:14px;justify-content:center}
+html.v3 .v3-gaveta-pagar svg{width:19px;height:19px}
+html.v3 .v3-pagar-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+html.v3 .v3-pagar-txt small{font-weight:700;font-size:11.5px;opacity:.8}
+html.v3 .v3-gaveta-discord{border-radius:14px;min-height:46px}
+html.v3 .v3-gaveta-seguro{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px 0 2px;font-size:12px;color:var(--v3-mudo)}
+html.v3 .v3-gaveta-seguro svg{width:15px;height:15px;fill:none;stroke:#5ff0c8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.v3 .v3-gaveta-erro{margin:0;color:#ff9db0;font-size:13px}
+html.v3 .v3-gaveta-ok{outline:none}
+html.v3 .v3-gaveta-ok p{margin:4px 0 0;color:var(--v3-mudo);font-size:14px;line-height:1.5}
+html.v3 .v3-gaveta-lista-texto{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--v3-fio);background:#0f1630;color:#fff;font:13px/1.5 inherit;resize:vertical}
+html.v3 .v3-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:760px){
+  html.v3 .v3-gaveta{top:auto;left:0;width:100%;max-height:88vh;border-left:0;border-top:1px solid var(--v3-fio);border-radius:18px 18px 0 0;animation-name:v3GavetaCel}
+  @keyframes v3GavetaCel{from{transform:translateY(40px);opacity:0}}
+  html.v3 .v3-gaveta-completa span{display:none}
+  html.v3 .v3-gaveta-completa{width:40px;height:40px;padding:0;justify-content:center}
+}
+/* aviso curto ao pôr um item na sacola */
+html.v3 .v3-aviso{position:fixed;left:50%;bottom:24px;z-index:97;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);
+  padding:10px 10px 10px 18px;border-radius:14px;background:var(--v3-janela);border:1px solid var(--v3-fio);box-shadow:0 12px 30px rgba(0,0,0,.45);color:#fff;font-size:14px;font-weight:700}
+html.v3 .v3-aviso[hidden],html.v3 .v3-aviso-ver[hidden]{display:none}
+html.v3 .v3-aviso-ver{min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--v3-ciano-suave);color:var(--v3-ciano);font:800 13px inherit;cursor:pointer}
+html.v3 .v3-aviso-ver:hover{background:rgba(63,216,255,.22)}
+html.v3.v3-gaveta-aberta{overflow:hidden}
+
+/* ---------- 2/3. Menu lateral (só no computador) ---------- */
+html.v3 .v3-lateral{display:none}
+@media(min-width:761px){
+  html.v3 body{padding-left:var(--v3-lateral)}
+  /* Categorias e Editor de Visuais saem da barra de cima (ficam no menu) */
+  html.v3 .topo .menu-cat,html.v3 .topo .link-editor{display:none}
+  html.v3.v3-marca-lateral .topo .busca{margin-left:0;flex:0 1 460px}
+  html.v3.v3-marca-lateral .topo .busca:focus{flex-basis:520px}
+  html.v3.v3-marca-lateral .topo .auth-area{margin-left:auto}
+  html.v3 .v3-lateral{position:fixed;top:0;left:0;bottom:0;z-index:70;display:flex;flex-direction:column;gap:6px;width:var(--v3-lateral);padding:12px 10px;
+    background:#0d132a;border-right:1px solid var(--v3-fio-suave);overflow:hidden;transition:width .2s ease,box-shadow .2s;
+    font-family:"Nunito Sans",-apple-system,"Segoe UI",sans-serif}
+  html.v3.v3-lateral-aberta .v3-lateral{width:var(--v3-lateral-aberta);box-shadow:16px 0 40px rgba(0,0,0,.5);border-right-color:var(--v3-fio)}
+  html.v3 .v3-lateral svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  html.v3 .v3-lat-txt{white-space:nowrap;opacity:0;transition:opacity .15s}
+  html.v3.v3-lateral-aberta .v3-lat-txt{opacity:1}
+  html.v3 .v3-lat-abrir,html.v3 .v3-lat-link{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:0 11px;border:0;border-radius:12px;
+    background:none;color:#c9d4ef;font:700 14px "Nunito Sans",-apple-system,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer;
+    position:relative;transition:background-color .15s,color .15s}
+  html.v3 .v3-lat-abrir{color:var(--v3-mudo);margin-bottom:4px}
+  html.v3 .v3-lat-abrir:hover,html.v3 .v3-lat-link:hover{background:rgba(255,255,255,.06);color:#fff}
+  html.v3 .v3-lateral :focus-visible{outline:2px solid var(--v3-ciano);outline-offset:-2px}
+  html.v3 .v3-lat-marca{padding:2px 4px 8px;margin-bottom:2px;border-bottom:1px solid var(--v3-fio-suave)}
+  html.v3 .v3-lat-marca .marca{white-space:nowrap}
+  html.v3 .v3-lat-lista,html.v3 .v3-lat-sub{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  /* Editor de Visuais em destaque: ícone num quadradinho ciano e um selo (só com o menu aberto) */
+  html.v3 .v3-lat-editor svg{box-sizing:content-box;padding:5px;margin:-5px;border-radius:9px;background:var(--v3-ciano-suave);color:var(--v3-ciano)}
+  html.v3 .v3-lat-editor{color:#fff}
+  html.v3 .v3-lat-selo{margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--v3-lilas-suave);color:#d6b3ff;font-size:11px;font-weight:800;white-space:nowrap;opacity:0;transition:opacity .15s}
+  html.v3.v3-lateral-aberta .v3-lat-selo{opacity:1}
+  html.v3 .v3-lat-editor::after{content:"";position:absolute;top:8px;left:30px;width:7px;height:7px;border-radius:50%;background:var(--v3-lilas);box-shadow:0 0 6px rgba(181,108,255,.8)}
+  html.v3.v3-lateral-aberta .v3-lat-editor::after{display:none}
+  /* categorias: só com o menu aberto, logo abaixo de "Catálogo" */
+  html.v3 .v3-lat-sub{display:none;margin:2px 0 6px 46px}
+  html.v3.v3-lateral-aberta .v3-lat-sub{display:flex}
+  html.v3 .v3-lat-cat{width:100%;min-height:34px;padding:0 10px;border:0;border-radius:9px;background:none;color:var(--v3-mudo);text-align:left;
+    font:600 13.5px "Nunito Sans",-apple-system,"Segoe UI",sans-serif;cursor:pointer;white-space:nowrap}
+  html.v3 .v3-lat-cat:hover{background:rgba(255,255,255,.06);color:#fff}
+  html.v3 .v3-lat-cat[aria-current]{color:var(--v3-ciano)}
+  html.v3 .v3-lat-cat-tema{color:#8fe6ff}
+
+  /* Item ativo — três opções para comparar (?ativo=a|b|c). Nada do degradê rosa→amarelo da v2. */
+  /* a) fundo um pouco mais claro + barrinha ciano à esquerda */
+  html.v3-ativo-a .v3-lat-link[aria-current]{background:rgba(255,255,255,.08);color:#fff}
+  html.v3-ativo-a .v3-lat-link[aria-current]::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--v3-ciano)}
+  html.v3-ativo-a .v3-lat-link[aria-current] svg{color:var(--v3-ciano)}
+  /* b) contorno lilás suave */
+  html.v3-ativo-b .v3-lat-link[aria-current]{background:var(--v3-lilas-suave);color:#fff;box-shadow:inset 0 0 0 1px rgba(181,108,255,.45)}
+  html.v3-ativo-b .v3-lat-link[aria-current] svg{color:#d6b3ff}
+  /* c) só o fundo ciano bem suave e o ícone ciano */
+  html.v3-ativo-c .v3-lat-link[aria-current]{background:var(--v3-ciano-suave);color:#fff}
+  html.v3-ativo-c .v3-lat-link[aria-current] svg{color:var(--v3-ciano)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  html.v3 .v3-gaveta{animation:none}
+  html.v3 .v3-lateral,html.v3 .v3-lat-txt,html.v3 .v3-lat-selo,html.v3 .v3-topo,html.v3 .coracao-svg,html.v3 .v3-interruptor,html.v3 .v3-interruptor::before{transition:none}
+}
