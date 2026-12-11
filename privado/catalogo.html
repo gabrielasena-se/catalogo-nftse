@@ -2025,7 +2025,7 @@ a.botao-pacote{display:inline-block;text-decoration:none}
 .rec-vitrine .rec-caixa[data-cor="rosa"]{box-shadow:inset 0 -60px 80px -40px rgba(255,80,210,.32)}
 .rec-vitrine .rec-caixa[data-cor="dourado"]{box-shadow:inset 0 -60px 80px -40px rgba(255,190,60,.32)}
 /* caixas paradas, com brilhinhos subindo em volta (brilhoCaixa) e uma tremidinha ao passar o mouse */
-.rec-vitrine .rec-caixa-arte{width:180px;height:169px;isolation:isolate}   /* isolate: a sombra (z-index -1) fica atrás da caixa, mas na frente do fundo do cartão */
+.rec-vitrine .rec-caixa-arte{width:180px;height:169px;isolation:isolate;margin-top:14px}   /* espaço em cima: com a sombra embaixo, a caixa parece centralizada */   /* isolate: a sombra (z-index -1) fica atrás da caixa, mas na frente do fundo do cartão */
 .rec-vitrine .rec-caixa-arte::after{content:"";position:absolute;left:18%;right:18%;bottom:-6px;height:16px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),transparent 70%);z-index:-1}
 .rec-vitrine .rec-caixa-arte .recomp-faisca{z-index:2;pointer-events:none}
 /* ao passar o mouse: a mesma "tensão" de quando a pessoa puxa a fita na abertura —
@@ -2059,7 +2059,21 @@ a.botao-pacote{display:inline-block;text-decoration:none}
 .rec-chances span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-chances b{color:#fff;font-size:12.5px}
 .rec-chances li.esgotado{opacity:.45}.rec-chances li.esgotado b{font-weight:600;color:var(--mudo)}.rec-sorte{display:block;margin-top:4px;color:#d9c8ff}
-.rec-caixas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+/* caixas numa fileira só: 3 por vez no computador, as outras pela setinha (ou arrastando) */
+.rec-cx-trilho{position:relative}
+.rec-caixas{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 0 6px}
+.rec-caixas::-webkit-scrollbar{display:none}
+.rec-caixas > .rec-caixa{flex:0 0 calc((100% - 24px) / 3);scroll-snap-align:start;min-width:0}
+@media(max-width:900px){.rec-caixas > .rec-caixa{flex-basis:calc((100% - 12px) / 2)}}
+@media(max-width:560px){.rec-caixas{flex-direction:column;overflow:visible;scroll-snap-type:none}.rec-caixas > .rec-caixa{flex-basis:auto}}   /* celular: uma embaixo da outra */
+.rec-cx-seta{position:absolute;top:50%;margin-top:-20px;z-index:3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;
+  background:rgba(14,18,42,.92);border:1px solid rgba(160,140,255,.45);color:#b9aaff;box-shadow:0 4px 16px rgba(0,0,0,.45);   /* borda no mesmo tom das janelas */transition:transform .15s,background .15s}
+.rec-cx-seta[hidden]{display:none}
+.rec-cx-seta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rec-cx-seta:hover{background:rgba(30,40,80,.95);transform:scale(1.08)}
+.rec-cx-seta:focus-visible{outline:2px solid #3fd8ff;outline-offset:2px}
+.rec-cx-seta-esq{left:-14px}.rec-cx-seta-dir{right:-14px}
+@media(max-width:560px){.rec-cx-seta{display:none}}
 .rec-caixa{position:relative;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
 .rec-caixa h3{margin:0;font-size:18px}
 .rec-caixa-arte{position:relative;width:150px;height:141px;margin:0 auto}
@@ -9841,6 +9855,7 @@ ${caixasRecHTML(d, logado)}
 
   document.getElementById("voltarRec").onclick = () => { location.hash = ""; };
   ligarRecompensas();
+  ligarTrilhoCaixas(app);
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".rec-vitrine .rec-caixa-arte").forEach(brilhoCaixa);
 }
 
@@ -9935,6 +9950,7 @@ function sorteioHTML(s, d, logado){
 const COR_FAIXA_CX = ["", "#9aa3b5", "#4fc3f7", "#ff2ee0", "#ffc93c"];   // comum, raro, épico, lendário (cores das cartas)
 function caixaRecHTML(c, d, logado){
   const falta = logado ? Math.max(0, c.preco - d.saldo) : 0;
+  // no máximo 5 quadradinhos (os mais raros primeiro: o servidor já manda nessa ordem), só para dar noção das chances
   // Cubos aparecem com o valor; item NFT é surpresa: um "?" na cor da raridade do item (as mesmas cores das cartas do catálogo)
   const chip = p => p.tipo === "cubos"
     ? `<span class="rec-cp" style="--cor:${COR_RARIDADE[p.raridade]}" data-dica="${fmtCub(p.cubos)} Cubos" tabindex="0"><img src="${esc(arteRecompensa(p))}"${attrSoPeca(p)} alt="" loading="lazy"><b>${fmtCub(p.cubos)}</b></span>`
@@ -9944,7 +9960,7 @@ function caixaRecHTML(c, d, logado){
       ${caixaArteHTML(c.cor)}
       <h3>${esc(c.nome)}</h3>
       ${c.descricao ? `<p class="dica">${esc(c.descricao)}</p>` : ""}
-      <div class="rec-caixa-premios" aria-label="O que pode sair">${c.premios.map(chip).join("")}</div>
+      <div class="rec-caixa-premios" aria-label="O que pode sair">${c.premios.slice(0, 5).map(chip).join("")}</div>
       <div class="rec-item-fim">
         ${falta ? `<small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
         <div class="rec-item-pe">${moedaRec(c.preco)}<button type="button" class="cta" data-rec-caixa="${esc(c.id)}">Abrir</button></div>
@@ -9961,8 +9977,25 @@ function caixasRecHTML(d, logado){
         <p class="dica rec-caixas-sobre">Abra uma caixa, escolha <b>uma</b> das 3 cartas e leve o prêmio. Depois, vire as outras para ver o que tinha nelas.
           ${logado ? (sorte ? `<span class="rec-sorte">Seu nível <b>${esc(d.nivel.nome)}</b> dá <b>+${Math.round(sorte * 100)}%</b> de chance nos prêmios raros e lendários.</span>` : `<span class="rec-sorte">Quanto maior o seu nível, maior a chance de prêmios raros e lendários.</span>`) : ""}</p>
         ${d.caixaPendente ? `<div class="rec-pendente"><span>Sua <b>${esc(d.caixaPendente.nome)}</b> está aberta esperando você escolher uma carta.</span><button type="button" class="cta" data-rec-pendente>Escolher agora</button></div>` : ""}
-        <div class="rec-caixas">${d.caixas.map(c => caixaRecHTML(c, d, logado)).join("")}</div>
+        <div class="rec-cx-trilho">
+          <button type="button" class="rec-cx-seta rec-cx-seta-esq" data-cx-seta="-1" aria-label="Caixas anteriores" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="rec-caixas">${d.caixas.map(c => caixaRecHTML(c, d, logado)).join("")}</div>
+          <button type="button" class="rec-cx-seta rec-cx-seta-dir" data-cx-seta="1" aria-label="Mais caixas" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </section>`;
+}
+// setinhas das caixas: aparecem só quando há caixa escondida para aquele lado; andam uma página por vez
+function ligarTrilhoCaixas(raiz){
+  const trilho = raiz.querySelector(".rec-caixas"); if (!trilho) return;
+  const setas = [...raiz.querySelectorAll("[data-cx-seta]")];
+  const atualizar = () => {
+    const fim = trilho.scrollWidth - trilho.clientWidth;
+    setas.forEach(s => { s.hidden = s.dataset.cxSeta === "-1" ? trilho.scrollLeft <= 4 : trilho.scrollLeft >= fim - 4; });
+  };
+  setas.forEach(s => s.addEventListener("click", () => trilho.scrollBy({ left: Number(s.dataset.cxSeta) * trilho.clientWidth * .9, behavior: "smooth" })));
+  trilho.addEventListener("scroll", atualizar, { passive: true });
+  addEventListener("resize", atualizar, { passive: true });
+  atualizar();
 }
 function confirmarCaixa(c){
   if (!c) return;
