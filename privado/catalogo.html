@@ -1409,7 +1409,7 @@ body{background:#16122e}
 .rec-rot{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo)}
 .rec-cubos{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .rec-cubos b{color:#7ee9ff;font-size:16px}
-.rec-cubos img{width:20px;height:20px;object-fit:contain}
+.rec-cubos img{width:20px;height:20px;object-fit:contain;position:relative;top:-1.5px}   /* o cubo tem mais peso embaixo: sobe um tiquinho (proporcional ao tamanho) para parecer alinhado ao número */
 .rec-msg{min-height:0;margin:8px 0 0}
 .rec-msg.ok{color:#7dffb3}
 /* sorteio */
@@ -1507,15 +1507,22 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 /* janela de troca */
 .rec-confirma .rec-item-arte{width:160px;height:136px;margin-top:0}
 .rec-confirma .rec-item-arte img{max-width:124px;max-height:116px}
-.rec-confirma h2{margin:6px 0 4px}
+.rec-confirma h2{margin:2px 0 10px}   /* o preço fica em cima do nome */
+.rec-confirma .rec-confirma-preco{margin:4px 0 0}
+.rec-confirma .pix-botoes{margin-top:22px}
+.rec-confirma{padding-bottom:32px}   /* mais respiro entre o botão e o fim da janela */
 .rec-confirma-preco{display:flex;justify-content:center}
 .rec-confirma-preco .rec-cubos b{font-size:22px}
-.rec-confirma-preco .rec-cubos img{width:28px;height:28px}
+.rec-confirma-preco .rec-cubos img{width:28px;height:28px;position:relative;top:-2px}   /* o cubo tem mais peso embaixo: sobe 2px para parecer alinhado ao número */
 .rec-confirma p{color:#dfe7ff}
 .rec-confirma{background:radial-gradient(ellipse at 20% 0,rgba(63,140,255,.22),transparent 60%),radial-gradient(ellipse at 85% 100%,rgba(255,60,200,.12),transparent 55%),linear-gradient(160deg,rgba(20,28,68,.96),rgba(29,20,66,.96));border-color:rgba(160,140,255,.3)}   /* azul-escuro com roxo, igual à janela das caixas */
 .rec-confirma .pix-botoes:empty{display:none}
 .rec-confirma .pix-botoes{flex-wrap:nowrap}.rec-confirma .pix-botoes > *{flex:1;box-sizing:border-box;height:40px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;font:800 14px var(--corpo);margin:0}
-.rec-confirma .pix-botoes .cta:not(.cta-leve){border-bottom-width:2px}
+/* botão principal das janelas de abrir caixa / trocar: mesmo estilo do Abrir da vitrine (escuro com borda lilás), um pouco mais aceso */
+.rec-confirma .pix-botoes .cta:not(.cta-leve){background:rgba(14,22,48,.85);border:1px solid rgba(160,140,255,.7);color:var(--texto);box-shadow:0 0 14px rgba(160,140,255,.28);transition:background .2s,border-color .2s,box-shadow .2s}
+.rec-confirma .pix-botoes .cta:not(.cta-leve):hover{background:rgba(52,50,104,.92);border-color:rgba(190,175,255,.95);box-shadow:0 0 18px rgba(160,140,255,.45)}   /* com o mouse, o fundo clareia um pouco */
+.rec-confirma .pix-botoes .cta:not(.cta-leve):active{transform:translateY(1px)}
+.rec-confirma .pix-botoes{justify-content:center}.rec-confirma .pix-botoes > :only-child{flex:0 0 auto;min-width:0;padding:0 24px}   /* botão sozinho: tamanho do texto, centralizado */
 @media (max-width:700px){
   .rec-sorteio{grid-template-columns:1fr}
   .rec-passos{grid-template-columns:1fr}
@@ -10053,13 +10060,13 @@ function confirmarCaixa(c){
     <div class="convite-caixa pix-caixa rec-confirma" role="dialog" aria-modal="true" aria-label="Abrir caixa">
       <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
       ${caixaArteHTML(c.cor, "grande")}
-      <h2>${esc(c.nome)}</h2>
       <p class="rec-confirma-preco">${moedaRec(c.preco)}</p>
-      ${pode ? `<p>Cada caixa contém 3 cartas misteriosas. Escolha uma para ganhar seu prêmio.</p>`
+      <h2>${esc(c.nome)}</h2>
+      ${pode ? `<p>Cada caixa contém 3 cartas misteriosas.<br>Escolha uma para ganhar seu prêmio.</p>`
         : saldo >= c.preco ? `<p>Seus Cubos de compras recentes ainda estão sendo liberados (leva 24 h depois da compra). Agora você pode usar <b>${fmtCub(livre)} Cubos</b>.</p>`
         : `<p>Faltam <b>${fmtCub(c.preco - saldo)} Cubos</b> para essa caixa.<br>Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
       <p class="rec-msg" id="recTrocaMsg"></p>
-      <div class="pix-botoes">${pode ? `<button type="button" class="cta cta-leve" id="recTrocaNao">Voltar</button><button type="button" class="cta" id="recTrocaSim">Abrir a caixa</button>` : ""}</div>
+      <div class="pix-botoes">${pode ? `<button type="button" class="cta" id="recTrocaSim">Abrir a caixa</button>` : ""}</div>
     </div>`;
   document.body.appendChild(fundo);
   fundo.querySelectorAll("#pixFechar, #recTrocaNao").forEach(b => { b.onclick = fecharPix; });   // sem saldo: só o × fecha (não tem mais o Entendi)
@@ -10178,13 +10185,13 @@ function confirmarTroca(x){
     <div class="convite-caixa pix-caixa rec-confirma" role="dialog" aria-modal="true" aria-label="Trocar Cubos">
       <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
       <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}"${attrSoPeca(x)} alt=""></div>
-      <h2>${esc(x.nome)}</h2>
       <p class="rec-confirma-preco">${moedaRec(x.preco)}</p>
+      <h2>${esc(x.nome)}</h2>
       ${pode ? `<p>Seu saldo fica em <b>${fmtCub(saldo - x.preco)} Cubos</b>. Depois da troca, abrimos um ticket no Discord e entregamos o item na sua carteira em até <b>${x.prazo} ${plural(x.prazo, "dia", "dias")}</b>.</p>`
         : saldo >= x.preco ? `<p>Seus Cubos de compras recentes ainda estão sendo liberados (leva 24 h depois da compra). Agora você pode usar <b>${fmtCub(livre)} Cubos</b>.</p>`
         : `<p>Faltam <b>${fmtCub(x.preco - saldo)} Cubos</b> para esse item.<br>Seu saldo é de ${fmtCub(saldo)} Cubos.</p>`}
       <p class="rec-msg" id="recTrocaMsg"></p>
-      <div class="pix-botoes">${pode ? `<button type="button" class="cta cta-leve" id="recTrocaNao">Voltar</button><button type="button" class="cta" id="recTrocaSim">Confirmar troca</button>` : ""}</div>
+      <div class="pix-botoes">${pode ? `<button type="button" class="cta" id="recTrocaSim">Confirmar troca</button>` : ""}</div>
     </div>`;
   document.body.appendChild(fundo);
   fundo.querySelectorAll("#pixFechar, #recTrocaNao").forEach(b => { b.onclick = fecharPix; });   // sem saldo: só o × fecha (não tem mais o Entendi)
