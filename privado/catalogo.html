@@ -9393,6 +9393,8 @@ let desmarcadosSacola = new Set();   // começa tudo marcado; guarda só o que a
 
 /* ----- 🧊 Meus Cubos (programa de fidelidade, veja lib/cubinhos.js) ----- */
 // cores tiradas das insígnias de cristal (public/niveis): etiqueta, barra e escada combinam com a insígnia
+// nomes dos níveis pelo id (os mesmos de NIVEIS em lib/cubinhos.js), para os textos do admin
+const NOME_NIVEL_ADM = { curioso: "Explorador(a)", iniciante: "Entusiasta", colecionador: "Colecionador(a)", curador: "Especialista", mestre: "Referência", lenda: "Lenda" };
 const CORES_NIVEL = { curioso: "linear-gradient(90deg,#d6def9,#969bc2)", iniciante: "linear-gradient(90deg,#f8dc9e,#c97e05)", colecionador: "linear-gradient(90deg,#edc7ef,#d74efa)", curador: "linear-gradient(90deg,#9ff4ff,#029dea)", mestre: "linear-gradient(90deg,#95d8f1,#b05cff,#fa75fe)", lenda: "linear-gradient(90deg,#ffdcae,#dfd9f6,#bfe9ff,#e6b4fc)" };
 // na insígnia pequena (hexágono dos depoimentos) o Mestre fica bem mesclado ciano + roxo, para não parecer o rosa-lilás do Colecionador
 const CORES_INSIGNIA = { ...CORES_NIVEL, mestre: "linear-gradient(135deg,#3fd8ff 5%,#9b4dff 55%,#c23bff 95%)" };
@@ -16661,7 +16663,7 @@ async function adminCaixas(el){
   const pend = d.abertas.filter(a => !a.entregue);
   el.innerHTML = `
     <h3>📦 Caixas Misteriosas</h3>
-    <p class="dica" style="margin:0 0 10px">O <b>peso</b> decide a chance (as 3 cartas são sorteadas cada uma pelo peso e podem sair iguais): um prêmio com peso 50 sai 10 vezes mais que um com peso 5. A chance aparece ao lado. Os não comuns (abaixo de 30% do peso) recebem o bônus de nível: ${Object.entries(d.sorteNivel).filter(([, v]) => v).map(([k, v]) => `${k} +${Math.round(v * 100)}%`).join(", ")}.</p>
+    <p class="dica" style="margin:0 0 10px">O <b>peso</b> decide a chance (as 3 cartas são sorteadas cada uma pelo peso e podem sair iguais): um prêmio com peso 50 sai 10 vezes mais que um com peso 5. A chance aparece ao lado. Os não comuns (abaixo de 30% do peso) recebem o bônus de nível: ${Object.entries(d.sorteNivel).filter(([, v]) => v).map(([k, v]) => `${NOME_NIVEL_ADM[k] || k} +${Math.round(v * 100)}%`).join(", ")}.</p>
     ${d.caixas.map(caixaHTML).join("")}
     <div class="rec-adm-botoes"><button type="button" class="opt" data-nova-caixa>+ Nova caixa</button></div>
     <p class="dica rec-adm-msg" data-msg-nova></p>
