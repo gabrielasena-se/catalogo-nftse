@@ -2587,6 +2587,9 @@ html,body{overflow-x:clip}
 @media(min-width:1100px) and (prefers-reduced-motion:reduce){.anuncio,.anuncio.atual{transition:none}}
 @media(min-width:701px){
   html.lateral-aberta .lateral{width:268px;background:rgba(16,26,56,.97);box-shadow:16px 0 40px rgba(0,0,0,.5);border-right-color:rgba(255,255,255,.16)}
+  /* PROVA (?menu=vidro): aberto em vidro fosco — o fundo vira manchas de cor, o texto continua legível */
+  html.menu-vidro.lateral-aberta .lateral{background:rgba(16,26,56,.58);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4)}
+  html.menu-vidro.lateral-aberta .lat-marca{background:rgb(16,26,56)}   /* a faixa da logo fica sólida: o texto da barra não aparece fantasma */
   .lateral svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .lat-txt{white-space:nowrap;opacity:0;transition:opacity .15s}
   html.lateral-aberta .lat-txt{opacity:1}
@@ -18990,6 +18993,7 @@ window.addEventListener("hashchange", render);
   if (EM_V2 || /^\/v3(\/|$)/.test(location.pathname)) return;
   const raiz = document.documentElement;
   raiz.classList.add("com-lateral");
+  if (new URLSearchParams(location.search).get("menu") === "vidro") raiz.classList.add("menu-vidro");   // prova (tirar depois)
   const PC = matchMedia("(min-width:701px)");
   const ICO = {
     menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
