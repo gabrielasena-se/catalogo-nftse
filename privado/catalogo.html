@@ -2545,9 +2545,48 @@ html,body{overflow-x:clip}
   html.com-lateral body{padding-left:64px}
   html.com-lateral .topo .menu-cat,html.com-lateral .topo .link-editor{display:none}
   html.com-lateral .lateral{position:fixed;top:0;left:0;bottom:0;z-index:70;display:flex;flex-direction:column;gap:6px;width:64px;padding:12px 10px;
-    background:#0d132a;border-right:1px solid rgba(255,255,255,.08);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:width .2s ease,box-shadow .2s}
+    background:rgba(16,26,56,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-right:1px solid rgba(255,255,255,.08);overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:width .2s ease,box-shadow .2s}
   html.com-lateral .lateral::-webkit-scrollbar{display:none}
-  html.lateral-aberta .lateral{width:268px;box-shadow:16px 0 40px rgba(0,0,0,.5);border-right-color:rgba(255,255,255,.16)}
+  /* aviso amarelo "Site trancado" (só admins; vem do api/app.js) fica ao lado do menu, sem cobrir o Discord */
+  html.com-lateral #barraManutencao{left:78px!important}
+  /* Barra de cima: uma faixa só de ponta a ponta, encostada no menu (escolha dela, 14/12). A marca NFT-SE fica no
+     topo do menu, numa faixa da mesma altura da barra, e a linha de baixo continua reta: menu e barra viram uma peça só. */
+  html.com-lateral .topo{top:0;margin:0;width:auto;max-width:none;border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(16,26,56,.88);box-shadow:none}
+  html.com-lateral .topo-int{max-width:none;padding:8px 24px}
+  html.com-lateral .topo .marca{display:none}
+  html.com-lateral .lateral{padding-top:0}
+  html.com-lateral .lat-marca{display:flex;align-items:center;gap:12px;flex:none;height:61px;margin:0 -10px 8px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08);
+    color:#fff;text-decoration:none;font-family:Orbitron,Sora,var(--corpo);font-weight:800;font-size:18px;letter-spacing:.5px}
+  html.com-lateral .lat-marca:focus-visible{outline:2px solid #3fd8ff;outline-offset:-4px;border-radius:12px}
+  html.com-lateral .lat-abrir{margin-bottom:4px}
+  html.com-lateral .anuncios{margin-left:0}
+  /* Anúncios na barra de cima: um por vez, trocando sozinho (Cubos, Caixas Misteriosas, Sorteio).
+     Discreto: sem botão grande, só imagem + título + frase curta + "Ver →". Só em tela larga. */
+}
+.anuncios{display:none}
+@media(min-width:1100px){
+  html.com-lateral .anuncios{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:520px;margin-left:18px;position:relative}
+  .anuncios-janela{position:relative;flex:1 1 auto;width:440px;min-width:0;height:44px}
+  .anuncio{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 12px 0 6px;border-radius:12px;color:#c9d4ef;text-decoration:none;
+    opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s,background-color .15s}
+  .anuncio.atual{opacity:1;visibility:visible;transition:opacity .5s ease,visibility 0s,background-color .15s}
+  .anuncio:hover{background:rgba(255,255,255,.06)}
+  .anuncio:focus-visible{outline:2px solid #3fd8ff;outline-offset:-2px}
+  .anuncio img{width:34px;height:34px;object-fit:contain;flex:none}
+  .anuncio-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+  .anuncio-txt b{color:#fff;font:800 13.5px var(--corpo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .anuncio-txt span{font-size:12.5px;color:#a9b8d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .anuncio img{width:40px}
+  .anuncios-pontos{display:flex;flex:none}
+  .anuncios-ponto{display:grid;place-items:center;width:18px;height:32px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
+  .anuncios-ponto i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);transition:background-color .3s}
+  .anuncios-ponto:hover i{background:rgba(255,255,255,.5)}
+  .anuncios-ponto.atual i{background:#3fd8ff}
+  .anuncios-ponto:focus-visible{outline:2px solid #3fd8ff;outline-offset:-2px}
+}
+@media(min-width:1100px) and (prefers-reduced-motion:reduce){.anuncio,.anuncio.atual{transition:none}}
+@media(min-width:701px){
+  html.lateral-aberta .lateral{width:268px;background:rgba(16,26,56,.97);box-shadow:16px 0 40px rgba(0,0,0,.5);border-right-color:rgba(255,255,255,.16)}
   .lateral svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .lat-txt{white-space:nowrap;opacity:0;transition:opacity .15s}
   html.lateral-aberta .lat-txt{opacity:1}
@@ -2556,8 +2595,11 @@ html,body{overflow-x:clip}
   .lat-abrir{color:#a9b8d0;margin-bottom:4px}
   .lat-abrir:hover,.lat-link:hover{background:rgba(255,255,255,.06);color:#fff}
   .lateral :focus-visible{outline:2px solid #3fd8ff;outline-offset:-2px}
-  .lat-lista,.lat-sub{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  /* a linha que separa o catálogo das páginas da conta só aparece com o menu aberto */
   .lat-sep{height:1px;margin:6px 4px;background:rgba(255,255,255,.08)}
+  .lat-so-aberto{display:none}
+  html.lateral-aberta .lat-so-aberto{display:block}
+  .lat-lista,.lat-sub{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
   /* Editor de Visuais em destaque: ícone num quadradinho ciano, pontinho lilás (fechado) e selo (aberto) */
   .lat-editor{color:#fff}
   .lat-editor svg{box-sizing:content-box;padding:5px;margin:-5px;border-radius:9px;background:rgba(63,216,255,.12);color:#3fd8ff}
@@ -2589,6 +2631,28 @@ html,body{overflow-x:clip}
   .lat-link[aria-current]::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#3fd8ff}
   .lat-link[aria-current] svg{color:#3fd8ff}
 }
+
+/* ---------- Botão "Voltar" de verdade e "Voltar ao topo" (plano v2, itens 9 e 11; só fora da /v2 e /v3) ---------- */
+html.com-lateral .voltar{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px;margin-bottom:18px;
+  background:rgba(16,26,56,.88);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#dfe7f7;
+  font:700 14px var(--corpo);letter-spacing:0;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+html.com-lateral .voltar:hover{background:#1b2550;border-color:rgba(63,216,255,.45);color:#fff}
+html.com-lateral .voltar:focus-visible{outline:2px solid #3fd8ff;outline-offset:2px}
+html.com-lateral .voltar .voltar-ico{width:18px;height:18px;color:#3fd8ff}
+.ir-topo{position:fixed;right:20px;bottom:var(--fundo-botao,18px);z-index:40;width:46px;height:46px;border-radius:50%;padding:0;
+  display:grid;place-items:center;border:1px solid rgba(122,174,242,.45);background:linear-gradient(145deg,#24407a,#2e2860);color:#fff;cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .2s,transform .2s,bottom .2s}
+.ir-topo:hover{border-color:#3fd8ff;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 12px rgba(63,216,255,.35)}
+.ir-topo:focus-visible{outline:2px solid #3fd8ff;outline-offset:3px}
+.ir-topo[hidden]{display:grid;opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden}
+.ir-topo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* pílula: com o ≡ na tela, a ↑ encaixa em cima dele e os dois viram uma peça só (sozinha, a ↑ continua redonda) */
+html.com-abas .ir-topo{right:16px;width:54px;height:50px;bottom:calc(var(--fundo-botao,18px) + 53px);border-radius:27px 27px 0 0;border-bottom:0;box-shadow:0 -4px 18px rgba(0,0,0,.35)}
+html.com-abas .ir-topo::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:rgba(255,255,255,.18)}
+html.com-abas .botao-abas{border-radius:0 0 27px 27px;border-top:0;height:53px}
+html.com-abas .ir-topo:hover,html.com-abas .botao-abas:hover{box-shadow:none;background:linear-gradient(145deg,#2b4b8c,#372f70)}
+html.com-abas .menu-abas{bottom:calc(var(--fundo-botao,18px) + 118px)}
+@media(prefers-reduced-motion:reduce){.ir-topo,html.com-lateral .voltar{transition:none}}
 </style>
 </head>
 <body>
@@ -18936,7 +19000,6 @@ window.addEventListener("hashchange", render);
     visuais: '<rect x="4.5" y="3" width="15" height="16.5" rx="1.5"/><path d="M12 3v16.5M10 10.5v2M14 10.5v2M7 19.5V21M17 19.5V21"/>',
     cubos: '<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
     recompensas: '<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v7.5h14v-7.5M12 8.5V20M12 8.5c-1.2-2.8-5.5-3.6-5.5-1.2 0 1.6 3 1.2 5.5 1.2zM12 8.5c1.2-2.8 5.5-3.6 5.5-1.2 0 1.6-3 1.2-5.5 1.2z"/>',
-    perfil: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>',
     discord: '<path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25 19.74 19.74 0 0 0-4.88 1.52C.53 9.05-.32 13.58.1 18.06a19.9 19.9 0 0 0 6.11 3.08c.46-.63.87-1.3 1.22-1.99a13.1 13.1 0 0 1-1.92-.92l.37-.29c3.93 1.79 8.18 1.79 12.06 0l.37.29a12.3 12.3 0 0 1-1.92.92c.36.7.77 1.36 1.22 1.99a19.84 19.84 0 0 0 6.03-3.09c.5-5.18-.84-9.67-3.55-13.69zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42z"/>'
   };
   const svg = c => `<svg viewBox="0 0 24 24" aria-hidden="true">${c}</svg>`;
@@ -18949,18 +19012,18 @@ window.addEventListener("hashchange", render);
   const nav = document.createElement("nav");
   nav.className = "lateral"; nav.id = "menuLateral"; nav.setAttribute("aria-label", "Menu principal");
   nav.innerHTML = `
+    <a class="lat-marca" href="#" aria-label="NFT-SE, página inicial"><span class="cubo-logo" aria-hidden="true"><span class="cubo3d"><i></i><i></i><i></i><i></i><i></i><i></i></span></span><span class="lat-txt">NFT-SE</span></a>
     <button type="button" class="lat-abrir" aria-expanded="false" aria-controls="menuLateral" aria-label="Abrir menu">${svg(ICO.menu)}<span class="lat-txt">Menu</span></button>
     <ul class="lat-lista">
       ${item("", "inicio", "Início")}
       ${item("editor", "editor", "Editor de Visuais", "lat-editor", `<span class="lat-selo">Crie o seu</span>`)}
       <li><a class="lat-link" href="#" data-lat="catalogo" title="Catálogo">${svg(ICO.catalogo)}<span class="lat-txt">Catálogo</span></a>
         <ul class="lat-sub">${abas.map(a => `<li><button type="button" class="lat-cat${a.tema ? " lat-cat-tema" : ""}" data-cat="${esc(a.id)}">${iconeCat(a.id)}${esc(a.rotulo)}${a.tema ? `<span class="lat-temporada">temporada</span>` : ""}</button></li>`).join("")}</ul></li>
-      <li class="lat-sep" role="presentation"></li>
+      <li class="lat-sep lat-so-aberto" role="presentation"></li>
       ${item("favoritos", "favoritos", "Favoritos")}
       ${item("visuais", "visuais", "Meus visuais")}
       ${item("cubos", "cubos", "Fidelidade", "lat-com-novo", NOVO)}
       ${item("recompensas", "recompensas", "Recompensas", "lat-com-novo", NOVO)}
-      ${item("perfil", "perfil", "Meu perfil")}
     </ul>
     ${DISCORD ? `<div class="lat-pe"><a class="lat-link" href="${esc(DISCORD)}" target="_blank" rel="noopener noreferrer" title="Servidor no Discord" aria-label="Servidor no Discord (abre em outra aba)">${svg(ICO.discord).replace("<svg ", '<svg class="lat-cheio" ')}<span class="lat-txt">Servidor no Discord</span></a></div>` : ""}`;
   document.body.appendChild(nav);
@@ -18992,7 +19055,7 @@ window.addEventListener("hashchange", render);
     const rota = a.dataset.lat;
     if (rota === "catalogo") { e.preventDefault(); fechar(); if (location.hash) location.hash = ""; descerLista(); return; }
     // visitante: as páginas da conta pedem o login (o convite explica o que libera)
-    if (VISITANTE && ["favoritos", "visuais", "cubos", "perfil"].includes(rota)) {
+    if (VISITANTE && ["favoritos", "visuais", "cubos"].includes(rota)) {
       e.preventDefault(); fechar(); mostrarConvite(rota === "cubos" ? "cubinhos" : rota === "visuais" ? "padrao" : rota); return;
     }
     setTimeout(fechar, 0);
@@ -19011,6 +19074,94 @@ window.addEventListener("hashchange", render);
   window.addEventListener("hashchange", marcar);
   new MutationObserver(marcar).observe(app, { childList: true });   // a aba muda sem mudar o endereço
   marcar();
+})();
+
+// ---------- Anúncios na barra de cima (computador, junto com o menu lateral) ----------
+// Um por vez, trocando a cada 7 s. Pausa com o mouse ou o foco em cima e tem botão de pausar (WCAG 2.2.2);
+// com "reduzir movimento" começa pausado. Textos e imagens fixos do site.
+(function anunciosTopo(){
+  if (!document.documentElement.classList.contains("com-lateral")) return;
+  const marca = document.querySelector(".topo .marca"); if (!marca) return;
+  const LISTA = [
+    { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp" },
+    { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-lendaria.webp" },
+    { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp" }
+  ];
+  const caixa = document.createElement("div");
+  caixa.className = "anuncios"; caixa.setAttribute("role", "region"); caixa.setAttribute("aria-label", "Novidades da NFT-SE");
+  caixa.innerHTML = `<div class="anuncios-janela">${LISTA.map((a, i) => `
+      <a class="anuncio${i ? "" : " atual"}" href="${esc(a.href)}"${a.convite ? ` data-convite-anuncio="${esc(a.convite)}"` : ""}${i ? ` tabindex="-1" aria-hidden="true"` : ""}>
+        <img src="${esc(a.img)}" alt="" loading="lazy"><span class="anuncio-txt"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></span></a>`).join("")}</div>
+    <span class="anuncios-pontos">${LISTA.map((a, i) => `<button type="button" class="anuncios-ponto${i ? "" : " atual"}" aria-label="Mostrar: ${esc(a.titulo)} (para a troca)"${i ? "" : ` aria-current="true"`}><i></i></button>`).join("")}</span>`;
+  marca.after(caixa);
+  // sem botão de pausa (pedido dela): os pontinhos são o controle — escolher um mostra aquele anúncio e PARA a troca (WCAG 2.2.2)
+  const itens = [...caixa.querySelectorAll(".anuncio")], pontos = [...caixa.querySelectorAll(".anuncios-ponto")];
+  let atual = 0, pausado = matchMedia("(prefers-reduced-motion:reduce)").matches, emCima = false;
+  const mostrar = n => {
+    atual = (n + itens.length) % itens.length;
+    itens.forEach((a, i) => { const s = i === atual; a.classList.toggle("atual", s); if (s) { a.removeAttribute("tabindex"); a.removeAttribute("aria-hidden"); } else { a.tabIndex = -1; a.setAttribute("aria-hidden", "true"); } });
+    pontos.forEach((p, i) => { p.classList.toggle("atual", i === atual); if (i === atual) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current"); });
+  };
+  setInterval(() => { if (!pausado && !emCima && !document.hidden) mostrar(atual + 1); }, 7000);
+  caixa.addEventListener("pointerenter", () => { emCima = true; });
+  caixa.addEventListener("pointerleave", () => { emCima = false; });
+  caixa.addEventListener("focusin", () => { emCima = true; });
+  caixa.addEventListener("focusout", e => { if (!caixa.contains(e.relatedTarget)) emCima = false; });
+  pontos.forEach((p, i) => p.addEventListener("click", () => { pausado = true; mostrar(i); }));
+  // visitante: "Cubos" mostra o convite (a página de Cubos pede o login)
+  caixa.addEventListener("click", e => { const a = e.target.closest("[data-convite-anuncio]"); if (a && VISITANTE) { e.preventDefault(); mostrarConvite(a.dataset.conviteAnuncio); } });
+})();
+
+// ---------- "Voltar" vai para a PÁGINA ANTERIOR + botão "Voltar ao topo" (plano v2, itens 9 e 11) ----------
+// Só fora da /v2 e /v3 (elas têm o jeito delas). Cada página do site ganha um número no histórico; o Voltar usa
+// o "voltar" do navegador quando a página anterior é do site, e vai para o início quando não é (entrou direto).
+(function voltarEtopo(){
+  if (!document.documentElement.classList.contains("com-lateral")) return;
+  const raiz = document.documentElement;
+  let passo = history.state && typeof history.state.nfPasso === "number" ? history.state.nfPasso : 0;
+  if (!(history.state && typeof history.state.nfPasso === "number")) history.replaceState(Object.assign({}, history.state, { nfPasso: 0 }), "", location.href);
+  window.addEventListener("hashchange", () => {
+    if (history.state && typeof history.state.nfPasso === "number") passo = history.state.nfPasso;
+    else { passo++; history.replaceState(Object.assign({}, history.state, { nfPasso: passo }), "", location.href); }
+  });
+  const voltar = () => { if (history.state && history.state.nfPasso > 0) history.back(); else location.hash = ""; };
+  // o clique é tratado antes do "onclick" de cada tela (que ia sempre para o início)
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#app .voltar");
+    if (!b || e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation(); voltar();
+  }, true);
+  // texto só "Voltar" (a seta fica)
+  const arrumar = () => app.querySelectorAll(".voltar:not([data-nf])").forEach(b => {
+    b.setAttribute("data-nf", ""); const ico = b.querySelector("svg"); b.textContent = "Voltar"; if (ico) b.prepend(ico);
+  });
+  new MutationObserver(arrumar).observe(app, { childList: true, subtree: true });
+  arrumar();
+
+  // Voltar ao topo: redondo, no canto de baixo à direita (acima do ≡ quando ele aparece); só depois de rolar
+  const topo = document.createElement("button");
+  topo.type = "button"; topo.className = "ir-topo"; topo.hidden = true;
+  topo.setAttribute("aria-label", "Voltar ao topo"); topo.title = "Voltar ao topo";
+  topo.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  topo.addEventListener("click", () => {
+    const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    window.scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" });
+    const busca = document.getElementById("busca");   // o foco vai para o começo da página (teclado)
+    if (busca && busca.getClientRects().length) setTimeout(() => busca.focus({ preventScroll: true }), calmo ? 0 : 400);
+  });
+  document.body.appendChild(topo);
+  const atualizar = () => {
+    topo.hidden = window.scrollY < Math.max(500, innerHeight * .8);
+    const abas = document.querySelector(".botao-abas");
+    raiz.classList.toggle("com-abas", !!(abas && !abas.hidden));
+  };
+  addEventListener("scroll", atualizar, { passive: true });
+  addEventListener("resize", atualizar);
+  addEventListener("hashchange", () => setTimeout(atualizar, 60));
+  atualizar();
+  // o menu ≡ tinha a linha "Voltar ao topo": com o botão próprio, ela sai de lá
+  const menuAbas = document.querySelector(".menu-abas");
+  if (menuAbas) new MutationObserver(() => { const l = menuAbas.querySelector("[data-ir-topo]"); if (l) l.remove(); }).observe(menuAbas, { childList: true });
 })();
 
 (async () => {
