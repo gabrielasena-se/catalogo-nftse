@@ -190,3 +190,17 @@ test('login: "volta" só aceita v2 e v3; qualquer outro valor volta para "/"', a
     for (const k of ['DISCORD_APPLICATION_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_TOKEN', 'DISCORD_GUILD_ID']) delete process.env[k];
   }
 });
+
+test('sorteio: lista pública mostra só a prévia da carteira ou o nick escondido, nunca o dado inteiro', async () => {
+  const { previaCarteira, nickEscondido } = await import('../lib/recompensas.js');
+  const carteira = '0x3bba' + 'a'.repeat(32) + '35b8';
+  assert.equal(previaCarteira(carteira), '0x3bba…35b8');
+  assert.ok(!previaCarteira(carteira).includes(carteira.slice(6, -4)));
+  for (const lixo of ['', null, '0x123', '<img src=x onerror=alert(1)>', { toString: () => carteira }]) assert.equal(previaCarteira(lixo), '');
+  for (const nick of ['ana.habbo', 'Joãozinho', 'kiki', 'Lu']) {
+    const n = nickEscondido(nick);
+    assert.notEqual(n, nick); assert.ok(n.includes('•••'));
+    assert.ok(n.replace('•••', '').length < nick.length);
+  }
+  assert.equal(nickEscondido(''), 'Alguém');
+});

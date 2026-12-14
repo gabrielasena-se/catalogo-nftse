@@ -1334,6 +1334,8 @@ body{background:#16122e}
 .cub-numero{font:700 40px/1.05 var(--corpo);color:var(--texto)}
 /* anúncios dos Cubos e das Caixas na página inicial: escondidos por enquanto (11/12/2026); para voltar, tirar a classe sem-anuncios do <section class="novos"> */
 .novos.sem-anuncios .cub-anuncio,.novos.sem-anuncios .pacote{display:none}
+/* sem os anúncios, os depoimentos ocupam a coluna toda: o balão desce e termina junto com os cards de Novidades */
+@media(min-width:900px){.novos.sem-anuncios .novos-lado .depoimentos{flex:1;display:flex;flex-direction:column}.novos.sem-anuncios .depo-trilho{margin-top:auto}}
 .cub-dourado{display:flex;align-items:center;gap:8px;margin-left:auto;background:rgba(245,196,81,.1);border:1px solid rgba(245,196,81,.35);border-radius:10px;padding:8px 12px;color:#f7d98a;font-size:14px}
 .cub-dourado img{width:36px;height:36px;object-fit:contain}
 /* celular: título menor */
@@ -1415,15 +1417,12 @@ body{background:#16122e}
 .rec-msg{min-height:0;margin:8px 0 0}
 .rec-msg.ok{color:#7dffb3}
 /* sorteio */
-.rec-sorteio{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border:1.5px solid transparent;border-radius:16px;background:linear-gradient(var(--painel),var(--painel)) padding-box,linear-gradient(120deg,#3fd8ff,#b56cff,#ff4fd8) border-box;overflow:hidden;margin:0 0 18px;box-shadow:0 0 24px rgba(181,108,255,.18)}
-.rec-sorteio-premio{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 18px 20px;background:radial-gradient(circle at 50% 42%,rgba(181,108,255,.28),transparent 62%),rgba(10,6,30,.45)}
+.rec-sorteio{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);border:1.5px solid transparent;border-radius:16px;background:linear-gradient(var(--painel),var(--painel)) padding-box,linear-gradient(120deg,#3fd8ff,#b56cff,#ff4fd8) border-box;overflow:hidden;margin:0 0 18px;box-shadow:0 0 24px rgba(181,108,255,.18)}   /* painel único: urna e participantes à esquerda; prêmio, relógio e compra à direita */
 .rec-selo{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:linear-gradient(135deg,#ff4fd8,#b56cff);color:#fff}
 .rec-premio-arte{position:relative;width:190px;height:170px;display:grid;place-items:center;margin:8px 0 10px;background:radial-gradient(circle at 50% 52%,rgba(181,108,255,.45),rgba(63,216,255,.14) 42%,transparent 68%)}
 .rec-premio-arte::after,.rec-item-arte::after{content:"";position:absolute;left:18%;right:18%;bottom:6%;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(95,230,255,.45),rgba(181,108,255,.18) 60%,transparent);filter:blur(2px);z-index:0}
 .rec-premio-arte img{position:relative;z-index:1;max-width:156px;max-height:140px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 14px rgba(181,108,255,.55))}
 .rec-premio-cubos{width:200px}
-.rec-sorteio-premio h2{margin:4px 0 2px;font-size:22px}
-.rec-sorteio-premio .dica{margin:2px 0 0}
 .rec-sorteio-info{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
 .rec-contagem{display:flex;gap:6px;margin-top:6px}
 .rec-contagem span{display:flex;align-items:baseline;gap:2px;background:rgba(255,255,255,.06);border:1px solid var(--linha);border-radius:10px;padding:6px 10px;color:var(--mudo);font-size:12px}
@@ -1441,27 +1440,78 @@ body{background:#16122e}
 .rec-minimo u{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3fd8ff,#b56cff)}
 .rec-minimo.ok u{background:linear-gradient(90deg,#3fd8ff,#6ee7a8)}
 .rec-prorrogado{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:rgba(245,196,81,.15);border:1px solid rgba(245,196,81,.5);color:#f7d98a;font-size:11px;letter-spacing:0;text-transform:none;vertical-align:middle}
+/* A urna tem 5 estados pela faixa de % (bilhetes ÷ mínimo), sombra e reflexo fixos, e os bilhetes comprados caem pela fenda. */
+.rec-sorteio-urna{position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 18px 16px;background:radial-gradient(circle at 50% 30%,rgba(181,108,255,.26),rgba(63,216,255,.08) 45%,transparent 70%),rgba(10,6,30,.45)}
+.rec-urna-palco{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:26px 0 6px}
+.rec-urna-arte{position:relative;width:min(280px,84%);aspect-ratio:380/410;margin-bottom:13%}   /* margem: espaço para o reflexo, que passa da urna */
+.rec-urna-arte img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.rec-urna-arte .rec-urna-efeitos{inset:auto;left:-1.053%;top:89.268%;width:102.368%;height:28.780%;max-width:none;pointer-events:none}   /* sombra escura colada na base e, abaixo dela, o reflexo (do complemento do GPT, NFTSE_Urna_Acabamento, reforçado e grudado na base); fixos na troca de estado */
+.rec-urna-arte .rec-urna-antes{animation:recUrnaSai .6s ease forwards}
+.rec-urna-arte .rec-urna-bilhete{inset:auto;left:50%;top:8.3%;width:25%;height:auto;margin-left:-12.5%;pointer-events:none;opacity:0}
+.rec-urna-arte .rec-urna-ambiente{position:absolute;left:-22%;right:-22%;top:-14%;bottom:0;pointer-events:none}   /* atrás da urna: vem antes das imagens */
+.rec-urna-luz{position:absolute;inset:6% 10% 8%;border-radius:50%;background:radial-gradient(closest-side,rgba(181,108,255,.42),rgba(63,216,255,.12) 55%,transparent);animation:recUrnaRespira 4.5s ease-in-out infinite alternate}
+.rec-urna-ambiente i{position:absolute;bottom:14%;width:5px;height:5px;border-radius:50%;background:#9ff0ff;box-shadow:0 0 8px 2px rgba(63,216,255,.85);opacity:0;animation:recUrnaSobe 8s linear infinite}
+.rec-urna-ambiente i.r{width:4px;height:4px;background:#ecc2ff;box-shadow:0 0 8px 2px rgba(181,108,255,.9)}
+@keyframes recUrnaRespira{from{opacity:.55;transform:scale(.94)}to{opacity:1;transform:scale(1.04)}}
+@keyframes recUrnaSobe{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}50%{transform:translate(6px,-80px)}85%{opacity:.6}100%{opacity:0;transform:translate(-4px,-160px)}}
+.rec-urna-conta{margin:0;font-size:14px;color:var(--mudo)}
+.rec-urna-conta b{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+.rec-participantes{align-self:stretch;margin-top:10px;padding-top:12px;border-top:1px solid var(--linha)}
+.rec-part-topo{display:flex;justify-content:space-between;align-items:baseline}
+.rec-part-topo b{color:#fff;font-size:13px}
+.rec-participantes ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rec-participantes.todos ol{max-height:236px;overflow:auto}   /* "Ver todos": a lista rola em vez de esticar o painel */
+.rec-participantes li{display:grid;grid-template-columns:minmax(0,1fr) 72px 46px 30px;gap:8px;align-items:center;font-size:13px;padding:4px 6px;border-radius:6px}
+.rec-participantes li.eu{background:rgba(95,230,255,.1)}
+.rec-participantes li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--texto)}
+.rec-participantes i{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.rec-participantes u{display:block;height:100%;background:linear-gradient(90deg,#3fd8ff,#b56cff)}
+.rec-participantes small{color:var(--mudo);text-align:right;font-variant-numeric:tabular-nums}
+.rec-participantes li b{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.rec-part-vazio{margin:8px 0 0;font-size:13px}
+.rec-ver-todos{display:block;width:100%;margin:8px 0 0;padding:9px;border-radius:10px;border:1px solid var(--linha);background:rgba(255,255,255,.04);color:#7fe6ff;font:700 13px var(--corpo);cursor:pointer}
+.rec-ver-todos:hover{background:rgba(63,216,255,.1)}
+.rec-premio-card{border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--linha);overflow:hidden}
+.rec-premio-topo{display:flex;align-items:center;gap:18px;padding:14px 16px}
+.rec-premio-mini{position:relative;flex:0 0 auto;width:104px;height:104px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(181,108,255,.4),rgba(63,216,255,.1) 50%,transparent 72%)}
+.rec-premio-mini img{max-width:92px;max-height:92px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(181,108,255,.5))}
+.rec-premio-mini.rec-premio-cubos img{image-rendering:auto}
+.rec-premio-topo h2{margin:2px 0 3px;font-size:22px;line-height:1.15}
+.rec-premio-topo .dica{margin:0;font-size:13px}
+.rec-um{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid rgba(245,196,81,.55);color:#f7d98a;font-style:normal;letter-spacing:.04em}
+.rec-premio-relogio{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;background:rgba(0,0,0,.22);border-top:1px solid var(--linha)}
+.rec-premio-relogio .rec-contagem{margin:0}
+.rec-premio-relogio .rec-contagem span{padding:4px 8px}
+.rec-premio-relogio .rec-contagem b{font-size:18px}
+.rec-bilhete-box{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--linha)}
+.rec-bilhete-topo{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.rec-meus{display:block;font-size:44px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;margin-top:4px}
+.rec-bilhete-topo small{display:block;margin-top:4px;color:#7ee9ff;font-size:12.5px}
+.rec-bilhete-preco{text-align:right}
+.rec-bilhete-preco .rec-cubos b{font-size:22px;color:#fff}
+.rec-comprar{display:flex;gap:10px;align-items:center}
+.rec-comprar .cta{margin:0;flex:1;font:800 14px var(--corpo);padding:12px 14px}
+.rec-sorteio-info .rec-msg{margin:0}
+.rec-sorteio-info .rec-msg:empty{display:none}
+@keyframes recUrnaSai{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rec-urna-arte .rec-urna-antes{animation:none;opacity:0}.rec-urna-luz{animation:none;opacity:.8}.rec-urna-ambiente i{display:none}}
+@media(max-width:820px){
+  .rec-sorteio{grid-template-columns:1fr}
+  .rec-urna-arte{width:min(240px,70%)}
+}
+@media(max-width:420px){
+  .rec-sorteio-info{padding:14px 12px}
+  .rec-premio-topo{gap:12px;padding:12px}
+  .rec-premio-mini{width:84px;height:84px}.rec-premio-mini img{max-width:74px;max-height:74px}
+  .rec-meus{font-size:36px}
+  .rec-participantes li{grid-template-columns:minmax(0,1fr) 46px 26px}.rec-participantes li i{display:none}
+}
 .rec-cancelado{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--linha);font-size:13px;color:var(--mudo)}
 .rec-cancelado b{color:var(--texto)}
-.rec-numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
-.rec-numeros > div{background:rgba(255,255,255,.04);border:1px solid var(--linha);border-radius:10px;padding:8px 10px}
-.rec-numeros b{font-size:18px;color:#fff}
-.rec-numeros small{display:block;color:#7ee9ff;font-size:11.5px}
-.rec-comprar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.rec-comprar .cta{margin:0;flex:1;font:800 14px var(--corpo);padding:11px 14px}
 .rec-qtd{display:inline-flex}
 .rec-entrar{margin:0;font:800 14px var(--corpo)}
 .rec-aviso{margin:0;color:#7dffb3}
 .rec-letra{margin:0;font-size:12px}
-.rec-participantes summary{cursor:pointer;color:var(--texto);font-size:13.5px;font-weight:700}
-.rec-participantes ol{list-style:none;margin:8px 0 0;padding:0;max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:4px}
-.rec-participantes li{display:grid;grid-template-columns:minmax(0,1fr) 90px 46px 34px;gap:8px;align-items:center;font-size:13px;padding:3px 4px;border-radius:6px}
-.rec-participantes li.eu{background:rgba(95,230,255,.1)}
-.rec-participantes li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rec-participantes i{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
-.rec-participantes u{display:block;height:100%;background:linear-gradient(90deg,#3fd8ff,#b56cff)}
-.rec-participantes small{color:var(--mudo);text-align:right}
-.rec-participantes li b{text-align:right;color:#fff}
 /* loja */
 .rec-loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .rec-item{--cor:#7d86a8;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-radius:16px;padding:14px 12px 12px;
@@ -1524,7 +1574,6 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .rec-confirma .pix-botoes .cta:not(.cta-leve):active{transform:translateY(1px)}
 .rec-confirma .pix-botoes{justify-content:center}.rec-confirma .pix-botoes > :only-child{flex:0 0 auto;min-width:0;padding:0 24px}   /* botão sozinho: tamanho do texto, centralizado */
 @media (max-width:700px){
-  .rec-sorteio{grid-template-columns:1fr}
   .rec-passos{grid-template-columns:1fr}
   .rec-codigo{grid-template-columns:1fr}
   .rec-topo h1{font-size:23px}
@@ -8459,7 +8508,7 @@ function animarCaixa(fundo, aoTerminar){
   carregarPerfilBorda(kit);
   mesa.classList.add("guardadas");
   // chegada e repouso: a caixa flutua de leve
-  [tras, frente].forEach(c => c.animate([{ opacity: 0, transform: "translateY(-30px) scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,.9,.3,1.1)" }));
+  [tras, frente].forEach(c => c.animate([{ opacity: 0, transform: "translateY(${-30 * k}px) scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 500, easing: "cubic-bezier(.2,.9,.3,1.1)" }));
   anims.push(...[tras, frente].map(c => c.animate([{ translate: "0 0" }, { translate: "0 -6px" }], { duration: 1600, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })));
   // a luz da fresta pulsa como se estivesse juntando força: pulsos cada vez mais fortes, um mais forte e descansa
   const CARGA = [[0, .12, 1], [.14, .38, 1.12], [.24, .16, 1], [.4, .6, 1.25], [.5, .24, 1.05], [.66, 1, 1.5], [.8, .2, 1], [1, .12, 1]];
@@ -8519,7 +8568,7 @@ function animarCaixa(fundo, aoTerminar){
       { transform: tp(-1150, -6), opacity: 0, offset: k(POP + 1100) }, { transform: tp(-1150), opacity: 0 }]);
     vai(q(".cx4-explosao"), [{ opacity: 0, transform: "scale(.5)" }, { opacity: 0, transform: "scale(.5)", offset: k(POP - 10) }, { opacity: 1, transform: "scale(1.1)", offset: k(POP + 90) }, { opacity: 0, transform: "scale(1.6)", offset: k(POP + 600) }, { opacity: 0 }]);
     vai(q(".cx4-luz"), [{ opacity: 0 }, { opacity: 0, offset: k(POP) }, { opacity: 1, offset: k(POP + 250) }, { opacity: .8 }]);
-    vai(q(".cx4-nevoa"), [{ opacity: 0, transform: "scale(.6)" }, { opacity: 0, transform: "scale(.6)", offset: k(POP + 50) }, { opacity: 1, transform: "translateY(-30px) scale(1.15)", offset: k(POP + 700) }, { opacity: .55, transform: "translateY(-50px) scale(1.3)" }]);
+    vai(q(".cx4-nevoa"), [{ opacity: 0, transform: "scale(.6)" }, { opacity: 0, transform: "scale(.6)", offset: k(POP + 50) }, { opacity: 1, transform: "translateY(${-30 * k}px) scale(1.15)", offset: k(POP + 700) }, { opacity: .55, transform: "translateY(-50px) scale(1.3)" }]);
     vai(q(".cx4-feixes"), [{ opacity: 0, transform: "scaleY(.2)" }, { opacity: 0, transform: "scaleY(.2)", offset: k(POP + 100) }, { opacity: 1, transform: "scale(1.2,1.6)", offset: k(POP + 650), easing: "ease-out" }, { opacity: .85, transform: "scale(1.25,1.9)" }]);
     vai(q(".cx4-part"), [{ opacity: 0, transform: "none" }, { opacity: 0, offset: k(POP + 100) }, { opacity: 1, transform: "translateY(-40px) scale(1.2)", offset: k(POP + 900) }, { opacity: .7, transform: "translateY(-90px) scale(1.35)" }]);
     // 3) as cartas nascem dentro da caixa (atrás da parede da frente), sobem pela abertura e vão para o lugar delas
@@ -9776,7 +9825,7 @@ async function telaCubinhos(){
 /* ----- 🎁 Recompensas: onde os Cubos são gastos (lib/recompensas.js) -----
    Sorteio da semana (bilhetes com Cubos), loja de itens e resgate de códigos de campanha.
    Visitante vê tudo; para trocar, comprar bilhete ou resgatar, pede o login. */
-let recDados = null, recQtd = 1, recRelogio = null;
+let recDados = null, recVerTodos = false, recQtd = 1, recRelogio = null, recUrna = { id: "", faixa: null, cair: 0 };
 const ARTE_PILHA = "/cubinhos/pilha-chao-336.webp";
 const moedaRec = (n, cls = "") => `<span class="rec-cubos ${cls}"><b>${fmtCub(n)}</b><img src="/cubinhos/virada-64.webp?v=2" alt="Cubos"></span>`;
 const plural = (n, um, varios) => n === 1 ? um : varios;
@@ -9871,9 +9920,10 @@ function quandoRec(ms){
   const d = new Date(ms);
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
-function contagemHTML(ms){
+function contagemHTML(ms, longo){
   const s = Math.max(0, Math.floor(ms / 1000));
-  const partes = [[Math.floor(s / 86400), "d"], [Math.floor(s % 86400 / 3600), "h"], [Math.floor(s % 3600 / 60), "m"], [s % 60, "s"]];
+  const un = longo ? ["dias", "horas", "min", "seg"] : ["d", "h", "m", "s"];
+  const partes = [[Math.floor(s / 86400), un[0]], [Math.floor(s % 86400 / 3600), un[1]], [Math.floor(s % 3600 / 60), un[2]], [s % 60, un[3]]];
   return partes.map(([n, u]) => `<span><b>${String(n).padStart(2, "0")}</b>${u}</span>`).join("");
 }
 
@@ -10010,58 +10060,132 @@ function sorteioHTML(s, d, logado){
   const fase = s.fase, chance = s.total && s.meus ? Math.round(s.meus / s.total * 1000) / 10 : 0;
   const maxCompra = s.maxPorPessoa ? Math.max(0, s.maxPorPessoa - s.meus) : 500;
   recQtd = Math.max(1, Math.min(recQtd, maxCompra || 1));
+  const pct = n => String(n).replace(".", ",");
   const premioValor = s.premio.tipo === "cubos" ? `${fmtCub(s.premio.cubos)} Cubos direto na sua conta` : s.premio.valor ? `Valor de mercado: ${esc(s.premio.valor)}` : "";
+  const cabecalho = fase === "embreve" ? "Começa em" : fase === "aberto" ? `Sorteio em${s.prorrogado ? `<span class="rec-prorrogado">Prorrogado</span>` : ""}` : fase === "sorteando" ? "Sorteando..." : s.vencedor ? `Sorteado ${quandoRec(s.sorteadoEm - d.diferenca)}` : fase === "cancelado" ? "Sorteio cancelado" : "Encerrado";
+  const alvo = fase === "embreve" ? s.inicio : s.fim;
+  const contagem = fase === "embreve" || fase === "aberto" ? `<div class="rec-contagem" data-contagem="${alvo}">${contagemHTML(alvo - (Date.now() + d.diferenca))}</div>` : "";
+
+  // participantes: os 5 primeiros; "Ver todos" abre a lista inteira, que rola dentro do painel
+  const VISIVEIS = 5, mais = s.participantes.length - VISIVEIS;
+  const lista = recVerTodos ? s.participantes : s.participantes.slice(0, VISIVEIS);
+  const participantes = `
+        <div class="rec-participantes${recVerTodos ? " todos" : ""}">
+          <div class="rec-part-topo"><span class="rec-rot">Participantes</span><b>${fmtCub(s.qtdParticipantes)}</b></div>
+          ${lista.length ? `<ol id="recPartLista">${lista.map(p => `<li class="${p.eu ? "eu" : ""}"><span>${esc(p.nick)}</span><i><u style="width:${Math.max(2, p.bilhetes / s.total * 100)}%"></u></i><small>${pct(Math.round(p.bilhetes / s.total * 1000) / 10)}%</small><b>${fmtCub(p.bilhetes)}</b></li>`).join("")}</ol>
+          ${mais > 0 ? `<button type="button" class="rec-ver-todos" data-rec-todos aria-expanded="${recVerTodos}" aria-controls="recPartLista">${recVerTodos ? "Mostrar menos" : `Ver todos (${fmtCub(s.participantes.length)})`}</button>` : ""}`
+            : `<p class="dica rec-part-vazio">${fase === "aberto" ? "Ninguém entrou ainda. Seja a primeira pessoa!" : fase === "embreve" ? "A lista aparece quando o sorteio abrir." : "Ninguém participou."}</p>`}
+        </div>`;
+
+  // mínimo para sortear
+  const falta = s.minimo ? Math.max(0, s.minimo - s.total) : 0;
+  const minimoHTML = s.minimo && (fase === "aberto" || fase === "embreve") ? `
+          <div class="rec-minimo${falta ? "" : " ok"}">
+            <div class="rec-minimo-topo"><span>Mínimo para sortear: <b>${fmtCub(s.minimo)} bilhetes</b></span><strong>${falta ? `Faltam ${fmtCub(falta)}` : "Mínimo atingido!"}</strong></div>
+            <i><u style="width:${Math.min(100, Math.max(2, s.total / s.minimo * 100))}%"></u></i>
+          </div>` : "";
   let acao = "";
   if (fase === "aberto") {
     if (!logado) acao = `<button type="button" class="cta rec-entrar" data-rec-login>Entrar para participar</button>`;
     else if (!maxCompra) acao = `<p class="rec-aviso">Você já tem o máximo de ${s.maxPorPessoa} bilhetes neste sorteio. Boa sorte! 🍀</p>`;
     else acao = `
-      <div class="rec-comprar">
-        <span class="sac-qtd rec-qtd"><button type="button" data-rec-menos aria-label="Menos um">−</button><b id="recQtd">${recQtd}</b><button type="button" data-rec-mais aria-label="Mais um">+</button></span>
-        <button type="button" class="cta" id="recBilhetes">Comprar ${recQtd} ${plural(recQtd, "bilhete", "bilhetes")} · ${fmtCub(recQtd * s.preco)} Cubos</button>
-      </div>`;
-  }
-  const cabecalho = fase === "embreve" ? `Começa em` : fase === "aberto" ? `Sorteio em${s.prorrogado ? `<span class="rec-prorrogado">Prorrogado</span>` : ""}` : fase === "sorteando" ? `Sorteando...` : fase === "cancelado" ? `Sorteio cancelado` : s.vencedor ? `Sorteado em ${quandoRec(s.sorteadoEm - d.diferenca)}` : `Encerrado`;
-  const falta = s.minimo ? Math.max(0, s.minimo - s.total) : 0;
-  const minimoHTML = s.minimo && (fase === "aberto" || fase === "embreve" || fase === "sorteando") ? `
-        <div class="rec-minimo${falta ? "" : " ok"}">
-          <div class="rec-minimo-topo"><span>Mínimo para sortear: <b>${fmtCub(s.minimo)} bilhetes</b></span><strong>${falta ? `Faltam ${fmtCub(falta)}` : "Mínimo atingido!"}</strong></div>
-          <i><u style="width:${Math.min(100, Math.max(2, s.total / s.minimo * 100))}%"></u></i>
-        </div>` : "";
+          <div class="rec-comprar">
+            <span class="sac-qtd rec-qtd"><button type="button" data-rec-menos aria-label="Menos um">−</button><b id="recQtd" aria-label="Quantidade de bilhetes">${recQtd}</b><button type="button" data-rec-mais aria-label="Mais um">+</button></span>
+            <button type="button" class="cta" id="recBilhetes">Comprar ${plural(recQtd, "bilhete", "bilhetes")} · ${fmtCub(recQtd * s.preco)} Cubos</button>
+          </div>`;
+  } else if (fase === "embreve") acao = `<p class="dica" style="margin:0">Os bilhetes começam a ser vendidos quando o sorteio abrir. Cada bilhete vai custar ${fmtCub(s.preco)} Cubos.</p>`;
   const canceladoHTML = fase === "cancelado" ? `<div class="rec-cancelado"><b>${s.motivoCancelado === "minimo" ? `Não chegou ao mínimo de ${fmtCub(s.minimo)} bilhetes.` : "Este sorteio foi cancelado."}</b> Os Cubos de todos os bilhetes foram devolvidos.${s.meus ? ` Os seus ${fmtCub(s.meus * s.preco)} Cubos já estão no seu saldo.` : ""}</div>` : "";
+  const ganhouHTML = s.vencedor ? `<div class="rec-ganhou"><span>🏆</span><div><b>${esc(s.vencedor.nick)}</b> ganhou com ${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")}${s.vencedor.eu ? `<small>Parabéns, foi você! Abrimos um ticket no Discord para a entrega.</small>` : ""}</div></div>` : "";
+  const letra = `${s.maxPorPessoa ? `Até ${s.maxPorPessoa} bilhetes por pessoa. ` : ""}${s.minimo && fase !== "cancelado" && !s.vencedor ? `Se não chegar ao mínimo, o sorteio ganha mais 3 dias${s.prorrogado ? " (já usados)" : ""}; se ainda faltar, é cancelado e todos recebem os Cubos de volta. ` : ""}Quanto mais bilhetes, maior a chance. ${s.premio.tipo === "cubos" ? "O prêmio cai na conta na hora do sorteio." : `Entregamos o prêmio em até ${s.prazo} ${plural(s.prazo, "dia", "dias")}, pelo ticket no Discord.`}`;
+
   return `
-    <section class="rec-sorteio">
-      <div class="rec-sorteio-premio">
+    <section class="rec-sorteio" aria-label="Sorteio">
+      <div class="rec-sorteio-urna">
         <span class="rec-selo">Sorteio</span>
-        <div class="rec-premio-arte${s.premio.tipo === "cubos" ? " rec-premio-cubos" : ""}"><img src="${esc(arteRecompensa(s.premio))}"${attrSoPeca(s.premio)} alt=""></div>
-        <span class="rec-rot">Prêmio · 1 vencedor</span>
-        <h2>${esc(s.premio.nome)}</h2>
-        ${premioValor ? `<p class="dica">${premioValor}</p>` : ""}
+        <div class="rec-urna-palco">
+          ${urnaHTML(s)}
+          <p class="rec-urna-conta"><b>${fmtCub(s.total)}</b> ${plural(s.total, "bilhete", "bilhetes")} na urna</p>
+        </div>
+        ${participantes}
       </div>
       <div class="rec-sorteio-info">
-        <div class="rec-relogio">
-          <span class="rec-rot">${cabecalho}</span>
-          ${fase === "embreve" || fase === "aberto" ? `<div class="rec-contagem" data-contagem="${fase === "embreve" ? s.inicio : s.fim}">${contagemHTML((fase === "embreve" ? s.inicio : s.fim) - (Date.now() + d.diferenca))}</div>` : ""}
+        <div class="rec-premio-card">
+          <div class="rec-premio-topo">
+            <div class="rec-premio-mini${s.premio.tipo === "cubos" ? " rec-premio-cubos" : ""}"><img src="${esc(arteRecompensa(s.premio))}"${attrSoPeca(s.premio)} alt=""></div>
+            <div>
+              <span class="rec-rot">Prêmio<em class="rec-um">1 vencedor</em></span>
+              <h2>${esc(s.premio.nome)}</h2>
+              ${premioValor ? `<p class="dica">${premioValor}</p>` : ""}
+            </div>
+          </div>
+          <div class="rec-premio-relogio"><span class="rec-rot">${cabecalho}</span>${contagem}</div>
         </div>
-        ${canceladoHTML}
-        ${s.vencedor ? `<div class="rec-ganhou"><span>🏆</span><div><b>${esc(s.vencedor.nick)}</b> ganhou com ${s.vencedor.bilhetes} ${plural(s.vencedor.bilhetes, "bilhete", "bilhetes")}${s.vencedor.eu ? `<small>Parabéns, foi você! Abrimos um ticket no Discord para a entrega.</small>` : ""}</div></div>` : ""}
-        <div class="rec-numeros">
-          <div><span class="rec-rot">Bilhete</span>${moedaRec(s.preco)}</div>
-          <div><span class="rec-rot">Em jogo</span><b>${fmtCub(s.total)}</b></div>
-          <div><span class="rec-rot">Pessoas</span><b>${fmtCub(s.qtdParticipantes)}</b></div>
-          ${logado ? `<div><span class="rec-rot">Os seus</span><b>${fmtCub(s.meus)}</b>${s.meus ? `<small>${String(chance).replace(".", ",")}% de chance</small>` : ""}</div>` : ""}
+        ${canceladoHTML}${ganhouHTML}
+        <div class="rec-bilhete-box">
+          <div class="rec-bilhete-topo">
+            <div>${logado
+              ? `<span class="rec-rot">Seus bilhetes</span><b class="rec-meus">${fmtCub(s.meus)}</b><small>${s.meus ? `${pct(chance)}% de chance` : "Você ainda não entrou"}</small>`
+              : `<span class="rec-rot">Bilhetes no sorteio</span><b class="rec-meus">${fmtCub(s.total)}</b><small>Entre para participar</small>`}</div>
+            <div class="rec-bilhete-preco"><span class="rec-rot">Por bilhete</span>${moedaRec(s.preco)}</div>
+          </div>
+          ${minimoHTML}
+          ${acao}
+          <p class="rec-msg dica" id="recSortMsg" role="status"></p>
+          <p class="dica rec-letra">${letra}</p>
         </div>
-        ${minimoHTML}
-        ${acao}
-        <p class="rec-msg dica" id="recSortMsg"></p>
-        <p class="dica rec-letra">${s.maxPorPessoa ? `Até ${s.maxPorPessoa} bilhetes por pessoa. ` : ""}${s.minimo && fase !== "cancelado" && !s.vencedor ? `Se não chegar ao mínimo, o sorteio ganha mais 3 dias${s.prorrogado ? " (já usados)" : ""}; se ainda faltar, é cancelado e todos recebem os Cubos de volta. ` : ""}Quanto mais bilhetes, maior a chance. ${s.premio.tipo === "cubos" ? "O prêmio cai na conta na hora do sorteio." : `Entregamos o prêmio em até ${s.prazo} ${plural(s.prazo, "dia", "dias")}, pelo ticket no Discord.`}</p>
-        ${s.participantes.length ? `
-        <details class="rec-participantes"${s.participantes.length <= 6 ? " open" : ""}>
-          <summary>Quem está participando</summary>
-          <ol>${s.participantes.map(p => `<li class="${p.eu ? "eu" : ""}"><span>${esc(p.nick)}</span><i><u style="width:${Math.max(2, p.bilhetes / s.total * 100)}%"></u></i><small>${String(Math.round(p.bilhetes / s.total * 1000) / 10).replace(".", ",")}%</small><b>${p.bilhetes}</b></li>`).join("")}</ol>
-        </details>` : ""}
       </div>
     </section>`;
+}
+
+// Urna do sorteio: a arte muda por faixa de % (bilhetes em jogo ÷ mínimo; sem mínimo, conta sobre 100).
+// Ao cruzar de faixa, a arte antiga some devagar por cima da nova (só quando a pessoa está vendo a tela).
+const URNA_ARTES = ["00-vazia", "01-25", "26-50", "51-75", "76-100"];
+function faixaUrna(s){
+  if (!s.total) return 0;
+  const pct = s.total / (s.minimo || 100) * 100;
+  return pct <= 25 ? 1 : pct <= 50 ? 2 : pct <= 75 ? 3 : 4;
+}
+function urnaHTML(s){
+  const faixa = faixaUrna(s), antes = recUrna.id === s.id && recUrna.faixa !== null && recUrna.faixa !== faixa ? recUrna.faixa : null;
+  recUrna.id = s.id; recUrna.faixa = faixa;
+  const arte = f => `/urna/${URNA_ARTES[f]}.webp`;
+  return `
+        <div class="rec-urna-arte" data-rec-urna>
+          ${ambienteUrna()}
+          <img class="rec-urna-efeitos" src="/urna/efeitos.webp" alt="">
+          <img src="${arte(faixa)}" alt="Urna do sorteio${faixa ? "" : " vazia"}" width="300" height="324">
+          ${antes !== null ? `<img class="rec-urna-antes" src="${arte(antes)}" alt="">` : ""}
+        </div>`;
+}
+// Ambiente da urna: luz roxa atrás que "respira" devagar e pontinhos de luz subindo (alguns por trás do vidro,
+// que é transparente). O atraso negativo vem do relógio: redesenhar a tela (ao mudar a quantidade) não faz
+// as partículas recomeçarem do zero. Com "reduzir movimento", tudo fica parado.
+const URNA_PARTICULAS = [[5, 7.2, 0, "c", 30], [11, 9.1, 2.4, "r", 18], [17, 6.6, 4.1, "c", 40], [36, 8.4, 1.2, "r", 45], [60, 7.8, 5.3, "c", 50],
+  [82, 9.6, 3.1, "r", 22], [88, 8.8, 6.2, "c", 36], [94, 10.2, 7.4, "r", 26], [9, 7.0, 0.8, "r", 55], [91, 8.1, 4.7, "c", 52]];   // x %, duração s, defasagem s, cor, altura de partida %
+function ambienteUrna(){
+  const agora = Date.now() / 1000;
+  return `<div class="rec-urna-ambiente" aria-hidden="true"><span class="rec-urna-luz"></span>${URNA_PARTICULAS.map(([x, dur, off, cor, y]) =>
+    `<i class="${cor === "r" ? "r" : ""}" style="left:${x}%;bottom:${y}%;animation-duration:${dur}s;animation-delay:-${((agora + off) % dur).toFixed(2)}s"></i>`).join("")}</div>`;
+}
+// Bilhetes comprados agora caem pela fenda (no alto, x 50% e y 9% da arte) girando para dentro da cúpula.
+function animarUrna(qtd){
+  const caixa = app.querySelector("[data-rec-urna]");
+  if (!caixa || !qtd || !caixa.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cores = ["azul", "roxo", "rosa", "amarelo"];
+  const k = caixa.clientWidth / 118;   // os deslocamentos abaixo foram medidos numa urna de 118 px de largura
+  for (let i = 0; i < Math.min(qtd, 5); i++) {
+    const b = document.createElement("img");
+    b.className = "rec-urna-bilhete"; b.alt = ""; b.src = `/urna/bilhete-${cores[i % cores.length]}.webp`;
+    caixa.appendChild(b);
+    const lado = (i % 2 ? 1 : -1) * (8 + Math.random() * 14) * k, giro = (i % 2 ? 1 : -1) * (200 + Math.random() * 160);
+    b.animate([
+      { transform: `translateY(${-46 * k}px) rotate(0deg) scale(1)`, opacity: 0 },
+      { transform: `translateY(${-30 * k}px) rotate(0deg) scale(1)`, opacity: 1, offset: .15 },
+      { transform: "translateY(0) rotate(0deg) scale(.8)", opacity: 1, offset: .38 },
+      { transform: `translate(${lado}px,${58 * k}px) rotate(${giro}deg) scale(.62)`, opacity: .85, offset: .85 },
+      { transform: `translate(${lado}px,${66 * k}px) rotate(${giro}deg) scale(.6)`, opacity: 0 }
+    ], { duration: 1500, delay: i * 260, easing: "cubic-bezier(.45,.05,.55,1)", fill: "both" }).onfinish = () => b.remove();
+  }
 }
 
 // Caixas Misteriosas na página de Recompensas
@@ -10186,9 +10310,13 @@ function ligarRecompensas(){
     const el = app.querySelector("[data-contagem]");
     if (!el || location.hash !== "#recompensas") { clearInterval(recRelogio); return; }
     const falta = Number(el.dataset.contagem) - (Date.now() + d.diferenca);
-    el.innerHTML = contagemHTML(falta);
+    el.innerHTML = contagemHTML(falta, el.dataset.longo);
     if (falta <= 0) { clearInterval(recRelogio); setTimeout(() => { if (location.hash === "#recompensas") telaRecompensas(); }, 2500); }
   }, 1000);
+
+  // participantes: ver todos / mostrar menos (mantém o foco no botão depois de redesenhar)
+  const btTodos = app.querySelector("[data-rec-todos]");
+  if (btTodos) btTodos.onclick = async () => { const y = window.scrollY; recVerTodos = !recVerTodos; await telaRecompensas(false); window.scrollTo(0, y); app.querySelector("[data-rec-todos]")?.focus({ preventScroll: true }); };
 
   // bilhetes
   if (s && document.getElementById("recBilhetes")) {
@@ -10204,8 +10332,10 @@ function ligarRecompensas(){
         const r = await apiFetch(API_BASE + "/api/sessao/bilhetes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sorteio: s.id, qtd: recQtd }) });
         const x = await r.json().catch(() => ({}));
         if (!r.ok || !x.ok) throw new Error(x.erro || "Não deu certo agora. Tente de novo.");
-        const comprou = recQtd; recQtd = 1;
+        const comprou = recQtd, y = window.scrollY; recQtd = 1;
         await telaRecompensas();
+        window.scrollTo(0, y);   // recarregar redesenha a tela: volta para onde a pessoa estava, para ver a urna
+        animarUrna(comprou);
         const m = document.getElementById("recSortMsg");
         if (m) { m.textContent = `🎟️ Pronto! ${plural(comprou, "Seu bilhete está", `Seus ${comprou} bilhetes estão`)} no sorteio. Boa sorte!`; m.classList.add("ok"); }
       } catch (err) { msg.textContent = err.message; e.currentTarget.disabled = false; }
