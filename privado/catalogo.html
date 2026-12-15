@@ -1477,6 +1477,9 @@ body{background:#16122e}
 .rec-cubos img{width:20px;height:20px;object-fit:contain;position:relative;top:-1.5px}   /* o cubo tem mais peso embaixo: sobe um tiquinho (proporcional ao tamanho) para parecer alinhado ao número */
 .rec-msg{min-height:0;margin:8px 0 0}
 .rec-msg.ok{color:#7dffb3}
+/* falta saldo (14/12): ícone de atenção + negrito em amarelo, para não passar despercebido */
+.rec-msg.rec-msg-falta{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;font-weight:800;font-size:13.5px;color:#ffd36b;background:rgba(255,201,60,.1);border:1px solid rgba(255,201,60,.4)}
+.rec-msg.rec-msg-falta::before{content:"";flex:none;width:18px;height:18px;background:#ffd36b;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* sorteio */
 .rec-sorteio{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);border:1.5px solid transparent;border-radius:16px;background:linear-gradient(var(--painel),var(--painel)) padding-box,linear-gradient(120deg,#3fd8ff,#b56cff,#ff4fd8) border-box;overflow:hidden;margin:0 0 18px;box-shadow:0 0 24px rgba(181,108,255,.18)}   /* painel único: urna e participantes à esquerda; prêmio, relógio e compra à direita */
 .rec-selo{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:linear-gradient(135deg,#ff4fd8,#b56cff);color:#fff}
@@ -1506,9 +1509,14 @@ body{background:#16122e}
 .rec-urna-palco{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:26px 0 6px}
 .rec-urna-arte{position:relative;width:min(280px,84%);aspect-ratio:380/410;margin-bottom:13%}   /* margem: espaço para o reflexo, que passa da urna */
 .rec-urna-arte img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* só a tampa de metal (os 20% de cima da base), por cima dos bilhetes que caem: eles entram PELA fenda, não passam na frente do metal */
+.rec-urna-arte .rec-urna-tampa{clip-path:inset(0 0 79.5% 0)}
+/* janela por cima da tampa que termina na linha da fenda (8,7% da altura da arte): o bilhete que desce some ali, entrando */
+.rec-urna-arte .rec-urna-entra{position:absolute;left:0;right:0;top:-40%;height:48.7%;overflow:hidden;pointer-events:none}
+.rec-urna-arte .rec-urna-bilhete-fora{position:absolute;inset:auto;left:50%;bottom:0;width:26%;height:auto;margin-left:-13%;opacity:0}
 .rec-urna-arte .rec-urna-efeitos{inset:auto;left:-1.053%;top:89.268%;width:102.368%;height:28.780%;max-width:none;pointer-events:none}   /* sombra escura colada na base e, abaixo dela, o reflexo (do complemento do GPT, NFTSE_Urna_Acabamento, reforçado e grudado na base); fixos na troca de estado */
 .rec-urna-arte .rec-urna-antes{animation:recUrnaSai .6s ease forwards}
-.rec-urna-arte .rec-urna-bilhete{inset:auto;left:50%;top:8.3%;width:25%;height:auto;margin-left:-12.5%;pointer-events:none;opacity:0}
+.rec-urna-arte .rec-urna-bilhete{inset:auto;left:50%;top:8.3%;width:40%;height:auto;margin-left:-20%;pointer-events:none;opacity:0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}   /* maior (14/12: antes parecia pequenininho) */
 .rec-urna-arte .rec-urna-ambiente{position:absolute;left:-22%;right:-22%;top:-14%;bottom:0;pointer-events:none}   /* atrás da urna: vem antes das imagens */
 .rec-urna-luz{position:absolute;inset:6% 10% 8%;border-radius:50%;background:radial-gradient(closest-side,rgba(181,108,255,.42),rgba(63,216,255,.12) 55%,transparent);animation:recUrnaRespira 4.5s ease-in-out infinite alternate}
 .rec-urna-conta{margin:0;font-size:14px;color:var(--mudo)}
@@ -1686,6 +1694,9 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .cub-adm-vinc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
 .cub-adm-ligar{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:8px}
 .cub-adm-ligar .figura{margin-top:0}
+.cub-adm-ligar-novo{grid-template-columns:1fr 1fr 1fr auto}
+.cub-adm-novo{border-style:dashed}
+@media(max-width:700px){.cub-adm-ligar-novo{grid-template-columns:1fr}}
 .cub-adm-bonus{display:grid;grid-template-columns:110px 110px 1fr auto;gap:8px;align-items:end;margin-top:4px}
 .cub-adm-hist{margin-top:10px;font-size:13px}
 .cub-adm-hist>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--linha)}
@@ -10524,6 +10535,7 @@ function urnaHTML(s){
           <img src="/urna/v3/vidro-tras.webp" alt="">
           ${faixa ? `<img src="${pilha(faixa)}" alt="">` : ""}
           ${antes ? `<img class="rec-urna-antes" src="${pilha(antes)}" alt="">` : ""}
+          <img class="rec-urna-tampa" src="/urna/v3/base.webp" alt="">
           <img class="rec-urna-frente" src="/urna/v3/vidro-frente.webp" alt="">
         </div>`;
 }
@@ -10538,18 +10550,37 @@ function animarUrna(qtd){
   if (!caixa || !qtd || !caixa.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const cores = ["azul", "roxo", "rosa", "amarelo"];
   const k = caixa.clientWidth / 118;   // os deslocamentos abaixo foram medidos numa urna de 118 px de largura
+  // 14/12: o bilhete desce EM PÉ pela fenda da tampa. Duas partes:
+  //  1) por fora: um bilhete do tamanho da fenda numa "janela" que termina na linha da fenda (.rec-urna-entra,
+  //     overflow escondido) — ao descer, some exatamente ali, como se entrasse;
+  //  2) por dentro: outro bilhete, atrás da tampa e do vidro, sai de baixo da tampa e cai girando até a pilha.
+  let janela = caixa.querySelector(".rec-urna-entra");
+  if (!janela) { janela = document.createElement("div"); janela.className = "rec-urna-entra"; janela.setAttribute("aria-hidden", "true"); caixa.appendChild(janela); }
+  const tempo = { duration: 1900, easing: "cubic-bezier(.45,.05,.55,1)", fill: "both" };
   for (let i = 0; i < Math.min(qtd, 5); i++) {
+    const src = `/urna/bilhete-${cores[i % cores.length]}.webp`, delay = i * 320;
+    const fora = document.createElement("img");
+    fora.className = "rec-urna-bilhete-fora"; fora.alt = ""; fora.src = src;
+    janela.appendChild(fora);
+    fora.animate([
+      { transform: "translateY(-140%)", opacity: 0 },
+      { transform: "translateY(-88%)", opacity: 1, offset: .15 },
+      { transform: "translateY(-76%)", opacity: 1, offset: .3 },     // parado, com a pontinha já na fenda
+      { transform: "translateY(100%)", opacity: 1, offset: .5 },     // entrou todo
+      { transform: "translateY(100%)", opacity: 0 }
+    ], { ...tempo, delay }).onfinish = () => fora.remove();
+
     const b = document.createElement("img");
-    b.className = "rec-urna-bilhete"; b.alt = ""; b.src = `/urna/bilhete-${cores[i % cores.length]}.webp`;
-    caixa.insertBefore(b, caixa.querySelector(".rec-urna-frente"));   // cai por trás do vidro da frente
+    b.className = "rec-urna-bilhete"; b.alt = ""; b.src = src;
+    caixa.insertBefore(b, caixa.querySelector(".rec-urna-tampa"));   // por dentro: atrás da tampa e do vidro da frente
     const lado = (i % 2 ? 1 : -1) * (8 + Math.random() * 14) * k, giro = (i % 2 ? 1 : -1) * (200 + Math.random() * 160);
     b.animate([
-      { transform: `translateY(${-46 * k}px) rotate(0deg) scale(1)`, opacity: 0 },
-      { transform: `translateY(${-30 * k}px) rotate(0deg) scale(1)`, opacity: 1, offset: .15 },
-      { transform: "translateY(0) rotate(0deg) scale(.8)", opacity: 1, offset: .38 },
-      { transform: `translate(${lado}px,${58 * k}px) rotate(${giro}deg) scale(.62)`, opacity: .85, offset: .85 },
-      { transform: `translate(${lado}px,${66 * k}px) rotate(${giro}deg) scale(.6)`, opacity: 0 }
-    ], { duration: 1500, delay: i * 260, easing: "cubic-bezier(.45,.05,.55,1)", fill: "both" }).onfinish = () => b.remove();
+      { transform: "translateY(0) rotate(0deg) scale(.66)", opacity: 0 },
+      { transform: "translateY(0) rotate(0deg) scale(.66)", opacity: 0, offset: .38 },
+      { transform: `translateY(${4 * k}px) rotate(0deg) scale(.66)`, opacity: 1, offset: .42 },   // ainda escondido atrás da tampa
+      { transform: `translate(${lado}px,${58 * k}px) rotate(${giro}deg) scale(.66)`, opacity: 1, offset: .88 },
+      { transform: `translate(${lado}px,${66 * k}px) rotate(${giro}deg) scale(.64)`, opacity: 0 }
+    ], { ...tempo, delay }).onfinish = () => b.remove();
   }
 }
 
@@ -10691,7 +10722,9 @@ function ligarRecompensas(){
     app.querySelector("[data-rec-mais]").onclick = () => mudar(recQtd + 1);
     document.getElementById("recBilhetes").onclick = async e => {
       const msg = document.getElementById("recSortMsg"), custo = recQtd * s.preco;
-      if (custo > recDados.saldo) { msg.textContent = `Faltam ${fmtCub(custo - recDados.saldo)} Cubos para ${plural(recQtd, "esse bilhete", "esses bilhetes")}.`; return; }
+      msg.classList.remove("rec-msg-falta");
+      // saldo curto: aviso em destaque (ícone de atenção + negrito, em amarelo), para a pessoa entender na hora por que não comprou
+      if (custo > recDados.saldo) { msg.classList.add("rec-msg-falta"); msg.textContent = `Faltam ${fmtCub(custo - recDados.saldo)} Cubos para ${plural(recQtd, "esse bilhete", "esses bilhetes")}.`; return; }
       e.currentTarget.disabled = true; msg.textContent = "Comprando...";
       try {
         const r = await apiFetch(API_BASE + "/api/sessao/bilhetes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sorteio: s.id, qtd: recQtd }) });
@@ -17248,6 +17281,17 @@ async function adminCubinhos(alvo){
 
   alvo.innerHTML = `
     <p class="dica" style="margin:0 0 12px">Cada nome de comprador do <b>Finanças</b> precisa ser ligado, uma vez só, à conta do Discord da pessoa. Daí em diante todas as vendas com esse nome (antigas e novas) viram Cubos para ela: <b>R$ 1 = 1 Cubo</b>.</p>
+    <section class="admin-bloco cub-adm cub-adm-novo" data-cub-novo>
+      <div class="cub-adm-topo"><div><b>+ Adicionar alguém que ainda não comprou</b><span class="dica"> · para dar Cubos de bônus antes da primeira compra</span></div></div>
+      <div class="cub-adm-ligar cub-adm-ligar-novo">
+        <select class="figura" data-n-sel aria-label="Pessoa que já entrou no site"><option value="">Escolha quem entrou no site…</option>${opcoes}</select>
+        <input class="figura" data-n-id inputmode="numeric" placeholder="ou cole o ID do Discord" aria-label="ID do Discord">
+        <input class="figura" data-n-nome maxlength="80" placeholder="Nome (como vai aparecer no Finanças)" aria-label="Nome da pessoa">
+        <button type="button" class="opt" data-n-add>Adicionar</button>
+      </div>
+      <p class="dica" style="margin:6px 0 0">Use o mesmo nome que você vai escrever no Finanças quando ela comprar: as compras com esse nome já contam para ela sozinhas.</p>
+      <p class="dica cub-adm-msg" style="margin:6px 0 0"></p>
+    </section>
     ${!d.compradores.length ? `<p class="dica">Nenhuma venda com comprador no Finanças ainda.</p>` : `
     <div class="cub-adm-lista">${d.compradores.map(c => {
       const v = c.vinculo, k = c.conta;
@@ -17288,6 +17332,25 @@ async function adminCubinhos(alvo){
       adminCubinhos(alvo);
     } catch (e) { msg.textContent = e.message; }
   };
+  // + Adicionar alguém que ainda não comprou: liga um nome (sem vendas) à conta; a linha nova aparece na lista com "Dar bônus" já aberto
+  const novo = alvo.querySelector("[data-cub-novo]");
+  if (novo) {
+    const q = s => novo.querySelector(s), aviso = t => { q(".cub-adm-msg").textContent = t; };
+    q("[data-n-sel]").onchange = () => { const nick = nomeConta(q("[data-n-sel]").value); if (nick && !q("[data-n-nome]").value.trim()) q("[data-n-nome]").value = nick; };
+    q("[data-n-add]").onclick = () => {
+      const id = q("[data-n-id]").value.trim() || q("[data-n-sel]").value, nome = q("[data-n-nome]").value.trim();
+      const chave = nome.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+      if (!id) { aviso("Escolha a pessoa na lista ou cole o ID do Discord."); return; }
+      if (!/^\d{5,25}$/.test(id)) { aviso("O ID do Discord são só números."); return; }
+      if (!nome) { aviso("Escreva o nome da pessoa."); return; }
+      const ja = d.compradores.find(c => c.chave === chave);
+      if (ja) { aviso(ja.vinculo ? `"${ja.nome}" já está na lista abaixo.` : `"${ja.nome}" já tem compra no Finanças: ligue pela linha dele abaixo.`); return; }
+      const contaJa = d.compradores.find(c => c.vinculo && c.vinculo.id === id);
+      if (contaJa && !confirm(`Essa conta já está ligada a "${contaJa.nome}". Ligar também o nome "${nome}" a ela?`)) return;
+      cubAberto = chave;
+      enviar(novo, { acao: "cubinhos-vincular", nome, id, nick: nomeConta(id) || nome });
+    };
+  }
   alvo.querySelectorAll("[data-cub]").forEach(bloco => {
     const c = d.compradores.find(x => x.chave === bloco.dataset.cub);
     const q = s => bloco.querySelector(s);
