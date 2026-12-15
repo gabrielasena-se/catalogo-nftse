@@ -1356,6 +1356,8 @@ body{background:#16122e}
 .card-tenho.comprei svg{filter:drop-shadow(0 0 3px rgba(63,216,255,.9))}
 .item-tenho{display:table;margin:10px 0 6px;padding:6px 10px;border-radius:9px;background:rgba(110,231,168,.08);border:1px solid rgba(110,231,168,.45);color:#6ee7a8;font-size:13.5px;font-weight:700}
 .item-tenho a{color:#7fe6ff}
+/* o contrário, quando a pessoa ainda não tem (14/12): neutro, sem cor de alerta, só para informar */
+.item-nao-tenho{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14);color:#a9b8d0;font-weight:600}
 .perf-topo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 16px;padding:14px 20px;border-radius:16px;border:1px solid var(--linha);background:radial-gradient(circle at 8% 60%,rgba(181,108,255,.22),transparent 45%),radial-gradient(circle at 95% 0%,rgba(63,216,255,.14),transparent 50%),var(--painel)}
 .perf-avatar{width:84px;height:118px;flex:none;display:grid;place-items:end center;border-radius:14px;background:radial-gradient(circle at 50% 80%,rgba(63,216,255,.25),transparent 70%)}
 .perf-avatar img{image-rendering:pixelated;max-height:118px}
@@ -1509,23 +1511,6 @@ body{background:#16122e}
 .rec-urna-arte .rec-urna-bilhete{inset:auto;left:50%;top:8.3%;width:25%;height:auto;margin-left:-12.5%;pointer-events:none;opacity:0}
 .rec-urna-arte .rec-urna-ambiente{position:absolute;left:-22%;right:-22%;top:-14%;bottom:0;pointer-events:none}   /* atrás da urna: vem antes das imagens */
 .rec-urna-luz{position:absolute;inset:6% 10% 8%;border-radius:50%;background:radial-gradient(closest-side,rgba(181,108,255,.42),rgba(63,216,255,.12) 55%,transparent);animation:recUrnaRespira 4.5s ease-in-out infinite alternate}
-/* Brilhinhos no vidro (14/12, no lugar do reflexo que passava): três pontos de luz em estrela que acendem e apagam
-   devagar, cada um no seu tempo, sobre a cúpula. */
-.rec-urna-brilhos{position:absolute;left:11.5%;right:11.5%;top:17.5%;height:54%;pointer-events:none}
-.rec-urna-brilhos i{position:absolute;width:14%;aspect-ratio:1;opacity:0;transform:scale(.3);
-  background:radial-gradient(circle,#fff 0 12%,rgba(200,240,255,.9) 22%,transparent 60%),
-    linear-gradient(90deg,transparent 46%,rgba(220,245,255,.95) 50%,transparent 54%),linear-gradient(0deg,transparent 46%,rgba(220,245,255,.95) 50%,transparent 54%);
-  clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 4px rgba(170,230,255,.9));
-  animation:recUrnaBrilho 5.4s ease-in-out infinite}
-.rec-urna-brilhos i:nth-child(1){left:18%;top:16%;animation-delay:.4s}
-.rec-urna-brilhos i:nth-child(2){left:68%;top:30%;width:11%;animation-delay:2.2s}
-.rec-urna-brilhos i:nth-child(3){left:30%;top:58%;width:10%;animation-delay:3.9s}
-@keyframes recUrnaBrilho{0%,100%{opacity:0;transform:scale(.3) rotate(0)}12%{opacity:1;transform:scale(1) rotate(20deg)}26%{opacity:0;transform:scale(.4) rotate(40deg)}}
-/* Com o mouse em cima da urna, os bilhetes dão uma mexidinha (a pilha inteira balança de leve dentro da cúpula) */
-.rec-urna-arte .rec-urna-pilha{transform-origin:50% 72%}
-.rec-urna-palco:hover .rec-urna-pilha{animation:recUrnaMexe .9s ease-in-out}
-@keyframes recUrnaMexe{0%,100%{transform:none}18%{transform:translateY(-1.2%) rotate(-1.6deg)}40%{transform:translateY(-.6%) rotate(1.3deg)}62%{transform:rotate(-.7deg)}82%{transform:rotate(.3deg)}}
-@media(prefers-reduced-motion:reduce){.rec-urna-brilhos{display:none}.rec-urna-palco:hover .rec-urna-pilha{animation:none}}
 .rec-urna-conta{margin:0;font-size:14px;color:var(--mudo)}
 .rec-urna-conta b{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
 .rec-participantes{align-self:stretch;margin-top:10px;padding-top:12px;border-top:1px solid var(--linha)}
@@ -10537,10 +10522,9 @@ function urnaHTML(s){
           <img class="rec-urna-efeitos" src="/urna/efeitos.webp" alt="">
           <img src="/urna/v3/base.webp" alt="Urna do sorteio${faixa ? "" : " vazia"}" width="300" height="324">
           <img src="/urna/v3/vidro-tras.webp" alt="">
-          ${faixa ? `<img class="rec-urna-pilha" src="${pilha(faixa)}" alt="">` : ""}
+          ${faixa ? `<img src="${pilha(faixa)}" alt="">` : ""}
           ${antes ? `<img class="rec-urna-antes" src="${pilha(antes)}" alt="">` : ""}
           <img class="rec-urna-frente" src="/urna/v3/vidro-frente.webp" alt="">
-          <span class="rec-urna-brilhos" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>`;
 }
 // Ambiente da urna: luz roxa atrás que "respira" devagar (vem antes das imagens). Com "reduzir movimento", fica parada.
@@ -15535,7 +15519,7 @@ function telaItem(it){
             ${coracaoHTML(it.slug, true)}
           </div>
           <p class="item-en">${esc(it.en)}</p>
-          ${COLECAO && COLECAO.tenho[it.slug] ? `<p class="item-tenho">✓ Você já tem ${COLECAO.tenho[it.slug] > 1 ? `${COLECAO.tenho[it.slug]} unidades deste item` : "este item"} na sua carteira · <a href="#perfil">Meu perfil</a></p>` : COLECAO && COLECAO.comprei[it.slug] ? `<p class="item-tenho">✓ Você comprou este item com a NFT-SE</p>` : ""}
+          ${COLECAO && COLECAO.tenho[it.slug] ? `<p class="item-tenho">✓ Você já tem ${COLECAO.tenho[it.slug] > 1 ? `${COLECAO.tenho[it.slug]} unidades deste item` : "este item"} na sua carteira · <a href="#perfil">Meu perfil</a></p>` : COLECAO && COLECAO.comprei[it.slug] ? `<p class="item-tenho">✓ Você comprou este item com a NFT-SE</p>` : COLECAO && COLECAO.carteira ? `<p class="item-tenho item-nao-tenho">Você ainda não tem este item na sua carteira · <a href="#perfil">Meu perfil</a></p>` : !VISITANTE ? `<p class="item-tenho item-nao-tenho"><a href="#perfil">Vincule sua carteira</a> para ver se você já tem este item</p>` : ""}
           ${it.tipo === "furni" ? etiquetasMobiHTML(it) : ""}
           <div class="item-chips">
             <span class="selo">${ABAS.find(a => a.id === it.tipo).rotulo}</span>
