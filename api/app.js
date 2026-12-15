@@ -13,6 +13,7 @@ import { exigirSessao } from "./_sessao.js";
 import { ehAdmin, temCargoTestador } from "./_admin.js";
 import { redis } from "../lib/redis.js";
 import { contaCubinhos, lerVendas, lerVinculos, nivelDe, normalizarNome } from "../lib/cubinhos.js";
+import { posicaoNoRanking } from "../lib/colecao.js";
 
 // Marca no script do catálogo que recebe a pessoa logada.
 const MARCA_SESSAO = "/*SESSAO*/null";
@@ -49,13 +50,17 @@ async function niveisDosDepoimentos(nicks) {
     for (const nick of nicks) {
       const n = normalizarNome(nick);
       const v = vinculos[n] || Object.values(vinculos).find(x => x && normalizarNome(x.nick) === n);
-      let nivel = null;
-      if (v && v.id) nivel = (await contaCubinhos(v.id, vendas, vinculos)).nivel;
+      let nivel = null, posicao = null;
+      if (v && v.id) {
+        nivel = (await contaCubinhos(v.id, vendas, vinculos)).nivel;
+        // posição no ranking de colecionadores (só para quem está ligado a uma conta e já abriu o perfil com carteira)
+        try { posicao = await posicaoNoRanking(v.id); } catch (erro) { console.error("[api/app] ranking do depoimento:", erro); }
+      }
       else {
         const minhas = vendas.filter(x => normalizarNome(x.comprador) === n);
         if (minhas.length) nivel = nivelDe(minhas.reduce((t, x) => t + (Number(x.valor) || 0), 0));
       }
-      if (nivel) mapa[n] = { id: nivel.id, nome: nivel.nome };
+      if (nivel || posicao) mapa[n] = { nivel: nivel ? { id: nivel.id, nome: nivel.nome } : null, posicao };
     }
     niveisDepo = { mapa, em: Date.now(), chave };
   } catch (erro) { console.error("[api/app] níveis dos depoimentos:", erro); }
@@ -73,7 +78,7 @@ async function comSala(html) {
     depoimentos = (JSON.parse((await redis("GET", "site:depoimentos")) || "[]") || [])
       .filter(d => d && d.ativo !== false).map(d => ({ nick: d.nick, texto: d.texto, item: d.item || "" }));
     const niveis = await niveisDosDepoimentos(depoimentos.map(d => d.nick));
-    depoimentos.forEach(d => { const nv = niveis[normalizarNome(d.nick)]; if (nv) d.nivel = nv; });
+    depoimentos.forEach(d => { const nv = niveis[normalizarNome(d.nick)]; if (nv && nv.nivel) d.nivel = nv.nivel; if (nv && nv.posicao) d.posicao = nv.posicao; });
   } catch (erro) { console.error("[api/app] depoimentos:", erro); }
   return html.replace(MARCA_DEPOIMENTOS, () => JSON.stringify(depoimentos).replace(/</g, "\\u003c"));
 }

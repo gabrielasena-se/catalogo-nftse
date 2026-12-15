@@ -1178,6 +1178,10 @@ body{background:#16122e}
 .marca-sub{font-family:var(--pixel);color:#3fd8ff}
 .busca{border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
 .busca:focus{outline:2px solid #5fc8f0}
+/* 14/12: busca em azul do site (o mesmo azul-marinho do menu, borda ciano clarinha) no lugar do cinza */
+html.com-lateral .busca{background-color:rgba(46,63,117,.55);border-color:rgba(95,200,240,.3)}
+html.com-lateral .busca:hover{border-color:rgba(95,200,240,.5)}
+html.com-lateral .busca::placeholder{color:#93a9d8}
 .auth-entrar,.auth-sair,.link-editor{background:transparent!important;border:0!important;border-radius:12px!important;color:#dfe7f5!important;font-family:var(--corpo)!important;font-size:14px!important;font-weight:700!important;letter-spacing:0!important;padding:9px 12px!important;box-shadow:none!important;transform:none!important}
 .auth-entrar:hover,.auth-sair:hover,.link-editor:hover{background:rgba(255,255,255,.12)!important}
 .auth-nick{color:#fff;font-weight:700}
@@ -1278,7 +1282,7 @@ body{background:#16122e}
 .botao-cub{position:relative;display:inline-flex;align-items:center;gap:5px;padding:6px 9px 6px 6px;border-radius:10px;background:none;border:0;color:#fff;text-decoration:none;font:700 13px var(--corpo);line-height:1}
 .botao-cub:hover{background:rgba(255,255,255,.1)}
 .botao-cub:hover img{filter:drop-shadow(0 0 6px #3fd8ff)}
-.botao-cub img{width:28px;height:28px;margin:-3px 0;object-fit:contain;filter:drop-shadow(0 0 4px rgba(63,216,255,.5))}
+.botao-cub img{width:24px;height:24px;margin:-2px 0;object-fit:contain;filter:drop-shadow(0 0 4px rgba(63,216,255,.5))}   /* 14/12: um tiquinho menor (era 28) */
 .botao-cub b{min-width:8px;font-size:15px;color:#c9d6ee}
 .botao-cub{margin-right:6px}
 .botao-cub:hover .dica-topo,.botao-cub:focus-visible .dica-topo{opacity:1;transform:translateX(-50%)}
@@ -1361,6 +1365,11 @@ body{background:#16122e}
 .perf-topo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:8px 0 16px;padding:14px 20px;border-radius:16px;border:1px solid var(--linha);background:radial-gradient(circle at 8% 60%,rgba(181,108,255,.22),transparent 45%),radial-gradient(circle at 95% 0%,rgba(63,216,255,.14),transparent 50%),var(--painel)}
 .perf-avatar{width:84px;height:118px;flex:none;display:grid;place-items:end center;border-radius:14px;background:radial-gradient(circle at 50% 80%,rgba(63,216,255,.25),transparent 70%)}
 .perf-avatar img{image-rendering:pixelated;max-height:118px}
+/* 14/12: avatar no tamanho original (128x220), saindo por cima do quadro, para dar o efeito 3D; o pé fica dentro do quadradinho de luz */
+.perf-topo{margin-top:56px}
+.perf-avatar{position:relative;width:104px}
+.perf-avatar img{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);max-height:none;height:220px;width:128px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+@media(max-width:560px){.perf-topo{margin-top:40px}.perf-avatar{width:84px}.perf-avatar img{height:176px;width:auto}}
 .perf-nome{flex:1;min-width:200px}
 .perf-nome h1{margin:2px 0 4px}
 .perf-nome .dica{margin:0}
@@ -1374,6 +1383,14 @@ body{background:#16122e}
 .perf-dica:hover .perf-balao,.perf-dica:focus .perf-balao{opacity:1;visibility:visible;transform:none}
 .perf-numeros > .perf-xp{background:rgba(245,196,81,.08);border-color:rgba(245,196,81,.45)}
 .perf-numeros > .perf-xp b{color:#f7d98a}
+/* ranking: só a posição ao lado do nome (sem estrela, 14/12), sem moldura; número furta-cor com brilho (passeia devagar) */
+.perf-nome-linha{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.perf-rank{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:24px;font-weight:800;line-height:1;cursor:help}
+.perf-rank .perf-balao{left:0;right:auto;width:300px;font-size:11.5px}
+.perf-rank-num{background:linear-gradient(90deg,#7ff6ff,#5aa8ff,#c59bff,#5aa8ff,#7ff6ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 8px rgba(120,170,255,.55));animation:furtaTexto 6s linear infinite}
+@keyframes furtaTexto{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.perf-rank-num{animation:none}}
 .perf-form{display:flex;gap:8px;flex-wrap:wrap}
 .perf-form{align-items:center}
 .perf-form input{flex:1;min-width:220px;height:42px;box-sizing:border-box;padding:0 12px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
@@ -1477,6 +1494,8 @@ body{background:#16122e}
 .rec-cubos img{width:20px;height:20px;object-fit:contain;position:relative;top:-1.5px}   /* o cubo tem mais peso embaixo: sobe um tiquinho (proporcional ao tamanho) para parecer alinhado ao número */
 .rec-msg{min-height:0;margin:8px 0 0}
 .rec-msg.ok{color:#7dffb3}
+.rec-msg.rec-msg-bilhete{display:flex;align-items:center;gap:8px}
+.rec-msg-ic{width:30px;height:auto;flex:none;transform:rotate(-8deg)}
 /* falta saldo (14/12): ícone de atenção + negrito em amarelo, para não passar despercebido */
 .rec-msg.rec-msg-falta{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;font-weight:800;font-size:13.5px;color:#ffd36b;background:rgba(255,201,60,.1);border:1px solid rgba(255,201,60,.4)}
 .rec-msg.rec-msg-falta::before{content:"";flex:none;width:18px;height:18px;background:#ffd36b;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -1540,7 +1559,9 @@ body{background:#16122e}
 .rec-premio-topo{display:flex;align-items:center;gap:18px;padding:14px 16px}
 .rec-premio-mini{position:relative;flex:0 0 auto;width:124px;height:124px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(181,108,255,.4),rgba(63,216,255,.1) 50%,transparent 72%)}
 .rec-premio-mini img{max-width:112px;max-height:112px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 10px rgba(181,108,255,.5))}
-.rec-premio-mini.rec-premio-cubos img{image-rendering:auto;width:112px;max-height:none;margin-top:16px}   /* a pilha tem um vão vazio embaixo da arte: desce para o desenho ficar no centro */
+.rec-premio-mini.rec-premio-cubos{width:130px;height:130px}
+/* 14/12: maior e centrada pelo DESENHO (na imagem a pilha fica de x10 a x320 e y35 a y334, de 336x420): -43,9% sobe o vão vazio de baixo */
+.rec-premio-mini.rec-premio-cubos img{image-rendering:auto;position:absolute;left:50%;top:50%;width:128px;max-width:none;max-height:none;transform:translate(-50%,-43.9%)}
 .rec-premio-topo h2{margin:2px 0 3px;font-size:22px;line-height:1.15}
 .rec-premio-topo .dica{margin:0;font-size:13px}
 .rec-um{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid rgba(245,196,81,.55);color:#f7d98a;font-style:normal;letter-spacing:.04em}
@@ -1567,7 +1588,7 @@ body{background:#16122e}
 @media(max-width:420px){
   .rec-sorteio-info{padding:14px 12px}
   .rec-premio-topo{gap:12px;padding:12px}
-  .rec-premio-mini{width:96px;height:96px}.rec-premio-mini img{max-width:88px;max-height:88px}.rec-premio-mini.rec-premio-cubos img{width:88px;margin-top:12px}
+  .rec-premio-mini{width:96px;height:96px}.rec-premio-mini img{max-width:88px;max-height:88px}.rec-premio-mini.rec-premio-cubos{width:100px;height:100px}.rec-premio-mini.rec-premio-cubos img{width:98px}
   .rec-meus{font-size:36px}
   .rec-participantes li{grid-template-columns:minmax(0,1fr) 46px 26px}.rec-participantes li i{display:none}
 }
@@ -1697,7 +1718,9 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .cub-adm-ligar-novo{grid-template-columns:1fr 1fr 1fr auto}
 .cub-adm-novo{border-style:dashed}
 @media(max-width:700px){.cub-adm-ligar-novo{grid-template-columns:1fr}}
-.cub-adm-bonus{display:grid;grid-template-columns:110px 110px 1fr auto;gap:8px;align-items:end;margin-top:4px}
+.cub-adm-bonus{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:4px}
+/* botão "Dar" do tamanho do texto, na altura dos campos (14/12: esticado ocupava a linha toda) */
+.cub-adm-bonus [data-b-dar]{margin:0!important;width:auto;min-height:0;padding:10px 26px;align-self:end}
 .cub-adm-hist{margin-top:10px;font-size:13px}
 .cub-adm-hist>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--linha)}
 @media (max-width:560px){
@@ -1765,7 +1788,11 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .heroi-arte{padding-top:40px;min-height:540px}
 .heroi-desce{display:block;margin:-10px auto 0;text-align:center;font:12px var(--pixel);color:#c9d6ee;background:none;border:0;cursor:pointer;animation:flutuaDesce 2s ease-in-out infinite}
 @keyframes flutuaDesce{50%{transform:translateY(6px)}}
+/* 14/12: com a margem que cresce com a tela, o quarto encolhe um pouco nos notebooks para o título caber em 2 linhas */
+@media(max-width:1440px) and (min-width:821px){html.com-lateral .sala-caixa{--esc:.72}html.com-lateral .heroi{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:1320px){html.com-lateral .sala-caixa{--esc:.66}}
 @media(max-width:1100px){.sala-caixa{--esc:.62}}
+@media(max-width:1100px) and (min-width:821px){html.com-lateral .sala-caixa{--esc:.54}}
 @media(max-width:820px){.heroi{min-height:0}.heroi h1{font-size:40px}.sala-caixa{--esc:.42}.heroi-arte{min-height:0;padding-top:30px}}
 @media(max-width:400px){.sala-caixa{--esc:.36}}
 /* depoimentos no admin */
@@ -1811,6 +1838,8 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .depo-nivel{width:15px;height:15px;flex:none;position:relative;top:-1px;display:block}
 /* dica do nível: usa o balãozinho padrão do site (data-dica, dica-flutuante) */
 .depo-nivel-dica{position:relative;display:inline-flex;outline:none;cursor:default}
+/* posição no ranking de colecionadores, ao lado do nível (o mesmo número furta-cor do perfil, em miniatura) */
+.depo-rank{align-items:center;gap:3px;font-size:12.5px;font-weight:800;line-height:1}
 .depo-pontos{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .depo-pontos button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s,background .25s}
 .depo-pontos button[aria-current]{width:24px;background:linear-gradient(90deg,#5ff0ff,#a86cff)}
@@ -2726,7 +2755,7 @@ html,body{overflow-x:clip}
    Todas as telas usam a mesma largura máxima (--pagina) e o mesmo respiro dos lados (--margem-pagina): o conteúdo começa
    sempre na mesma linha do "Entre e explore" do Início. O herói e os "Novos" já têm 8px de respiro próprio, por isso o
    .inicio usa a margem menos 8. scrollbar-gutter: a página não pula para o lado entre telas com e sem barra de rolagem. */
-html.com-lateral{--pagina:1240px;--margem-pagina:26px;scrollbar-gutter:stable}
+html.com-lateral{--pagina:1240px;--margem-pagina:clamp(26px,4.6vw,72px);scrollbar-gutter:stable}   /* 14/12: a margem cresce com a tela (em 100% num notebook ficava só 26px e parecia esticado) */
 @media(max-width:820px){html.com-lateral{--margem-pagina:18px}}
 html.com-lateral #app > :is(.envoltorio:not(.envoltorio-editor),.titulo-todos,.vitrine-inicio),
 html.com-lateral #app > .barra-abas > .abas{max-width:var(--pagina);margin-left:auto;margin-right:auto;padding-left:var(--margem-pagina);padding-right:var(--margem-pagina)}
@@ -9245,7 +9274,7 @@ function depoimentosHTML(){
       <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=respect" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
       <div class="depo-fala">
         <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt">${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
-        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.nivel && d.nivel.id ? `<span class="depo-nivel-dica" tabindex="0" data-dica="Nível ${esc(d.nivel.nome)}"><img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" onerror="this.parentNode.remove()"></span>` : ""}</figcaption>
+        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.nivel && d.nivel.id ? `<span class="depo-nivel-dica" tabindex="0" data-dica="Nível ${esc(d.nivel.nome)}"><img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" onerror="this.parentNode.remove()"></span>` : ""}${d.posicao ? `<span class="depo-rank depo-nivel-dica" tabindex="0" data-dica="${Number(d.posicao)}º no ranking de colecionadores da NFT-SE"><b class="perf-rank-num">${Number(d.posicao)}º</b></span>` : ""}</figcaption>
       </div>
     </figure>`;
   };
@@ -9906,7 +9935,8 @@ function montarColecao(d){
     const slug = porNome[x.k + "|" + normEn(x.n)] || porCodigo[x.k + "|" + x.c];
     if (slug) tenho[slug] = (tenho[slug] || 0) + x.q; else soltos += x.q;
   }
-  return { carteira: d.carteira || "", tenho, comprei: d.comprados || {}, soltos, atualizado: d.atualizado || null, erro: d.erro || "" };
+  return { carteira: d.carteira || "", tenho, comprei: d.comprados || {}, soltos, atualizado: d.atualizado || null, erro: d.erro || "",
+    xp: typeof d.xp === "number" ? d.xp : null, posicao: d.posicao || null };
 }
 // sem opções: só lê. { atualizar: true }: lê a carteira de novo agora. { carteira: "0x..." | "" }: liga/troca/tira.
 async function carregarColecao(opcoes = {}){
@@ -10042,7 +10072,7 @@ async function telaPerfil(){
       <button class="voltar" id="voltarPerf"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
       <header class="perf-topo">
         <div class="perf-avatar"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&size=l&direction=2&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></div>
-        <div class="perf-nome"><span class="rec-rot">Meu perfil</span><h1>${esc(sessao.habboName)}</h1><p class="dica">Os NFTs do Habbo que você tem e o que já é seu no catálogo.</p></div>
+        <div class="perf-nome"><span class="rec-rot">Meu perfil</span><div class="perf-nome-linha"><h1>${esc(sessao.habboName)}</h1><span id="perfRank"></span></div><p class="dica">Os NFTs do Habbo que você tem e o que já é seu no catálogo.</p></div>
         <div class="perf-numeros" id="perfNumeros"></div>
       </header>
       <section class="cub-bloco perf-carteira" id="perfCarteira"><p class="dica" style="margin:0">Carregando...</p></section>
@@ -10064,7 +10094,12 @@ function desenharPerfil(msg = ""){
   const valor = meus.reduce((t, x) => t + (x.it.preco || 0) * x.q, 0);
   // XP de colecionador: cada NFT dá o XP do item (conta cada unidade)
   const xpDe = (COLECOES_HABBO && COLECOES_HABBO.xp) || {};
-  const xpTotal = meus.reduce((t, x) => t + (xpDe[x.it.slug] || 0) * x.q, 0);
+  // o servidor soma todos os NFTs (até os que não estão no catálogo); sem ele, soma pelo catálogo
+  const xpTotal = c.xp != null ? c.xp : meus.reduce((t, x) => t + (xpDe[x.it.slug] || 0) * x.q, 0);
+  // posição no ranking: selinho furta-cor embaixo do nome
+  const rank = document.getElementById("perfRank");
+  if (rank) rank.innerHTML = c.carteira && c.posicao ? `<span class="perf-rank perf-dica" tabindex="0"><span class="perf-rank-num">${c.posicao}º</span>
+      <span class="perf-balao" role="tooltip">Sua posição no ranking de colecionadores da comunidade NFT-SE, pelo XP de colecionador.</span></span>` : "";
   nums.innerHTML = c.carteira ? `
     <div><span class="rec-rot">NFTs</span><b>${fmtCub(nfts)}</b></div>
     <div><span class="rec-rot">Itens diferentes</span><b>${fmtCub(meus.length)}</b></div>
@@ -10735,7 +10770,12 @@ function ligarRecompensas(){
         window.scrollTo(0, y);   // recarregar redesenha a tela: volta para onde a pessoa estava, para ver a urna
         animarUrna(comprou);
         const m = document.getElementById("recSortMsg");
-        if (m) { m.textContent = `🎟️ Pronto! ${plural(comprou, "Seu bilhete está", `Seus ${comprou} bilhetes estão`)} no sorteio. Boa sorte!`; m.classList.add("ok"); }
+        if (m) {
+          // o nosso bilhete (o mesmo da urna) no lugar do emoji
+          const ic = document.createElement("img"); ic.src = "/urna/bilhete-azul.webp"; ic.alt = ""; ic.className = "rec-msg-ic";
+          m.textContent = `Pronto! ${plural(comprou, "Seu bilhete está", `Seus ${comprou} bilhetes estão`)} no sorteio. Boa sorte!`;
+          m.prepend(ic); m.classList.add("ok", "rec-msg-bilhete");
+        }
       } catch (err) { msg.textContent = err.message; e.currentTarget.disabled = false; }
     };
   }
