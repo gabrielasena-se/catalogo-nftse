@@ -1368,7 +1368,7 @@ html.com-lateral .busca::placeholder{color:#93a9d8}
 /* 14/12: avatar no tamanho original (128x220), saindo por cima do quadro, para dar o efeito 3D; o pé fica dentro do quadradinho de luz */
 .perf-topo{margin-top:56px}
 .perf-avatar{position:relative;width:104px}
-.perf-avatar img{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);max-height:none;height:220px;width:128px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.perf-avatar img{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);max-height:none;max-width:none;height:220px;width:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}   /* só a altura fixa: a largura segue a imagem (fixar as duas esticava) */
 @media(max-width:560px){.perf-topo{margin-top:40px}.perf-avatar{width:84px}.perf-avatar img{height:176px;width:auto}}
 .perf-nome{flex:1;min-width:200px}
 .perf-nome h1{margin:2px 0 4px}
