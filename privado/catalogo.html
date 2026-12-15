@@ -1047,6 +1047,9 @@ tr[data-busca][hidden]{display:none}
 .card-preco-bloco{display:flex;flex-direction:column}
 .card-preco-rot{font-size:10px;color:var(--mudo);line-height:1.2}
 .card-rodape .card-preco{font-size:15px;line-height:1.25}
+.card-preco.sem-oferta,.item-preco-valor.sem-oferta{color:#b4c3e0}
+html.com-lateral .gn-preco .sem-oferta{font-size:12px}
+@media(max-width:1300px){html.com-lateral .gn-preco:has(.sem-oferta) .gn-cat{display:none}}   /* card estreito: não cabem os dois */
 .card-mais{position:relative;z-index:2;flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--linha);
   background:rgba(63,216,255,.08);color:var(--ouro);font-size:20px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 .card-mais:hover{border-color:var(--ouro);background:rgba(63,216,255,.18)}
@@ -1829,6 +1832,12 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .depo-boneco{position:relative;height:176px;display:flex;align-items:flex-end;justify-content:center}
 .depo-boneco::after{content:"";position:absolute;bottom:-1px;left:50%;width:80px;height:20px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(150,205,255,.42),rgba(120,170,255,.16) 65%,transparent);z-index:0}
 .depo-boneco img{position:relative;z-index:1;width:96px;height:auto;image-rendering:pixelated;margin-bottom:6px}
+/* site principal: boneco alinhado com a letra do título, balão até o fim da coluna e sombra escura no chão.
+   O trilho passa um pouco dos dois lados para não cortar o que a pessoa segura nem a sombra do balão. */
+html.com-lateral .depo-trilho{margin-inline:-16px}
+html.com-lateral .depo-card{padding-inline:2px 16px;gap:0}
+html.com-lateral .depo-balao{box-shadow:0 4px 12px rgba(4,10,30,.3)}
+html.com-lateral .depo-boneco::after{width:84px;height:18px;bottom:0;background:radial-gradient(closest-side,rgba(3,7,24,.62),rgba(3,7,24,.34) 55%,transparent)}
 .depo-fala{align-self:center;display:flex;flex-direction:column;gap:8px;padding-top:4px;min-width:0}
 .depo-balao{position:relative;margin:0;background:linear-gradient(180deg,#c4e6fc,#9fd2f5);color:#0f1e3d;border:1.5px solid #1d3f73;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;box-shadow:0 6px 18px rgba(20,60,140,.35);overflow-wrap:anywhere}
 .depo-balao b{font-weight:800}
@@ -2903,9 +2912,9 @@ html:has(.sacola-lado[open]){overflow:hidden}
 .sl-btn.leve{background:rgba(255,255,255,.07);color:#fff}
 .sl-btn.leve:hover{background:rgba(255,255,255,.14)}
 .sl-btn:disabled{opacity:.5;cursor:default}
-.sl-pagar{flex-direction:column;gap:1px;min-height:54px;padding:7px 18px;line-height:1.25}
-.sl-pagar b{font-size:15px}.sl-pagar small{font-size:12.5px;font-weight:700}
+.sl-pagar{padding:10px 12px;gap:9px;font-size:15px;line-height:1.25;white-space:nowrap}
 .sl-btn svg{width:20px;height:20px;margin-right:8px;flex:none}
+.sl-pagar svg{width:18px;height:18px;margin:0;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .sl-seguro{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 4px;font-size:12.5px;font-weight:700;color:#5fe3b0}
 .sl-seguro svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sl-link{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:#7ee9ff;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -2982,8 +2991,7 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 <main id="app"></main>
 
 <footer class="rodape">
-  Catálogo informativo. Negociações e transferências acontecem no Discord.
-  <br>Plataforma desenvolvida exclusivamente para a NFT-SE. Reprodução ou redistribuição não autorizada.
+  Plataforma desenvolvida exclusivamente para a NFT-SE. Reprodução ou redistribuição não autorizada.
   <span class="aviso-rodape">NFT-SE é um projeto independente e não possui vínculo, parceria, patrocínio ou afiliação oficial com Habbo ou Sulake. Habbo e demais marcas relacionadas pertencem aos seus respectivos titulares.</span>
   <span class="aviso-rodape"><a href="/privacidade.html">Política de Privacidade</a> · <a href="/cookies.html">Política de Cookies</a> · <a href="#" data-preferencias-cookies>Preferências de cookies</a></span>
 </footer>
@@ -8497,6 +8505,7 @@ let PRECOS_ATUALIZADO = null;
 const fmtPreco = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function precoOuFaixaHTML(it){
   if (it.consulte) return `<span class="card-preco" title="Item raro ou com poucos anúncios: o preço é combinado no atendimento">Consulte</span>`;
+  if (it.semOferta) return `<span class="card-preco sem-oferta" title="Ninguém está vendendo este item agora">Sem ofertas</span>`;
   return it.preco ? `<span class="card-preco" title="Preço de referência">${fmtPreco(it.preco)}</span>` : faixaHTML(it.faixa);
 }
 // Página do item: quantas ofertas há à venda no mercado e quanto saem as próximas unidades
@@ -9362,7 +9371,7 @@ function cardsHTML(lista, msgVazio){
         </span>
         <span class="card-en">${esc(it.en)}</span>
         <span class="card-rodape">
-          ${(it.preco || it.consulte) ? `<span class="card-preco-bloco"><span class="card-preco-rot">${it.consulte ? "Preço" : "Preço de referência"}</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
+          ${(it.preco || it.consulte || it.semOferta) ? `<span class="card-preco-bloco"><span class="card-preco-rot">${it.consulte || it.semOferta ? "Preço" : "Preço de referência"}</span>${precoOuFaixaHTML(it)}</span>` : precoOuFaixaHTML(it)}
           <button type="button" class="card-mais${minhaSacola.has(it.slug) ? " na-sacola" : ""}" data-sacola-card="${esc(it.slug)}"
             title="${minhaSacola.has(it.slug) ? "Na sacola (clique para tirar)" : "Adicionar à sacola"}" aria-label="${minhaSacola.has(it.slug) ? "Tirar da sacola" : "Adicionar à sacola"}">${minhaSacola.has(it.slug) ? "✓" : "+"}</button>
         </span>
@@ -9868,12 +9877,14 @@ if (SEPARA_CATALOGO) {
     e.preventDefault(); irInicio();
   }, true);
 }
-// Vitrine da inicial: os 3 itens mais curtidos (fora os 4 das novidades) + o card que leva ao catálogo completo
+// Vitrine da inicial: o visual, o mobi e o balão de fala mais curtidos (fora os 4 das novidades) + o card que leva ao catálogo completo
 function vitrineInicioHTML(){
   const base = CATALOGO.filter(it => !SO_TEMA.has(it.slug));
   const recentes = new Set([...base].sort((a, b) => chaveRecente(b) - chaveRecente(a)).slice(0, 4).map(it => it.slug));
-  const lista = base.filter(it => !recentes.has(it.slug) && (it.preco > 0 || it.consulte))
+  const curtidos = base.filter(it => !recentes.has(it.slug) && (it.preco > 0 || it.consulte))
     .sort((a, b) => (contagens[b.slug] || 0) - (contagens[a.slug] || 0));
+  const umDeCada = ["roupa", "furni", "balao"].map(t => curtidos.find(it => it.tipo === t)).filter(Boolean);
+  const lista = [...umDeCada, ...curtidos.filter(it => !umDeCada.includes(it))];
   const artes = lista.slice(3, 15).map(it => it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it))
     .filter(u => typeof u === "string" && /^(https:\/\/|\/)/.test(u)).slice(0, 3);
   const total = base.length;
@@ -15970,7 +15981,11 @@ function telaItem(it){
             <p class="item-preco-nota">Preço de referência, atualizado ${haQuantoTempo(PRECOS_ATUALIZADO)}.</p>
             ${ofertasHTML(it)}
           </div>` : ""}
-          ${!it.preco && !it.consulte && it.faixa ? `<div class="item-preco"><div class="item-preco-valor">${faixaHTML(it.faixa)}</div><p class="item-preco-nota">O preço é confirmado no atendimento.</p></div>` : ""}
+          ${it.semOferta ? `<div class="item-preco">
+            <div class="item-preco-valor sem-oferta">Sem ofertas</div>
+            <p class="item-preco-nota">Ninguém está vendendo este item agora. O preço volta a aparecer quando surgirem ofertas.</p>
+          </div>` : ""}
+          ${!it.preco && !it.consulte && !it.semOferta && it.faixa ? `<div class="item-preco"><div class="item-preco-valor">${faixaHTML(it.faixa)}</div><p class="item-preco-nota">O preço é confirmado no atendimento.</p></div>` : ""}
           ${VISITANTE ? `<p class="item-cub-convite"><img src="/cubinhos/virada-64.webp?v=2" alt=""><span>Entre com o Discord e ganhe <b>Cubos</b> em todas as suas compras. <button type="button" class="link-convite" data-convite="cubinhos">Saiba como</button></span></p>` : ""}
           <div class="item-acoes">
           <button type="button" class="cta${minhaSacola.has(it.slug) ? " cta-na-sacola" : ""}" data-sacola="${esc(it.slug)}">
@@ -16479,10 +16494,13 @@ async function carregarCatalogoExtra(){
 // Põe nos itens o preço em reais, o "Consulte" e as ofertas (vindos do robô dos preços)
 function aplicarPrecos(dadosPrecos){
   const precos = dadosPrecos && dadosPrecos.rs ? dadosPrecos : null;
+  const temPrecos = !!precos && Object.keys(precos.rs).length > 0;   // leitura vazia não quer dizer que nada está à venda
   PRECOS_ATUALIZADO = precos ? precos.atualizado : null;
   CATALOGO.forEach(it => {
       if (precos && precos.rs[it.slug]) it.preco = precos.rs[it.slug]; else delete it.preco;
       if (precos && (precos.consulte || []).includes(it.slug)) it.consulte = true; else delete it.consulte;
+      // os preços chegaram e este item não tem nenhum anúncio (se o robô parar, voltam os cifrões)
+      if (SEPARA_CATALOGO && temPrecos && !it.preco && !it.consulte) it.semOferta = true; else delete it.semOferta;
       if (precos && precos.ofertas && precos.ofertas[it.slug]) it.ofertas = precos.ofertas[it.slug]; else delete it.ofertas;
       if (precos && precos.proximos && precos.proximos[it.slug]) it.proximos = precos.proximos[it.slug]; else delete it.proximos;
   });
@@ -16691,7 +16709,7 @@ function desenharSacolaLado(d){
         ${semPreco ? `<p class="sl-nota">${semPreco === 1 ? "1 item está sem preço fixo e não entrou" : semPreco + " itens estão sem preço fixo e não entraram"} no total.</p>` : ""}` : `<p class="sl-nota" style="margin:0">Na sacola completa você escolhe os itens e pergunta o preço.</p>`}
       <div class="sl-acoes">
         ${PIX_MODO ? `
-        <button type="button" class="sl-btn sl-pagar" data-sl-pagar ${pagaveis.length ? "" : "disabled"}><b>Finalizar compra</b><small>Pix ou cartão</small></button>
+        <button type="button" class="sl-btn sl-pagar" data-sl-pagar ${pagaveis.length ? "" : "disabled"}><span>Finalizar compra</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg> <span>Pix ou cartão</span></button>
         <p class="sl-seguro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.7 7 9.4 4.1-1.7 7-5.1 7-9.4V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>Pagamento seguro pelo Mercado Pago</p>
         <button type="button" class="sl-btn leve" data-sl-discord ${itens.some(marcado) ? "" : "disabled"}>${ICONE_DISCORD}<span>Comprar pelo Discord</span></button>
         <a href="#sacola" class="sl-link">Ver sacola completa</a>` : `<a href="#sacola" class="sl-btn">Ver sacola completa</a>`}
