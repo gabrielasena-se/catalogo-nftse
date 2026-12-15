@@ -15,6 +15,7 @@ import { redis } from "../lib/redis.js";
 import { contaCubinhos, lerVendas, lerVinculos, nivelDe, normalizarNome } from "../lib/cubinhos.js";
 import { lerFaixasVivas } from "../lib/precos.js";
 import { posicaoNoRanking } from "../lib/colecao.js";
+import { figurasTrocadas } from "../lib/figura.js";
 
 // Marca no script do catálogo que recebe a pessoa logada.
 const MARCA_SESSAO = "/*SESSAO*/null";
@@ -78,7 +79,9 @@ async function comSala(html) {
   try {
     depoimentos = (JSON.parse((await redis("GET", "site:depoimentos")) || "[]") || [])
       .filter(d => d && d.ativo !== false).map(d => ({ nick: d.nick, texto: d.texto, item: d.item || "" }));
-    const niveis = await niveisDosDepoimentos(depoimentos.map(d => d.nick));
+    const nicks = depoimentos.map(d => d.nick);
+    const [niveis, figuras] = await Promise.all([niveisDosDepoimentos(nicks), figurasTrocadas(nicks)]);
+    depoimentos.forEach(d => { const f = figuras[String(d.nick || "").trim()]; if (f) d.figura = f; });   // peça que o Habbo não desenha
     depoimentos.forEach(d => { const nv = niveis[normalizarNome(d.nick)]; if (nv && nv.nivel) d.nivel = nv.nivel; if (nv && nv.posicao) d.posicao = nv.posicao; });
   } catch (erro) { console.error("[api/app] depoimentos:", erro); }
   return html.replace(MARCA_DEPOIMENTOS, () => JSON.stringify(depoimentos).replace(/</g, "\\u003c"));

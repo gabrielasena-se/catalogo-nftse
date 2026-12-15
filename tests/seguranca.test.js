@@ -264,3 +264,19 @@ test('sorteio: lista pública mostra só a prévia da carteira ou o nick escondi
   }
   assert.equal(nickEscondido(''), 'Alguém');
 });
+
+test('figura com peça trocada: troca só a peça exata, aceita só figura válida e continua sem o Habbo', async () => {
+  const { trocarPecasSemDesenho, figurasTrocadas } = await import('../lib/figura.js');
+  assert.equal(trocarPecasSemDesenho('hr-1.ch-6625-1335-1413.lg-2'), 'hr-1.ch-6626-1335-1413.lg-2');
+  assert.equal(trocarPecasSemDesenho('ch-66251-2.xch-6625'), 'ch-66251-2.xch-6625');
+  assert.equal(trocarPecasSemDesenho(null), '');
+  const original = globalThis.fetch;
+  try {
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      if (u.endsWith('caiu')) throw new Error('sem rede');
+      return { ok: true, json: async () => ({ figureString: u.endsWith('mal') ? 'ch-6625"><script>' : u.endsWith('ana') ? 'ch-6625-1' : 'ch-3030-1' }) };
+    };
+    assert.deepEqual(await figurasTrocadas(['ana', 'mal', 'caiu', 'bia', '', null]), { ana: 'ch-6626-1' });
+  } finally { globalThis.fetch = original; }
+});
