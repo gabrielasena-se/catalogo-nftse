@@ -2570,15 +2570,24 @@ html,body{overflow-x:clip}
 /* só no site principal: a lista termina dentro da janela e a barra de rolagem é mais larga, fácil de pegar com o mouse */
 @media(min-width:701px){
   html.com-lateral .rolagem-itens{max-height:var(--altura-lista,calc(100vh - 360px));min-height:240px;scrollbar-width:auto;scrollbar-color:auto}
-  html.com-lateral .provador-editor .espelho{max-height:min(var(--altura-coluna,100vh),calc(100vh - var(--altura-topo,0px) - 24px))}
-  html.com-lateral .provador-editor .opcoes-itens{grid-template-columns:repeat(auto-fill,66px);gap:8px}
-  html.com-lateral .provador-editor .opcoes-itens .item-mini{width:66px;height:66px;border-radius:12px;font-size:13px}
-  html.com-lateral .provador-editor .opcoes-itens .selo-origem{transform:scale(.86);transform-origin:0 0}
+  /* coluna do avatar sem barra de rolagem: cresce com o conteúdo e quem rola é a página */
+  html.com-lateral .provador-editor > .espelho{position:static;max-height:none;overflow:visible}
+  html.com-lateral .provador-editor .categorias-fixas{position:static}   /* a lista já rola por dentro: presa, a faixa cobria as peças */
+  html.com-lateral .provador-editor .opcoes-itens{grid-template-columns:repeat(auto-fill,58px);gap:6px}
+  html.com-lateral .provador-editor .opcoes-itens .item-mini{width:58px;height:58px;border-radius:11px;font-size:12px}
+  html.com-lateral .provador-editor .opcoes-itens .selo-origem{transform:scale(.76);transform-origin:0 0}
   html.com-lateral .rolagem-itens::-webkit-scrollbar{width:14px}
   html.com-lateral .rolagem-itens::-webkit-scrollbar-track{background:rgba(120,180,255,.1);border-radius:8px}
   html.com-lateral .rolagem-itens::-webkit-scrollbar-thumb{background:rgba(120,180,255,.5);border-radius:8px;border:3px solid transparent;background-clip:padding-box;min-height:56px}
   html.com-lateral .rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(120,180,255,.75);background-clip:padding-box}
 }
+/* peças NFT do visual: letra menor e preço do tamanho do nome (só no site principal) */
+html.com-lateral .provador-editor .pecas-visual{font-size:12px}
+html.com-lateral .provador-editor .pecas-visual ul{margin:8px 0 10px;gap:6px}
+html.com-lateral .provador-editor .pecas-visual li a{color:#d5def0;text-decoration:none}
+html.com-lateral .provador-editor .pecas-visual li a:is(:hover,:focus-visible){color:#3fd8ff;text-decoration:underline}
+html.com-lateral .provador-editor .pecas-visual .card-preco{font-size:12px;font-weight:700;line-height:1.35}
+html.com-lateral .provador-editor .pecas-visual .cta{margin-top:0!important}
 .peca-sozinha{position:absolute;pointer-events:none;image-rendering:pixelated}
 .peca-escura{filter:drop-shadow(1px 0 0 #56709f) drop-shadow(-1px 0 0 #56709f) drop-shadow(0 1px 0 #56709f) drop-shadow(0 -1px 0 #56709f)}
 .rolagem-itens::-webkit-scrollbar-track{background:transparent}
@@ -2797,7 +2806,7 @@ html,body{overflow-x:clip}
    .inicio usa a margem menos 8. scrollbar-gutter: a página não pula para o lado entre telas com e sem barra de rolagem. */
 html.com-lateral{--pagina:1240px;--margem-pagina:clamp(26px,4.6vw,72px);scrollbar-gutter:stable}   /* 14/12: a margem cresce com a tela (em 100% num notebook ficava só 26px e parecia esticado) */
 @media(max-width:820px){html.com-lateral{--margem-pagina:18px}}
-html.com-lateral #app > :is(.envoltorio:not(.envoltorio-editor),.titulo-todos,.vitrine-inicio),
+html.com-lateral #app > :is(.envoltorio,.titulo-todos,.vitrine-inicio),
 html.com-lateral #app > .barra-abas > .abas{max-width:var(--pagina);margin-left:auto;margin-right:auto;padding-left:var(--margem-pagina);padding-right:var(--margem-pagina)}
 /* a entrada tem a altura do quarto (antes 600px fixos: sobrava vazio em cima e embaixo) e as seções ficam mais perto */
 @media(min-width:821px){html.com-lateral .heroi{min-height:0;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}html.com-lateral .heroi .sala-caixa{margin-inline:calc(-64px*var(--esc))}html.com-lateral .heroi-arte{min-height:0;padding-top:52px}html.com-lateral .heroi-txt{padding-top:30px;padding-bottom:0}html.com-lateral .heroi + .novos{margin-top:36px}html.com-lateral .vitrine-inicio{margin-top:48px}}
@@ -2825,6 +2834,7 @@ html.com-lateral .aba[aria-selected="true"]{background:#3fd8ff;color:#04202e}
 html.com-lateral .rodape{width:calc(100% - 2 * var(--margem-pagina));max-width:calc(var(--pagina) - 2 * var(--margem-pagina));margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
 /* Meus Cubos e Recompensas voltam à largura em que foram desenhadas, centralizadas (pedido dela, 14/12: na largura
    cheia ficaram esticadas); a margem dos lados continua a mesma das outras páginas */
+html.com-lateral #app > .envoltorio-editor{width:auto}   /* o editor começa e termina na mesma linha das outras páginas */
 html.com-lateral #app > .envoltorio.cub-tela{max-width:calc(720px + 2 * var(--margem-pagina))}
 html.com-lateral #app > .envoltorio.rec-tela{max-width:calc(980px + 2 * var(--margem-pagina))}
 
@@ -11470,7 +11480,7 @@ const PECA_CTX = { willReadFrequently: true };   // desenhos pequenos: mais ráp
 let tintaPecas = null;   // tela de rascunho, reaproveitada para pintar cada camada
 // Quantas vezes ampliar a peça, em pontos da tela: só 1x, 1,5x, 2x... (ampliação quebrada, tipo 1,3x, borra o desenho)
 function ampliarPeca(w, h, quadro, dpr){
-  const folga = (quadro - 10) * dpr, total = (quadro - 2) * dpr, maior = Math.max(w, h);
+  const folga = (quadro - 6) * dpr, total = (quadro - 2) * dpr, maior = Math.max(w, h);
   const k = Math.floor(Math.min(2 * dpr, folga / maior) * 2 + .01) / 2;
   return k >= 1 ? k : Math.min(1, total / maior);   // peça comprida: tamanho original; só encolhe se não couber
 }
@@ -11528,14 +11538,13 @@ function desenharPecasEditor(){
     }).catch(() => {});
   }
 }
-// Computador: as três colunas do editor terminam dentro da janela (sem cortar embaixo), com a página lá em cima
+// Computador: a lista de peças termina dentro da janela (sem cortar embaixo), com a página lá em cima
 function medirAlturaEditor(){
   const lista = document.getElementById("rolagemEditor"), editor = document.querySelector(".provador-editor");
   if (!SEPARA_CATALOGO || !editor) return;
   const topoDe = el => el.getBoundingClientRect().top + scrollY;
   const aviso = document.getElementById("barraManutencao");
   const sobra = innerHeight - 18 - (aviso && aviso.getClientRects().length ? aviso.getBoundingClientRect().height + 10 : 0);
-  editor.style.setProperty("--altura-coluna", Math.max(620, Math.floor(sobra - topoDe(editor))) + "px");
   if (lista) editor.style.setProperty("--altura-lista", Math.max(240, Math.floor(sobra - topoDe(lista) - 14)) + "px");
 }
 let relogioPecas = null;
