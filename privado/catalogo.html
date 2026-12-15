@@ -72,9 +72,9 @@ a{color:var(--ouro)}
 /* "x" de limpar a busca, nas cores do site */
 .busca::-webkit-search-cancel-button{
   -webkit-appearance:none;appearance:none;width:16px;height:16px;cursor:pointer;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%23b56cff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' stroke='%233fd8ff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;
 }
-.busca::-webkit-search-cancel-button:hover{filter:drop-shadow(0 0 3px #b56cff)}
+.busca::-webkit-search-cancel-button:hover{filter:drop-shadow(0 0 3px #3fd8ff)}
 /* o navegador não pinta a busca de claro quando completa um termo antigo */
 .topo .busca:-webkit-autofill,.topo .busca:-webkit-autofill:hover,.topo .busca:-webkit-autofill:focus{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40px #1f2a4d inset;caret-color:#fff}
 
@@ -171,16 +171,36 @@ a{color:var(--ouro)}
 .vendas-lista li{display:flex;justify-content:space-between;gap:12px;padding:7px 14px;font-size:13px}
 .vendas-lista li:nth-child(odd){background:rgba(255,255,255,.04)}
 .venda-quando{color:var(--mudo)}
+/* vendas de antes da semana (só completam a lista): mais apagadas, depois de um "antes disso" */
+.vendas-lista .vendas-sep{display:block;padding:6px 14px 4px;background:none!important;font-size:11px;font-weight:700;color:var(--mudo);text-transform:uppercase;letter-spacing:.04em}
+.vendas-lista .venda-antiga .venda-quando{color:#8a9abc}.vendas-lista .venda-antiga .venda-valor{color:#b9c3dc;font-weight:600}   /* tons com contraste AA, sem opacidade */
+.vendas-so-antigas{max-width:420px;margin-top:10px}
 .venda-valor{font-weight:700;color:var(--texto);font-variant-numeric:tabular-nums}
 @media (max-width:520px){.vendas-resumo{grid-template-columns:repeat(2,1fr);row-gap:10px}.vendas-tile:nth-child(3){border-left:0;padding-left:2px}}
 /* barras de rolagem no estilo do site: fininhas, roxas, sem fundo */
-*{scrollbar-width:thin;scrollbar-color:rgba(181,108,255,.55) transparent}
+/* barra de rolagem azul-marinho, como o menu lateral (pedido dela, 14/12): a da página tem o fundo do menu; as de dentro
+   (listas, painéis) ficam sem fundo */
+*{scrollbar-width:thin;scrollbar-color:#2e3f75 transparent}
+html{scrollbar-color:#2e3f75 rgb(16,26,56)}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3fd8ff,#b56cff);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#7fe6ff,#ff4fd8);background-clip:padding-box;border:2px solid transparent}
+html::-webkit-scrollbar-track{background:rgb(16,26,56)}
+::-webkit-scrollbar-thumb{background:#2e3f75;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#45599a;background-clip:padding-box;border:2px solid transparent}
 ::-webkit-scrollbar-corner{background:transparent}
 .vendas-nota{font-size:11.5px;color:var(--mudo);margin:10px 0 0;line-height:1.45}
+/* lista de vendas: no celular (e na /v2 e /v3) fica no "Ver a lista", dentro do painel; no computador do site principal,
+   vai para a direita do gráfico, na altura dele, ocupando a largura toda como a linha de cima (Em movimento + Coleção) */
+.vendas-lado{display:none}
+@media(min-width:1000px){
+  html.com-lateral .secao-vendas{max-width:none}
+  html.com-lateral .vendas-layout{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:18px;align-items:stretch}
+  html.com-lateral .vendas-layout .vendas-detalhes{display:none}
+  html.com-lateral .vendas-lado{display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,rgba(27,37,80,.85),rgba(20,28,58,.9));
+    border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px 16px 16px}
+  html.com-lateral .vendas-lado-tit{margin:0 0 10px;font:800 14px var(--corpo);color:#fff}
+  html.com-lateral .vendas-lado .vendas-lista{flex:1 1 0;min-height:0;max-height:none;margin:0}
+}
 @media (max-width:520px){.vendas-resumo{grid-template-columns:repeat(2,1fr)}}
 .item-ofertas{margin:10px 0 0;font-size:13px;color:var(--mudo)}
 .item-ofertas b{color:#3fd8ff;font-size:14px}
@@ -304,6 +324,7 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 }
 .etiqueta-uso svg{width:16px;height:16px;flex:none;color:var(--ouro)}
 .tags-item{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.item-chips .tag-item{margin-top:12px;margin-right:6px}
 /* página do item com o aviso verde "Você já tem": as #tags sobem para a linha das etiquetas, para não empurrar tudo */
 .tags-item.tags-na-linha{display:inline-flex;margin:12px 0 0;vertical-align:top}
 .tags-item.tags-na-linha .tag-item{font-size:12px;padding:3px 11px;line-height:inherit}
@@ -454,7 +475,7 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .cta-na-sacola{background:linear-gradient(180deg,#7a3ad0,#4d1f8c);border-bottom-color:#2a0f52}
 /* "Adicionar à sacola" na página do item: com o mouse em cima, fica roxo neon */
 .cta[data-sacola]:not(.cta-na-sacola){transition:background .2s,box-shadow .2s}
-.cta[data-sacola]:not(.cta-na-sacola):hover{background:linear-gradient(180deg,#b56cff,#7a3ad0);border-bottom-color:#4d1f8c;box-shadow:0 0 14px rgba(181,108,255,.55)}
+.cta[data-sacola]:not(.cta-na-sacola):hover{background:linear-gradient(180deg,#8eeaff,#3fd8ff);border-bottom-color:#1593d6}   /* com o mouse, o ciano clareia (o roxo é só do "✓ Na sacola") */
 /* "Experimentar no Editor de Visuais": link simples (sem moldura), com um cabide */
 .botao-experimentar{
   margin-top:14px;background:none;border:none;padding:0;color:#fff;cursor:pointer;   /* igual ao "Editor de Visuais" do topo: texto branco, cabide ciano */
@@ -463,6 +484,24 @@ button.cta:disabled{opacity:.55;cursor:default;transform:none}
 .botao-experimentar-lado{margin:18px 0 0 22px;vertical-align:middle}
 .botao-experimentar svg{width:20px;height:20px;flex:none;color:#3fd8ff}
 .botao-experimentar:hover{color:#3fd8ff}
+.botao-experimentar .exp-curto{display:none}
+/* site principal (14/12, pedido dela): dois botões lado a lado, "Adicionar à sacola" (ciano, o principal) e
+   "Experimentar" com o cabide (contornado, o secundário), na mesma altura */
+/* Botão principal ciano (pedido dela, 14/12, como na v2 do Paulo): texto escuro (contraste ~10:1; o branco dava ~1,8:1)
+   e, com o mouse em cima, o ciano só clareia (antes ficava roxo, a cor do "✓ Na sacola", e parecia já adicionado).
+   Fica de fora quem tem outro fundo: na sacola (roxo), Pix (verde), cartão (roxo), leve (contorno)
+   (:where deixa a regra fraca: quem pinta o botão de outro fundo, como as caixas de Recompensas, continua mandando) */
+html.com-lateral :where(.cta:not(.cta-na-sacola,.cta-pix,.cta-leve,.cta-cartao)){color:#04202e}
+html.com-lateral :where(.cta:not(.cta-na-sacola,.cta-pix,.cta-leve,.cta-cartao,:disabled)):hover{
+  background:linear-gradient(180deg,#8eeaff,#3fd8ff);border-bottom-color:#1593d6;box-shadow:none}
+html.com-lateral .experimentar-caixa{display:inline-block;margin:18px 0 0 10px;vertical-align:top}
+html.com-lateral .botao-experimentar{margin:0;box-sizing:border-box;min-height:51px;padding:0 20px 0 16px;gap:8px;
+  background:rgba(63,216,255,.06);border:1px solid rgba(63,216,255,.55);border-radius:7px;color:#fff;font:800 14px var(--corpo)}
+html.com-lateral .botao-experimentar:hover{background:rgba(63,216,255,.16);border-color:#3fd8ff;color:#fff}
+html.com-lateral .botao-experimentar:active{background:rgba(63,216,255,.24)}
+html.com-lateral .botao-experimentar:focus-visible{outline:2px solid #3fd8ff;outline-offset:2px}
+html.com-lateral .botao-experimentar .exp-longo{display:none}
+html.com-lateral .botao-experimentar .exp-curto{display:inline}
 .botao-experimentar:hover svg{filter:drop-shadow(0 0 4px #3fd8ff)}
 .ver-sacola{display:inline-block;margin:18px 0 0 12px;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
 .ver-sacola:hover{text-decoration:underline}
@@ -1159,6 +1198,26 @@ body{background:#16122e}
 .sino-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-size:14px;color:#fff}
 .sino-limpar{background:none;border:0;color:#b56cff;font:700 12px var(--corpo);cursor:pointer;padding:4px}
 .sino-limpar:hover{color:#ff4fd8}
+.sino-acoes{display:flex;align-items:center;gap:6px}
+.sino-silenciar{display:inline-flex;align-items:center;gap:5px;color:#9fb0d6}
+.sino-silenciar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* janela "Silenciar notificações" */
+.silencio-caixa{max-width:440px;text-align:left;background:#141c3a;padding:24px 22px 22px}
+.silencio-caixa h2{margin:0 36px 6px 0;font-size:20px}
+.silencio-dica{margin:0 0 12px;color:#b8c4e4;font-size:14px;line-height:1.45}
+.silencio-lista{list-style:none;margin:0;padding:0;max-height:min(480px,62vh);overflow-y:auto}
+.silencio-lista li+li{border-top:1px solid rgba(255,255,255,.08)}
+.silencio-item{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:6px 4px;cursor:pointer}
+.silencio-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.silencio-txt b{color:#fff;font-size:14.5px}
+.silencio-txt small{color:#9fb0d6;font-size:12.5px;line-height:1.35}
+.silencio-chave{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:46px;height:26px;margin:0;border-radius:13px;background:#3a4468;border:1px solid rgba(255,255,255,.18);cursor:pointer;transition:background-color .15s}
+.silencio-chave::before{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#c9d3ee;transition:transform .15s,background-color .15s}
+.silencio-chave:checked{background:#1aa9cf;border-color:#3fd8ff}
+.silencio-chave:checked::before{transform:translateX(20px);background:#fff}
+.silencio-chave:focus-visible{outline:2px solid #3fd8ff;outline-offset:3px}
+.silencio-caixa .pix-botoes{margin-top:16px;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){.silencio-chave,.silencio-chave::before{transition:none}}
 .sino-lista{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .sino-lista li{display:flex;align-items:flex-start;gap:10px;padding:8px;border-radius:10px;cursor:pointer;position:relative}
 .sino-lista li:hover{background:rgba(255,255,255,.06)}
@@ -1177,7 +1236,7 @@ body{background:#16122e}
 .aviso-venda.aviso-precos{border:1.5px solid rgba(255,209,71,.75);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 16px rgba(255,209,71,.22)}
 .aviso-venda.aviso-precos{align-items:center;padding:8px 10px;gap:9px;background:linear-gradient(rgba(255,209,71,.16),rgba(255,209,71,.16)),rgba(20,28,58,.97)}
 .aviso-precos .aviso-icone{width:26px;height:26px;border-radius:8px;font-size:15px;color:#ffd147;background:rgba(255,209,71,.13);border-color:rgba(255,209,71,.5)}
-.aviso-precos p{margin:0;white-space:nowrap;flex:1}@media (max-width:420px){.aviso-precos p{white-space:normal}}
+.aviso-precos p{margin:0;flex:1;min-width:0}   /* quebra a linha se não couber: o ✕ nunca sai da caixa */
 .aviso-precos .aviso-fechar{align-self:center}
 .card-preco.preco-pisca{animation:precoPisca 2.2s ease-out}
 @keyframes precoPisca{0%,30%{color:#ffd147;text-shadow:0 0 10px rgba(255,209,71,.8)}100%{text-shadow:none}}
@@ -2552,7 +2611,7 @@ html,body{overflow-x:clip}
   /* Barra de cima: uma faixa só de ponta a ponta, encostada no menu (escolha dela, 14/12). A marca NFT-SE fica no
      topo do menu, numa faixa da mesma altura da barra, e a linha de baixo continua reta: menu e barra viram uma peça só. */
   html.com-lateral .topo{top:0;margin:0;width:auto;max-width:none;border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(16,26,56,.88);box-shadow:none}
-  html.com-lateral .topo-int{max-width:none;padding:8px 48px 8px 24px}
+  html.com-lateral .topo-int{max-width:none;padding:8px 48px 8px 24px;flex-wrap:nowrap}   /* numa linha só: o anúncio encolhe em vez de jogar os ícones para baixo */
   html.com-lateral .topo .busca{flex-basis:320px}
   html.com-lateral .topo .busca:focus{flex-basis:380px}   /* cabe o texto "Buscar por nome do NFT, coleção, tipo..." */   /* direita = distância do menu até o ícone do anúncio (48px) */
   html.com-lateral .topo .marca{display:none}
@@ -2587,12 +2646,27 @@ html,body{overflow-x:clip}
   .anuncios-ponto:focus-visible{outline:2px solid #3fd8ff;outline-offset:-2px}
 }
 @media(min-width:1100px) and (prefers-reduced-motion:reduce){.anuncio,.anuncio.atual{transition:none}}
+/* Menuzinho flutuante (fora do Início e do Catálogo; ver atualizarFormatoTopo). Mesmo vidro e mesma cor do menu
+   lateral, cantos de 14px; a lupa abre o campo de busca dentro dele. */
+.busca-lupa{display:none}
+@media(min-width:701px){
+  html.com-lateral.topo-compacto .topo{position:fixed;top:12px;right:24px;left:auto;z-index:60;width:auto;border:1px solid rgba(255,255,255,.1);border-radius:14px;
+    background:rgba(16,26,56,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+  html.com-lateral.topo-compacto .topo-int{padding:6px 8px 6px 6px;gap:6px;flex-wrap:nowrap}
+  html.com-lateral.topo-compacto .anuncios{display:none}
+  html.com-lateral.topo-compacto .lat-marca{border-bottom-color:transparent}   /* sem a barra, a linha embaixo da marca some também */
+  html.com-lateral.topo-compacto body{padding-top:12px}
+  html.com-lateral.topo-compacto .topo .busca{display:none}
+  html.com-lateral.topo-compacto.busca-aberta .topo .busca{display:block;flex:none;width:300px}
+  html.com-lateral.topo-compacto.busca-aberta .busca-lupa{display:none}
+  html.com-lateral.topo-compacto .busca-lupa{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:10px;
+    background:none;color:#c9d4ef;cursor:pointer}
+  html.com-lateral.topo-compacto .busca-lupa svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  html.com-lateral.topo-compacto .busca-lupa:hover{background:rgba(255,255,255,.08);color:#fff}
+  html.com-lateral.topo-compacto .busca-lupa:focus-visible{outline:2px solid #3fd8ff;outline-offset:-2px}
+}
 @media(min-width:701px){
   html.lateral-aberta .lateral{width:268px;background:rgba(16,26,56,.97);box-shadow:16px 0 40px rgba(0,0,0,.5);border-right-color:rgba(255,255,255,.16)}
-  /* PROVA (?menu=vidro): aberto em vidro fosco — o fundo vira manchas de cor, o texto continua legível */
-  html.menu-vidro.lateral-aberta .lateral{background:rgba(16,26,56,.5);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
-  html.menu-igual.lateral-aberta .lateral{background:rgba(16,26,56,.88)}   /* prova: menu aberto igual à barra de cima */
-  html:is(.menu-vidro,.menu-igual).lateral-aberta .lat-marca{background:rgb(16,26,56)}   /* a faixa da logo fica sólida: o texto da barra não aparece fantasma */
   .lateral svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .lat-txt{white-space:nowrap;opacity:0;transition:opacity .15s}
   html.lateral-aberta .lat-txt{opacity:1}
@@ -2638,13 +2712,41 @@ html,body{overflow-x:clip}
   .lat-link[aria-current] svg{color:#3fd8ff}
 }
 
+/* ---------- Margem única das páginas (plano v2, item 10; como o container da v2, com as medidas do nosso Início) ----------
+   Todas as telas usam a mesma largura máxima (--pagina) e o mesmo respiro dos lados (--margem-pagina): o conteúdo começa
+   sempre na mesma linha do "Entre e explore" do Início. O herói e os "Novos" já têm 8px de respiro próprio, por isso o
+   .inicio usa a margem menos 8. scrollbar-gutter: a página não pula para o lado entre telas com e sem barra de rolagem. */
+html.com-lateral{--pagina:1240px;--margem-pagina:26px;scrollbar-gutter:stable}
+@media(max-width:820px){html.com-lateral{--margem-pagina:18px}}
+html.com-lateral #app > :is(.envoltorio:not(.envoltorio-editor),.titulo-todos,.vitrine-inicio),
+html.com-lateral #app > .barra-abas > .abas{max-width:var(--pagina);margin-left:auto;margin-right:auto;padding-left:var(--margem-pagina);padding-right:var(--margem-pagina)}
+html.com-lateral #app > .inicio{max-width:var(--pagina);padding-left:calc(var(--margem-pagina) - 8px);padding-right:calc(var(--margem-pagina) - 8px)}
+@media(max-width:820px){html.com-lateral #app > .inicio{padding-left:calc(var(--margem-pagina) - 6px);padding-right:calc(var(--margem-pagina) - 6px)}}
+/* rodapé: o texto e a linha de cima começam e terminam na borda do conteúdo */
+html.com-lateral .rodape{width:calc(100% - 2 * var(--margem-pagina));max-width:calc(var(--pagina) - 2 * var(--margem-pagina));margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
+/* Meus Cubos é uma coluna só (saldo, nível, extrato): começa na mesma linha das outras páginas, mas os blocos
+   não esticam até a borda da direita (ficariam linhas compridas demais para ler) */
+html.com-lateral #app > .cub-tela > *{max-width:880px}
+
 /* ---------- Botão "Voltar" de verdade e "Voltar ao topo" (plano v2, itens 9 e 11; só fora da /v2 e /v3) ---------- */
-html.com-lateral .voltar{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px;margin-bottom:18px;
-  background:rgba(16,26,56,.88);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#dfe7f7;
-  font:700 14px var(--corpo);letter-spacing:0;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
-html.com-lateral .voltar:hover{background:#1b2550;border-color:rgba(63,216,255,.45);color:#fff}
+/* discreto, como o da v2: sem borda, fundo de painel e texto apagado; acende no hover */
+html.com-lateral .voltar{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px 0 10px;margin-bottom:18px;
+  background:#162045;border:0;border-radius:12px;color:#a9b8d0;
+  font:700 14px var(--corpo)!important;letter-spacing:0!important;cursor:pointer;transition:background-color .15s,color .15s}
+html.com-lateral .voltar:hover{background:#1e2a57;color:#fff}
+html.com-lateral .voltar:active{background:#28366b}
 html.com-lateral .voltar:focus-visible{outline:2px solid #3fd8ff;outline-offset:2px}
-html.com-lateral .voltar .voltar-ico{width:18px;height:18px;color:#3fd8ff}
+html.com-lateral .voltar .voltar-ico{width:18px;height:18px;color:currentColor}
+html.com-lateral .voltar:hover .voltar-ico{transform:none}
+/* página do item (como a da v2): foto maior e etiquetas (tipo, categoria e #tags) numa linha só, discretas, cantos de 8px */
+html.com-lateral .item{grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px}
+@media(max-width:760px){html.com-lateral .item{grid-template-columns:1fr}}
+html.com-lateral .item-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+html.com-lateral .item-chips :is(.selo,.tag-item){display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0 12px;border:0;border-radius:8px;
+  background:#162045;color:#a9b8d0;font:700 12px var(--corpo);letter-spacing:0;line-height:1}
+html.com-lateral .item-chips .tag-item{cursor:pointer;transition:background-color .15s,color .15s}
+html.com-lateral .item-chips .tag-item:hover{background:#1e2a57;color:#fff}
+html.com-lateral .item-chips .tag-item:focus-visible{outline:2px solid #3fd8ff;outline-offset:2px}
 .ir-topo{position:fixed;right:20px;bottom:var(--fundo-botao,18px);z-index:40;width:46px;height:46px;border-radius:50%;padding:0;
   display:grid;place-items:center;border:1px solid rgba(122,174,242,.45);background:linear-gradient(145deg,#24407a,#2e2860);color:#fff;cursor:pointer;
   box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .2s,transform .2s,bottom .2s}
@@ -2697,6 +2799,7 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
       <span class="cat-menu" id="catMenu" hidden></span>
     </span>
     <a href="#editor" class="auth-entrar link-editor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/></svg><span class="editor-txt">Editor de Visuais</span></a>
+    <button type="button" class="busca-lupa" id="buscaLupa" aria-label="Buscar" aria-controls="busca" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
     <input class="busca" id="busca" type="search" autocomplete="off" placeholder="Buscar por nome do NFT, coleção, tipo...">
     <span id="authArea" class="auth-area"></span>
   </div>
@@ -8163,7 +8266,7 @@ let PRECOS_ATUALIZADO = null;
 const fmtPreco = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function precoOuFaixaHTML(it){
   if (it.consulte) return `<span class="card-preco" title="Item raro ou com poucos anúncios: o preço é combinado no atendimento">Consulte</span>`;
-  return it.preco ? `<span class="card-preco" title="Preço de referência; o valor final é confirmado no atendimento">${fmtPreco(it.preco)}</span>` : faixaHTML(it.faixa);
+  return it.preco ? `<span class="card-preco" title="Preço de referência">${fmtPreco(it.preco)}</span>` : faixaHTML(it.faixa);
 }
 // Página do item: quantas ofertas há à venda no mercado e quanto saem as próximas unidades
 function ofertasHTML(it){
@@ -8266,16 +8369,21 @@ async function carregarVendas(it){
     caixa.hidden = false;
     return;
   }
-  let vendas;
+  let vendas, antigas;
   try {
     const r = await apiFetch(API_BASE + "/api/catalogo?vendas=" + encodeURIComponent(it.slug));
     if (!r.ok) return;
-    vendas = (await r.json()).vendas || [];
+    const d = await r.json();
+    vendas = Array.isArray(d.vendas) ? d.vendas : [];
+    antigas = Array.isArray(d.antigas) ? d.antigas : [];   // de antes da semana: só completam a lista (até 10)
   } catch (e) { return; }
   if (!document.body.contains(caixa)) return;
   const nota = `<p class="vendas-nota">Vendas de todos os marketplaces, já convertidas para os valores da NFT-SE (taxas NFT-SE inclusas), com o dólar do dia de cada venda.</p>`;
+  const linhaAntiga = v => `<li class="venda-antiga"><span class="venda-quando">${quandoVenda(v.quando)}</span><span class="venda-valor">${fmtPreco(v.rs)}</span></li>`;
+  const antigasHTML = antigas.length ? `<li class="vendas-sep" aria-hidden="true">antes disso</li>${antigas.map(linhaAntiga).join("")}` : "";
   if (!vendas.length) {
-    caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2><p class="dica">Nenhuma venda deste item nos últimos 7 dias.</p>`;
+    caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2><p class="dica">Nenhuma venda deste item nos últimos 7 dias.</p>
+      ${antigas.length ? `<div class="vendas-so-antigas"><h3 class="vendas-lado-tit">${antigas.length === 1 ? "A última venda" : `As últimas ${antigas.length} vendas`}</h3><ul class="vendas-lista">${antigas.map(linhaAntiga).join("")}</ul></div>` : ""}`;
     caixa.hidden = false;
     return;
   }
@@ -8284,6 +8392,7 @@ async function carregarVendas(it){
   const linha = v => `<li><span class="venda-quando">${quandoVenda(v.quando)}</span><span class="venda-valor">${fmtPreco(v.rs)}</span></li>`;
   const tile = (rot, val) => `<div class="vendas-tile"><span>${rot}</span><b>${val}</b></div>`;
   caixa.innerHTML = `<h2>Vendas nos últimos 7 dias</h2>
+    <div class="vendas-layout">
     <div class="vendas-painel">
       <div class="vendas-resumo">
         ${tile("Vendas", vendas.length)}${tile("Preço médio", fmtPreco(media))}${tile("Menor", fmtPreco(Math.min(...valores)))}${tile("Maior", fmtPreco(Math.max(...valores)))}
@@ -8291,8 +8400,13 @@ async function carregarVendas(it){
       <div class="vendas-grafico" id="vendasGrafico"></div>
       <details class="vendas-detalhes">
         <summary>Ver a lista das ${vendas.length} ${vendas.length === 1 ? "venda" : "vendas"}</summary>
-        <ul class="vendas-lista">${vendas.map(linha).join("")}</ul>
+        <ul class="vendas-lista">${vendas.map(linha).join("")}${antigasHTML}</ul>
       </details>
+    </div>
+    <div class="vendas-lado">
+      <h3 class="vendas-lado-tit">${antigas.length ? "Últimas vendas" : vendas.length === 1 ? "A venda" : `As ${vendas.length} vendas`}</h3>
+      <ul class="vendas-lista">${vendas.map(linha).join("")}${antigasHTML}</ul>
+    </div>
     </div>
     ${nota}`;
   caixa.hidden = false;
@@ -10171,6 +10285,7 @@ async function carregarRecompensas(){
   if (!r.ok || !d.ok) throw new Error(d.erro || "erro");
   d.diferenca = d.agora - Date.now();   // relógio do servidor (a contagem não depende do relógio do aparelho)
   if (typeof d.saldo === "number") { saldoCubinhos = d.saldo; mostrarSaldoCubinhos(); }
+  checarRecompensas(d, false);   // já está na tela de Recompensas: entra no sininho sem pular aviso
   return d;
 }
 
@@ -14141,8 +14256,11 @@ function urlMiniaturaEditor(tipo, set){
 // A coluna do avatar no editor fica presa logo abaixo da barra do topo (veja --altura-topo no CSS).
 function medirAlturaTopo(){
   const topo = document.querySelector("header.topo");
-  const preso = topo && getComputedStyle(topo).position === "sticky";   // no celular o topo não fica preso
-  document.documentElement.style.setProperty("--altura-topo", (preso ? topo.offsetHeight : 0) + "px");
+  const pos = topo && getComputedStyle(topo).position;
+  const preso = pos === "sticky";   // no celular o topo não fica preso
+  // menuzinho flutuante (fixo no canto): o que fica preso no alto da tela começa logo abaixo dele
+  const altura = pos === "fixed" ? Math.ceil(topo.getBoundingClientRect().bottom) + 4 : preso ? topo.offsetHeight : 0;
+  document.documentElement.style.setProperty("--altura-topo", altura + "px");
   marcarBarrasPresas();   // a tela foi redesenhada: a barra pode já estar presa
 }
 addEventListener("resize", medirAlturaTopo);
@@ -15392,10 +15510,11 @@ function telaItem(it){
           <p class="item-en">${esc(it.en)}</p>
           ${COLECAO && COLECAO.tenho[it.slug] ? `<p class="item-tenho">✓ Você já tem ${COLECAO.tenho[it.slug] > 1 ? `${COLECAO.tenho[it.slug]} unidades deste item` : "este item"} na sua carteira · <a href="#perfil">Meu perfil</a></p>` : COLECAO && COLECAO.comprei[it.slug] ? `<p class="item-tenho">✓ Você comprou este item com a NFT-SE</p>` : ""}
           ${it.tipo === "furni" ? etiquetasMobiHTML(it) : ""}
-          <span class="selo">${ABAS.find(a => a.id === it.tipo).rotulo}</span>
-          ${categoriaDoItem(it) ? `<span class="selo">${esc(categoriaDoItem(it))}</span>` : ""}
-          ${tagsDoItem(it).length ? `<div class="tags-item${temAviso ? " tags-na-linha" : ""}">${tagsDoItem(it).map(t =>
-            `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}</div>` : ""}
+          <div class="item-chips">
+            <span class="selo">${ABAS.find(a => a.id === it.tipo).rotulo}</span>
+            ${categoriaDoItem(it) ? `<span class="selo">${esc(categoriaDoItem(it))}</span>` : ""}
+            ${tagsDoItem(it).map(t => `<button type="button" class="tag-item" data-tag="${esc(t)}" title="Buscar itens com essa tag">#${esc(t)}</button>`).join("")}
+          </div>
           <p class="desc">${esc(it.desc || "")}</p>
           ${it.consulte ? `<div class="item-preco">
             <div class="item-preco-valor">Consulte</div>
@@ -15404,19 +15523,18 @@ function telaItem(it){
           </div>` : ""}
           ${it.preco ? `<div class="item-preco">
             <div class="item-preco-valor">${fmtPreco(it.preco)}</div>
-            <p class="item-preco-nota">Preço de referência, atualizado ${haQuantoTempo(PRECOS_ATUALIZADO)}. O valor final é confirmado no atendimento.</p>
+            <p class="item-preco-nota">Preço de referência, atualizado ${haQuantoTempo(PRECOS_ATUALIZADO)}.</p>
             ${ofertasHTML(it)}
           </div>` : ""}
           ${!it.preco && !it.consulte && it.faixa ? `<div class="item-preco"><div class="item-preco-valor">${faixaHTML(it.faixa)}</div><p class="item-preco-nota">O preço é confirmado no atendimento.</p></div>` : ""}
           ${VISITANTE ? `<p class="item-cub-convite"><img src="/cubinhos/virada-64.webp?v=2" alt=""><span>Entre com o Discord e ganhe <b>Cubos</b> em todas as suas compras. <button type="button" class="link-convite" data-convite="cubinhos">Saiba como</button></span></p>` : ""}
-          <button type="button" class="cta${minhaSacola.has(it.slug) ? " cta-na-sacola" : ""}" data-sacola="${esc(it.slug)}"
-            title="${minhaSacola.has(it.slug) ? "Clique para remover da sacola" : "Guarde na sacola para perguntar o preço"}">
+          <button type="button" class="cta${minhaSacola.has(it.slug) ? " cta-na-sacola" : ""}" data-sacola="${esc(it.slug)}">
             ${minhaSacola.has(it.slug) ? "✓ Na sacola" : "Adicionar à sacola"}</button>
           ${minhaSacola.has(it.slug) ? `<a href="#sacola" class="ver-sacola">Ver sacola →</a>` : ""}
-          ${ehRoupa ? `${temAviso ? "<span>" : "<div>"}<button type="button" class="botao-experimentar${temAviso ? " botao-experimentar-lado" : ""}" id="experimentarEditor">
+          ${ehRoupa ? `${temAviso ? `<span class="experimentar-caixa">` : `<div class="experimentar-caixa">`}<button type="button" class="botao-experimentar${temAviso ? " botao-experimentar-lado" : ""}" id="experimentarEditor" aria-label="Experimentar no Editor de Visuais">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.8-.8 1.4V10"/><path d="M12 10l8.4 4.7a1.4 1.4 0 0 1-.7 2.6H4.3a1.4 1.4 0 0 1-.7-2.6z"/></svg>
-            Experimentar no Editor de Visuais</button>${temAviso ? "</span>" : "</div>"}` : ""}
+            <span class="exp-longo">Experimentar no Editor de Visuais</span><span class="exp-curto">Experimentar</span></button>${temAviso ? "</span>" : "</div>"}` : ""}
         </div>
       </div>
       ${it.tipo === "emblema" ? `<section class="secao secao-perfil"><h2>No seu perfil</h2><div id="perfilEmblema"></div></section>` : ""}
@@ -15484,7 +15602,6 @@ function telaItem(it){
     const tem = minhaSacola.has(it.slug);
     botaoSacola.classList.toggle("cta-na-sacola", tem);
     botaoSacola.textContent = tem ? "✓ Na sacola" : "Adicionar à sacola";
-    botaoSacola.title = tem ? "Clique para remover da sacola" : "Guarde na sacola para perguntar o preço";
     const link = app.querySelector(".ver-sacola");
     if (tem && !link) botaoSacola.insertAdjacentHTML("afterend", `<a href="#sacola" class="ver-sacola">Ver sacola →</a>`);
     if (!tem && link) link.remove();
@@ -16498,7 +16615,7 @@ async function buscarSaldoCubinhos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); }
   } catch (e) {}
   buscandoCubinhos = false;
 }
@@ -16581,11 +16698,52 @@ function textoNotif(n){
     return !n.motivo || n.motivo === "Bônus" ? `Você ganhou ${q} de bônus.` : `Você ganhou ${q}: ${esc(n.motivo)}.`;
   }
   if (n.tipo === "acabando") return `${nome} está acabando: ${n.restam === 1 ? "só resta 1 oferta" : `só restam ${n.restam} ofertas`}.`;
+  if (n.tipo === "novidade") return n.qtd > 1 ? `${nome} e mais ${n.qtd - 1} ${n.qtd - 1 === 1 ? "item acabaram" : "itens acabaram"} de entrar no catálogo.` : `${nome} acabou de entrar no catálogo.`;
+  if (n.tipo === "sorteio") {
+    const premio = `<b>${esc(n.premio || "")}</b>`;
+    if (n.fase === "aberto") return `O sorteio de ${premio} está aberto. Garanta seus bilhetes!`;
+    return n.eu ? `Você ganhou o sorteio de ${premio}! 🎉` : `Saiu o ganhador do sorteio de ${premio}: ${esc(n.ganhador || "alguém")}.`;
+  }
+  if (n.tipo === "loja") return n.qtd > 1 ? `${n.qtd} novidades na loja de Cubos, como <b>${esc(n.nome || "")}</b>.` : `<b>${esc(n.nome || "")}</b> chegou na loja de Cubos.`;
+  if (n.tipo === "nivel") return `Você subiu para o nível <b>${esc(n.nivel || "")}</b>! 🎉`;
   return nome;
 }
 // quanto o favorito baixou, numa etiqueta (ex.: −12%)
 const pctBaixou = n => n.tipo === "baixou" && n.de > 0 ? `<span class="aviso-pct">−${Math.round((1 - n.para / n.de) * 100)}%</span>` : "";
-const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando" };
+const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando",
+  novidade: "Novidade no catálogo", sorteio: "Sorteio", loja: "Loja de Cubos", nivel: "Subiu de nível" };
+
+// Silenciar notificações: cada tipo pode parar de pular na tela; o que foi silenciado continua guardado na lista do sininho
+const CHAVE_SILENCIO = "nftse_notif_silencio_v1";
+const GRUPOS_NOTIF = [
+  ["venda", "Produtos vendidos", "Quando um item é vendido no mercado."],
+  ["cubos", "Cubos ganhos", "Compras, bônus e prêmios em Cubos."],
+  ["favoritos", "Preço baixou nos favoritos", "Também quando um favorito volta a ter ofertas ou está acabando."],
+  ["precos", "Atualização de preços", "O aviso amarelo de preços atualizados."],
+  ["novidade", "Novidades no catálogo", "Itens que acabaram de entrar."],
+  ["sorteio", "Sorteios", "Sorteio aberto e ganhador divulgado."],
+  ["loja", "Loja de Cubos", "Itens e caixas novos na loja."],
+  ["nivel", "Subida de nível", "Quando você sobe de nível na Fidelidade."]
+];
+const grupoNotif = tipo => tipo === "baixou" || tipo === "voltou" || tipo === "acabando" ? "favoritos" : tipo;
+let silenciadas = new Set((Array.isArray(lerLocal(CHAVE_SILENCIO, [])) ? lerLocal(CHAVE_SILENCIO, []) : []).filter(g => GRUPOS_NOTIF.some(x => x[0] === g)));
+const notifSilenciada = n => silenciadas.has(grupoNotif(n.tipo));
+const URL_SEGURA = u => typeof u === "string" && /^(https:\/\/|\/)[^\s"'<>]+$/.test(u);
+// imagem de cada notificação (a do item, quando tem; senão uma arte do tipo)
+function arteNotif(n){
+  if (n.tipo === "cubos" || n.tipo === "nivel") return ARTE_CUBO;
+  const it = itemPorSlug(n.slug);
+  if (it) return arteDoItem(it);
+  if (URL_SEGURA(n.imagem)) return n.imagem;
+  return n.tipo === "sorteio" ? "/anuncios/bilhetes.webp" : n.tipo === "loja" ? ARTE_CUBO : "";
+}
+// para onde leva o clique na notificação
+function abrirNotif(n){
+  if (n.tipo === "cubos" || n.tipo === "nivel") { location.hash = "#cubos"; return; }
+  if (n.tipo === "sorteio" || n.tipo === "loja") { location.hash = "#recompensas"; return; }
+  if (n.tipo === "novidade" && n.qtd > 1) { ordem = "recentes"; irCatalogo(); return; }
+  if (itemPorSlug(n.slug)) location.hash = "#item/" + n.slug;
+}
 
 function adicionarNotif(lista, avisar){
   if (!lista.length) return;
@@ -16596,6 +16754,7 @@ function adicionarNotif(lista, avisar){
 }
 
 function mostrarAviso(n){
+  if (notifSilenciada(n)) return;   // silenciado: não pula na tela (continua na lista do sininho)
   let pilha = document.getElementById("avisosPilha");
   // com a lista do sininho aberta, o aviso não aparece por cima (ele já está na lista)
   const painelSino = document.getElementById("sinoPainel");
@@ -16606,7 +16765,7 @@ function mostrarAviso(n){
   pilha.style.top = Math.max(16, topo ? Math.round(topo.getBoundingClientRect().bottom) + 10 : 16) + "px";
   // no máximo 3 avisos na tela (2 no celular); os outros ficam só no sininho
   if (pilha.children.length >= (innerWidth < 600 ? 2 : 3)) return;
-  const it = itemPorSlug(n.slug), arte = n.tipo === "cubos" ? ARTE_CUBO : it ? arteDoItem(it) : "";
+  const arte = arteNotif(n);
   const el = document.createElement("div");
   el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : n.tipo === "cubos" ? " notif-cubos" : "");
   if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços do mercado atualizados hoje às <b>${esc(n.hora)}</b></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
@@ -16614,7 +16773,7 @@ function mostrarAviso(n){
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
   el.querySelector(".aviso-fechar").onclick = e => { e.stopPropagation(); sair(); };
-  el.onclick = () => { if (n.tipo === "cubos") location.hash = "#cubos"; else if (it) location.hash = "#item/" + it.slug; sair(); };
+  el.onclick = () => { abrirNotif(n); sair(); };
   pilha.appendChild(el);
   setTimeout(sair, n.tipo === "precos" ? 5000 : 7000);
 }
@@ -16637,7 +16796,7 @@ async function atualizarCubos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); }
   } catch (e) {}
 }
 
@@ -16654,14 +16813,19 @@ function desenharSino(){
   if (!qtd || !painel) return;
   const naoLidas = notificacoes.filter(n => !n.lida).length;
   qtd.hidden = !naoLidas; qtd.textContent = naoLidas > 9 ? "9+" : naoLidas;
-  painel.innerHTML = `<div class="sino-topo"><b>Notificações</b>${notificacoes.length ? `<button type="button" class="sino-limpar" id="sinoLimpar">Limpar todas</button>` : ""}</div>
+  painel.innerHTML = `<div class="sino-topo"><b>Notificações</b><span class="sino-acoes">${notificacoes.length ? `<button type="button" class="sino-limpar" id="sinoLimpar">Limpar todas</button>` : ""}<button type="button" class="sino-limpar sino-silenciar" id="sinoSilenciar" aria-label="Silenciar notificações${silenciadas.size ? ` (${silenciadas.size} silenciadas)` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 9.6-4.8M18 10.5v6l1.5 2h-12"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0M4 4l16 16"/></svg>Silenciar${silenciadas.size ? ` (${silenciadas.size})` : ""}</button></span></div>
     ${notificacoes.length ? `<ul class="sino-lista">${notificacoes.map(n => {
-      const it = itemPorSlug(n.slug), arte = n.tipo === "cubos" ? ARTE_CUBO : it ? arteDoItem(it) : "";
+      const arte = arteNotif(n);
       return `<li class="${n.lida ? "" : "nao-lida"}${n.tipo === "baixou" ? " sino-destaque" : n.tipo === "cubos" ? " notif-cubos" : ""}" data-notif="${esc(n.id)}">
         ${arte ? `<img src="${esc(arte)}" alt="" loading="lazy">` : `<span class="sino-sem-img"></span>`}
         <div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""} · ${quandoNotif(n.quando)}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
         <button type="button" class="sino-apagar" data-apagar="${esc(n.id)}" aria-label="Apagar notificação">✕</button></li>`;
-    }).join("")}</ul>` : `<p class="sino-vazio">Nenhuma notificação por aqui. Quando um item for vendido no mercado, um favorito mudar de preço ou você ganhar Cubos, avisamos aqui.</p>`}`;
+    }).join("")}</ul>` : `<p class="sino-vazio">Nenhuma notificação por aqui. Quando um item for vendido, chegar novidade, um favorito mudar de preço, abrir um sorteio ou você ganhar Cubos, avisamos aqui.</p>`}`;
+  document.getElementById("sinoSilenciar").onclick = e => {
+    e.stopPropagation();
+    painel.hidden = true; document.getElementById("sinoBtn")?.setAttribute("aria-expanded", "false");
+    abrirSilenciar(document.getElementById("sinoBtn"));
+  };
   const limpar = document.getElementById("sinoLimpar");
   if (limpar) limpar.onclick = e => { e.stopPropagation(); notificacoes = []; gravarLocal(CHAVE_NOTIF, notificacoes); desenharSino(); };
   painel.querySelectorAll("[data-apagar]").forEach(b => b.onclick = e => {
@@ -16670,8 +16834,99 @@ function desenharSino(){
   });
   painel.querySelectorAll("[data-notif]").forEach(li => li.onclick = () => {
     const n = notificacoes.find(x => x.id === li.dataset.notif);
-    if (n) { painel.hidden = true; document.getElementById("sinoBtn")?.setAttribute("aria-expanded", "false"); location.hash = n.tipo === "cubos" ? "#cubos" : "#item/" + n.slug; }
+    if (n) { painel.hidden = true; document.getElementById("sinoBtn")?.setAttribute("aria-expanded", "false"); abrirNotif(n); }
   });
+}
+
+// Janela "Silenciar notificações": um interruptor por tipo (ligado = aparece na tela). Grava na hora.
+function abrirSilenciar(quemAbriu){
+  document.getElementById("silencioFundo")?.remove();
+  const fundo = document.createElement("div");
+  fundo.className = "convite-fundo"; fundo.id = "silencioFundo";
+  fundo.innerHTML = `
+    <div class="convite-caixa silencio-caixa" role="dialog" aria-modal="true" aria-labelledby="silencioTitulo" aria-describedby="silencioDica">
+      <button type="button" class="convite-fechar" id="silencioFechar" aria-label="Fechar">×</button>
+      <h2 id="silencioTitulo">Silenciar notificações</h2>
+      <p class="silencio-dica" id="silencioDica">Desligue o que você não quer que apareça na tela. Os avisos silenciados continuam guardados no sininho.</p>
+      <ul class="silencio-lista">${GRUPOS_NOTIF.map(([id, nome, sub]) => `
+        <li><label class="silencio-item"><span class="silencio-txt"><b>${esc(nome)}</b><small>${esc(sub)}</small></span>
+          <input type="checkbox" role="switch" class="silencio-chave" data-grupo="${id}"${silenciadas.has(id) ? "" : " checked"}></label></li>`).join("")}
+      </ul>
+      <div class="pix-botoes"><button type="button" class="cta" id="silencioOk">Pronto</button></div>
+    </div>`;
+  document.body.appendChild(fundo);
+  const fechar = () => { fundo.remove(); desenharSino(); if (quemAbriu && document.contains(quemAbriu)) quemAbriu.focus(); };
+  fundo.querySelectorAll(".silencio-chave").forEach(ch => ch.onchange = () => {
+    if (ch.checked) silenciadas.delete(ch.dataset.grupo); else silenciadas.add(ch.dataset.grupo);
+    gravarLocal(CHAVE_SILENCIO, [...silenciadas]);
+  });
+  document.getElementById("silencioFechar").onclick = document.getElementById("silencioOk").onclick = fechar;
+  fundo.addEventListener("click", e => { if (e.target === fundo) fechar(); });
+  fundo.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+    if (e.key !== "Tab") return;
+    const focaveis = [...fundo.querySelectorAll("button, input")], primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+    if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+  });
+  fundo.querySelector(".silencio-chave").focus();
+}
+
+// Novidades no catálogo: compara a data de chegada mais nova com a da última visita (a 1ª visita só marca)
+const CHAVE_NOVIDADES_VISTAS = "nftse_notif_novidades_v1";
+function checarNovidades(){
+  if (VISITANTE || estadoSessao !== "ATIVA") return;
+  const datas = Object.values(DATA_ENTRADA).map(Number).filter(Boolean);
+  if (!datas.length) return;
+  const maior = Math.max(...datas), visto = Number(lerLocal(CHAVE_NOVIDADES_VISTAS, 0)) || 0;
+  if (maior > visto) gravarLocal(CHAVE_NOVIDADES_VISTAS, maior);
+  if (!visto || maior <= visto) return;
+  const novos = CATALOGO.filter(it => (DATA_ENTRADA[it.slug] || 0) > visto).sort((a, b) => chaveRecente(b) - chaveRecente(a));
+  const id = "nov" + maior;
+  if (!novos.length || notificacoes.some(n => n.id === id)) return;
+  adicionarNotif([{ id, tipo: "novidade", slug: novos[0].slug, qtd: novos.length, quando: Date.now() }], true);
+}
+
+// Subida de nível (Fidelidade): guarda o último nível visto neste navegador (a 1ª vez só marca)
+const CHAVE_NIVEL_VISTO = "nftse_notif_nivel_v1";
+function checarNivel(c){
+  if (!c || !c.nivel || !c.nivel.id || !Array.isArray(c.niveis)) return;
+  const ordemNiv = c.niveis.map(x => x.id), agora = c.nivel.id, antes = lerLocal(CHAVE_NIVEL_VISTO, null);
+  if (antes !== agora) gravarLocal(CHAVE_NIVEL_VISTO, agora);
+  if (!antes || ordemNiv.indexOf(antes) < 0 || ordemNiv.indexOf(agora) <= ordemNiv.indexOf(antes)) return;
+  const id = "niv" + agora;
+  if (notificacoes.some(n => n.id === id)) return;
+  adicionarNotif([{ id, tipo: "nivel", nivel: String(c.nivel.nome || "").slice(0, 40), quando: Date.now() }], true);
+}
+
+// Sorteio aberto, ganhador divulgado e novidades na loja de Cubos: compara com o que já foi visto (a 1ª vez só marca)
+const CHAVE_REC_VISTOS = "nftse_notif_rec_v1", VERIFICAR_REC_MS = 15 * 60e3;
+function checarRecompensas(d, avisar = true){
+  if (VISITANTE || !d || !d.ok) return;
+  const antes = lerLocal(CHAVE_REC_VISTOS, null);
+  const loja = [...(Array.isArray(d.loja) ? d.loja : []).map(x => ({ chave: "i" + x.id, nome: x.nome, imagem: x.imagem, slug: x.slug })),
+    ...(Array.isArray(d.caixas) ? d.caixas : []).map(c => ({ chave: "c" + c.id, nome: c.nome }))];
+  const s = d.sorteio, chaves = loja.map(x => x.chave);
+  if (s && s.id && s.fase === "aberto") chaves.push("a" + s.id);
+  if (s && s.id && s.fase === "sorteado" && s.vencedor) chaves.push("s" + s.id);
+  const vistos = new Set(Array.isArray(antes) ? antes : []);
+  gravarLocal(CHAVE_REC_VISTOS, [...new Set([...chaves, ...vistos])].slice(0, 300));
+  if (!Array.isArray(antes)) return;
+  const quando = Date.now(), novas = [];
+  const premio = s && s.premio ? { premio: String(s.premio.nome || "").slice(0, 80), slug: s.premio.slug || "", imagem: s.premio.imagem || "" } : {};
+  if (s && chaves.includes("a" + s.id) && !vistos.has("a" + s.id)) novas.push({ id: "sa" + s.id, tipo: "sorteio", fase: "aberto", ...premio, quando });
+  if (s && chaves.includes("s" + s.id) && !vistos.has("s" + s.id)) novas.push({ id: "ss" + s.id, tipo: "sorteio", fase: "sorteado", ...premio, ganhador: String(s.vencedor.nick || "").slice(0, 40), eu: !!s.vencedor.eu, quando });
+  const lojaNova = loja.filter(x => !vistos.has(x.chave));
+  if (lojaNova.length) novas.push({ id: "loja" + quando, tipo: "loja", nome: String(lojaNova[0].nome || "").slice(0, 80), imagem: lojaNova[0].imagem || "", slug: lojaNova[0].slug || "", qtd: lojaNova.length, quando });
+  adicionarNotif(novas.filter(n => !notificacoes.some(x => x.id === n.id)), avisar);
+}
+async function atualizarRecompensasNotif(){
+  if (VISITANTE || estadoSessao !== "ATIVA" || document.hidden || location.hash === "#recompensas") return;
+  try {
+    const r = await apiFetch(API_BASE + "/api/sessao/recompensas", { method: "POST" });
+    const d = await r.json();
+    if (r.ok && d.ok) checarRecompensas(d);
+  } catch (e) {}
 }
 
 function ligarSino(){
@@ -18994,6 +19249,7 @@ function registrarPagina(rota, entrada){
 }
 
 function render(){
+  queueMicrotask(atualizarFormatoTopo);   // depois de desenhar: barra cheia (Início/Catálogo) ou menuzinho (o resto)
   if (VISITANTE) {
     // Editor de Visuais: o visitante vê a tela e, depois de alguns segundos, o convite aparece
     if (location.hash === "#editor") {
@@ -19121,8 +19377,6 @@ window.addEventListener("hashchange", render);
   if (EM_V2 || /^\/v3(\/|$)/.test(location.pathname)) return;
   const raiz = document.documentElement;
   raiz.classList.add("com-lateral");
-  if (new URLSearchParams(location.search).get("menu") === "vidro") raiz.classList.add("menu-vidro");   // prova (tirar depois)
-  if (new URLSearchParams(location.search).get("menu") === "igual") raiz.classList.add("menu-igual");   // prova (tirar depois)
   const PC = matchMedia("(min-width:701px)");
   const ICO = {
     menu: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>',
@@ -19209,6 +19463,50 @@ window.addEventListener("hashchange", render);
   window.addEventListener("popstate", marcar);
   new MutationObserver(marcar).observe(app, { childList: true });   // a aba muda sem mudar o endereço
   marcar();
+})();
+
+// ---------- Barra de cima: cheia no Início e no Catálogo, menuzinho flutuante nas outras telas (14/12) ----------
+// No computador, fora do Início/Catálogo, a barra vira um menuzinho no canto direito que acompanha a tela
+// (lupa, sino, sacola, Cubos, avatar), sem anúncios. A lupa abre o campo de busca; "/" também abre.
+// Buscar leva ao Catálogo, que volta a ter a barra cheia (o campo é o mesmo, então o foco e o texto continuam).
+function atualizarFormatoTopo(){
+  const raiz = document.documentElement;
+  if (!raiz.classList.contains("com-lateral")) return;
+  const compacto = !!location.hash.replace(/^#\/?/, "");
+  if (raiz.classList.contains("topo-compacto") === compacto) return;
+  raiz.classList.toggle("topo-compacto", compacto);
+  if (!compacto) fecharBuscaCompacta(false);
+  medirAlturaTopo();
+}
+function abrirBuscaCompacta(){
+  const raiz = document.documentElement, lupa = document.getElementById("buscaLupa"), busca = document.getElementById("busca");
+  raiz.classList.add("busca-aberta"); lupa.setAttribute("aria-expanded", "true"); busca.focus();
+}
+function fecharBuscaCompacta(devolverFoco){
+  const raiz = document.documentElement, lupa = document.getElementById("buscaLupa");
+  if (!raiz.classList.contains("busca-aberta")) return;
+  raiz.classList.remove("busca-aberta"); lupa.setAttribute("aria-expanded", "false");
+  if (devolverFoco && raiz.classList.contains("topo-compacto")) lupa.focus();
+}
+(function ligarMenuzinho(){
+  if (!document.documentElement.classList.contains("com-lateral")) return;
+  const lupa = document.getElementById("buscaLupa"), busca = document.getElementById("busca");
+  lupa.hidden = false;
+  lupa.addEventListener("click", abrirBuscaCompacta);
+  busca.addEventListener("keydown", e => { if (e.key === "Escape" && document.documentElement.classList.contains("topo-compacto")) { e.preventDefault(); busca.value = ""; fecharBuscaCompacta(true); } });
+  // saiu do campo sem digitar nada: o campo fecha (a lupa volta)
+  busca.addEventListener("blur", () => setTimeout(() => {
+    if (document.activeElement !== busca && !busca.value.trim()) fecharBuscaCompacta(false);
+  }, 120));
+  // "/" abre a busca de qualquer tela (menos quando a pessoa está digitando em outro campo)
+  document.addEventListener("keydown", e => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const a = document.activeElement;
+    if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
+    e.preventDefault();
+    if (document.documentElement.classList.contains("topo-compacto")) abrirBuscaCompacta(); else busca.focus();
+  });
+  atualizarFormatoTopo();
 })();
 
 // ---------- Anúncios na barra de cima (computador, junto com o menu lateral) ----------
@@ -19326,8 +19624,11 @@ window.addEventListener("hashchange", render);
   render();
   checarFavoritos();
   checarVendas();
+  checarNovidades();
+  setTimeout(atualizarRecompensasNotif, 20e3);   // um pouco depois de abrir, para não pesar a entrada
   setInterval(checarVendas, VERIFICAR_VENDAS_MS);
   setInterval(atualizarCubos, VERIFICAR_CUBOS_MS);
+  setInterval(atualizarRecompensasNotif, VERIFICAR_REC_MS);
 })();
 </script>
 <script>

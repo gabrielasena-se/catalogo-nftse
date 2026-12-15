@@ -104,8 +104,12 @@ export default async function handler(req, res) {
       let lista = [];
       try { lista = JSON.parse((await redis("HGET", "catalogo:vendas", String(req.query.vendas).slice(0, 80))) || "[]"); } catch { lista = []; }
       const limite = Date.now() - 7 * 24 * 60 * 60e3;
-      const vendas = lista.filter(v => v[0] >= limite && v[1] > 0).map(([quando, usd, dolar]) => ({ quando, rs: precoEmReais(usd, dolar) }));
-      return res.status(200).json({ vendas });
+      const validas = (Array.isArray(lista) ? lista : []).filter(v => Array.isArray(v) && v[1] > 0).slice(0, 60);
+      const emReais = ([quando, usd, dolar]) => ({ quando, rs: precoEmReais(usd, dolar) });
+      const vendas = validas.filter(v => v[0] >= limite).map(emReais);
+      // antigas: as de antes da semana que o robô guarda para completar a lista (até 10 vendas no total)
+      const antigas = validas.filter(v => v[0] < limite).slice(0, Math.max(0, 10 - vendas.length)).map(emReais);
+      return res.status(200).json({ vendas, antigas });
     }
     const itens = await lerExtras();
     const faixas = await lerFaixas();

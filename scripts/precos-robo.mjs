@@ -10,6 +10,7 @@
 //   catalogo:precos-vivo  { atualizado, dolar, eth, imx, usd: { slug: US$ }, anuncios: { slug: qtd }, proximos: { slug: [6 menores US$] } }
 //   catalogo:precos       { data, usd: { slug: US$ } }   (o mesmo formato que o Estoque já usa)
 //   catalogo:vendas       hash  slug -> [[quando (ms), US$ por unidade, dólar do dia], ...]  vendas dos últimos 7 dias
+//                         e, se forem menos de ULTIMAS_POR_ITEM, as mais antigas até completar (para a lista da página do item)
 //   catalogo:vendas-ultimas  [[slug, quando (ms)], ...]  as 40 vendas mais recentes (para os avisos do site)
 //
 // Variáveis: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, ESTADO (opcional), SO_TESTE=1 (não grava no Redis)
@@ -79,6 +80,8 @@ const estado = existsSync(ESTADO) ? JSON.parse(readFileSync(ESTADO, "utf8"))
 estado.vendas ||= {};   // vendas: id -> [colecao, token, moeda, valor+taxas, quantidade, quando (ms), US$/un., dólar]
 const COLECAO_DO_CONTRATO = Object.fromEntries(Object.entries(COLECOES).map(([c, e]) => [e.toLowerCase(), c]));
 const SETE_DIAS_MS = 7 * 24 * 60 * 60e3;
+const ULTIMAS_POR_ITEM = 10;               // a lista da página do item mostra pelo menos as 10 últimas vendas (14/12)
+const GUARDA_MAX_MS = 365 * 24 * 60 * 60e3; // venda com mais de 1 ano sai de vez
 const salvar = () => { mkdirSync(dirname(ESTADO), { recursive: true }); writeFileSync(ESTADO, JSON.stringify(estado)); };
 
 // 1) Anúncios: tudo na primeira vez; depois, só os que mudaram desde a última leitura (com folga de 5 min)
@@ -133,7 +136,8 @@ let vendasNovas = 0, vendasCompleto = true;
   } while (cursor && !chegou);
 }
 if (vendasCompleto) estado.vendasAte = vendasComecou;
-for (const [id, v] of Object.entries(estado.vendas)) if (v[5] < Date.now() - SETE_DIAS_MS) delete estado.vendas[id];
+// as com mais de 7 dias só ficam se estiverem entre as 10 últimas do item (conferido no passo 6, que sabe o item)
+for (const [id, v] of Object.entries(estado.vendas)) if (v[5] < Date.now() - GUARDA_MAX_MS) delete estado.vendas[id];
 
 // 2) Anúncios vencidos saem
 const agora = Date.now();
@@ -217,17 +221,22 @@ for (const it of itens) {
   proximos[it.slug] = x.todos.sort((a, b) => a - b).slice(0, PROXIMOS).map(v => Math.round(v * 100) / 100);
 }
 
-// vendas de cada item nos últimos 7 dias (mais novas primeiro) e as mais recentes da rede
-const vendas = {}, ultimas = [];
-for (const v of Object.values(estado.vendas).sort((a, b) => b[5] - a[5])) {
-  const t = estado.tokens[v[1]]; if (!t || !(v[6] > 0)) continue;
-  const slug = slugDe[v[0] + ":" + norm(t[0])] || (t[1] && slugDe[v[0] + ":" + t[1]]);
-  if (!slug) continue;
-  (vendas[slug] ||= []).push([v[5], v[6], v[7]]);
+// vendas de cada item (mais novas primeiro): todas dos últimos 7 dias e, se forem poucas, as mais antigas até
+// completar ULTIMAS_POR_ITEM; as que passaram disso saem do estado. E as mais recentes da rede (para o sininho).
+const vendas = {}, ultimas = [], semanaAtras = Date.now() - SETE_DIAS_MS;
+for (const [id, v] of Object.entries(estado.vendas).sort((a, b) => b[1][5] - a[1][5])) {
+  const antiga = v[5] < semanaAtras;
+  const t = estado.tokens[v[1]];
+  const slug = t && (slugDe[v[0] + ":" + norm(t[0])] || (t[1] && slugDe[v[0] + ":" + t[1]]));
+  if (!slug || !(v[6] > 0)) { if (antiga) delete estado.vendas[id]; continue; }
+  const lista = vendas[slug] ||= [];
+  if (antiga && lista.length >= ULTIMAS_POR_ITEM) { delete estado.vendas[id]; continue; }
+  lista.push([v[5], v[6], v[7]]);
   if (ultimas.length < 40) ultimas.push([slug, v[5]]);
 }
+salvar();
 
-const resumo = `vendas 7 dias ${Object.values(vendas).reduce((s, l) => s + l.length, 0)} (novas ${vendasNovas}${vendasCompleto ? "" : ", INCOMPLETO"}) em ${Object.keys(vendas).length} itens | anúncios ${Object.keys(estado.anuncios).length} (lidos ${lidos}, saíram ${removidos}) | tokens novos ${identificados} | `
+const resumo = `vendas 7 dias ${Object.values(vendas).reduce((s, l) => s + l.filter(x => x[0] >= semanaAtras).length, 0)} (novas ${vendasNovas}${vendasCompleto ? "" : ", INCOMPLETO"}) em ${Object.keys(vendas).length} itens | anúncios ${Object.keys(estado.anuncios).length} (lidos ${lidos}, saíram ${removidos}) | tokens novos ${identificados} | `
   + `itens com preço ${Object.keys(usd).length} de ${itens.length} | dólar ${dolar} | ${((Date.now() - inicio) / 1000).toFixed(0)} s` + (completo ? "" : " | INCOMPLETO");
 console.log(resumo);
 const gravarPrecos = completo && Object.keys(usd).length >= itens.length * 0.8;
