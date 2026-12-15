@@ -1384,7 +1384,7 @@ html.com-lateral .busca::placeholder{color:#93a9d8}
 .perf-numeros > .perf-xp{background:rgba(245,196,81,.08);border-color:rgba(245,196,81,.45)}
 .perf-numeros > .perf-xp b{color:#f7d98a}
 /* ranking: só a posição ao lado do nome (sem estrela, 14/12), sem moldura; número furta-cor com brilho (passeia devagar) */
-.perf-nome-linha{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.perf-nome-linha{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .perf-rank{position:relative;display:inline-flex;align-items:center;gap:5px;font-size:24px;font-weight:800;line-height:1;cursor:help}
 .perf-rank .perf-balao{left:0;right:auto;width:300px;font-size:11.5px}
 .perf-rank-num{background:linear-gradient(90deg,#7ff6ff,#5aa8ff,#c59bff,#5aa8ff,#7ff6ff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -2401,8 +2401,9 @@ html,body{overflow-x:clip}
 /* celular: títulos padronizados -- capa 34, seções 25 (igual ao título do item), caixas 20 */
 @media(max-width:640px){.heroi h1{font-size:34px}.novos h2,.titulo-todos h2{font-size:25px;letter-spacing:-.5px}.ranking-cab h3,.novos .pacote h3{font-size:20px}}
 /* título dos novos menor que o da coleção, e mais longe do anúncio dos Cubos */
-.novos .novos-txt h2{font-size:30px;letter-spacing:-.5px}.novos > .cub-anuncio{margin-bottom:52px}
-@media(max-width:640px){.novos .novos-txt h2{font-size:22px}.novos > .cub-anuncio{margin-bottom:36px}}
+/* os 3 títulos da página inicial (novidades, depoimentos, coleção) no mesmo tamanho */
+.novos .novos-txt h2,.titulo-todos h2,.depo-cab h3{font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:8px 0 10px}.novos > .cub-anuncio{margin-bottom:52px}
+@media(max-width:640px){.novos .novos-txt h2,.titulo-todos h2,.depo-cab h3{font-size:22px}.novos > .cub-anuncio{margin-bottom:36px}}
 /* Botões só com ícone no Editor: o nome aparece num balãozinho ao passar o mouse */
 .opt.opt-icone{position:relative;width:44px;height:44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
 .opt-genero{font-size:20px;font-weight:700}
@@ -2818,7 +2819,7 @@ html.com-abas .menu-abas{bottom:calc(var(--fundo-botao,18px) + 118px)}
 html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .vitrine-inicio{max-width:1240px;margin:56px auto 64px;padding:0 26px}
 .vitrine-cab{margin-bottom:22px}
-.vitrine-cab h2{font-family:Sora,var(--corpo);font-size:40px;font-weight:900;letter-spacing:-1px;margin:8px 0 6px}
+.vitrine-cab h2{font-family:Sora,var(--corpo);font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:8px 0 10px}
 .vitrine-cab p{color:#a9b8d0;margin:0}
 .vitrine-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .vitrine-mais{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px 18px;text-align:center;
@@ -2835,8 +2836,8 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .vitrine-ir:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .vitrine-ir svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:880px){.vitrine-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:820px){.vitrine-inicio{padding:0 18px;margin-top:40px}.vitrine-cab h2{font-size:30px}}
-@media(max-width:640px){.vitrine-cab h2{font-size:25px;letter-spacing:-.5px}}
+@media(max-width:820px){.vitrine-inicio{padding:0 18px;margin-top:40px}}
+@media(max-width:640px){.vitrine-cab h2{font-size:22px}}
 @media(max-width:380px){.vitrine-grade{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.vitrine-ir{transition:none}}
 </style>
@@ -10070,7 +10071,7 @@ function ligarMinhasColecoes(){
 async function telaPerfil(){
   app.innerHTML = `
     <div class="envoltorio perf-tela">
-      <button class="voltar" id="voltarPerf"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltarPerf"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <header class="perf-topo">
         <div class="perf-avatar"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(sessao.habboName)}&size=l&direction=2&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></div>
         <div class="perf-nome"><span class="rec-rot">Meu perfil</span><div class="perf-nome-linha"><h1>${esc(sessao.habboName)}</h1><span id="perfRank"></span></div><p class="dica">Os NFTs do Habbo que você tem e o que já é seu no catálogo.</p></div>
@@ -10173,7 +10174,7 @@ function desenharPerfil(msg = ""){
 async function telaCubinhos(){
   app.innerHTML = `
     <div class="envoltorio cub-tela">
-      <button class="voltar" id="voltarCub"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltarCub"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <h1 class="cub-h1" style="margin:0 0 6px">Meus Cubos</h1>
       <div id="cubConteudo"><p class="dica">Carregando...</p></div>
     </div>`;
@@ -10352,7 +10353,7 @@ async function telaRecompensas(recarregar = true){
   if (recarregar || !recDados) {
     app.innerHTML = `
       <div class="envoltorio rec-tela">
-        <button class="voltar" id="voltarRec"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+        <button class="voltar" id="voltarRec"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
         <p class="dica">Carregando as recompensas...</p>
       </div>`;
     document.getElementById("voltarRec").onclick = () => { location.hash = ""; };
@@ -10389,7 +10390,7 @@ async function telaRecompensas(recarregar = true){
 
   app.innerHTML = `
     <div class="envoltorio rec-tela">
-      <button class="voltar" id="voltarRec"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltarRec"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <header class="rec-topo">
         <div class="rec-topo-txt">
           <span class="rec-sobre">Recompensas</span>
@@ -10859,7 +10860,7 @@ function telaSacola(){
 
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltarSacola"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltarSacola"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <h1 class="cub-h1" style="margin:0 0 6px">Minha sacola</h1>
       ${PIX_MODO ? `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e pague aqui mesmo com <b>Pix</b> ou <b>cartão</b>, ou clique em <b>Comprar pelo Discord</b> para comprar com o atendimento da NFT-SE.</p>` : `<p class="dica" style="margin:0 0 16px">Marque os itens que você quer e clique em <b>Perguntar o preço</b>: você será redirecionado para o atendimento da NFT-SE, que receberá sua lista.</p>`}
       ${!itens.length ? `<p style="color:var(--mudo)">Sua sacola está vazia. Abra um item e clique em <b>Adicionar à sacola</b>.</p>` : `
@@ -11056,7 +11057,7 @@ function telaFavoritos(){
 
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltarFav"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltarFav"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <h1 class="cub-h1" style="margin:0 0 16px">Meus favoritos</h1>
       <div class="abas" role="tablist" style="padding:0;margin:0 0 12px">${abas}</div>
       <input class="busca busca-favoritos" id="buscaFav" type="search" placeholder="Buscar nos favoritos..." value="${esc(favTermo)}">
@@ -11180,7 +11181,7 @@ function itensDoVisualHTML(figura){
 
 async function telaVisuais(){
   const cabecalho = `
-    <button class="voltar" id="voltarVisuais"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+    <button class="voltar" id="voltarVisuais"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
     <h1 class="cub-h1" style="margin:0 0 6px">Meus visuais</h1>
     <p class="dica" style="margin:0 0 16px">Os visuais que você salvou no <a href="#editor">Editor de Visuais</a>.</p>`;
 
@@ -14550,7 +14551,7 @@ function telaEditor(){
   const linhaCel = celularEd ? `<div class="linha-cel-editor">${buscaHTML}${painelCores ? `<button type="button" class="botao-cores-cel" id="abrirCoresEditor" aria-label="Trocar a cor da peça"><span class="bolinha-cor" style="background:${esc(corAtualHex)}"></span>Cores</button>` : ""}</div>` : "";
   app.innerHTML = `
     <div class="envoltorio envoltorio-editor">
-      <button class="voltar" id="voltarEditor"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltarEditor"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <h1 style="margin:0 0 6px">Editor de Visuais</h1>
       <p class="dica dica-editor-curta" style="margin:0 0 12px">Monte, experimente e salve seus visuais.</p>
       <p class="dica dica-editor-longa" style="margin:0 0 16px">
@@ -15584,7 +15585,7 @@ function telaItem(it){
 
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltar"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltar"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <div class="item">
         <div class="vitrine${it.img ? " vitrine-cheia" : ""}">${cardArte(it)}</div>
         <div class="item-info">
@@ -17178,7 +17179,7 @@ function telaAdmin(){
   if (!souAdmin) {
     app.innerHTML = `
       <div class="envoltorio">
-        <button class="voltar" id="voltarAdmin"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+        <button class="voltar" id="voltarAdmin"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
         <h1 style="margin:0 0 10px">Administração</h1>
         <p class="dica">Esta página é só para quem tem o cargo <b>Administrador</b> no Discord da NFT-SE.</p>
         <details style="margin-top:14px;max-width:360px">
@@ -17208,7 +17209,7 @@ function telaAdmin(){
   const abas = [["painel", "📊 Painel"], ["acessos", "👥 Acessos"], ["tags", "🏷️ Tags"], ["itens", "📦 Itens"], ["calculadora", "🧮 Calculadora"], ["financas", "💰 Finanças"], ["estoque", "🗃️ Estoque"], ["quarto", "🏠 Quarto"], ["cubinhos", "🧊 Cubos"], ["recompensas", "🎁 Recompensas"], ["depoimentos", "💬 Depoimentos"]];
   app.innerHTML = `
     <div class="envoltorio">
-      <button class="voltar" id="voltarAdmin"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Voltar ao catálogo</button>
+      <button class="voltar" id="voltarAdmin"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <h1 style="margin:0 0 14px">Administração</h1>
       <div class="abas" role="tablist" style="padding:0;margin:0 0 18px">
         ${abas.map(([id, rotulo]) => `<button class="aba" role="tab" aria-selected="${id === abaAdmin}" data-aba-admin="${id}">${rotulo}</button>`).join("")}
