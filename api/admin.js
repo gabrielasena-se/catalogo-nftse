@@ -17,6 +17,7 @@
 //   POST /api/admin { acao:"depoimentos-ordem", ids }    -> nova ordem (a página mostra nessa ordem)
 //   POST /api/admin { acao:"cubinhos" }                  -> compradores do Finanças com vínculo, saldo e nível (veja lib/cubinhos.js)
 //   POST /api/admin { acao:"cubinhos-vincular", nome, id, nick } -> liga (ou desliga, id vazio) um comprador a uma conta do Discord
+//   POST /api/admin { acao:"cubinhos-carteira", id, carteira } -> liga (ou tira, vazio) a carteira 0x… da conta (Meu perfil / ranking)
 //   POST /api/admin { acao:"cubinhos-bonus", id, cubinhos, dourados, motivo } -> dá (ou tira, negativo) Cubos para uma conta
 //   POST /api/admin { acao:"cubinhos-bonus-apagar", id, mov } -> desfaz um bônus
 //   POST /api/admin { acao:"recompensas…" } -> loja, códigos e sorteios das Recompensas (lib/recompensas.js)
@@ -30,7 +31,7 @@ import { exigirSessao } from "./_sessao.js";
 import { exigirAdmin, temCargoAdmin } from "./_admin.js";
 import { lerFunil } from "../lib/funil.js";
 import { adminRecompensas } from "../lib/recompensas.js";
-import { carteiraValida, lerCarteira } from "../lib/colecao.js";
+import { carteiraValida, lerCarteira, salvarCarteira } from "../lib/colecao.js";
 import { CHAVE_VINCULOS, chaveMov, contaCubinhos, idDiscordValido, lerVendas, lerVinculos, normalizarNome, NIVEIS } from "../lib/cubinhos.js";
 
 const MINUTOS_ENTRE_VISITAS = 30;      // mais que isso sem abrir página = visita nova
@@ -162,7 +163,12 @@ async function painelCubinhos() {
   for (const c of Object.values(porNome)) {
     c.vinculo = vinculos[c.chave] || (c.chave.startsWith("discord:") ? { id: c.chave.slice(8), nick: c.nome, site: true } : null);
     if (c.vinculo && !contas[c.vinculo.id]) contas[c.vinculo.id] = await contaCubinhos(c.vinculo.id, vendas, vinculos);
-    if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo !== "compra") }; }
+    if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo !== "compra") };
+      // carteira ligada ao perfil (para o ranking de colecionadores); só o admin vê
+      const cart = await redis("GET", "carteira:discord:" + c.vinculo.id);
+      c.conta.carteira = carteiraValida(cart) ? cart : "";
+      const xp = await redis("ZSCORE", "colecionadores:xp", String(c.vinculo.id));
+      c.conta.xp = xp == null ? null : Number(xp); }
   }
   // pessoas que já entraram no site (para escolher a conta sem precisar do ID): a mais recente primeiro
   const conhecidos = [], vistos = new Set();
@@ -393,6 +399,14 @@ export default async function handler(req, res) {
     if (!idDiscordValido(corpo.id)) return res.status(400).json({ erro: "ID do Discord inválido (são só números)." });
     await redis("HSET", CHAVE_VINCULOS, nome, JSON.stringify({ id: String(corpo.id), nick: texto(corpo.nick, 40) }));
     return res.status(200).json({ ok: true });
+  }
+  // liga (ou tira, vazio) a carteira 0x… de uma conta: a mesma do Meu perfil; entra no ranking de colecionadores na hora
+  if (corpo.acao === "cubinhos-carteira") {
+    if (!idDiscordValido(corpo.id)) return res.status(400).json({ erro: "Conta inválida." });
+    const c = String(corpo.carteira || "").trim();
+    if (c && !carteiraValida(c)) return res.status(400).json({ erro: "Confira a carteira: ela começa com 0x e tem 42 caracteres." });
+    const r = await salvarCarteira(corpo.id, c);
+    return res.status(200).json({ ok: true, xp: r.xp ?? null, erro: r.erro || undefined });
   }
   if (corpo.acao === "cubinhos-bonus") {
     if (!idDiscordValido(corpo.id)) return res.status(400).json({ erro: "Conta inválida." });

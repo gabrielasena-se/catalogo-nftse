@@ -1718,6 +1718,7 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .cub-adm-ligar-novo{grid-template-columns:1fr 1fr 1fr auto}
 .cub-adm-novo{border-style:dashed}
 @media(max-width:700px){.cub-adm-ligar-novo{grid-template-columns:1fr}}
+.cub-adm-cart{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:end;margin-top:8px}.cub-adm-cart .admin-campo{margin:0}.cub-adm-cart input{font-family:ui-monospace,Consolas,monospace;font-size:13px}.cub-adm-cart [data-w-salvar]{margin:0;min-height:0}.cub-adm-cart .dica{grid-column:1/-1}
 .cub-adm-bonus{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:4px}
 /* botão "Dar" do tamanho do texto, na altura dos campos (14/12: esticado ocupava a linha toda) */
 .cub-adm-bonus [data-b-dar]{margin:0!important;width:auto;min-height:0;padding:10px 26px;align-self:end}
@@ -1728,7 +1729,7 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
   .cub-data{grid-column:1/-1;margin-bottom:-6px}
   .cub-niveis{grid-template-columns:repeat(3,1fr);row-gap:10px}
   .cub-dourado{margin-left:0}
-  .cub-adm-ligar,.cub-adm-bonus{grid-template-columns:1fr}
+  .cub-adm-ligar,.cub-adm-bonus,.cub-adm-cart{grid-template-columns:1fr}
 }
 .conta-sair svg{width:18px;height:18px;fill:none;stroke:#ffc93c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .conta-sair{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);border-radius:0 0 8px 8px;margin-top:4px;padding:10px 12px 9px;color:#ffc93c;font:700 13px var(--corpo);cursor:pointer}
@@ -1835,7 +1836,7 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .depo-quem small{color:var(--mudo);font-size:12.5px}.depo-quem small b{color:#dfe7f5;font-weight:700}
 .depo-quem{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.depo-quem .cub-nivel{font-size:11px;padding:1px 8px}
 /* nível de quem escreveu: insígnia de cristal do nível (public/niveis/<id>-64.png) */
-.depo-nivel{width:15px;height:15px;flex:none;position:relative;top:-1px;display:block}
+.depo-nivel{width:15px;height:15px;flex:none;position:relative;top:1px;display:block}
 /* dica do nível: usa o balãozinho padrão do site (data-dica, dica-flutuante) */
 .depo-nivel-dica{position:relative;display:inline-flex;outline:none;cursor:default}
 /* posição no ranking de colecionadores, ao lado do nível (o mesmo número furta-cor do perfil, em miniatura) */
@@ -17345,6 +17346,7 @@ async function adminCubinhos(alvo){
           <div class="cub-adm-vinc">Ligado a <b>${esc(v.nick || nomeConta(v.id) || "(sem nick)")}</b> <span class="dica">(${esc(v.id)})</span>
             <button type="button" class="opt" data-cub-bonus>${cubAberto === c.chave ? "Fechar bônus" : "Dar bônus"}</button>
             <button type="button" class="opt" data-cub-desligar>Desligar</button></div>
+          <div class="cub-adm-cart"><label class="admin-campo">Carteira (Meu perfil e ranking)<input class="figura" data-w-cart maxlength="42" spellcheck="false" autocomplete="off" placeholder="0x…" value="${esc(k && k.carteira || "")}"></label><button type="button" class="opt" data-w-salvar>${k && k.carteira ? "Trocar carteira" : "Ligar carteira"}</button>${k && k.carteira ? `<span class="dica">${k.xp != null ? `${fmtCub(k.xp)} XP de colecionador` : "sem NFTs do Habbo"}</span>` : ""}</div>
           ${cubAberto === c.chave ? `
           <div class="cub-adm-bonus">
             <label class="admin-campo">Cubos<input type="number" step="1" class="figura" data-b-cub value="0"></label>
@@ -17401,6 +17403,12 @@ async function adminCubinhos(alvo){
     };
     if (q("[data-cub-desligar]")) q("[data-cub-desligar]").onclick = () => {
       if (confirm(`Desligar "${c.nome}" dessa conta? As compras param de contar para ela (os bônus dados continuam).`)) enviar(bloco, { acao: "cubinhos-vincular", nome: c.chave, id: "" });
+    };
+    if (q("[data-w-salvar]")) q("[data-w-salvar]").onclick = () => {
+      const cart = q("[data-w-cart]").value.trim();
+      if (cart && !/^0x[0-9a-fA-F]{40}$/.test(cart)) { q(".cub-adm-msg").textContent = "Confira a carteira: ela começa com 0x e tem 42 caracteres."; return; }
+      if (!cart && !confirm(`Tirar a carteira de "${c.nome}"? Ela sai do ranking.`)) return;
+      enviar(bloco, { acao: "cubinhos-carteira", id: c.vinculo.id, carteira: cart });
     };
     if (q("[data-cub-bonus]")) q("[data-cub-bonus]").onclick = () => { cubAberto = cubAberto === c.chave ? "" : c.chave; adminCubinhos(alvo); };
     if (q("[data-b-dar]")) q("[data-b-dar]").onclick = () => enviar(bloco, { acao: "cubinhos-bonus", id: c.vinculo.id, cubinhos: q("[data-b-cub]").value, motivo: q("[data-b-mot]").value.trim() });
