@@ -18,7 +18,7 @@
 import { redis } from "../lib/redis.js";
 import { exigirSessao } from "./_sessao.js";
 import { ehAdmin } from "./_admin.js";
-import { lerPrecos, precoEmReais } from "../lib/precos.js";
+import { lerFaixasVivas, lerPrecos, precoEmReais } from "../lib/precos.js";
 
 const CHAVE_REDIS = "catalogo:extra";
 const CHAVE_FAIXAS = "catalogo:faixas";
@@ -112,7 +112,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ vendas, antigas });
     }
     const itens = await lerExtras();
-    const faixas = await lerFaixas();
+    const faixas = await lerFaixasVivas();
     const tags = await lerTags();
     const precos = await lerPrecos();
     return res.status(200).json({ itens, faixas, tags, precos });

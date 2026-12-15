@@ -13,6 +13,7 @@ import { exigirSessao } from "./_sessao.js";
 import { ehAdmin, temCargoTestador } from "./_admin.js";
 import { redis } from "../lib/redis.js";
 import { contaCubinhos, lerVendas, lerVinculos, nivelDe, normalizarNome } from "../lib/cubinhos.js";
+import { lerFaixasVivas } from "../lib/precos.js";
 import { posicaoNoRanking } from "../lib/colecao.js";
 
 // Marca no script do catálogo que recebe a pessoa logada.
@@ -123,7 +124,7 @@ async function lerJson(chave, vazio) {
 async function paginaVisitante() {
   if (visitanteEmMemoria && Date.now() - visitanteFeitoEm < MINUTOS_CACHE_VISITANTE * 60e3) return visitanteEmMemoria;
   const [itensExtra, faixas, tags] = await Promise.all([
-    lerJson("catalogo:extra", []), lerJson("catalogo:faixas", {}), lerJson("catalogo:tags", {})
+    lerJson("catalogo:extra", []), lerFaixasVivas(), lerJson("catalogo:tags", {})
   ]);
   const dados = { visitante: true, itensExtra: Array.isArray(itensExtra) ? itensExtra : [], faixas, tags };
   visitanteEmMemoria = lerPagina().replace(MARCA_SESSAO, () => JSON.stringify(dados).replace(/</g, "\\u003c"));

@@ -14,6 +14,7 @@
 //   POST /api/admin { acao:"depoimentos" }               -> { depoimentos } da página inicial (aba 💬 Depoimentos)
 //   POST /api/admin { acao:"depoimento-salvar", depoimento } -> grava (novo ou editado)
 //   POST /api/admin { acao:"depoimento-apagar", id }     -> apaga
+//   POST /api/admin { acao:"depoimento-aprovar" | "depoimento-recusar", de, id } -> avaliação enviada por uma pessoa (lib/avaliacoes.js)
 //   POST /api/admin { acao:"depoimentos-ordem", ids }    -> nova ordem (a página mostra nessa ordem)
 //   POST /api/admin { acao:"cubinhos" }                  -> compradores do Finanças com vínculo, saldo e nível (veja lib/cubinhos.js)
 //   POST /api/admin { acao:"cubinhos-vincular", nome, id, nick } -> liga (ou desliga, id vazio) um comprador a uma conta do Discord
@@ -31,6 +32,7 @@ import { exigirSessao } from "./_sessao.js";
 import { exigirAdmin, temCargoAdmin } from "./_admin.js";
 import { lerFunil } from "../lib/funil.js";
 import { adminRecompensas } from "../lib/recompensas.js";
+import { avaliacoesEsperando, tirarDaEspera } from "../lib/avaliacoes.js";
 import { carteiraValida, lerCarteira, salvarCarteira } from "../lib/colecao.js";
 import { CHAVE_VINCULOS, chaveMov, contaCubinhos, idDiscordValido, lerVendas, lerVinculos, normalizarNome, NIVEIS } from "../lib/cubinhos.js";
 
@@ -268,7 +270,18 @@ async function acaoDepoimentos(corpo) {
   let lista = [];
   try { lista = JSON.parse((await redis("GET", CHAVE_DEPOIMENTOS)) || "[]") || []; } catch {}
   const gravar = async () => { await redis("SET", CHAVE_DEPOIMENTOS, JSON.stringify(lista)); return { status: 200, json: { ok: true, depoimentos: lista } }; };
-  if (corpo.acao === "depoimentos") return { status: 200, json: { depoimentos: lista } };
+  if (corpo.acao === "depoimentos") return { status: 200, json: { depoimentos: lista, esperando: await avaliacoesEsperando() } };
+  // avaliação enviada pela pessoa: aprovar coloca na página (no lugar da anterior dela, se tiver); recusar só apaga
+  if (corpo.acao === "depoimento-aprovar" || corpo.acao === "depoimento-recusar") {
+    let a;
+    try { a = await tirarDaEspera(corpo.de, corpo.id); }
+    catch (e) { if (e.publico) return { status: 400, json: { erro: e.message } }; throw e; }
+    if (corpo.acao === "depoimento-recusar") return { status: 200, json: { ok: true, depoimentos: lista } };
+    const dela = lista.find(x => x.de === a.de);
+    if (dela) Object.assign(dela, { nick: a.nick, texto: a.texto, data: a.data, ativo: true });
+    else lista.unshift({ id: a.id, de: a.de, nick: a.nick, texto: a.texto, item: "", ativo: true, data: a.data });
+    return gravar();
+  }
   if (corpo.acao === "depoimento-salvar") {
     const d = corpo.depoimento || {};
     const nick = texto(d.nick, 40), txt = texto(d.texto, 500);

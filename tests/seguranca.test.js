@@ -19,6 +19,11 @@ function exec([cmd, chave, ...resto]) {
   if (c === 'SREM') { (dados.get(chave) || new Set()).delete(resto[0]); return 1; }
   if (c === 'SCARD') return (dados.get(chave) || new Set()).size;
   if (c === 'HINCRBY') { const h = dados.get(chave) || {}; h[resto[0]] = (h[resto[0]] || 0) + Number(resto[1]); dados.set(chave, h); return h[resto[0]]; }
+  if (c === 'HGET') return (dados.get(chave) || {})[resto[0]] ?? null;
+  if (c === 'HDEL') { const h = dados.get(chave) || {}; const tinha = resto[0] in h; delete h[resto[0]]; return tinha ? 1 : 0; }
+  if (c === 'HLEN') return Object.keys(dados.get(chave) || {}).length;
+  if (c === 'HVALS') return Object.values(dados.get(chave) || {});
+  if (c === 'EXPIRE') return 1;
   if (c === 'HSET') { const h = dados.get(chave) || {}; h[resto[0]] = resto[1]; dados.set(chave, h); return 1; }
   throw new Error('comando não implementado no Redis de teste: ' + c);
 }
@@ -140,6 +145,61 @@ test('catálogo (admin): imagem javascript:/data:/com aspas é recusada', async 
     await catalogo({ method: 'POST', query: {}, headers: {}, body: { acao: 'criar', item: { tipo: 'furni', pt: 'Teste', en: 'Test', img } } }, res);
     assert.equal(res.statusCode, 400, `aceitou ${img}`);
   }
+});
+
+// ---------- Raridade pelo preço ----------
+test('raridade: segue o preço do robô, e a tabela do admin só vale sem preço confiável', async () => {
+  const { lerFaixasVivas, faixaDoPreco } = await import('../lib/precos.js');
+  assert.deepEqual([50, 50.01, 200, 200.01, 600, 600.01].map(faixaDoPreco), [1, 2, 2, 3, 3, 4]);
+  const antes = [dados.get('catalogo:faixas'), dados.get('catalogo:precos-vivo')];
+  dados.set('catalogo:faixas', JSON.stringify({ barato: 3, solitario: 2, 'sem-anuncio': 4 }));
+  dados.set('catalogo:precos-vivo', JSON.stringify({ dolar: 5, usd: { barato: 1, caro: 500, solitario: 900, novo: 20 }, anuncios: { barato: 8, caro: 3, solitario: 1, novo: 1 } }));
+  assert.deepEqual(await lerFaixasVivas(), { barato: 1, solitario: 2, 'sem-anuncio': 4, caro: 4, novo: 2 });
+  dados.set('catalogo:precos-vivo', 'isto não é json');   // preço ilegível: fica a tabela, sem erro
+  assert.deepEqual(await lerFaixasVivas(), { barato: 3, solitario: 2, 'sem-anuncio': 4 });
+  ['catalogo:faixas', 'catalogo:precos-vivo'].forEach((c, i) => antes[i] === undefined ? dados.delete(c) : dados.set(c, antes[i]));
+});
+
+// ---------- Avaliações enviadas pelas pessoas ----------
+test('avaliação: usa o nick e o ID da sessão, nunca os do corpo, e não vai direto para o site', async () => {
+  const { default: registro } = await import('../api/registro.js');
+  const res = resposta();
+  await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.1' }, body: { acao: 'avaliacao', texto: 'Adorei comprar aqui!', nick: 'OutraPessoa', de: '999999', ativo: true } }, res);
+  assert.equal(res.statusCode, 200);
+  const guardada = JSON.parse(dados.get('site:avaliacoes')['123456']);
+  assert.equal(guardada.nick, 'Teste');
+  assert.equal(guardada.de, '123456');
+  assert.equal(dados.get('site:avaliacoes')['999999'], undefined);
+  assert.equal(dados.has('site:depoimentos'), false);
+});
+
+test('avaliação: recusa texto curto, gigante ou que não é texto, e limita os envios', async () => {
+  const { default: registro } = await import('../api/registro.js');
+  for (const texto of ['oi', '', null, { a: 1 }, ['x'.repeat(50)], 'a'.repeat(501), '\u202e\u200b'.repeat(30)]) {
+    const res = resposta();
+    await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.' + Math.random() }, body: { acao: 'avaliacao', texto } }, res);
+    assert.equal(res.statusCode, 400, `aceitou ${JSON.stringify(texto)?.slice(0, 40)}`);
+  }
+  let ultimo;
+  for (let i = 0; i < 6; i++) { ultimo = resposta(); await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.2' }, body: { acao: 'avaliacao', texto: 'Muito bom mesmo ' + i } }, ultimo); }
+  assert.equal(ultimo.statusCode, 429);
+});
+
+test('avaliação: admin só aprova o texto que leu (se a pessoa trocou, recusa), e não repete', async () => {
+  const { enviarAvaliacao, tirarDaEspera, avaliacoesEsperando } = await import('../lib/avaliacoes.js');
+  const s = { discordUserId: '777777', habboName: 'Fulana' };
+  const primeira = (await enviarAvaliacao(s, 'Primeiro texto, bonzinho')).nova;
+  const segunda = (await enviarAvaliacao(s, 'Segundo texto, trocado depois')).nova;
+  assert.equal((await avaliacoesEsperando()).filter((a) => a.de === '777777').length, 1);
+  await assert.rejects(tirarDaEspera('777777', primeira.id), /mudou o texto/);
+  assert.equal((await tirarDaEspera('777777', segunda.id)).texto, 'Segundo texto, trocado depois');
+  await assert.rejects(tirarDaEspera('777777', segunda.id), /não está mais/);
+  await assert.rejects(tirarDaEspera('__proto__', 'x'), /inválida/);
+});
+
+test('avaliação: o ID do Discord de quem avaliou não vai para a página', () => {
+  const app = readFileSync(new URL('../api/app.js', import.meta.url), 'utf8');
+  assert.match(app, /map\(d => \(\{ nick: d\.nick, texto: d\.texto, item: d\.item \|\| "" \}\)\)/);
 });
 
 // ---------- Cliente: handlers inline não recebem dado interpolado ----------

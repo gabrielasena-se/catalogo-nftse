@@ -1200,11 +1200,11 @@ html.com-lateral .busca::placeholder{color:#93a9d8}
 .sino-painel[hidden]{display:none}
 @media(max-width:520px){.sino-painel{width:calc(100vw - 16px)}}
 .sino-topo{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-size:14px;color:#fff}
-.sino-limpar{background:none;border:0;color:#b56cff;font:700 12px var(--corpo);cursor:pointer;padding:4px}
-.sino-limpar:hover{color:#ff4fd8}
+.sino-limpar{display:inline-flex;align-items:center;min-height:28px;background:none;border:0;color:#a9c3f0;font:700 12px/1 var(--corpo);cursor:pointer;padding:0 4px;margin:0}
+.sino-limpar:hover{color:#fff}
 .sino-acoes{display:flex;align-items:center;gap:6px}
-.sino-silenciar{display:inline-flex;align-items:center;gap:5px;color:#9fb0d6}
-.sino-silenciar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sino-silenciar{gap:5px}
+.sino-silenciar svg{display:block;flex:none;position:relative;top:-1px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* janela "Silenciar notificações" */
 .silencio-caixa{max-width:440px;text-align:left;background:#141c3a;padding:24px 22px 22px}
 .silencio-caixa h2{margin:0 36px 6px 0;font-size:20px}
@@ -1789,14 +1789,14 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .heroi-arte{padding-top:40px;min-height:540px}
 .heroi-desce{display:block;margin:-10px auto 0;text-align:center;font:12px var(--pixel);color:#c9d6ee;background:none;border:0;cursor:pointer;animation:flutuaDesce 2s ease-in-out infinite}
 @keyframes flutuaDesce{50%{transform:translateY(6px)}}
-/* 14/12: com a margem que cresce com a tela, o quarto encolhe um pouco nos notebooks para o título caber em 2 linhas */
-@media(max-width:1440px) and (min-width:821px){html.com-lateral .sala-caixa{--esc:.72}html.com-lateral .heroi{grid-template-columns:minmax(0,1fr) auto}}
-@media(max-width:1320px){html.com-lateral .sala-caixa{--esc:.66}}
+/* 14/12: o quarto fica no tamanho da v2 (.78) e só encolhe abaixo de 1260px */
+@media(max-width:1259px) and (min-width:821px){html.com-lateral .sala-caixa{--esc:.7}}
 @media(max-width:1100px){.sala-caixa{--esc:.62}}
-@media(max-width:1100px) and (min-width:821px){html.com-lateral .sala-caixa{--esc:.54}}
+@media(max-width:1100px) and (min-width:821px){html.com-lateral .sala-caixa{--esc:.6}}
 @media(max-width:820px){.heroi{min-height:0}.heroi h1{font-size:40px}.sala-caixa{--esc:.42}.heroi-arte{min-height:0;padding-top:30px}}
 @media(max-width:400px){.sala-caixa{--esc:.36}}
 /* depoimentos no admin */
+.depo-espera{margin-bottom:16px;border-color:rgba(255,201,60,.45)}
 .depo-adm{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--linha)}
 .depo-adm-oculto{opacity:.55}
 .depo-adm-foto{position:relative;width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;background:rgba(63,216,255,.12)}
@@ -1829,6 +1829,18 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .depo-janela-topo b{font-size:17px}
 .depo-janela .depo-balao{max-height:60vh;overflow:auto;cursor:auto}
 .depo-janela .depo-balao::before,.depo-janela .depo-balao::after{display:none}
+/* deixar a própria avaliação: link embaixo do carrossel e formulário na janela */
+.depo-enviar{display:block;min-height:32px;margin:6px auto 0;padding:0 10px;background:none;border:0;color:#7fe6ff;font:700 13px var(--corpo);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.depo-enviar:hover{color:#fff}
+.depo-convite{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--linha);font-size:14px}
+.depo-janela .cta{margin:0;width:auto;min-height:44px}
+.depo-janela .depo-convite p,.depo-janela .depo-form p{margin:0}
+.depo-form label{display:block;margin:0 0 6px;font-weight:700;font-size:14px}
+.depo-form textarea{display:block;width:100%;min-height:130px;margin:0;resize:vertical;font:400 16px/1.45 var(--corpo)}
+.depo-form-linha{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12.5px;color:var(--mudo)}
+.depo-form-linha [role=alert]{color:#ffb3c1;font-weight:700}
+.depo-janela .depo-form .depo-form-nota{margin:14px 0 16px;font-size:13px}
+.depo-form-ok{text-align:center;padding:14px 0 4px}.depo-form-ok h2{margin:0 0 8px}
 .depo-balao::before{content:"";position:absolute;left:-11px;top:35px;border:9px solid transparent;border-right:10px solid #1d3f73;border-left:0}
 .depo-balao::after{content:"";position:absolute;left:-8.5px;top:36.5px;border:7.5px solid transparent;border-right:9px solid #b4ddf9;border-left:0}
 .depo-quem{display:flex;flex-direction:column;align-items:flex-start;padding-left:6px;font-size:12.5px}
@@ -2761,8 +2773,17 @@ html.com-lateral{--pagina:1240px;--margem-pagina:clamp(26px,4.6vw,72px);scrollba
 @media(max-width:820px){html.com-lateral{--margem-pagina:18px}}
 html.com-lateral #app > :is(.envoltorio:not(.envoltorio-editor),.titulo-todos,.vitrine-inicio),
 html.com-lateral #app > .barra-abas > .abas{max-width:var(--pagina);margin-left:auto;margin-right:auto;padding-left:var(--margem-pagina);padding-right:var(--margem-pagina)}
+/* a entrada tem a altura do quarto (antes 600px fixos: sobrava vazio em cima e embaixo) e as seções ficam mais perto */
+@media(min-width:821px){html.com-lateral .heroi{min-height:0;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}html.com-lateral .heroi .sala-caixa{margin-inline:calc(-64px*var(--esc))}html.com-lateral .heroi-arte{min-height:0;padding-top:52px}html.com-lateral .heroi-txt{padding-top:30px;padding-bottom:0}html.com-lateral .heroi + .novos{margin-top:36px}html.com-lateral .vitrine-inicio{margin-top:48px}}
 html.com-lateral #app > .inicio{max-width:var(--pagina);padding-left:calc(var(--margem-pagina) - 8px);padding-right:calc(var(--margem-pagina) - 8px)}
 @media(max-width:820px){html.com-lateral #app > .inicio{padding-left:calc(var(--margem-pagina) - 6px);padding-right:calc(var(--margem-pagina) - 6px)}}
+/* abas de categoria no jeito da V2: canto de 12px, sem borda, fundo discreto; a escolhida em ciano */
+html.com-lateral .aba{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:0;border-radius:12px;background:rgba(38,52,104,.5);color:#a9b8d0;font-weight:700;transition:background-color .15s,color .15s}
+html.com-lateral .aba:hover{background:rgba(52,70,134,.75);color:#fff}
+html.com-lateral .aba.aba-tema{background:rgba(63,216,255,.14);color:#6fe1ff}
+html.com-lateral .aba.aba-tema:hover{background:rgba(63,216,255,.22);color:#a5ecff}
+html.com-lateral .aba[aria-selected="true"]{background:#3fd8ff;color:#04202e}
+@media(max-width:820px){html.com-lateral .aba{min-height:44px}}
 /* rodapé: o texto e a linha de cima começam e terminam na borda do conteúdo */
 html.com-lateral .rodape{width:calc(100% - 2 * var(--margem-pagina));max-width:calc(var(--pagina) - 2 * var(--margem-pagina));margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
 /* Meus Cubos e Recompensas voltam à largura em que foram desenhadas, centralizadas (pedido dela, 14/12: na largura
@@ -9276,7 +9297,7 @@ function depoimentosHTML(){
       <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=respect" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
       <div class="depo-fala">
         <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt">${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
-        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.nivel && d.nivel.id ? `<span class="depo-nivel-dica" tabindex="0" data-dica="Nível ${esc(d.nivel.nome)}"><img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" onerror="this.parentNode.remove()"></span>` : ""}${d.posicao ? `<span class="depo-rank depo-nivel-dica" tabindex="0" data-dica="${Number(d.posicao)}º no ranking de colecionadores da NFT-SE"><b class="perf-rank-num">${Number(d.posicao)}º</b></span>` : ""}</figcaption>
+        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.posicao ? `<span class="depo-rank depo-nivel-dica" tabindex="0" data-dica="${Number(d.posicao)}º no ranking de colecionadores da NFT-SE"><b class="perf-rank-num">${Number(d.posicao)}º</b></span>` : ""}${d.nivel && d.nivel.id ? `<span class="depo-nivel-dica" tabindex="0" data-dica="Nível ${esc(d.nivel.nome)}"><img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" onerror="this.parentNode.remove()"></span>` : ""}</figcaption>
       </div>
     </figure>`;
   };
@@ -9287,6 +9308,7 @@ function depoimentosHTML(){
         </div>
         <div class="depo-trilho">${lista.map(card).join("")}</div>
         ${lista.length > 1 ? `<div class="depo-pontos">${lista.map((_, i) => `<button type="button" data-depo-ponto="${i}" aria-label="Depoimento ${i + 1}"${i ? "" : ` aria-current="true"`}></button>`).join("")}</div>` : ""}
+        <button type="button" class="depo-enviar" id="depoEnviar">Deixar minha avaliação</button>
       </section>`;
 }
 // Um depoimento por vez; passa sozinho a cada 7 s (para enquanto o mouse está em cima ou logo depois de a pessoa mexer)
@@ -9297,6 +9319,8 @@ function ligarDepoimentos(){
   if (!t) return;
   const cards = [...t.querySelectorAll(".depo-card")], pontos = [...app.querySelectorAll("[data-depo-ponto]")];
   app.querySelectorAll(".depo-balao.cortado").forEach(el => el.onclick = () => abrirDepoimento(Number(el.dataset.depoAbrir)));
+  const enviarBtn = document.getElementById("depoEnviar");
+  if (enviarBtn) enviarBtn.onclick = () => abrirDepoimento(-1);
   if (cards.length < 2) return;
   const atual = () => Math.round(t.scrollLeft / t.clientWidth);
   const ir = i => t.scrollTo({ left: ((i + cards.length) % cards.length) * t.clientWidth, behavior: "smooth" });
@@ -9315,24 +9339,84 @@ function ligarDepoimentos(){
     ir(atual() + 1);
   }, 7000);
 }
-// Depoimento grande: abre inteiro numa janelinha
+// Depoimento grande: abre inteiro numa janelinha, com a opção de a pessoa deixar a dela.
+// i = -1: abre direto no formulário. A avaliação espera aprovação no admin (lib/avaliacoes.js).
 function abrirDepoimento(i){
   const d = (DEPOIMENTOS || []).filter(x => x && x.nick && x.texto)[i];
-  if (!d) return;
+  if (!d && i !== -1) return;
   document.querySelectorAll("#depoFundo").forEach(f => f.remove());
+  const quemAbriu = document.activeElement;
   const fundo = document.createElement("div");
   fundo.className = "convite-fundo"; fundo.id = "depoFundo";
   fundo.innerHTML = `
-    <div class="convite-caixa depo-janela" role="dialog" aria-modal="true" aria-label="Depoimento de ${esc(d.nick)}">
+    <div class="convite-caixa depo-janela" role="dialog" aria-modal="true">
       <button type="button" class="convite-fechar" aria-label="Fechar">×</button>
-      <div class="depo-janela-topo"><span class="depo-janela-foto"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&headonly=1&size=m&direction=3&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></span><b>${esc(d.nick)}</b></div>
-      <blockquote class="depo-balao">${esc(d.texto)}</blockquote>
+      <div id="depoConteudo"></div>
     </div>`;
-  const fechar = () => { fundo.remove(); document.removeEventListener("keydown", tecla); };
-  const tecla = e => { if (e.key === "Escape") fechar(); };
+  const caixa = fundo.querySelector(".depo-janela"), conteudo = fundo.querySelector("#depoConteudo");
+  const topo = (nick, rotulo) => `<div class="depo-janela-topo"><span class="depo-janela-foto"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(nick)}&headonly=1&size=m&direction=3&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></span><b>${rotulo}</b></div>`;
+  const fechar = () => {
+    const campo = conteudo.querySelector("textarea");
+    if (campo && campo.value.trim().length > 20 && !confirm("Fechar sem enviar? O que você escreveu vai se perder.")) return;
+    fundo.remove(); document.removeEventListener("keydown", tecla);
+    if (quemAbriu && document.contains(quemAbriu)) quemAbriu.focus({ preventScroll: true });
+  };
+  const tecla = e => {
+    if (e.key === "Escape") { fechar(); return; }
+    if (e.key !== "Tab") return;   // o Tab não sai da janela
+    const f = [...caixa.querySelectorAll("button, a[href], textarea")].filter(x => !x.disabled && x.offsetParent);
+    if (e.shiftKey && (document.activeElement === f[0] || !caixa.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (document.activeElement === f[f.length - 1] || !caixa.contains(document.activeElement))) { e.preventDefault(); f[0].focus(); }
+  };
+  const formulario = () => {
+    caixa.setAttribute("aria-label", "Deixar minha avaliação");
+    if (VISITANTE || !sessao) {
+      conteudo.innerHTML = `<div class="depo-form-ok"><h2>Conte como foi a sua experiência</h2>
+        <p>Para deixar a sua avaliação, entre com a sua conta do Discord. Assim ela aparece com o seu nick e o seu avatar.</p>
+        <a class="cta" href="/api/login-discord">Entrar com Discord</a></div>`;
+      conteudo.querySelector("a").focus();
+      return;
+    }
+    conteudo.innerHTML = `
+      ${topo(sessao.habboName, esc(sessao.habboName))}
+      <form class="depo-form" novalidate>
+        <label for="depoMeu">Como foi a sua experiência com a NFT-SE?</label>
+        <textarea id="depoMeu" class="figura" maxlength="500" aria-describedby="depoMeuConta depoMeuNota" placeholder="Conte como foi comprar, o atendimento, a entrega..."></textarea>
+        <div class="depo-form-linha"><span role="alert" id="depoMeuErro"></span><span id="depoMeuConta">0/500</span></div>
+        <p class="depo-form-nota" id="depoMeuNota">A nossa equipe lê antes de publicar. Ao enviar, você concorda em mostrar o texto com o seu nick e o seu avatar na página inicial. Se você já enviou uma, esta fica no lugar dela.</p>
+        <button type="submit" class="cta">Enviar avaliação</button>
+      </form>`;
+    const form = conteudo.querySelector("form"), campo = form.querySelector("textarea"), erro = form.querySelector("#depoMeuErro"), botao = form.querySelector(".cta");
+    campo.oninput = () => { form.querySelector("#depoMeuConta").textContent = campo.value.length + "/500"; erro.textContent = ""; };
+    campo.focus();
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (botao.disabled) return;
+      if (campo.value.trim().length < 10) { erro.textContent = "Escreva um pouquinho mais."; campo.focus(); return; }
+      botao.disabled = true; botao.textContent = "Enviando..."; erro.textContent = "";
+      try {
+        const r = await apiFetch(API_BASE + "/api/registro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "avaliacao", texto: campo.value }) });
+        const x = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(x.erro || "Não consegui enviar agora. Tente de novo em instantes.");
+        conteudo.innerHTML = `<div class="depo-form-ok" role="status"><h2>Obrigada pela avaliação!</h2><p>Ela já chegou para a nossa equipe e aparece na página inicial depois de aprovada.</p><button type="button" class="cta" data-ok>Fechar</button></div>`;
+        conteudo.querySelector("[data-ok]").onclick = fechar;
+        conteudo.querySelector("[data-ok]").focus();
+      } catch (e2) {
+        erro.textContent = e2 instanceof TypeError ? "Sem conexão agora. Tente de novo em instantes." : e2.message;
+        botao.disabled = false; botao.textContent = "Enviar avaliação";
+      }
+    };
+  };
   fundo.onclick = e => { if (e.target === fundo || e.target.closest(".convite-fechar")) fechar(); };
   document.addEventListener("keydown", tecla);
   document.body.appendChild(fundo);
+  if (!d) { formulario(); return; }
+  caixa.setAttribute("aria-label", "Depoimento de " + d.nick);
+  conteudo.innerHTML = `${topo(d.nick, esc(d.nick))}
+      <blockquote class="depo-balao">${esc(d.texto)}</blockquote>
+      <div class="depo-convite"><p>Já comprou com a gente?</p><button type="button" class="cta" data-minha>Deixar minha avaliação</button></div>`;
+  conteudo.querySelector("[data-minha]").onclick = formulario;
+  fundo.querySelector(".convite-fechar").focus();
 }
 // Convite para entrar no servidor (só para quem ainda não entrou com o Discord)
 const ICONE_DISCORD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C2 9.2 1.3 13 1.6 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3.1-11.4zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>`;
@@ -17225,18 +17309,27 @@ function telaAdmin(){
 /* ----- 💬 Depoimentos (admin): o que aparece em "O que dizem da NFT-SE" na página inicial ----- */
 let depoEditando = null;
 async function adminDepoimentos(alvo, aviso = ""){
-  let lista = [];
+  let lista = [], esperando = [];
   try {
     const r = await postAdmin("/api/admin", { acao: "depoimentos" });
     const d = await r.json();
     if (!r.ok) throw new Error(d.erro || "erro");
-    lista = d.depoimentos || [];
+    lista = d.depoimentos || []; esperando = d.esperando || [];
   } catch (e) { alvo.innerHTML = `<p class="dica">Não consegui carregar agora. Tente de novo em instantes.</p>`; return; }
   if (!document.body.contains(alvo)) return;
   const f = depoEditando || { nick: "", texto: "", item: "", ativo: true };
   const itemF = f.item && itemPorSlug(f.item);
   const cabeca = nick => `<img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(nick)}&headonly=1&size=m&direction=3&head_direction=3&gesture=sml" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
   alvo.innerHTML = `
+    ${esperando.length ? `<section class="admin-bloco depo-espera">
+      <h3>Esperando a sua aprovação (${esperando.length})</h3>
+      <p class="dica" style="margin:0 0 8px">Enviadas pelas pessoas no site. Só aparecem na página inicial depois que você aprovar.</p>
+      ${esperando.map((x, i) => { const antes = lista.find(y => y.de === x.de); return `<div class="depo-adm">
+        <span class="depo-adm-foto">${cabeca(x.nick)}</span>
+        <div class="depo-adm-txt"><b>${esc(x.nick)}</b> <span class="dica">· ${esc(String(x.data || "").split("-").reverse().join("/"))}${antes ? " · troca a avaliação que já está no site" : ""}</span><p>${esc(x.texto)}</p></div>
+        <div class="depo-adm-botoes"><button type="button" class="opt" data-depo-aprovar="${i}">Aprovar</button><button type="button" class="opt" data-depo-recusar="${i}">Recusar</button></div></div>`; }).join("")}
+      <p class="dica" id="depoEsperaMsg" role="status"></p>
+    </section>` : ""}
     <div class="admin-grade">
       <section class="admin-bloco">
         <h3>${depoEditando && depoEditando.id ? "Editar depoimento" : "Novo depoimento"}</h3>
@@ -17281,8 +17374,13 @@ async function adminDepoimentos(alvo, aviso = ""){
       if (!r.ok) throw new Error(d.erro || "Não deu certo agora.");
       if (depois) depois();
       adminDepoimentos(alvo, corpo.acao === "depoimento-salvar" ? "Salvo! Já aparece na página inicial (para quem abrir o site de novo)." : "");
-    } catch (e) { msg(e.message); }
+    } catch (e) { msg(e.message); const m = document.getElementById("depoEsperaMsg"); if (m) m.textContent = e.message; }
   };
+  alvo.querySelectorAll("[data-depo-aprovar],[data-depo-recusar]").forEach(b => b.onclick = () => {
+    const aprovar = b.dataset.depoAprovar != null, x = esperando[Number(aprovar ? b.dataset.depoAprovar : b.dataset.depoRecusar)];
+    if (!aprovar && !confirm(`Recusar a avaliação de ${x.nick}? Ela é apagada, e a pessoa pode enviar outra.`)) return;
+    enviar({ acao: aprovar ? "depoimento-aprovar" : "depoimento-recusar", de: x.de, id: x.id });
+  });
   document.getElementById("depoSalvar").onclick = () => {
     const nomeItem = campoItem.value.trim();
     const it = nomeItem ? CATALOGO.find(x => semAcento(x.pt) === semAcento(nomeItem)) : null;
@@ -19230,7 +19328,7 @@ function adminItens(alvo){
       </section>
 
       <section class="admin-bloco">
-        <h3>Faixa de preço de um item já existente</h3>
+        <h3>Raridade de um item sem preço no site</h3><p class="dica" style="margin:0 0 8px">A raridade segue o preço sozinha. Marque aqui só os itens sem anúncio ou com um anúncio só.</p>
         <div style="display:flex;gap:6px">
           <input id="faixaBusca" class="figura" style="margin-top:0" placeholder="Nome do item (ex: máscara de)">
           <button type="button" id="faixaBuscarBtn" class="opt" style="white-space:nowrap">Buscar</button>
@@ -19287,8 +19385,8 @@ function adminItens(alvo){
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--linha)">
         <span>${esc(it.pt)}</span>
         <span style="display:flex;gap:6px;align-items:center">
-          <select class="figura" style="margin-top:0;width:auto" data-faixa-slug="${esc(it.slug)}">${faixaSelectHTML(it.faixa)}</select>
-          <button type="button" class="opt" data-faixa-salvar="${esc(it.slug)}" style="padding:4px 8px;font-size:11px">Salvar</button>
+          ${it.preco || it.ofertas > 1 ? `<span class="dica">Pelo preço: ${"$".repeat(it.faixa || 0)} ${esc((RARIDADE[it.faixa] || "").toLowerCase())}</span>` : `<select class="figura" style="margin-top:0;width:auto" aria-label="Raridade de ${esc(it.pt)}" data-faixa-slug="${esc(it.slug)}">${faixaSelectHTML(it.faixa)}</select>
+          <button type="button" class="opt" data-faixa-salvar="${esc(it.slug)}" style="padding:4px 8px;font-size:11px">Salvar</button>`}
         </span>
       </div>`).join("");
     resultados.querySelectorAll("[data-faixa-salvar]").forEach(b => b.onclick = async () => {

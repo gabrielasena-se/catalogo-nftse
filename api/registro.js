@@ -8,6 +8,9 @@
 // POST /api/registro  { acao:"previa", evento, id }   (SEM sessão: visitante da prévia)
 //   Conta um passo do funil da prévia (lib/funil.js): previa, convite, servidor ou login.
 //
+// POST /api/registro  { acao:"avaliacao", texto }   (sessão do Discord)
+//   Avaliação da pessoa para a página inicial; espera a aprovação do admin (lib/avaliacoes.js).
+//
 // Variáveis de ambiente: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
 // ADMIN_SECRET e DISCORD_WEBHOOK_URL (endereço do webhook do canal de avisos;
 // sem ele, o site só registra e não avisa).
@@ -16,6 +19,7 @@ import { exigirSessao } from "./_sessao.js";
 import { ehAdmin } from "./_admin.js";
 import { registrarFunil, EVENTOS_PREVIA } from "../lib/funil.js";
 import { dentroDoLimite } from "../lib/limite.js";
+import { enviarAvaliacao } from "../lib/avaliacoes.js";
 
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -45,6 +49,11 @@ async function avisarDiscord(sessao, titulo, entrada) {
   const texto = entrada
     ? `🟣 **${nick}** (<@${sessao.discordUserId}>) acabou de entrar no catálogo — ${pagina}`
     : `📄 **${nick}** abriu: ${pagina}`;
+  await mandarNoDiscord(texto);
+}
+
+async function mandarNoDiscord(texto) {
+  if (!WEBHOOK) return;
   try {
     await fetch(WEBHOOK, {
       method: "POST",
@@ -78,6 +87,20 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ erro: "Método não permitido." });
 
   const corpo = req.body || {};
+
+  // Avaliação enviada pela pessoa (página inicial): fica esperando aprovação no admin
+  if (corpo.acao === "avaliacao") {
+    if (!(await dentroDoLimite(req, "avaliacao", { max: 5, segundos: 3600 }))) return res.status(429).json({ erro: "Você já enviou algumas vezes agora há pouco. Tente de novo mais tarde." });
+    try {
+      const { nova, trocou } = await enviarAvaliacao(sessao, corpo.texto);
+      if (!trocou) await mandarNoDiscord(`💬 **${nova.nick.replace(/[*_`~|>]/g, "")}** (<@${nova.de}>) enviou uma avaliação. Ela espera a sua aprovação no admin, aba Depoimentos.`);
+      return res.status(200).json({ ok: true, trocou });
+    } catch (e) {
+      if (e.publico) return res.status(400).json({ erro: e.message });
+      console.error("[registro] avaliação:", e);
+      return res.status(500).json({ erro: "Não consegui enviar agora. Tente de novo em instantes." });
+    }
+  }
 
   // Lista para o painel de admin
   if (corpo.acao === "listar") {
