@@ -1822,16 +1822,15 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .depo-balao b{font-weight:800}
 .depo-balao.cortado{cursor:pointer}.depo-balao.cortado:hover{filter:brightness(1.04)}
 .depo-ler{display:inline;margin:0;padding:0;background:none;border:0;color:#1d5fb8;font:800 13.5px var(--corpo);cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
-.depo-janela{max-width:520px;text-align:left}
+.depo-janela{max-width:520px;text-align:left;outline:none;background:linear-gradient(135deg,rgba(22,54,108,.93),rgba(24,28,74,.94) 50%,rgba(52,30,104,.93))}   /* fumê azul que vai para o roxo, como o céu do site */
 .depo-janela-topo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .depo-janela-foto{position:relative;width:56px;height:56px;flex:none;border-radius:50%;overflow:hidden;background:rgba(159,210,245,.18)}
-.depo-janela-foto img{position:absolute;left:1px;top:-3px;width:54px;height:62px;max-width:none;image-rendering:pixelated}
+.depo-janela-foto img{position:absolute;left:-12px;top:-22px;width:81px;height:93px;max-width:none}
 .depo-janela-topo b{font-size:17px}
+.depo-janela-topo .depo-rank{top:0;margin-left:-4px}.depo-janela-topo .depo-nivel-dica + .depo-nivel-dica{margin-left:-5px}.depo-janela-topo .depo-nivel{width:20px;height:20px;top:-1px}
 .depo-janela .depo-balao{max-height:60vh;overflow:auto;cursor:auto}
 .depo-janela .depo-balao::before,.depo-janela .depo-balao::after{display:none}
-/* deixar a própria avaliação: link embaixo do carrossel e formulário na janela */
-.depo-enviar{display:block;min-height:32px;margin:6px auto 0;padding:0 10px;background:none;border:0;color:#7fe6ff;font:700 13px var(--corpo);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.depo-enviar:hover{color:#fff}
+/* deixar a própria avaliação: formulário na janela do "Ver mais" */
 .depo-convite{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--linha);font-size:14px}
 .depo-janela .cta{margin:0;width:auto;min-height:44px}
 .depo-janela .depo-convite p,.depo-janela .depo-form p{margin:0}
@@ -1848,11 +1847,11 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .depo-quem small{color:var(--mudo);font-size:12.5px}.depo-quem small b{color:#dfe7f5;font-weight:700}
 .depo-quem{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}.depo-quem .cub-nivel{font-size:11px;padding:1px 8px}
 /* nível de quem escreveu: insígnia de cristal do nível (public/niveis/<id>-64.png) */
-.depo-nivel{width:15px;height:15px;flex:none;position:relative;top:1px;display:block}
+.depo-nivel{width:15px;height:15px;flex:none;position:relative;top:-.25px;display:block}   /* centro da insígnia = meio das letras maiúsculas do nome */
 /* dica do nível: usa o balãozinho padrão do site (data-dica, dica-flutuante) */
 .depo-nivel-dica{position:relative;display:inline-flex;outline:none;cursor:default}
 /* posição no ranking de colecionadores, ao lado do nível (o mesmo número furta-cor do perfil, em miniatura) */
-.depo-rank{align-items:center;gap:3px;font-size:12.5px;font-weight:800;line-height:1}
+.depo-rank{top:.5px;align-items:center;gap:3px;font-size:12.5px;font-weight:800;line-height:1}
 .depo-pontos{display:flex;justify-content:center;gap:8px;margin-top:8px}
 .depo-pontos button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:rgba(255,255,255,.25);cursor:pointer;transition:width .25s,background .25s}
 .depo-pontos button[aria-current]{width:24px;background:linear-gradient(90deg,#5ff0ff,#a86cff)}
@@ -2829,7 +2828,8 @@ html.com-lateral .item-chips .tag-item:focus-visible{outline:2px solid #3fd8ff;o
 .ir-topo:focus-visible{outline:2px solid #3fd8ff;outline-offset:3px}
 .ir-topo[hidden]{display:grid;opacity:0;transform:scale(.6);pointer-events:none;visibility:hidden}
 .ir-topo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-/* pílula: com o ≡ na tela, a ↑ encaixa em cima dele e os dois viram uma peça só (sozinha, a ↑ continua redonda) */
+/* pílula: com o ≡ e a ↑ na tela, os dois encaixam e viram uma peça só (sozinho, cada um continua redondo) */
+html.com-abas .ir-topo{transition:none}html:not(.com-abas) .ir-topo[hidden]{transition:none}
 html.com-abas .ir-topo{right:16px;width:54px;height:50px;bottom:calc(var(--fundo-botao,18px) + 53px);border-radius:27px 27px 0 0;border-bottom:0;box-shadow:0 -4px 18px rgba(0,0,0,.35)}
 html.com-abas .ir-topo::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:1px;background:rgba(255,255,255,.18)}
 html.com-abas .botao-abas{border-radius:0 0 27px 27px;border-top:0;height:53px}
@@ -9285,6 +9285,8 @@ const DEPOIMENTOS = /*DEPOIMENTOS*/null;   // [{ nick, texto, item }] de #admin 
 const MOSTRAR_MAIS_CURTIDOS = false;
 // quantos caracteres do depoimento aparecem no balão (no celular, metade)
 const depoLimite = () => matchMedia("(max-width:620px)").matches ? 100 : 140;
+// posição no ranking e insígnia do nível, ao lado do nome (carrossel e janelinha)
+const selosDepoHTML = d => `${d.posicao ? `<span class="depo-rank depo-nivel-dica" tabindex="0" data-dica="${Number(d.posicao)}º no ranking de colecionadores da NFT-SE"><b class="perf-rank-num">${Number(d.posicao)}º</b></span>` : ""}${d.nivel && d.nivel.id ? `<span class="depo-nivel-dica" tabindex="0" data-dica="Nível ${esc(d.nivel.nome)}"><img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" onerror="this.parentNode.remove()"></span>` : ""}`;
 function depoimentosHTML(){
   const lista = (DEPOIMENTOS || []).filter(d => d && d.nick && d.texto);
   if (!lista.length) return "";
@@ -9297,7 +9299,7 @@ function depoimentosHTML(){
       <span class="depo-boneco"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(d.nick)}&size=l&direction=2&head_direction=3&gesture=sml&action=respect" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></span>
       <div class="depo-fala">
         <blockquote class="depo-balao${curto !== d.texto ? " cortado" : ""}" data-depo-abrir="${i}"><span class="depo-txt">${esc(curto)}${curto !== d.texto ? `… <button type="button" class="depo-ler">Ver mais</button>` : ""}</span></blockquote>
-        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${d.posicao ? `<span class="depo-rank depo-nivel-dica" tabindex="0" data-dica="${Number(d.posicao)}º no ranking de colecionadores da NFT-SE"><b class="perf-rank-num">${Number(d.posicao)}º</b></span>` : ""}${d.nivel && d.nivel.id ? `<span class="depo-nivel-dica" tabindex="0" data-dica="Nível ${esc(d.nivel.nome)}"><img class="depo-nivel" src="/niveis/${esc(d.nivel.id)}-64.png" alt="Nível ${esc(d.nivel.nome)}" onerror="this.parentNode.remove()"></span>` : ""}</figcaption>
+        <figcaption class="depo-quem"><small>Depoimento de <b>${esc(d.nick)}</b></small>${selosDepoHTML(d)}</figcaption>
       </div>
     </figure>`;
   };
@@ -9308,7 +9310,6 @@ function depoimentosHTML(){
         </div>
         <div class="depo-trilho">${lista.map(card).join("")}</div>
         ${lista.length > 1 ? `<div class="depo-pontos">${lista.map((_, i) => `<button type="button" data-depo-ponto="${i}" aria-label="Depoimento ${i + 1}"${i ? "" : ` aria-current="true"`}></button>`).join("")}</div>` : ""}
-        <button type="button" class="depo-enviar" id="depoEnviar">Deixar minha avaliação</button>
       </section>`;
 }
 // Um depoimento por vez; passa sozinho a cada 7 s (para enquanto o mouse está em cima ou logo depois de a pessoa mexer)
@@ -9319,8 +9320,6 @@ function ligarDepoimentos(){
   if (!t) return;
   const cards = [...t.querySelectorAll(".depo-card")], pontos = [...app.querySelectorAll("[data-depo-ponto]")];
   app.querySelectorAll(".depo-balao.cortado").forEach(el => el.onclick = () => abrirDepoimento(Number(el.dataset.depoAbrir)));
-  const enviarBtn = document.getElementById("depoEnviar");
-  if (enviarBtn) enviarBtn.onclick = () => abrirDepoimento(-1);
   if (cards.length < 2) return;
   const atual = () => Math.round(t.scrollLeft / t.clientWidth);
   const ir = i => t.scrollTo({ left: ((i + cards.length) % cards.length) * t.clientWidth, behavior: "smooth" });
@@ -9340,21 +9339,21 @@ function ligarDepoimentos(){
   }, 7000);
 }
 // Depoimento grande: abre inteiro numa janelinha, com a opção de a pessoa deixar a dela.
-// i = -1: abre direto no formulário. A avaliação espera aprovação no admin (lib/avaliacoes.js).
+// A avaliação espera aprovação no admin (lib/avaliacoes.js).
 function abrirDepoimento(i){
   const d = (DEPOIMENTOS || []).filter(x => x && x.nick && x.texto)[i];
-  if (!d && i !== -1) return;
+  if (!d) return;
   document.querySelectorAll("#depoFundo").forEach(f => f.remove());
   const quemAbriu = document.activeElement;
   const fundo = document.createElement("div");
   fundo.className = "convite-fundo"; fundo.id = "depoFundo";
   fundo.innerHTML = `
-    <div class="convite-caixa depo-janela" role="dialog" aria-modal="true">
+    <div class="convite-caixa depo-janela" role="dialog" aria-modal="true" tabindex="-1">
       <button type="button" class="convite-fechar" aria-label="Fechar">×</button>
       <div id="depoConteudo"></div>
     </div>`;
   const caixa = fundo.querySelector(".depo-janela"), conteudo = fundo.querySelector("#depoConteudo");
-  const topo = (nick, rotulo) => `<div class="depo-janela-topo"><span class="depo-janela-foto"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(nick)}&headonly=1&size=m&direction=3&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></span><b>${rotulo}</b></div>`;
+  const topo = (nick, rotulo, selos = "") => `<div class="depo-janela-topo"><span class="depo-janela-foto"><img src="${HOTEL}/habbo-imaging/avatarimage?user=${encodeURIComponent(nick)}&headonly=1&size=l&direction=3&head_direction=3&gesture=sml" alt="" onerror="this.style.visibility='hidden'"></span><b>${rotulo}</b>${selos}</div>`;
   const fechar = () => {
     const campo = conteudo.querySelector("textarea");
     if (campo && campo.value.trim().length > 20 && !confirm("Fechar sem enviar? O que você escreveu vai se perder.")) return;
@@ -9364,8 +9363,8 @@ function abrirDepoimento(i){
   const tecla = e => {
     if (e.key === "Escape") { fechar(); return; }
     if (e.key !== "Tab") return;   // o Tab não sai da janela
-    const f = [...caixa.querySelectorAll("button, a[href], textarea")].filter(x => !x.disabled && x.offsetParent);
-    if (e.shiftKey && (document.activeElement === f[0] || !caixa.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
+    const f = [...caixa.querySelectorAll("button, a[href], textarea, [tabindex='0']")].filter(x => !x.disabled && x.offsetParent);
+    if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === caixa || !caixa.contains(document.activeElement))) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && (document.activeElement === f[f.length - 1] || !caixa.contains(document.activeElement))) { e.preventDefault(); f[0].focus(); }
   };
   const formulario = () => {
@@ -9410,13 +9409,12 @@ function abrirDepoimento(i){
   fundo.onclick = e => { if (e.target === fundo || e.target.closest(".convite-fechar")) fechar(); };
   document.addEventListener("keydown", tecla);
   document.body.appendChild(fundo);
-  if (!d) { formulario(); return; }
   caixa.setAttribute("aria-label", "Depoimento de " + d.nick);
-  conteudo.innerHTML = `${topo(d.nick, esc(d.nick))}
+  conteudo.innerHTML = `${topo(d.nick, esc(d.nick), selosDepoHTML(d))}
       <blockquote class="depo-balao">${esc(d.texto)}</blockquote>
-      <div class="depo-convite"><p>Já comprou com a gente?</p><button type="button" class="cta" data-minha>Deixar minha avaliação</button></div>`;
+      <div class="depo-convite"><p>Você já comprou com a gente?<br>Está curtindo as ferramentas do site?</p><button type="button" class="cta" data-minha>Deixar minha avaliação</button></div>`;
   conteudo.querySelector("[data-minha]").onclick = formulario;
-  fundo.querySelector(".convite-fechar").focus();
+  caixa.focus();   // o foco vai para a janela (no × aparecia uma moldura branca)
 }
 // Convite para entrar no servidor (só para quem ainda não entrou com o Discord)
 const ICONE_DISCORD = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C2 9.2 1.3 13 1.6 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.3-.7-8-3.1-11.4zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>`;
@@ -19809,7 +19807,7 @@ function fecharBuscaCompacta(devolverFoco){
   const atualizar = () => {
     topo.hidden = window.scrollY < Math.max(500, innerHeight * .8);
     const abas = document.querySelector(".botao-abas");
-    raiz.classList.toggle("com-abas", !!(abas && !abas.hidden));
+    raiz.classList.toggle("com-abas", !!(abas && !abas.hidden) && !topo.hidden);   // só encaixa com os dois na tela
   };
   addEventListener("scroll", atualizar, { passive: true });
   addEventListener("resize", atualizar);
