@@ -289,6 +289,9 @@ a.auth-entrar.auth-entrar-discord{background:linear-gradient(180deg,#3fd8ff,#159
 .quarto-zoom button{width:30px;height:30px;border-radius:50%;font:700 17px/1 Sora,var(--corpo);color:#fff;background:rgba(14,22,48,.85);border:1px solid rgba(255,255,255,.3);cursor:pointer;padding:0}
 .quarto-zoom button:hover:not(:disabled){background:rgba(40,56,100,.95)}
 .quarto-zoom button:disabled{opacity:.35;cursor:default}
+/* site principal: cantos de 12px como os outros botões (nem pílula, nem bolinha), borda bem leve */
+html.com-lateral .quarto-botoes button{border-radius:12px;border-color:rgba(255,255,255,.1)}
+html.com-lateral .quarto-zoom button{border-radius:9px;border-color:rgba(255,255,255,.14)}
 .quarto-dica{position:absolute;top:10px;left:90px;right:12px;z-index:2;text-shadow:0 1px 3px #0b1630,0 0 6px #0b1630;text-align:right;font-size:11px;color:#a9b8d0;opacity:.8;pointer-events:none}
 .cena-quarto{position:absolute;left:50%;top:50%;transform-origin:0 0}
 .cena-quarto svg,.cena-quarto img{position:absolute;left:0;top:0;max-width:none;image-rendering:pixelated}
@@ -1820,6 +1823,12 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .depo-adm-botoes{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:150px}
 /* celular: botões embaixo do texto, para o depoimento usar a largura toda */
 @media(max-width:640px){.depo-adm{flex-wrap:wrap}.depo-adm-txt{flex:1 1 calc(100% - 50px)}.depo-adm-botoes{max-width:none;width:100%;justify-content:flex-start;padding-left:50px}}
+/* admin > Itens: os 3 da página inicial */
+.vitrine-adm-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.vitrine-adm-grade{grid-template-columns:minmax(0,1fr)}}
+.vitrine-adm{display:flex;align-items:center;gap:10px;min-width:0}.vitrine-adm .admin-campo{flex:1;min-width:0;margin:0}
+.vitrine-adm-foto{position:relative;width:72px;height:72px;flex:none;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.25)}
+.vitrine-adm-foto img,.vitrine-adm-foto canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 /* depoimentos (página inicial): avatar do Habbo + balão de fala */
 .depoimentos{min-width:0}
 .depo-cab{margin-bottom:6px}
@@ -1835,8 +1844,11 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 /* site principal: boneco alinhado com a letra do título, balão até o fim da coluna e sombra escura no chão.
    O trilho passa um pouco dos dois lados para não cortar o que a pessoa segura nem a sombra do balão. */
 html.com-lateral .depo-trilho{margin-inline:-16px}
-html.com-lateral .depo-card{padding-inline:2px 16px;gap:0}
+html.com-lateral .depo-card{padding-inline:2px 16px;align-items:start;gap:12px}
+/* o bico fica sempre na altura da mão do boneco, com texto curto ou comprido */
+html.com-lateral .depo-fala{align-self:start;padding-top:11px}
 html.com-lateral .depo-balao{box-shadow:0 4px 12px rgba(4,10,30,.3)}
+html.com-lateral .depo-trilho .depo-balao{min-height:69px;box-sizing:border-box;display:grid;align-content:center}
 html.com-lateral .depo-boneco::after{width:84px;height:18px;bottom:0;background:radial-gradient(closest-side,rgba(3,7,24,.62),rgba(3,7,24,.34) 55%,transparent)}
 .depo-fala{align-self:center;display:flex;flex-direction:column;gap:8px;padding-top:4px;min-width:0}
 .depo-balao{position:relative;margin:0;background:linear-gradient(180deg,#c4e6fc,#9fd2f5);color:#0f1e3d;border:1.5px solid #1d3f73;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.45;white-space:pre-line;box-shadow:0 6px 18px rgba(20,60,140,.35);overflow-wrap:anywhere}
@@ -1858,8 +1870,8 @@ html.com-lateral .depo-boneco::after{width:84px;height:18px;bottom:0;background:
 .depo-form label{display:block;margin:0 0 6px;font-weight:700;font-size:14px}
 .depo-form textarea{display:block;width:100%;min-height:130px;margin:0;resize:vertical;font:400 16px/1.45 var(--corpo)}
 .depo-form-linha{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:12.5px;color:var(--mudo)}
-.depo-form-linha [role=alert]{color:#ffb3c1;font-weight:700}
-.depo-janela .depo-form .depo-form-nota{margin:14px 0 16px;font-size:13px}
+.depo-form-linha [role=alert]{color:#ffb3c1;font-weight:700}.depo-form-linha [role=alert].orienta{color:#fff}.depo-janela .depo-form .depo-form-sub{margin:-2px 0 10px;font-size:14px;color:var(--mudo)}#depoMeuFalta.ok{color:#5fe3a8;font-weight:700}
+.depo-janela .depo-form .depo-form-nota{margin:14px 0 16px;font-size:13px;text-align:justify;hyphens:auto}
 .depo-form-ok{text-align:center;padding:14px 0 4px}.depo-form-ok h2{margin:0 0 8px}
 .depo-balao::before{content:"";position:absolute;left:-11px;top:35px;border:9px solid transparent;border-right:10px solid #1d3f73;border-left:0}
 .depo-balao::after{content:"";position:absolute;left:-8.5px;top:36.5px;border:7.5px solid transparent;border-right:9px solid #b4ddf9;border-left:0}
@@ -2873,6 +2885,9 @@ html.com-lateral .item{grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:2
 }
 @media(max-width:760px){html.com-lateral .item{grid-template-columns:1fr}}
 html.com-lateral .item-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+/* aviso da carteira, "Tamanho" e categoria: a mesma distância entre as linhas */
+html.com-lateral .item-info .etiquetas-uso{margin:12px 0 0}
+html.com-lateral .item-info .etiquetas-uso + .item-chips{margin-top:12px}
 html.com-lateral .item-chips :is(.selo,.tag-item){display:inline-flex;align-items:center;min-height:28px;margin:0;padding:0 12px;border:0;border-radius:8px;
   background:#162045;color:#a9b8d0;font:700 12px var(--corpo);letter-spacing:0;line-height:1}
 html.com-lateral .item-chips .tag-item{cursor:pointer;transition:background-color .15s,color .15s}
@@ -9505,6 +9520,7 @@ function ligarDepoimentos(){
 }
 // Depoimento grande: abre inteiro numa janelinha, com a opção de a pessoa deixar a dela.
 // A avaliação espera aprovação no admin (lib/avaliacoes.js).
+const AVALIACAO_MIN = 60;   // mínimo de caracteres da avaliação (o servidor confere: MIN_TEXTO em lib/avaliacoes.js)
 function abrirDepoimento(i){
   const d = (DEPOIMENTOS || []).filter(x => x && x.nick && x.texto)[i];
   if (!d) return;
@@ -9544,20 +9560,33 @@ function abrirDepoimento(i){
     conteudo.innerHTML = `
       ${topo(sessao.habboName, esc(sessao.habboName))}
       <form class="depo-form" novalidate>
-        <label for="depoMeu">Como foi a sua experiência com a NFT-SE?</label>
-        <textarea id="depoMeu" class="figura" maxlength="500" aria-describedby="depoMeuConta depoMeuNota" placeholder="Conte como foi comprar, o atendimento, a entrega..."></textarea>
-        <div class="depo-form-linha"><span role="alert" id="depoMeuErro"></span><span id="depoMeuConta">0/500</span></div>
-        <p class="depo-form-nota" id="depoMeuNota">A nossa equipe lê antes de publicar. Ao enviar, você concorda em mostrar o texto com o seu nick e o seu avatar na página inicial. Se você já enviou uma, esta fica no lugar dela.</p>
+        <label for="depoMeu">Como foi sua experiência com a NFT-SE?</label>
+        <p class="depo-form-sub" id="depoMeuSub">Conte pra gente como foi!</p>
+        <textarea id="depoMeu" class="figura" maxlength="500" aria-describedby="depoMeuSub depoMeuFalta depoMeuConta depoMeuNota" placeholder="Compartilhe sua experiência..."></textarea>
+        <div class="depo-form-linha"><span><span id="depoMeuFalta">Mínimo de ${AVALIACAO_MIN} caracteres</span><span role="alert" id="depoMeuErro"></span></span><span id="depoMeuConta">0/500</span></div>
+        <p class="depo-form-nota" id="depoMeuNota">Todas as avaliações passam pela nossa equipe antes de serem publicadas. Ao enviar, você autoriza a exibição do seu comentário, nick e avatar na página inicial. Caso já tenha uma avaliação, ela será substituída pela nova.</p>
         <button type="submit" class="cta">Enviar avaliação</button>
       </form>`;
     const form = conteudo.querySelector("form"), campo = form.querySelector("textarea"), erro = form.querySelector("#depoMeuErro"), botao = form.querySelector(".cta");
-    campo.oninput = () => { form.querySelector("#depoMeuConta").textContent = campo.value.length + "/500"; erro.textContent = ""; };
+    // quantos caracteres faltam para o mínimo (espaços repetidos contam como um só, igual ao servidor)
+    const falta = () => Math.max(0, AVALIACAO_MIN - campo.value.trim().replace(/\s+/g, " ").length);
+    const dizerFalta = n => n === 1 ? "Falta 1 caractere para enviar." : `Faltam ${n} caracteres para enviar.`;
+    const aviso = form.querySelector("#depoMeuFalta");
+    // faltar caracteres é orientação (cor neutra); rosa só quando o envio dá errado de verdade
+    const mostrarErro = (txt, orientacao) => { erro.textContent = txt; erro.classList.toggle("orienta", !!orientacao); aviso.hidden = !!txt; campo.setAttribute("aria-invalid", String(!!txt)); };
+    campo.oninput = () => {
+      const n = falta();
+      form.querySelector("#depoMeuConta").textContent = campo.value.length + "/500";
+      aviso.textContent = !campo.value.trim() ? `Mínimo de ${AVALIACAO_MIN} caracteres` : n ? dizerFalta(n) : "✓ Pronto para enviar";
+      aviso.classList.toggle("ok", !n);
+      mostrarErro("");
+    };
     campo.focus();
     form.onsubmit = async e => {
       e.preventDefault();
       if (botao.disabled) return;
-      if (campo.value.trim().length < 10) { erro.textContent = "Escreva um pouquinho mais."; campo.focus(); return; }
-      botao.disabled = true; botao.textContent = "Enviando..."; erro.textContent = "";
+      if (falta()) { mostrarErro(dizerFalta(falta()), true); campo.focus(); return; }
+      botao.disabled = true; botao.textContent = "Enviando..."; mostrarErro("");
       try {
         const r = await apiFetch(API_BASE + "/api/registro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "avaliacao", texto: campo.value }) });
         const x = await r.json().catch(() => ({}));
@@ -9566,7 +9595,7 @@ function abrirDepoimento(i){
         conteudo.querySelector("[data-ok]").onclick = fechar;
         conteudo.querySelector("[data-ok]").focus();
       } catch (e2) {
-        erro.textContent = e2 instanceof TypeError ? "Sem conexão agora. Tente de novo em instantes." : e2.message;
+        mostrarErro(e2 instanceof TypeError ? "Sem conexão agora. Tente de novo em instantes." : e2.message);
         botao.disabled = false; botao.textContent = "Enviar avaliação";
       }
     };
@@ -9877,14 +9906,20 @@ if (SEPARA_CATALOGO) {
     e.preventDefault(); irInicio();
   }, true);
 }
-// Vitrine da inicial: o visual, o mobi e o balão de fala mais curtidos (fora os 4 das novidades) + o card que leva ao catálogo completo
+// Os 3 itens da vitrine: escolhidos em #admin > 📦 Itens ("" = automático). Enquanto ninguém salvar nada, valem os do padrão.
+const VITRINE_SALVA = /*VITRINE*/null;   // preenchido por /api/app — não mexa nesta linha
+const VITRINE_PADRAO = ["cabelo-bengala-doce", "heli-drone", "origami-azul"];
+const VITRINE_TIPOS = ["roupa", "furni", "balao"];   // no automático: o visual, o mobi e o balão mais curtidos
+let vitrineAtual = Array.isArray(VITRINE_SALVA) ? VITRINE_SALVA : VITRINE_PADRAO;
+// Vitrine da inicial: os 3 itens escolhidos (ou os mais curtidos, fora os 4 das novidades) + o card que leva ao catálogo completo
 function vitrineInicioHTML(){
   const base = CATALOGO.filter(it => !SO_TEMA.has(it.slug));
   const recentes = new Set([...base].sort((a, b) => chaveRecente(b) - chaveRecente(a)).slice(0, 4).map(it => it.slug));
   const curtidos = base.filter(it => !recentes.has(it.slug) && (it.preco > 0 || it.consulte))
     .sort((a, b) => (contagens[b.slug] || 0) - (contagens[a.slug] || 0));
-  const umDeCada = ["roupa", "furni", "balao"].map(t => curtidos.find(it => it.tipo === t)).filter(Boolean);
-  const lista = [...umDeCada, ...curtidos.filter(it => !umDeCada.includes(it))];
+  const fixos = VITRINE_TIPOS.map((_, i) => vitrineAtual[i] && itemPorSlug(vitrineAtual[i]) || null);
+  const tres = VITRINE_TIPOS.map((t, i) => fixos[i] || curtidos.find(it => it.tipo === t && !fixos.includes(it))).filter(Boolean);
+  const lista = [...tres, ...curtidos.filter(it => !tres.includes(it))];
   const artes = lista.slice(3, 15).map(it => it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it))
     .filter(u => typeof u === "string" && /^(https:\/\/|\/)/.test(u)).slice(0, 3);
   const total = base.length;
@@ -15551,9 +15586,20 @@ async function mostrarSugestoes(it){
       .sort((a, b) => chaveRecente(b) - chaveRecente(a));
     for (const o of novos) { if (escolhidos.length >= 6) break; escolhidos.push({ o, motivo: "Novidade" }); }
   }
+  // sem nenhum parente (site principal): os do mesmo tipo (almofadas, balões...) e, para completar, os mais novos
+  const semParentes = !escolhidos.length && SEPARA_CATALOGO;
+  if (semParentes) {
+    const tipo = it.slug.split("-")[0];
+    const outros = CATALOGO.filter(o => o.tipo === "furni" && o.slug !== it.slug && !SO_TEMA.has(o.slug) && arteDoItem(o))
+      .sort((a, b) => chaveRecente(b) - chaveRecente(a));
+    const iguais = tipo.length > 2 ? outros.filter(o => o.slug.split("-")[0] === tipo) : [];
+    const vistos = new Set([tipo]);   // novidades variadas: uma de cada tipo (não seis topiarias)
+    const variados = outros.filter(o => { const k = o.slug.split("-")[0]; return !vistos.has(k) && vistos.add(k); });
+    escolhidos = [...iguais.map(o => ({ o, motivo: "Mesmo tipo" })), ...variados.map(o => ({ o, motivo: "Novidade" }))].slice(0, 6);
+  }
   if (!escolhidos.length) return;
-  caixa.innerHTML = `<h2>Combina com este mobi</h2>
-    <p class="dica" style="margin:-4px 0 10px">Da mesma coleção, da mesma família ou com as mesmas tags.</p>
+  caixa.innerHTML = `<h2>${semParentes ? "Veja também" : "Combina com este mobi"}</h2>
+    <p class="dica" style="margin:-4px 0 10px">${semParentes ? "Outros mobis para o seu quarto." : "Da mesma coleção, da mesma família ou com as mesmas tags."}</p>
     <div class="sugestoes-grade">${escolhidos.map(({ o, motivo }) => {
       const recorte = MEDIDAS_MOBIS[o.slug];
       const src = recorte ? "/mobis/" + o.slug + ".png" : arteDoItem(o);
@@ -19693,8 +19739,58 @@ function adminTags(alvo){
 
 /* ----- 📦 Itens: cadastrar, faixa de preço e itens cadastrados ----- */
 
+// Nome de cada item para as listas de escolha; nome repetido (ex.: "Bengala Doce") leva o nome em inglês junto
+function nomesUnicos(){
+  const repetidos = lista => { const visto = new Set(), rep = new Set(); lista.forEach(n => { const k = semAcento(n); (visto.has(k) ? rep : visto).add(k); }); return rep; };
+  const rep1 = repetidos(CATALOGO.map(it => it.pt));
+  const nomes = CATALOGO.map(it => rep1.has(semAcento(it.pt)) ? `${it.pt} (${it.en})` : it.pt);
+  const rep2 = repetidos(nomes);   // até o inglês igual: leva o código do item
+  return new Map(CATALOGO.map((it, i) => [it.slug, rep2.has(semAcento(nomes[i])) ? `${it.pt} [${it.slug}]` : nomes[i]]));
+}
+// 📦 Itens > "Itens da página inicial": os 3 de "Toda a coleção"
+function ligarVitrineAdmin(){
+  const nomes = nomesUnicos(), porNome = new Map([...nomes].map(([slug, n]) => [semAcento(n), slug]));
+  CATALOGO.forEach(it => { const en = semAcento(it.en || ""); if (en && !porNome.has(en)) porNome.set(en, it.slug); });   // também acha pelo nome em inglês
+  const campos = [...document.querySelectorAll("[data-vitrine]")], msg = document.getElementById("vitrineMsg"), botao = document.getElementById("vitrineSalvar");
+  const slugDoCampo = c => c.value.trim() ? porNome.get(semAcento(c.value.trim())) || null : "";
+  const foto = c => {
+    const it = slugDoCampo(c) && itemPorSlug(slugDoCampo(c));
+    c.closest(".vitrine-adm").querySelector(".vitrine-adm-foto").innerHTML = it ? cardArte(it) : "";
+  };
+  document.getElementById("vitrineNomes").innerHTML = [...nomes.values()].map(n => `<option value="${esc(n)}"></option>`).join("");
+  campos.forEach((c, i) => {
+    c.value = nomes.get(vitrineAtual[i]) || "";
+    c.oninput = () => { msg.textContent = ""; foto(c); };
+    foto(c);
+  });
+  botao.onclick = async () => {
+    const slugs = campos.map(slugDoCampo), errado = slugs.indexOf(null);
+    if (errado >= 0) { msg.textContent = `Não achei o ${errado + 1}º item no catálogo. Escolha um nome da lista ou deixe em branco.`; campos[errado].focus(); return; }
+    botao.disabled = true; msg.textContent = "Salvando...";
+    try {
+      const r = await postAdmin("/api/admin", { acao: "vitrine-salvar", slugs });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.erro || "Não deu certo agora. Tente de novo em instantes.");
+      vitrineAtual = d.slugs;
+      msg.textContent = "Salvo! Já aparece na página inicial (para quem abrir o site de novo).";
+    } catch (e) { msg.textContent = e instanceof TypeError ? "Sem conexão agora. Tente de novo em instantes." : e.message; }
+    botao.disabled = false;
+  };
+}
+
 function adminItens(alvo){
   alvo.innerHTML = `
+    <section class="admin-bloco" style="margin-bottom:16px">
+      <h3>Itens da página inicial</h3>
+      <p class="dica" style="margin:0 0 10px">São os três de "Toda a coleção". Digite o nome e escolha na lista. Em branco, entra sozinho o mais curtido.</p>
+      <datalist id="vitrineNomes"></datalist>
+      <div class="vitrine-adm-grade">${["visual", "mobi", "balão de fala"].map((t, i) => `
+        <div class="vitrine-adm"><span class="vitrine-adm-foto" aria-hidden="true"></span>
+          <label class="admin-campo">${i + 1}º item<input class="figura" data-vitrine="${i}" list="vitrineNomes" maxlength="160" placeholder="Automático: ${t} mais curtido"></label></div>`).join("")}
+      </div>
+      <button type="button" class="cta" id="vitrineSalvar" style="margin-top:12px">Salvar itens</button>
+      <p class="dica" id="vitrineMsg" role="status"></p>
+    </section>
     <div class="admin-grade">
       <section class="admin-bloco">
         <h3>Adicionar item ao catálogo</h3>
@@ -19752,6 +19848,7 @@ function adminItens(alvo){
       </section>
     </div>`;
 
+  ligarVitrineAdmin();
   const campoTipo = document.getElementById("itemTipo");
   const camposRoupa = document.getElementById("itemCamposRoupa");
   const alternarCamposRoupa = () => { camposRoupa.style.display = campoTipo.value === "roupa" ? "" : "none"; };

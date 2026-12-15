@@ -164,7 +164,7 @@ test('raridade: segue o preço do robô, e a tabela do admin só vale sem preço
 test('avaliação: usa o nick e o ID da sessão, nunca os do corpo, e não vai direto para o site', async () => {
   const { default: registro } = await import('../api/registro.js');
   const res = resposta();
-  await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.1' }, body: { acao: 'avaliacao', texto: 'Adorei comprar aqui!', nick: 'OutraPessoa', de: '999999', ativo: true } }, res);
+  await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.1' }, body: { acao: 'avaliacao', texto: 'Adorei comprar aqui! Atendimento rápido, tiraram todas as minhas dúvidas.', nick: 'OutraPessoa', de: '999999', ativo: true } }, res);
   assert.equal(res.statusCode, 200);
   const guardada = JSON.parse(dados.get('site:avaliacoes')['123456']);
   assert.equal(guardada.nick, 'Teste');
@@ -175,31 +175,51 @@ test('avaliação: usa o nick e o ID da sessão, nunca os do corpo, e não vai d
 
 test('avaliação: recusa texto curto, gigante ou que não é texto, e limita os envios', async () => {
   const { default: registro } = await import('../api/registro.js');
-  for (const texto of ['oi', '', null, { a: 1 }, ['x'.repeat(50)], 'a'.repeat(501), '\u202e\u200b'.repeat(30)]) {
+  for (const texto of ['oi', '', null, { a: 1 }, ['x'.repeat(80)], 'a'.repeat(59), 'curto' + ' '.repeat(80) + 'demais', 'a\n\n'.repeat(25), 'a'.repeat(501), '\u202e\u200b'.repeat(30)]) {
     const res = resposta();
     await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.' + Math.random() }, body: { acao: 'avaliacao', texto } }, res);
     assert.equal(res.statusCode, 400, `aceitou ${JSON.stringify(texto)?.slice(0, 40)}`);
   }
   let ultimo;
-  for (let i = 0; i < 6; i++) { ultimo = resposta(); await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.2' }, body: { acao: 'avaliacao', texto: 'Muito bom mesmo ' + i } }, ultimo); }
+  for (let i = 0; i < 6; i++) { ultimo = resposta(); await registro({ method: 'POST', query: {}, headers: { 'x-real-ip': '9.9.9.2' }, body: { acao: 'avaliacao', texto: 'Muito bom mesmo, recomendo para todo mundo que joga Habbo e curte NFT ' + i } }, ultimo); }
   assert.equal(ultimo.statusCode, 429);
 });
 
 test('avaliação: admin só aprova o texto que leu (se a pessoa trocou, recusa), e não repete', async () => {
   const { enviarAvaliacao, tirarDaEspera, avaliacoesEsperando } = await import('../lib/avaliacoes.js');
   const s = { discordUserId: '777777', habboName: 'Fulana' };
-  const primeira = (await enviarAvaliacao(s, 'Primeiro texto, bonzinho')).nova;
-  const segunda = (await enviarAvaliacao(s, 'Segundo texto, trocado depois')).nova;
+  const resto = ' com mais de sessenta caracteres, para passar do mínimo que o site pede.';
+  const primeira = (await enviarAvaliacao(s, 'Primeiro texto, bonzinho,' + resto)).nova;
+  const segunda = (await enviarAvaliacao(s, 'Segundo texto, trocado depois,' + resto)).nova;
   assert.equal((await avaliacoesEsperando()).filter((a) => a.de === '777777').length, 1);
   await assert.rejects(tirarDaEspera('777777', primeira.id), /mudou o texto/);
-  assert.equal((await tirarDaEspera('777777', segunda.id)).texto, 'Segundo texto, trocado depois');
+  assert.equal((await tirarDaEspera('777777', segunda.id)).texto, 'Segundo texto, trocado depois,' + resto);
   await assert.rejects(tirarDaEspera('777777', segunda.id), /não está mais/);
   await assert.rejects(tirarDaEspera('__proto__', 'x'), /inválida/);
+});
+
+test('avaliação: aceita exatamente o mínimo, e a página pede o mesmo mínimo que o servidor', async () => {
+  const { enviarAvaliacao, MIN_TEXTO } = await import('../lib/avaliacoes.js');
+  await enviarAvaliacao({ discordUserId: '888888', habboName: 'Fulana' }, 'a'.repeat(MIN_TEXTO));
+  const html = readFileSync(new URL('../privado/catalogo.html', import.meta.url), 'utf8');
+  assert.equal(Number(html.match(/const AVALIACAO_MIN = (\d+);/)[1]), MIN_TEXTO);
 });
 
 test('avaliação: o ID do Discord de quem avaliou não vai para a página', () => {
   const app = readFileSync(new URL('../api/app.js', import.meta.url), 'utf8');
   assert.match(app, /map\(d => \(\{ nick: d\.nick, texto: d\.texto, item: d\.item \|\| "" \}\)\)/);
+});
+
+// ---------- Itens da página inicial (vitrine) ----------
+test('vitrine: só grava três slugs válidos e sem repetir', async () => {
+  const { default: admin } = await import('../api/admin.js');
+  const enviar = async (slugs) => { const res = resposta(); await admin({ method: 'POST', query: {}, headers: {}, body: { acao: 'vitrine-salvar', slugs } }, res); return res.statusCode; };
+  for (const ruim of [null, 'heli-drone', ['a'], ['a', 'b', 'c', 'd'], ['a', 'b', '</script>'], ['a', '__proto__', ''], ['a', { x: 1 }, ''], ['a', 'a', ''], ['a', 'b', 'c'.repeat(81)]])
+    assert.equal(await enviar(ruim), 400, `aceitou ${JSON.stringify(ruim)}`);
+  assert.equal(dados.has('site:vitrine'), false);
+  assert.equal(await enviar(['heli-drone', '', 'origami-azul']), 200);
+  assert.deepEqual(JSON.parse(dados.get('site:vitrine')), ['heli-drone', '', 'origami-azul']);
+  dados.delete('site:vitrine');
 });
 
 // ---------- Cliente: handlers inline não recebem dado interpolado ----------

@@ -21,6 +21,8 @@ import { figurasTrocadas } from "../lib/figura.js";
 const MARCA_SESSAO = "/*SESSAO*/null";
 // Marca que recebe o quarto da página inicial montado pela admin (site:sala, veja api/admin.js).
 const MARCA_SALA = "/*SALA*/null";
+// Os 3 itens de "Toda a coleção" na página inicial, escolhidos em #admin > 📦 Itens (site:vitrine)
+const MARCA_VITRINE = "/*VITRINE*/null";
 // Depoimentos da página inicial (cadastrados em #admin > 💬 Depoimentos; só os visíveis vêm para a página)
 const MARCA_DEPOIMENTOS = "/*DEPOIMENTOS*/null";
 // Quantos visuais as pessoas salvaram no editor (soma de todas as contas). Guardado 10 min na memória.
@@ -75,6 +77,9 @@ async function comSala(html) {
   let sala = null;
   try { sala = await redis("GET", "site:sala"); } catch (erro) { console.error("[api/app] quarto:", erro); }
   html = html.replace(MARCA_SALA, () => (sala || "null").replace(/</g, "\\u003c"));
+  let vitrine = null;
+  try { vitrine = JSON.parse((await redis("GET", "site:vitrine")) || "null"); } catch (erro) { console.error("[api/app] vitrine:", erro); }
+  html = html.replace(MARCA_VITRINE, () => JSON.stringify(Array.isArray(vitrine) ? vitrine : null).replace(/</g, "\\u003c"));
   let depoimentos = [];
   try {
     depoimentos = (JSON.parse((await redis("GET", "site:depoimentos")) || "[]") || [])
