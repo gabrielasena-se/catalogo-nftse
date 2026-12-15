@@ -1131,6 +1131,12 @@ body{background:#16122e}
 .sala-ed-palco .sala-mobi,.sala-ed-palco .sala-avatar{cursor:grab;touch-action:none;user-select:none}
 .sala-ed-palco .sala-mobi:active,.sala-ed-palco .sala-avatar:active{cursor:grabbing}
 .sala-ed-palco .sel{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px #3fd8ff)}
+/* computador: plaquinhas menores, na medida da V2 (o quarto é reduzido, então 20px aqui aparecem como uns 15px) */
+@media(min-width:821px){
+html.com-lateral .heroi-arte .sala-placa span{font-size:20px;line-height:1.1;gap:8px;padding:8px 13px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+html.com-lateral .heroi-arte .sala-placa span::before{width:10px;height:10px}
+html.com-lateral .heroi-arte .sala-placa::after{width:2px;height:28px}
+}
 .sala-ed-palco .sala-placa,.sala-ed-palco .sala-balao{pointer-events:none}
 .sala-ed-palco .sala-placa span::before{animation:none}
 .sala-ed-lado{display:flex;flex-direction:column;gap:10px}
@@ -2414,6 +2420,7 @@ html,body{overflow-x:clip}
 /* título dos novos menor que o da coleção, e mais longe do anúncio dos Cubos */
 /* os 3 títulos da página inicial (novidades, depoimentos, coleção) no mesmo tamanho */
 .novos .novos-txt h2,.titulo-todos h2,.depo-cab h3{font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:8px 0 10px}.novos > .cub-anuncio{margin-bottom:52px}
+@media(min-width:641px){.depo-cab h3{font-size:24px;line-height:1.25;letter-spacing:-.3px;margin-top:12px}}   /* duas linhas numa coluna estreita: menor que os outros títulos */
 @media(max-width:640px){.novos .novos-txt h2,.titulo-todos h2,.depo-cab h3{font-size:22px}.novos > .cub-anuncio{margin-bottom:36px}}
 /* Botões só com ícone no Editor: o nome aparece num balãozinho ao passar o mouse */
 .opt.opt-icone{position:relative;width:44px;height:44px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
@@ -2776,6 +2783,17 @@ html.com-lateral #app > .barra-abas > .abas{max-width:var(--pagina);margin-left:
 @media(min-width:821px){html.com-lateral .heroi{min-height:0;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}html.com-lateral .heroi .sala-caixa{margin-inline:calc(-64px*var(--esc))}html.com-lateral .heroi-arte{min-height:0;padding-top:52px}html.com-lateral .heroi-txt{padding-top:30px;padding-bottom:0}html.com-lateral .heroi + .novos{margin-top:36px}html.com-lateral .vitrine-inicio{margin-top:48px}}
 html.com-lateral #app > .inicio{max-width:var(--pagina);padding-left:calc(var(--margem-pagina) - 8px);padding-right:calc(var(--margem-pagina) - 8px)}
 @media(max-width:820px){html.com-lateral #app > .inicio{padding-left:calc(var(--margem-pagina) - 6px);padding-right:calc(var(--margem-pagina) - 6px)}}
+/* linha das categorias com a ordenação na direita; embaixo, a contagem e a legenda das cores */
+html.com-lateral .abas-com-ordem{flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:16px}
+.abas-lista{display:flex;flex-wrap:wrap;gap:8px}
+html.com-lateral .abas-com-ordem .ordenar{flex:none;gap:0;margin:0;padding:0 0 0 14px;min-height:38px;border-radius:12px;background:rgba(38,52,104,.5);color:#a9b8d0;font-size:13px;transition:background-color .15s}
+html.com-lateral .abas-com-ordem .ordenar:hover{background:rgba(52,70,134,.75)}
+html.com-lateral .abas-com-ordem .ordenar:focus-within{outline:2px solid #3fd8ff;outline-offset:2px}
+html.com-lateral .abas-com-ordem .ordenar select{min-height:38px;margin:0;padding:0 34px 0 8px;border:0;border-radius:12px;color:#fff;font-size:13px;font-weight:800;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23a9b8d0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 13px center transparent}
+html.com-lateral .abas-com-ordem .ordenar option{background:#16204a;color:#fff}
+html.com-lateral .linha-info-grade .legenda-cores{margin:0}
+html.com-lateral .abas-com-ordem{margin-bottom:6px}
+@media(max-width:820px){html.com-lateral .abas-com-ordem{flex-direction:column;align-items:stretch}html.com-lateral .abas-com-ordem .ordenar{justify-content:space-between}html.com-lateral .abas-com-ordem :is(.ordenar,.ordenar select){min-height:44px}html.com-lateral .abas-com-ordem .ordenar select{flex:1;font-size:16px}}
 /* abas de categoria no jeito da V2: canto de 12px, sem borda, fundo discreto; a escolhida em ciano */
 html.com-lateral .aba{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border:0;border-radius:12px;background:rgba(38,52,104,.5);color:#a9b8d0;font-weight:700;transition:background-color .15s,color .15s}
 html.com-lateral .aba:hover{background:rgba(52,70,134,.75);color:#fff}
@@ -9658,6 +9676,8 @@ const EM_V2 = /^\/v2(\/|$)/.test(location.pathname);
 // Fora da /v2 e da /v3, a página inicial mostra só uma vitrine de 3 itens + o card "Ver o catálogo completo";
 // a lista inteira vira uma tela própria: o mesmo endereço com ?catalogo (o "voltar" do navegador funciona).
 const SEPARA_CATALOGO = !EM_V2 && !/^\/v3(\/|$)/.test(location.pathname);
+const TEM_TODOS = EM_V2 || SEPARA_CATALOGO;   // botão "Todos" nas categorias
+if (SEPARA_CATALOGO) aba = "todos";   // o catálogo abre com a coleção inteira
 const naTelaCatalogo = () => SEPARA_CATALOGO && new URLSearchParams(location.search).has("catalogo");
 function enderecoCatalogo(sim){
   const p = new URLSearchParams(location.search);
@@ -9734,23 +9754,24 @@ function vitrineInicioHTML(){
 
 function telaGrade(){
   const busca = semAcento(termo.trim());
-  if (aba !== "roupa" && !(EM_V2 && aba === "todos") && !ABAS.some(a => a.id === aba) && !(ABA_TEMA && aba === ABA_TEMA.id)) aba = "roupa";
+  if (aba !== "roupa" && !(TEM_TODOS && aba === "todos") && !ABAS.some(a => a.id === aba) && !(ABA_TEMA && aba === ABA_TEMA.id)) aba = "roupa";
   // na prévia, os itens de Halloween mais antigos vêm só para a aba do tema
-  const naAba = EM_V2 && aba === "todos" ? (() => true)
+  const naAba = TEM_TODOS && aba === "todos" ? (it => EM_V2 || !SO_TEMA.has(it.slug))
     : ABA_TEMA && aba === ABA_TEMA.id ? itemDoTema : (it => it.tipo === aba && !SO_TEMA.has(it.slug));
   const lista = ordenarLista(CATALOGO.filter(it => naAba(it) && textoDeBusca(it).includes(busca)));
   const qtdGrade = qtdGradeInicial();
 
-  const abas = (EM_V2 ? `
+  const abaTemaHTML = ABA_TEMA ? `
+    <button class="aba aba-tema tema-${ABA_TEMA.cor}" role="tab" aria-selected="${ABA_TEMA.id===aba}" data-aba="${ABA_TEMA.id}">
+      ${ABA_TEMA.icone ? ABA_TEMA.icone + " " : ""}${ABA_TEMA.rotulo}
+    </button>` : "";   // temporada na frente (na v2 quem põe na frente é o ds.css)
+  const abas = (SEPARA_CATALOGO ? abaTemaHTML : "") + (TEM_TODOS ? `
     <button class="aba" role="tab" aria-selected="${aba === "todos"}" data-aba="todos">Todos</button>` : "") + ABAS.map(a => `
     <button class="aba" role="tab" aria-selected="${a.id===aba}" data-aba="${a.id}">
       ${a.rotulo}
-    </button>`).join("") + (ABA_TEMA ? `
-    <button class="aba aba-tema tema-${ABA_TEMA.cor}" role="tab" aria-selected="${ABA_TEMA.id===aba}" data-aba="${ABA_TEMA.id}">
-      ${ABA_TEMA.icone ? ABA_TEMA.icone + " " : ""}${ABA_TEMA.rotulo}
-    </button>` : "");
+    </button>`).join("") + (SEPARA_CATALOGO ? "" : abaTemaHTML);
 
-  const rotuloAba = EM_V2 && aba === "todos" ? "Todos" : ABA_TEMA && aba === ABA_TEMA.id ? ABA_TEMA.rotulo : ((ABAS.find(a => a.id === aba) || {}).rotulo || "");
+  const rotuloAba = TEM_TODOS && aba === "todos" ? "Todos" : ABA_TEMA && aba === ABA_TEMA.id ? ABA_TEMA.rotulo : ((ABAS.find(a => a.id === aba) || {}).rotulo || "");
   // v2: a busca não achou nada nesta categoria, mas acha em "Todos": avisa e sugere os resultados de lá
   const emTodos = EM_V2 && busca && !lista.length && aba !== "todos" ? ordenarLista(CATALOGO.filter(it => textoDeBusca(it).includes(busca))) : [];
   const conteudoGrade = emTodos.length ? `
@@ -9779,8 +9800,9 @@ function telaGrade(){
   const salaHTML = htmlSala(salaAtual(), { nick: nickSala });
   const modoCat = naTelaCatalogo(), modoInicio = SEPARA_CATALOGO && !busca && !modoCat;
   document.documentElement.classList.toggle("modo-inicio", modoInicio);
+  const legendaHTML = `<div class="legenda-cores"><span><i style="background:#9aa3b5"></i>Comum · $</span><span><i style="background:#4fc3f7"></i>Raro · $$</span><span><i style="background:#ff2ee0"></i>Épico · $$$</span><span><i style="background:#ffc93c"></i>Lendário · $$$$</span></div>`;
   const tituloTodos = `<div class="titulo-todos" id="todos"><span class="titulo-pix">▣ catálogo</span><h2>Toda a coleção</h2>
-      <div class="legenda-cores"><span><i style="background:#9aa3b5"></i>Comum · $</span><span><i style="background:#4fc3f7"></i>Raro · $$</span><span><i style="background:#ff2ee0"></i>Épico · $$$</span><span><i style="background:#ffc93c"></i>Lendário · $$$$</span></div></div>`;
+      ${EM_V2 ? legendaHTML : ""}</div>`;
   const inicio = busca ? "" : modoCat ? tituloTodos : `
     <div class="inicio">
       <section class="heroi">
@@ -9830,23 +9852,13 @@ function telaGrade(){
       ${conviteServidorHTML()}
     </div>` + (modoInicio ? vitrineInicioHTML() : tituloTodos);
 
-  // A barra com Visuais/Mobis/Balões fica presa no topo: dá para trocar de aba sem subir a página.
-  app.innerHTML = `
-    ${inicio}
-    <div class="barra-abas">
-      <div class="abas" role="tablist">
-        ${abas}
-      </div>
-    </div>
-    <div class="envoltorio envoltorio-grade">
-      <div class="linha-info-grade">
-        <p class="contador-itens">${esc(rotuloAba)}: ${lista.length} ${lista.length === 1 ? "item exibido" : "itens exibidos"}</p>
-        <label class="ordenar">Ordenar por
+  // no site principal a ordenação fica na linha das categorias e a legenda das cores logo acima das cartas (a v2 monta a dela)
+  const ordenarHTML = `<label class="ordenar">${EM_V2 ? "Ordenar por" : "Ordenar"}
           <select id="ordemGrade">
             ${ORDENS.map(o => `<option value="${o.id}" ${o.id === ordem ? "selected" : ""}>${o.rotulo}</option>`).join("")}
           </select>
-        </label>
-        <p class="dica-clique"><svg class="icone-clique" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        </label>`;
+  const dicaCliqueHTML = `<p class="dica-clique"><svg class="icone-clique" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs><linearGradient id="gradDicaClique" x1="0" y1="0" x2="24" y2="24">
             <stop offset="0" stop-color="#3fd8ff"/><stop offset="1" stop-color="#1593d6"/>
           </linearGradient></defs>
@@ -9857,7 +9869,18 @@ function telaGrade(){
             <line x1="23" y1="8" x2="20.3" y2="8.6"/>
             <line x1="19.5" y1="13.5" x2="17.6" y2="12.2"/>
           </g>
-        </svg> Clique no item para ver mais detalhes</p>
+        </svg> Clique no item para ver mais detalhes</p>`;
+  // A barra com Visuais/Mobis/Balões fica presa no topo: dá para trocar de aba sem subir a página.
+  app.innerHTML = `
+    ${inicio}
+    <div class="barra-abas">
+      ${EM_V2 ? `<div class="abas" role="tablist">${abas}</div>` : `<div class="abas abas-com-ordem"><div class="abas-lista" role="tablist">${abas}</div>${ordenarHTML}</div>`}
+    </div>
+    <div class="envoltorio envoltorio-grade">
+      <div class="linha-info-grade">
+        <p class="contador-itens">${esc(rotuloAba)}: ${lista.length} ${lista.length === 1 ? "item exibido" : "itens exibidos"}</p>
+        ${EM_V2 ? ordenarHTML : legendaHTML}
+        ${EM_V2 ? dicaCliqueHTML : ""}
       </div>
       <div class="grade">${conteudoGrade}</div>
     </div>`;
@@ -9900,7 +9923,7 @@ function telaGrade(){
   ligarDepoimentos();
   app.querySelectorAll("[data-ir-catalogo]").forEach(b => b.onclick = e => {
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // abrir em outra aba continua valendo
-    e.preventDefault(); irCatalogo();
+    e.preventDefault(); irCatalogo("todos");
   });
   app.querySelectorAll("[data-ir-todos]").forEach(b => b.onclick = () => {
     if (SEPARA_CATALOGO) { irCatalogo(); return; }
@@ -19536,7 +19559,7 @@ function abaComABusca(){
   const busca = semAcento(termo.trim());
   if (!busca) return;
   const tem = id => {
-    const naAba = ABA_TEMA && id === ABA_TEMA.id ? itemDoTema : (it => it.tipo === id && !SO_TEMA.has(it.slug));
+    const naAba = SEPARA_CATALOGO && id === "todos" ? (it => !SO_TEMA.has(it.slug)) : ABA_TEMA && id === ABA_TEMA.id ? itemDoTema : (it => it.tipo === id && !SO_TEMA.has(it.slug));
     return CATALOGO.some(it => naAba(it) && textoDeBusca(it).includes(busca));
   };
   if (tem(aba)) return;
@@ -19563,6 +19586,7 @@ window.addEventListener("hashchange", render);
   if (!btn || !menu) return;
   // ícones de linha no estilo do site (ciano; rosa ao passar o mouse)
   const ICONES = {
+    todos: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     roupa: '<path d="M8.5 3.5 4 6 2.5 10l3 1.3L7 10v10.5h10V10l1.5 1.3 3-1.3L20 6l-4.5-2.5c-.6 1.4-2 2.3-3.5 2.3s-2.9-.9-3.5-2.3z"/>',
     furni: '<path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3 12.5a1.5 1.5 0 0 1 3 0V14h12v-1.5a1.5 1.5 0 0 1 3 0V18H3z"/><path d="M5 18v2M19 18v2"/>',
     balao: '<path d="M5 4.5h14A1.5 1.5 0 0 1 20.5 6v9a1.5 1.5 0 0 1-1.5 1.5h-8l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9.5h8M8 12.5h5"/>',
@@ -19574,7 +19598,8 @@ window.addEventListener("hashchange", render);
     tema: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>'
   };
   const icone = a => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (a.tema ? (ICONES[ABA_TEMA.cor] || ICONES.tema) : (ICONES[a.id] || ICONES.tema)) + "</svg>";
-  const abas = [...ABAS, ...(ABA_TEMA ? [{ id: ABA_TEMA.id, rotulo: ABA_TEMA.rotulo, tema: true }] : [])];
+  const doTema = ABA_TEMA ? [{ id: ABA_TEMA.id, rotulo: ABA_TEMA.rotulo, tema: true }] : [];
+  const abas = SEPARA_CATALOGO ? [...doTema, { id: "todos", rotulo: "Todos" }, ...ABAS] : [...ABAS, ...doTema];
   menu.innerHTML = abas.map(a => `<button type="button" data-cat="${a.id}">${icone(a)}${esc(a.rotulo)}</button>`).join("");
   const fechar = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   btn.onclick = e => { e.stopPropagation(); const abrir = menu.hidden; menu.hidden = !abrir; btn.setAttribute("aria-expanded", String(abrir)); };
