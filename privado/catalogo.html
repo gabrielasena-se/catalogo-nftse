@@ -8028,7 +8028,7 @@ const CATALOGO = [
   { slug:"cabelo-bengala-doce", tipo:"roupa", pt:"Cabelo Bengala Doce", en:"Candy Cane Hair",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_candycanehair.gif", peca:"hr-6647-45-1408", desc:"" },
   { slug:"gorro-de-urso-polar", tipo:"roupa", pt:"Gorro de Urso Polar", en:"Floppy Polar Bear Hat",
-    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/crafted/clothing_nft26_polarbearhat.png", peca:"ha-6641-1408", desc:"" },
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/crafted/clothing_nft26_polarbearhat.png", semFoto:true, peca:"ha-6641-1408", desc:"" },   // semFoto: a foto oficial está fora do ar (15/12), mostra o avatar vestindo; tirar quando ela voltar
   { slug:"bengala-doce", tipo:"roupa", pt:"Bengala Doce", en:"Candy Cane Cane",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_candycanecane.png", peca:"mc-6656-0", desc:"" },
   { slug:"chapeu-de-quebra-nozes", tipo:"roupa", pt:"Chapéu de Quebra-Nozes", en:"Nutcracker's Hat",
@@ -8419,7 +8419,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">"
 
 // Arte do card: a imagem do item quando existir, senão o avatar vestindo a peça.
 function arteDoItem(it){
-  if (it.img) return it.img;
+  if (it.img && !it.semFoto) return it.img;
   if (it.peca) return urlAvatar(figura(prov, pecaDoItem(it, it.genero || "M")), { dir:2, size:"l", genero: it.genero || "M" });
   return "";
 }
@@ -9764,7 +9764,8 @@ const EM_V2 = /^\/v2(\/|$)/.test(location.pathname);
 // a lista inteira vira uma tela própria: o mesmo endereço com ?catalogo (o "voltar" do navegador funciona).
 const SEPARA_CATALOGO = !EM_V2 && !/^\/v3(\/|$)/.test(location.pathname);
 const TEM_TODOS = EM_V2 || SEPARA_CATALOGO;   // botão "Todos" nas categorias
-if (SEPARA_CATALOGO) aba = "todos";   // o catálogo abre com a coleção inteira
+// O catálogo abre em Visuais (pedido dela, 15/12). Enquanto a pessoa não escolhe uma aba, a busca procura em Todos.
+let abaEscolhida = false;
 const naTelaCatalogo = () => SEPARA_CATALOGO && new URLSearchParams(location.search).has("catalogo");
 function enderecoCatalogo(sim){
   const p = new URLSearchParams(location.search);
@@ -9778,7 +9779,8 @@ function entrarNoCatalogo(){   // grava a tela do catálogo no histórico (sem d
   history.pushState({ nfPasso: passo }, "", enderecoCatalogo(true) + location.hash);
 }
 function irCatalogo(abaNova){
-  if (abaNova) aba = abaNova;
+  if (abaNova) { aba = abaNova; abaEscolhida = true; }
+  else if (SEPARA_CATALOGO) { aba = termo.trim() ? "todos" : "roupa"; abaEscolhida = false; }
   const busca = document.getElementById("busca");
   if (!SEPARA_CATALOGO) {   // /v2 e /v3: o jeito antigo (desce até a lista)
     if (location.hash) location.hash = ""; else render();
@@ -9852,8 +9854,8 @@ function telaGrade(){
     <button class="aba aba-tema tema-${ABA_TEMA.cor}" role="tab" aria-selected="${ABA_TEMA.id===aba}" data-aba="${ABA_TEMA.id}">
       ${ABA_TEMA.icone ? ABA_TEMA.icone + " " : ""}${ABA_TEMA.rotulo}
     </button>` : "";   // temporada na frente (na v2 quem põe na frente é o ds.css)
-  const abas = (SEPARA_CATALOGO ? abaTemaHTML : "") + (TEM_TODOS ? `
-    <button class="aba" role="tab" aria-selected="${aba === "todos"}" data-aba="todos">Todos</button>` : "") + ABAS.map(a => `
+  const abas = (TEM_TODOS ? `
+    <button class="aba" role="tab" aria-selected="${aba === "todos"}" data-aba="todos">Todos</button>` : "") + (SEPARA_CATALOGO ? abaTemaHTML : "") + ABAS.map(a => `
     <button class="aba" role="tab" aria-selected="${a.id===aba}" data-aba="${a.id}">
       ${a.rotulo}
     </button>`).join("") + (SEPARA_CATALOGO ? "" : abaTemaHTML);
@@ -9974,7 +9976,7 @@ function telaGrade(){
 
   app.querySelectorAll("[data-aba]").forEach(b =>
     b.onclick = () => {
-      aba = b.dataset.aba; render();
+      aba = b.dataset.aba; abaEscolhida = true; render();
       const todos = document.getElementById("todos");
       if (todos) todos.scrollIntoView(); else window.scrollTo(0, 0);
       if (ABA_TEMA && aba === ABA_TEMA.id) explosaoTema(document.querySelector(".aba-tema"));
@@ -10010,7 +10012,7 @@ function telaGrade(){
   ligarDepoimentos();
   app.querySelectorAll("[data-ir-catalogo]").forEach(b => b.onclick = e => {
     if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;   // abrir em outra aba continua valendo
-    e.preventDefault(); irCatalogo("todos");
+    e.preventDefault(); irCatalogo();
   });
   app.querySelectorAll("[data-ir-todos]").forEach(b => b.onclick = () => {
     if (SEPARA_CATALOGO) { irCatalogo(); return; }
@@ -15877,7 +15879,7 @@ function telaItem(it){
     <div class="envoltorio">
       <button class="voltar" id="voltar"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar ao catálogo</button>
       <div class="item">
-        <div class="vitrine${it.img ? " vitrine-cheia" : ""}">${cardArte(it)}</div>
+        <div class="vitrine${it.img && !it.semFoto ? " vitrine-cheia" : ""}">${cardArte(it)}</div>
         <div class="item-info">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <h1>${esc(it.pt)}</h1>
@@ -15957,7 +15959,7 @@ function telaItem(it){
   app.querySelectorAll("[data-tag]").forEach(b => b.onclick = () => {
     // a tag do tema abre a aba do tema (ex.: #Halloween -> aba Halloween)
     if (ABA_TEMA && semAcento(b.dataset.tag) === ABA_TEMA.tag) {
-      termo = ""; aba = ABA_TEMA.id;
+      termo = ""; aba = ABA_TEMA.id; abaEscolhida = true;
       document.getElementById("busca").value = "";
       location.hash = "";
       return;
@@ -17119,7 +17121,7 @@ function arteNotif(n){
 function abrirNotif(n){
   if (n.tipo === "cubos" || n.tipo === "nivel") { location.hash = "#cubos"; return; }
   if (n.tipo === "sorteio" || n.tipo === "loja") { location.hash = "#recompensas"; return; }
-  if (n.tipo === "novidade" && n.qtd > 1) { ordem = "recentes"; irCatalogo(); return; }
+  if (n.tipo === "novidade" && n.qtd > 1) { ordem = "recentes"; irCatalogo(SEPARA_CATALOGO ? "todos" : ""); return; }
   if (itemPorSlug(n.slug)) location.hash = "#item/" + n.slug;
 }
 
@@ -19742,6 +19744,10 @@ function render(){
 // Se a busca não acha nada na aba aberta mas acha em outra (ex.: procurou um mobi estando em Visuais), pula para ela
 function abaComABusca(){
   const busca = semAcento(termo.trim());
+  if (SEPARA_CATALOGO) {
+    if (!naTelaCatalogo()) abaEscolhida = false;   // busca feita de fora do catálogo: procura em tudo
+    if (!abaEscolhida) aba = busca ? "todos" : "roupa";
+  }
   if (!busca) return;
   const tem = id => {
     const naAba = SEPARA_CATALOGO && id === "todos" ? (it => !SO_TEMA.has(it.slug)) : ABA_TEMA && id === ABA_TEMA.id ? itemDoTema : (it => it.tipo === id && !SO_TEMA.has(it.slug));
@@ -19784,7 +19790,7 @@ window.addEventListener("hashchange", render);
   };
   const icone = a => '<svg viewBox="0 0 24 24" aria-hidden="true">' + (a.tema ? (ICONES[ABA_TEMA.cor] || ICONES.tema) : (ICONES[a.id] || ICONES.tema)) + "</svg>";
   const doTema = ABA_TEMA ? [{ id: ABA_TEMA.id, rotulo: ABA_TEMA.rotulo, tema: true }] : [];
-  const abas = SEPARA_CATALOGO ? [...doTema, { id: "todos", rotulo: "Todos" }, ...ABAS] : [...ABAS, ...doTema];
+  const abas = SEPARA_CATALOGO ? [{ id: "todos", rotulo: "Todos" }, ...doTema, ...ABAS] : [...ABAS, ...doTema];
   menu.innerHTML = abas.map(a => `<button type="button" data-cat="${a.id}">${icone(a)}${esc(a.rotulo)}</button>`).join("");
   const fechar = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
   btn.onclick = e => { e.stopPropagation(); const abrir = menu.hidden; menu.hidden = !abrir; btn.setAttribute("aria-expanded", String(abrir)); };
