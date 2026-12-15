@@ -2567,6 +2567,16 @@ html,body{overflow-x:clip}
 /* Peças do editor numa caixa com barra de rolagem própria */
 .rolagem-itens{max-height:calc(100vh - var(--altura-topo,0px) - 210px);min-height:320px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 6px 4px 2px}
 .rolagem-itens::-webkit-scrollbar{width:6px;height:0}
+/* só no site principal: a lista termina dentro da janela e a barra de rolagem é mais larga, fácil de pegar com o mouse */
+@media(min-width:701px){
+  html.com-lateral .rolagem-itens{max-height:var(--altura-lista,calc(100vh - 360px));min-height:240px;scrollbar-width:auto;scrollbar-color:auto}
+  html.com-lateral .provador-editor .espelho{max-height:min(var(--altura-coluna,100vh),calc(100vh - var(--altura-topo,0px) - 24px))}
+  html.com-lateral .rolagem-itens::-webkit-scrollbar{width:14px}
+  html.com-lateral .rolagem-itens::-webkit-scrollbar-track{background:rgba(120,180,255,.1);border-radius:8px}
+  html.com-lateral .rolagem-itens::-webkit-scrollbar-thumb{background:rgba(120,180,255,.5);border-radius:8px;border:3px solid transparent;background-clip:padding-box;min-height:56px}
+  html.com-lateral .rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(120,180,255,.75);background-clip:padding-box}
+}
+.peca-sozinha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;pointer-events:none;filter:drop-shadow(0 0 1px rgba(190,220,255,.75))}
 .rolagem-itens::-webkit-scrollbar-track{background:transparent}
 .rolagem-itens::-webkit-scrollbar-thumb{background:rgba(120,180,255,.35);border-radius:6px}
 .rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(120,180,255,.55)}
@@ -11435,6 +11445,66 @@ async function telaVisuais(){
 }
 
 let editorSelecionados = {};       // tipo -> { id, colors:[cor1, cor2?] } | null
+/* Peças do editor sem o avatar: public/pecas/<tipo>.png tem os desenhos originais do jogo (em cinza, separados por cor)
+   e pecas.json diz onde está cada um: { tipo: { id: [larg, alt, [cor, sx, sy, w, h, x, y], ...] } }.
+   Peça que não estiver lá (nova, por exemplo) continua aparecendo no avatar. */
+let PECAS_DESENHO = null, pecasDesenhoPedido = null;
+const FOLHAS_PECAS = {};
+const VERSAO_PECAS = "20261215";
+function carregarPecasDesenho(){
+  if (!pecasDesenhoPedido) pecasDesenhoPedido = fetch("/pecas/pecas.json?v=" + VERSAO_PECAS).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { PECAS_DESENHO = d; });
+  return pecasDesenhoPedido;
+}
+const desenhoDaPeca = (tipo, id) => SEPARA_CATALOGO && PECAS_DESENHO && Object.hasOwn(PECAS_DESENHO, tipo) && Object.hasOwn(PECAS_DESENHO[tipo], id) ? PECAS_DESENHO[tipo][id] : null;
+function folhaDePecas(tipo){
+  return FOLHAS_PECAS[tipo] || (FOLHAS_PECAS[tipo] = new Promise((ok, erro) => {
+    const im = new Image(); im.onload = () => ok(im); im.onerror = () => { delete FOLHAS_PECAS[tipo]; erro(); };
+    im.src = "/pecas/" + tipo + ".png?v=" + VERSAO_PECAS;
+  }));
+}
+let tintaPecas = null;   // tela de rascunho, reaproveitada para pintar cada camada
+// Pinta a peça na cor escolhida (multiplicar, como o Habbo faz), no dobro do tamanho para ficar nítida
+function pintarPeca(tela, folha, desenho, cores){
+  const [w, h, ...camadas] = desenho;
+  tela.width = w * 2; tela.height = h * 2;
+  const ctx = tela.getContext("2d"); ctx.imageSmoothingEnabled = false;
+  if (!tintaPecas) tintaPecas = document.createElement("canvas");
+  for (const [cor, sx, sy, lw, lh, x, y] of camadas) {
+    const hex = cor && (cores[cor - 1] || cores[0]);
+    if (!hex) { ctx.drawImage(folha, sx, sy, lw, lh, x * 2, y * 2, lw * 2, lh * 2); continue; }
+    tintaPecas.width = lw; tintaPecas.height = lh;
+    const t = tintaPecas.getContext("2d");
+    t.drawImage(folha, sx, sy, lw, lh, 0, 0, lw, lh);
+    t.globalCompositeOperation = "multiply"; t.fillStyle = hex; t.fillRect(0, 0, lw, lh);
+    t.globalCompositeOperation = "destination-in"; t.drawImage(folha, sx, sy, lw, lh, 0, 0, lw, lh);
+    ctx.drawImage(tintaPecas, 0, 0, lw, lh, x * 2, y * 2, lw * 2, lh * 2);
+  }
+}
+// As cores da grade seguem a cor escolhida na categoria; sem escolha, a primeira da paleta
+function desenharPecasEditor(){
+  const porTipo = {};
+  document.querySelectorAll("#gradeEditor canvas[data-peca]").forEach(c => { const [t] = c.dataset.peca.split("-"); (porTipo[t] = porTipo[t] || []).push(c); });
+  for (const tipo in porTipo) {
+    const paleta = FIGUREDATA_COMPLETO.palettes[FIGUREDATA_COMPLETO.settypes[tipo].paletteid] || [];
+    const sel = editorSelecionados[tipo], ids = sel && sel.colors && sel.colors.length ? sel.colors : [];
+    const cores = ids.map(id => (paleta.find(c => c.id === id) || {}).hex).filter(Boolean);
+    if (!cores.length && paleta[0]) cores.push(paleta[0].hex);
+    folhaDePecas(tipo).then(folha => porTipo[tipo].forEach(c => {
+      if (c.isConnected) pintarPeca(c, folha, desenhoDaPeca(tipo, c.dataset.peca.split("-")[1]), cores);
+    })).catch(() => {});
+  }
+}
+// Computador: as três colunas do editor terminam dentro da janela (sem cortar embaixo), com a página lá em cima
+function medirAlturaEditor(){
+  const lista = document.getElementById("rolagemEditor"), editor = document.querySelector(".provador-editor");
+  if (!SEPARA_CATALOGO || !editor) return;
+  const topoDe = el => el.getBoundingClientRect().top + scrollY;
+  const aviso = document.getElementById("barraManutencao");
+  const sobra = innerHeight - 18 - (aviso && aviso.getClientRects().length ? aviso.getBoundingClientRect().height + 10 : 0);
+  editor.style.setProperty("--altura-coluna", Math.max(620, Math.floor(sobra - topoDe(editor))) + "px");
+  if (lista) editor.style.setProperty("--altura-lista", Math.max(240, Math.floor(sobra - topoDe(lista) - 14)) + "px");
+}
+addEventListener("resize", medirAlturaEditor);
 let FIGUREDATA_COMPLETO = null;    // cache do resultado de /api/figuredata
 let editorCarregando = false;
 let editorErroCarregar = "";
@@ -11534,10 +11604,12 @@ async function carregarFiguredataCompleto(){
   editorCarregando = true;
   editorErroCarregar = "";
   telaEditor();
+  if (SEPARA_CATALOGO) carregarPecasDesenho();   // em paralelo
   try {
     const r = VISITANTE ? await fetch(API_BASE + "/api/figuredata?visitante=1", { cache: "no-store" }) : await apiFetch(API_BASE + "/api/figuredata");
     const dados = await r.json();
     if (!r.ok || dados.erro) throw new Error(dados.erro || "erro");
+    if (SEPARA_CATALOGO) await carregarPecasDesenho();
     FIGUREDATA_COMPLETO = dados;
     // mantém a categoria já escolhida (ex.: veio do "Experimentar no Editor de Visuais")
     if (!editorTipoAtivo || !dados.settypes[editorTipoAtivo]) editorTipoAtivo = Object.keys(dados.settypes)[0] || null;
@@ -14482,7 +14554,10 @@ function botaoItemEditor(tipo, s){
   const zona = ZONA_MINIATURA_EDITOR[tipo];
   const classeImg = zona === "corpo" ? "mini-zoom-corpo" : (zona ? "mini-zoom mini-zoom-" + zona : "");
   const sel = editorSelecionados[tipo];
-  const imgMiniatura = `<img src="${esc(urlMiniaturaEditor(tipo, s))}" alt="${esc(rotuloBotao)}" loading="lazy"
+  const sozinha = partesDoTrajeEditor(tipo, s.id).length ? null : desenhoDaPeca(tipo, s.id);
+  const escala = sozinha && Math.min(2, 58 / sozinha[0], 58 / sozinha[1]);   // peça pequena no máximo dobra de tamanho
+  const imgMiniatura = sozinha ? `<canvas class="peca-sozinha" data-peca="${tipo}-${s.id}" aria-hidden="true" width="${sozinha[0] * 2}" height="${sozinha[1] * 2}" style="width:${(sozinha[0] * escala / .76).toFixed(1)}%"></canvas>`
+    : `<img src="${esc(urlMiniaturaEditor(tipo, s))}" alt="${esc(rotuloBotao)}" loading="lazy"
       class="${classeImg}"
       onerror="this.closest('button').style.display='none'">`;
   const ehNft = !!(infoItem && (infoItem.origem === "nft" || infoItem.origem === "parceria"));
@@ -14492,9 +14567,9 @@ function botaoItemEditor(tipo, s){
     : "";
   return `
   <button type="button" class="item-mini${oculta ? " peca-oculta" : ""}${olho ? " pode-ocultar" : ""}" data-tipo="${tipo}" data-id="${s.id}" data-cor="${s.maxCor}"
-    data-codigo="${esc(rotuloBotao)}" aria-pressed="${!!(sel && sel.id === s.id)}">${olho}
+    data-codigo="${esc(rotuloBotao)}"${sozinha ? ` aria-label="${esc(rotuloBotao)}"` : ""} aria-pressed="${!!(sel && sel.id === s.id)}">${olho}
     ${seloEditorHTML(ehDoJogo ? "H" : (infoItem && infoItem.origem), infoItem && infoItem.parceria)}
-    ${zona === "corpo" ? `<span class="recorte-corpo">${imgMiniatura}</span>` : (zona ? `<span class="recorte">${imgMiniatura}</span>` : imgMiniatura)}
+    ${sozinha ? imgMiniatura : zona === "corpo" ? `<span class="recorte-corpo">${imgMiniatura}</span>` : (zona ? `<span class="recorte">${imgMiniatura}</span>` : imgMiniatura)}
     ${semImagemHabbo(tipo, s.id) ? `<span class="sem-imagem">${AVISO_SEM_IMAGEM}</span>` : ""}
   </button>`;
 }
@@ -14586,6 +14661,8 @@ function telaEditor(){
   const caixaAntes = document.getElementById("rolagemEditor");
   const rolagemAntes = caixaAntes ? { chave: caixaAntes.dataset.chave, topo: caixaAntes.scrollTop } : null;
   if (!FIGUREDATA_COMPLETO && !editorCarregando && !editorErroCarregar) carregarFiguredataCompleto();
+  // a lista de peças já tinha vindo de outra tela: falta só a dos desenhos
+  if (SEPARA_CATALOGO && FIGUREDATA_COMPLETO && !PECAS_DESENHO) carregarPecasDesenho().then(() => { if (document.querySelector(".provador-editor")) telaEditor(); });
 
   const disponiveisEditor = FIGUREDATA_COMPLETO ? Object.keys(FIGUREDATA_COMPLETO.settypes) : [];
   const tiposOrdem = ORDEM_CATEGORIAS_EDITOR.filter(t => disponiveisEditor.includes(t))
@@ -14789,6 +14866,8 @@ function telaEditor(){
     </div>`;
 
   medirAlturaTopo();
+  medirAlturaEditor();
+  desenharPecasEditor();
 
   // O desenho do Habbo deixa espaço em cima para chapéus e cabelos altos; mede onde o avatar
   // realmente está na imagem e desloca para ele ficar sempre no meio do espaço.
