@@ -2571,12 +2571,16 @@ html,body{overflow-x:clip}
 @media(min-width:701px){
   html.com-lateral .rolagem-itens{max-height:var(--altura-lista,calc(100vh - 360px));min-height:240px;scrollbar-width:auto;scrollbar-color:auto}
   html.com-lateral .provador-editor .espelho{max-height:min(var(--altura-coluna,100vh),calc(100vh - var(--altura-topo,0px) - 24px))}
+  html.com-lateral .provador-editor .opcoes-itens{grid-template-columns:repeat(auto-fill,66px);gap:8px}
+  html.com-lateral .provador-editor .opcoes-itens .item-mini{width:66px;height:66px;border-radius:12px;font-size:13px}
+  html.com-lateral .provador-editor .opcoes-itens .selo-origem{transform:scale(.86);transform-origin:0 0}
   html.com-lateral .rolagem-itens::-webkit-scrollbar{width:14px}
   html.com-lateral .rolagem-itens::-webkit-scrollbar-track{background:rgba(120,180,255,.1);border-radius:8px}
   html.com-lateral .rolagem-itens::-webkit-scrollbar-thumb{background:rgba(120,180,255,.5);border-radius:8px;border:3px solid transparent;background-clip:padding-box;min-height:56px}
   html.com-lateral .rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(120,180,255,.75);background-clip:padding-box}
 }
-.peca-sozinha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;pointer-events:none;filter:drop-shadow(0 0 1px rgba(190,220,255,.75))}
+.peca-sozinha{position:absolute;pointer-events:none;image-rendering:pixelated}
+.peca-escura{filter:drop-shadow(1px 0 0 #56709f) drop-shadow(-1px 0 0 #56709f) drop-shadow(0 1px 0 #56709f) drop-shadow(0 -1px 0 #56709f)}
 .rolagem-itens::-webkit-scrollbar-track{background:transparent}
 .rolagem-itens::-webkit-scrollbar-thumb{background:rgba(120,180,255,.35);border-radius:6px}
 .rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(120,180,255,.55)}
@@ -11462,23 +11466,50 @@ function folhaDePecas(tipo){
     im.src = "/pecas/" + tipo + ".png?v=" + VERSAO_PECAS;
   }));
 }
+const PECA_CTX = { willReadFrequently: true };   // desenhos pequenos: mais rápido sem passar pela placa de vídeo
 let tintaPecas = null;   // tela de rascunho, reaproveitada para pintar cada camada
-// Pinta a peça na cor escolhida (multiplicar, como o Habbo faz), no dobro do tamanho para ficar nítida
-function pintarPeca(tela, folha, desenho, cores){
-  const [w, h, ...camadas] = desenho;
-  tela.width = w * 2; tela.height = h * 2;
-  const ctx = tela.getContext("2d"); ctx.imageSmoothingEnabled = false;
+// Quantas vezes ampliar a peça, em pontos da tela: só 1x, 1,5x, 2x... (ampliação quebrada, tipo 1,3x, borra o desenho)
+function ampliarPeca(w, h, quadro, dpr){
+  const folga = (quadro - 10) * dpr, total = (quadro - 2) * dpr, maior = Math.max(w, h);
+  const k = Math.floor(Math.min(2 * dpr, folga / maior) * 2 + .01) / 2;
+  return k >= 1 ? k : Math.min(1, total / maior);   // peça comprida: tamanho original; só encolhe se não couber
+}
+// Pinta a peça na cor escolhida (multiplicar, como o Habbo faz)
+// quadro: largura do quadrinho, medida uma vez só para a lista toda (medir a cada peça deixa lento)
+function pintarPeca(tela, folha, desenho, cores, quadro){
+  const [w, h, ...camadas] = desenho, dpr = window.devicePixelRatio || 1;
+  const k = ampliarPeca(w, h, quadro, dpr);
+  // monta grande (ampliação inteira) e reduz uma vez só para o tamanho exato: os pixels continuam definidos
+  const g = Number.isInteger(k) ? k : k > 1 ? k * 2 : 1;
+  const grande = g === k ? tela : document.createElement("canvas");
+  grande.width = w * g; grande.height = h * g;
+  const ctx = grande.getContext("2d", PECA_CTX); ctx.imageSmoothingEnabled = false;
   if (!tintaPecas) tintaPecas = document.createElement("canvas");
   for (const [cor, sx, sy, lw, lh, x, y] of camadas) {
     const hex = cor && (cores[cor - 1] || cores[0]);
-    if (!hex) { ctx.drawImage(folha, sx, sy, lw, lh, x * 2, y * 2, lw * 2, lh * 2); continue; }
+    if (!hex) { ctx.drawImage(folha, sx, sy, lw, lh, x * g, y * g, lw * g, lh * g); continue; }
     tintaPecas.width = lw; tintaPecas.height = lh;
-    const t = tintaPecas.getContext("2d");
+    const t = tintaPecas.getContext("2d", PECA_CTX);
     t.drawImage(folha, sx, sy, lw, lh, 0, 0, lw, lh);
     t.globalCompositeOperation = "multiply"; t.fillStyle = hex; t.fillRect(0, 0, lw, lh);
     t.globalCompositeOperation = "destination-in"; t.drawImage(folha, sx, sy, lw, lh, 0, 0, lw, lh);
-    ctx.drawImage(tintaPecas, 0, 0, lw, lh, x * 2, y * 2, lw * 2, lh * 2);
+    ctx.drawImage(tintaPecas, 0, 0, lw, lh, x * g, y * g, lw * g, lh * g);
   }
+  if (grande !== tela) {
+    tela.width = Math.ceil(w * k); tela.height = Math.ceil(h * k);
+    const c = tela.getContext("2d", PECA_CTX); c.imageSmoothingQuality = "high";
+    c.drawImage(grande, 0, 0, w * k, h * k);
+  }
+  // peça quase toda preta some no fundo escuro: ganha um contorno fino
+  const d = tela.getContext("2d", PECA_CTX).getImageData(0, 0, tela.width, tela.height).data;
+  let cheios = 0, claros = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 120) { cheios++; if (Math.max(d[i], d[i + 1], d[i + 2]) > 95) claros++; }
+  tela.classList.toggle("peca-escura", claros < cheios * .3);
+  // no meio do quadrinho, sempre em cima de um ponto inteiro da tela
+  const px = v => Math.round(v * dpr) / dpr + "px";
+  tela.style.width = tela.width / dpr + "px"; tela.style.height = tela.height / dpr + "px";
+  tela.style.left = px((quadro - tela.width / dpr) / 2);
+  tela.style.top = px((quadro - tela.height / dpr) / 2);
 }
 // As cores da grade seguem a cor escolhida na categoria; sem escolha, a primeira da paleta
 function desenharPecasEditor(){
@@ -11489,9 +11520,12 @@ function desenharPecasEditor(){
     const sel = editorSelecionados[tipo], ids = sel && sel.colors && sel.colors.length ? sel.colors : [];
     const cores = ids.map(id => (paleta.find(c => c.id === id) || {}).hex).filter(Boolean);
     if (!cores.length && paleta[0]) cores.push(paleta[0].hex);
-    folhaDePecas(tipo).then(folha => porTipo[tipo].forEach(c => {
-      if (c.isConnected) pintarPeca(c, folha, desenhoDaPeca(tipo, c.dataset.peca.split("-")[1]), cores);
-    })).catch(() => {});
+    folhaDePecas(tipo).then(folha => {
+      const telas = porTipo[tipo].filter(c => c.isConnected);
+      if (!telas.length) return;
+      const quadro = telas[0].parentElement.clientWidth || 64;
+      telas.forEach(c => pintarPeca(c, folha, desenhoDaPeca(tipo, c.dataset.peca.split("-")[1]), cores, quadro));
+    }).catch(() => {});
   }
 }
 // Computador: as três colunas do editor terminam dentro da janela (sem cortar embaixo), com a página lá em cima
@@ -11504,7 +11538,8 @@ function medirAlturaEditor(){
   editor.style.setProperty("--altura-coluna", Math.max(620, Math.floor(sobra - topoDe(editor))) + "px");
   if (lista) editor.style.setProperty("--altura-lista", Math.max(240, Math.floor(sobra - topoDe(lista) - 14)) + "px");
 }
-addEventListener("resize", medirAlturaEditor);
+let relogioPecas = null;
+addEventListener("resize", () => { medirAlturaEditor(); clearTimeout(relogioPecas); relogioPecas = setTimeout(() => { if (FIGUREDATA_COMPLETO && document.getElementById("gradeEditor")) desenharPecasEditor(); }, 200); });
 let FIGUREDATA_COMPLETO = null;    // cache do resultado de /api/figuredata
 let editorCarregando = false;
 let editorErroCarregar = "";
@@ -14555,8 +14590,7 @@ function botaoItemEditor(tipo, s){
   const classeImg = zona === "corpo" ? "mini-zoom-corpo" : (zona ? "mini-zoom mini-zoom-" + zona : "");
   const sel = editorSelecionados[tipo];
   const sozinha = partesDoTrajeEditor(tipo, s.id).length ? null : desenhoDaPeca(tipo, s.id);
-  const escala = sozinha && Math.min(2, 58 / sozinha[0], 58 / sozinha[1]);   // peça pequena no máximo dobra de tamanho
-  const imgMiniatura = sozinha ? `<canvas class="peca-sozinha" data-peca="${tipo}-${s.id}" aria-hidden="true" width="${sozinha[0] * 2}" height="${sozinha[1] * 2}" style="width:${(sozinha[0] * escala / .76).toFixed(1)}%"></canvas>`
+  const imgMiniatura = sozinha ? `<canvas class="peca-sozinha" data-peca="${tipo}-${s.id}" aria-hidden="true"></canvas>`
     : `<img src="${esc(urlMiniaturaEditor(tipo, s))}" alt="${esc(rotuloBotao)}" loading="lazy"
       class="${classeImg}"
       onerror="this.closest('button').style.display='none'">`;
