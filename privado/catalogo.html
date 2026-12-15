@@ -2589,7 +2589,7 @@ html.com-lateral .provador-editor .pecas-visual li a:is(:hover,:focus-visible){c
 html.com-lateral .provador-editor .pecas-visual .card-preco{font-size:12px;font-weight:700;line-height:1.35}
 html.com-lateral .provador-editor .pecas-visual .cta{margin-top:0!important}
 .peca-sozinha{position:absolute;pointer-events:none;image-rendering:pixelated}
-.peca-escura{filter:drop-shadow(1px 0 0 #56709f) drop-shadow(-1px 0 0 #56709f) drop-shadow(0 1px 0 #56709f) drop-shadow(0 -1px 0 #56709f)}
+.peca-escura{filter:drop-shadow(1px 0 0 #4b5874) drop-shadow(-1px 0 0 #4b5874) drop-shadow(0 1px 0 #4b5874) drop-shadow(0 -1px 0 #4b5874)}
 .rolagem-itens::-webkit-scrollbar-track{background:transparent}
 .rolagem-itens::-webkit-scrollbar-thumb{background:rgba(120,180,255,.35);border-radius:6px}
 .rolagem-itens:hover::-webkit-scrollbar-thumb{background:rgba(120,180,255,.55)}
@@ -11486,11 +11486,22 @@ function ampliarPeca(w, h, quadro, dpr){
   const k = Math.floor(Math.min(2 * dpr, folga / maior) * 2 + .01) / 2;
   return k >= 1 ? k : Math.min(1, total / maior);   // peça comprida: tamanho original; só encolhe se não couber
 }
+// A categoria inteira usa a mesma ampliação, a que serve para a maioria das peças (3 em cada 4): assim um cabelo curto
+// não parece maior que um comprido. Só as miudinhas (brinco, broche) crescem mais, até meio quadrinho.
+function ampliacaoDoTipo(tipo, quadro, dpr){
+  const lados = Object.values(PECAS_DESENHO[tipo]).map(d => Math.max(d[0], d[1])).sort((a, b) => a - b);
+  return Math.max(1, ampliarPeca(lados[Math.floor(lados.length * .75)], 0, quadro, dpr));
+}
+function ampliarNaCategoria(w, h, quadro, dpr, doTipo){
+  const cabe = ampliarPeca(w, h, quadro, dpr);
+  const miuda = Math.floor(quadro / 2 * dpr / Math.max(w, h) * 2) / 2;
+  return Math.min(cabe, Math.max(doTipo, miuda));
+}
 // Pinta a peça na cor escolhida (multiplicar, como o Habbo faz)
 // quadro: largura do quadrinho, medida uma vez só para a lista toda (medir a cada peça deixa lento)
-function pintarPeca(tela, folha, desenho, cores, quadro){
+function pintarPeca(tela, folha, desenho, cores, quadro, doTipo){
   const [w, h, ...camadas] = desenho, dpr = window.devicePixelRatio || 1;
-  const k = ampliarPeca(w, h, quadro, dpr);
+  const k = ampliarNaCategoria(w, h, quadro, dpr, doTipo);
   // monta grande (ampliação inteira) e reduz uma vez só para o tamanho exato: os pixels continuam definidos
   const g = Number.isInteger(k) ? k : k > 1 ? k * 2 : 1;
   const grande = g === k ? tela : document.createElement("canvas");
@@ -11536,7 +11547,8 @@ function desenharPecasEditor(){
       const telas = porTipo[tipo].filter(c => c.isConnected);
       if (!telas.length) return;
       const quadro = telas[0].parentElement.clientWidth || 64;
-      telas.forEach(c => pintarPeca(c, folha, desenhoDaPeca(tipo, c.dataset.peca.split("-")[1]), cores, quadro));
+      const doTipo = ampliacaoDoTipo(tipo, quadro, window.devicePixelRatio || 1);
+      telas.forEach(c => pintarPeca(c, folha, desenhoDaPeca(tipo, c.dataset.peca.split("-")[1]), cores, quadro, doTipo));
     }).catch(() => {});
   }
 }
