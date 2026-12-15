@@ -2869,6 +2869,57 @@ html.com-lateral .item-chips :is(.selo,.tag-item){display:inline-flex;align-item
 html.com-lateral .item-chips .tag-item{cursor:pointer;transition:background-color .15s,color .15s}
 html.com-lateral .item-chips .tag-item:hover{background:#1e2a57;color:#fff}
 html.com-lateral .item-chips .tag-item:focus-visible{outline:2px solid #3fd8ff;outline-offset:2px}
+/* ---------- prévia da sacola (15/12): abre na direita ao clicar na sacola; "Ver sacola completa" leva à página ---------- */
+.sacola-lado{position:fixed;inset:0 0 0 auto;width:min(420px,100vw);height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;box-sizing:border-box;border:0;
+  background:#0e1730;color:var(--texto);font-family:var(--corpo);box-shadow:-18px 0 50px rgba(0,0,0,.45)}
+.sacola-lado[open]{display:flex;flex-direction:column;animation:sacolaLado .22s ease-out}
+.sacola-lado::backdrop{background:rgba(6,10,22,.62)}
+@keyframes sacolaLado{from{transform:translateX(40px);opacity:0}}
+html:has(.sacola-lado[open]){overflow:hidden}
+.sl-topo{display:flex;align-items:center;gap:8px;padding:16px 12px 12px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sl-topo h2{flex:1;margin:0;font:800 20px Sora,var(--corpo);letter-spacing:0}
+.sl-topo h2 small{margin-left:8px;font:600 13px var(--corpo);color:var(--mudo)}
+.sl-x{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:none;color:#c9d4ef;cursor:pointer}
+.sl-x:hover{background:rgba(255,255,255,.08);color:#fff}
+.sl-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sl-lista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px 12px 4px 20px;list-style:none;scrollbar-width:thin;scrollbar-color:rgba(122,174,242,.4) transparent}
+.sl-item{display:grid;grid-template-columns:64px 1fr 44px;column-gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.sl-item:last-child{border-bottom:0}
+.sl-item .sacola-arte{width:64px;height:64px;border-radius:10px}
+.sl-nome{display:block;color:var(--texto);font-size:14.5px;font-weight:700;line-height:1.3;text-decoration:none}
+.sl-nome:hover{color:#7ee9ff}
+.sl-pe{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin-top:6px}
+.sl-pe .sacola-preco small{text-align:left}
+.sl-pe .sac-qtd{border-radius:10px}
+.sl-pe .sac-qtd button{width:36px;height:34px}
+.sl-fora{margin:6px 0 0;font-size:12px;color:var(--mudo)}
+.sl-fim{padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);background:#121c3a}
+.sl-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;color:var(--mudo)}
+.sl-total b{font-size:22px;color:#fff}
+.sl-nota{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--mudo)}
+.sl-acoes{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sl-btn{display:flex;align-items:center;justify-content:center;min-height:46px;box-sizing:border-box;padding:10px 18px;border:0;border-radius:12px;background:#3fd8ff;color:#06122b;font:800 14.5px var(--corpo);text-decoration:none;cursor:pointer;transition:background-color .15s}
+.sl-btn:hover{background:#86e9ff}
+.sl-btn.leve{background:rgba(255,255,255,.07);color:#fff}
+.sl-btn.leve:hover{background:rgba(255,255,255,.14)}
+.sl-btn:disabled{opacity:.5;cursor:default}
+.sl-pagar{flex-direction:column;gap:1px;min-height:54px;padding:7px 18px;line-height:1.25}
+.sl-pagar b{font-size:15px}.sl-pagar small{font-size:12.5px;font-weight:700}
+.sl-btn svg{width:20px;height:20px;margin-right:8px;flex:none}
+.sl-seguro{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 4px;font-size:12.5px;font-weight:700;color:#5fe3b0}
+.sl-seguro svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl-link{align-self:center;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:#7ee9ff;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sl-link:hover{color:#fff}
+.sl-resposta .sacola-ok{margin-top:4px;font-size:13px;line-height:1.45}
+.sl-resposta .sacola-ok .cta{border:0;border-radius:12px;background:#3fd8ff;margin-top:10px;padding:11px 18px}
+.sl-resposta p.aviso-sem-imagem{margin:8px 0 0}
+.sl-vazia{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--mudo);font-size:14px;line-height:1.5}
+.sl-vazia b{color:#fff;font-size:17px}
+.sl-vazia .sl-btn{margin-top:10px}
+.sacola-lado :is(a,button):focus-visible{outline:2px solid #3fd8ff;outline-offset:2px}
+.sacola-lado .sac-qtd button:focus-visible{outline-offset:-3px;border-radius:9px}
+@media(max-width:820px){.sl-pe .sac-qtd button{width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.sacola-lado[open]{animation:none}.sl-btn{transition:none}}
 .ir-topo{position:fixed;right:20px;bottom:var(--fundo-botao,18px);z-index:40;width:46px;height:46px;border-radius:50%;padding:0;
   display:grid;place-items:center;border:1px solid rgba(122,174,242,.45);background:linear-gradient(145deg,#24407a,#2e2860);color:#fff;cursor:pointer;
   box-shadow:0 8px 22px rgba(0,0,0,.45);transition:opacity .2s,transform .2s,bottom .2s}
@@ -10000,7 +10051,7 @@ function telaGrade(){
     if (balao) falarSala(app, FALAS_SALA[destino] || "");
     setTimeout(() => {
       if (destino === "editor") { location.hash = "#editor"; return; }
-      if (destino === "sacola") { location.hash = "#sacola"; return; }
+      if (destino === "sacola") { if (!document.documentElement.classList.contains("com-lateral") || !abrirSacolaLado()) location.hash = "#sacola"; return; }
       if (destino === "novos") { const s1 = document.getElementById("novos"); if (s1) s1.scrollIntoView({ behavior: "smooth" }); return; }
       if (SEPARA_CATALOGO) { irCatalogo(destino === "tema" && ABA_TEMA ? ABA_TEMA.id : destino); return; }
       aba = destino === "tema" && ABA_TEMA ? ABA_TEMA.id : destino; render();
@@ -11137,9 +11188,7 @@ function telaSacola(){
   app.querySelectorAll("[data-tirar]").forEach(b => b.onclick = () => toggleSacola(b.dataset.tirar));
   const mudarQtd = (slug, d) => {
     const it = itens.find(x => x.slug === slug); if (!it) return;
-    qtdNaSacola[slug] = Math.max(1, Math.min(unidadesItem(it).length, qtdItem(it) + d));
-    if (qtdNaSacola[slug] === 1) delete qtdNaSacola[slug];
-    try { localStorage.setItem("sacolaQtd", JSON.stringify(qtdNaSacola)); } catch (e) {}
+    mudarQtdSacola(it, d);
     const y = scrollY; telaSacola(); scrollTo(0, y);
   };
   app.querySelectorAll("[data-mais]").forEach(b => b.onclick = () => mudarQtd(b.dataset.mais, 1));
@@ -11202,41 +11251,46 @@ function telaSacola(){
   };
 
   botao.onclick = async () => {
-    const lista = marcados();
-    const resultado = document.getElementById("sacolaResultado");
     botao.disabled = true; botao.textContent = "Enviando...";
-    try {
-      const r = await apiFetch(API_BASE + "/api/sacola", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ acao: "perguntar", modo: PIX_MODO ? "comprar" : "", qtds: PIX_MODO ? Object.fromEntries(lista.map(it => [it.slug, qtdNaSacola[it.slug] || 1])) : undefined, itens: lista.map(it => ({ slug: it.slug, nome: it.pt, nomeIngles: it.en, tipo: it.tipo })) })
-      });
-      const dados = await r.json();
-      if (!r.ok) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui enviar agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
-      const totalUn = PIX_MODO ? lista.reduce((n, it) => n + (qtdNaSacola[it.slug] || 1), 0) : lista.length;
-      if (dados.modo === "bot") {
-        resultado.innerHTML = `
-          <div class="sacola-ok">
-            <p><b>Pronto! Seu ticket foi aberto no Discord</b> com ${totalUn === 1 ? "o item" : `os ${totalUn} itens`} que você escolheu. A equipe vai te responder por lá.</p>
-            <a class="cta" href="${esc(dados.link)}" target="_blank" rel="noopener">Ir para o ticket</a>
-          </div>`;
-      } else {
-        // o bot ainda não abre o ticket sozinho: a lista vai para a equipe e fica copiada para a pessoa colar no ticket
-        const texto = (PIX_MODO ? "Quero comprar:\n" : "Quero saber o preço de:\n") + lista.map(it => `• ${PIX_MODO && (qtdNaSacola[it.slug] || 1) > 1 ? (qtdNaSacola[it.slug]) + "× " : ""}${it.pt} (${it.en})`).join("\n");
-        let copiou = false;
-        try { await navigator.clipboard.writeText(texto); copiou = true; } catch (e) {}
-        resultado.innerHTML = `
-          <div class="sacola-ok">
-            <p><b>Enviamos a sua lista para o atendimento da NFT-SE!</b> Agora é só abrir um ticket no Discord${copiou ? " e colar a lista (ela já está copiada)" : " e colar a lista abaixo"}.</p>
-            ${copiou ? "" : `<textarea class="figura" rows="${Math.min(8, lista.length + 1)}" readonly>${esc(texto)}</textarea>`}
-            <a class="cta" href="${esc(dados.link)}" target="_blank" rel="noopener">Abrir o canal de tickets</a>
-          </div>`;
-      }
-      botao.textContent = "Pedido enviado ✓";
-    } catch (e) {
-      resultado.innerHTML = `<p class="aviso-sem-imagem">Não consegui enviar agora. Tente de novo em instantes.</p>`;
-      atualizarBotao();
-    }
+    if (await pedirPeloDiscord(marcados(), document.getElementById("sacolaResultado"))) botao.textContent = "Pedido enviado ✓";
+    else atualizarBotao();
   };
+}
+
+// Manda os itens para o atendimento (abre o ticket, ou deixa a lista copiada) e escreve a resposta em "resultado".
+// Usado pela página da sacola e pela prévia. Devolve true quando o pedido foi enviado.
+async function pedirPeloDiscord(lista, resultado){
+  try {
+    const r = await apiFetch(API_BASE + "/api/sacola", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ acao: "perguntar", modo: PIX_MODO ? "comprar" : "", qtds: PIX_MODO ? Object.fromEntries(lista.map(it => [it.slug, qtdNaSacola[it.slug] || 1])) : undefined, itens: lista.map(it => ({ slug: it.slug, nome: it.pt, nomeIngles: it.en, tipo: it.tipo })) })
+    });
+    const dados = await r.json();
+    if (!r.ok) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui enviar agora. Tente de novo em instantes.")}</p>`; return false; }
+    const totalUn = PIX_MODO ? lista.reduce((n, it) => n + (qtdNaSacola[it.slug] || 1), 0) : lista.length;
+    if (dados.modo === "bot") {
+      resultado.innerHTML = `
+        <div class="sacola-ok">
+          <p><b>Pronto! Seu ticket foi aberto no Discord</b> com ${totalUn === 1 ? "o item" : `os ${totalUn} itens`} que você escolheu. A equipe vai te responder por lá.</p>
+          <a class="cta" href="${esc(dados.link)}" target="_blank" rel="noopener">Ir para o ticket</a>
+        </div>`;
+    } else {
+      // o bot ainda não abre o ticket sozinho: a lista vai para a equipe e fica copiada para a pessoa colar no ticket
+      const texto = (PIX_MODO ? "Quero comprar:\n" : "Quero saber o preço de:\n") + lista.map(it => `• ${PIX_MODO && (qtdNaSacola[it.slug] || 1) > 1 ? (qtdNaSacola[it.slug]) + "× " : ""}${it.pt} (${it.en})`).join("\n");
+      let copiou = false;
+      try { await navigator.clipboard.writeText(texto); copiou = true; } catch (e) {}
+      resultado.innerHTML = `
+        <div class="sacola-ok">
+          <p><b>Enviamos a sua lista para o atendimento da NFT-SE!</b> Agora é só abrir um ticket no Discord${copiou ? " e colar a lista (ela já está copiada)" : " e colar a lista abaixo"}.</p>
+          ${copiou ? "" : `<textarea class="figura" rows="${Math.min(8, lista.length + 1)}" readonly>${esc(texto)}</textarea>`}
+          <a class="cta" href="${esc(dados.link)}" target="_blank" rel="noopener">Abrir o canal de tickets</a>
+        </div>`;
+    }
+    return true;
+  } catch (e) {
+    resultado.innerHTML = `<p class="aviso-sem-imagem">Não consegui enviar agora. Tente de novo em instantes.</p>`;
+    return false;
+  }
 }
 
 // Filtro da página de favoritos: aba (todos, visuais, mobis, balões) e busca só dentro dos favoritos.
@@ -16491,6 +16545,11 @@ const unidadesItem = it => (it.preco > 0 && !it.consulte) ? [it.preco, ...(it.pr
 const qtdItem = it => Math.max(1, Math.min(unidadesItem(it).length || 1, Math.floor(qtdNaSacola[it.slug] || 1)));
 const somaReais = l => Math.round(l.reduce((t, v) => t + v, 0) * 100) / 100;
 const valorSacola = (it, cartao) => somaReais(unidadesItem(it).slice(0, qtdItem(it)).map(v => cartao ? Math.round(v * (1 + ACRESCIMO_CARTAO) * 100) / 100 : v));
+function mudarQtdSacola(it, d){
+  qtdNaSacola[it.slug] = Math.max(1, Math.min(unidadesItem(it).length, qtdItem(it) + d));
+  if (qtdNaSacola[it.slug] === 1) delete qtdNaSacola[it.slug];
+  try { localStorage.setItem("sacolaQtd", JSON.stringify(qtdNaSacola)); } catch (e) {}
+}
 function precoLinhaSacola(it){
   const n = qtdItem(it);
   if (!(it.preco > 0) || it.consulte || n === 1) return precoOuFaixaHTML(it);
@@ -16532,6 +16591,121 @@ async function toggleSacola(slug, redesenhar = true){
     if (estadoSessao === "ATIVA") alert("Não consegui falar com o servidor da sacola agora.");
   }
 }
+
+/* ---------- Prévia da sacola (só no site principal) ----------
+   Clicar na sacola abre um painel na direita, sem sair da página: itens, quantidade, total e os botões para a página
+   inteira, onde fica o pagamento. Ctrl+clique e botão do meio continuam abrindo a página em outra aba. */
+const itensDaSacola = () => CATALOGO.filter(it => minhaSacola.has(it.slug)).sort((a, b) => a.pt.localeCompare(b.pt, "pt-BR", { sensitivity:"base" }));
+function abrirSacolaLado(){
+  if (VISITANTE || estadoSessao !== "ATIVA" || !window.HTMLDialogElement) return false;
+  if (document.querySelector(".sacola-lado[open]")) return true;
+  const d = document.createElement("dialog");
+  d.className = "sacola-lado";
+  d.setAttribute("aria-labelledby", "slTitulo");
+  document.body.appendChild(d);
+  const fechar = () => { if (d.open) d.close(); limpar(); };
+  const limpar = () => {   // na hora, sem esperar o aviso "close" do navegador (que pode atrasar); o Esc passa só pelo "close"
+    if (!d.isConnected) return;
+    window.removeEventListener("hashchange", fechar); window.removeEventListener("popstate", fechar);
+    d.remove();
+    const icone = document.querySelector(".botao-sacola");   // a barra pode ter sido redesenhada: devolve o foco ao ícone novo
+    if (icone && (!document.activeElement || document.activeElement === document.body)) icone.focus({ preventScroll: true });
+  };
+  d.addEventListener("close", limpar);
+  window.addEventListener("hashchange", fechar); window.addEventListener("popstate", fechar);
+  d.addEventListener("click", e => {
+    if (e.target === d) { fechar(); return; }   // clicou fora do painel
+    const b = e.target.closest("button,a"); if (!b) return;
+    if (b.hasAttribute("data-sl-fechar")) { fechar(); return; }
+    if (b.hasAttribute("data-sl-pagar")) {
+      location.hash = "sacola";
+      setTimeout(() => { const p = app.querySelector(".pix-resumo"); if (p) p.scrollIntoView({ block: "center" }); }, 120);
+      return;
+    }
+    if (b.hasAttribute("data-sl-discord")) { discordDaSacolaLado(d, b); return; }
+    if (b.hasAttribute("data-sl-catalogo")) { fechar(); irCatalogo(); return; }
+    const slug = b.dataset.slMais || b.dataset.slMenos || b.dataset.slTirar;
+    const it = slug && CATALOGO.find(x => x.slug === slug); if (!it) return;
+    if (b.dataset.slTirar) { tirarDaSacolaLado(d, b, it); return; }
+    mudarQtdSacola(it, b.dataset.slMais ? 1 : -1);
+    desenharSacolaLado(d);
+    const par = d.querySelector(`.sl-item[data-item="${CSS.escape(slug)}"] .sac-qtd`);
+    const mesmo = par && par.querySelector(b.dataset.slMais ? "[data-sl-mais]" : "[data-sl-menos]");
+    (mesmo && !mesmo.disabled ? mesmo : par && par.querySelector("button:not(:disabled)"))?.focus();
+  });
+  desenharSacolaLado(d);
+  d.showModal();
+  return true;
+}
+async function discordDaSacolaLado(d, b){
+  const rotulo = b.querySelector("span"), resposta = d.querySelector(".sl-resposta");
+  b.disabled = true; rotulo.textContent = "Enviando..."; resposta.innerHTML = "";
+  const foi = await pedirPeloDiscord(itensDaSacola().filter(it => !desmarcadosSacola.has(it.slug)), resposta);
+  if (!b.isConnected) return;   // mexeu na sacola enquanto enviava
+  rotulo.textContent = foi ? "Pedido enviado ✓" : "Comprar pelo Discord";
+  b.disabled = foi;
+  const link = foi && resposta.querySelector("a"); if (link) link.focus();
+}
+async function tirarDaSacolaLado(d, b, it){
+  b.disabled = true;
+  const pos = [...d.querySelectorAll("[data-sl-tirar]")].indexOf(b);
+  await toggleSacola(it.slug, false);
+  if (estadoSessao !== "ATIVA") { if (d.open) d.close(); return; }
+  if (!minhaSacola.has(it.slug)) {   // a página de trás acompanha: o "+" do card e o botão da página do item
+    app.querySelectorAll(`[data-sacola-card="${CSS.escape(it.slug)}"]`).forEach(x => { x.classList.remove("na-sacola"); x.textContent = "+"; x.title = "Adicionar à sacola"; x.setAttribute("aria-label", "Adicionar à sacola"); });
+    const bi = app.querySelector(`[data-sacola="${CSS.escape(it.slug)}"]`);
+    if (bi) { bi.classList.remove("cta-na-sacola"); bi.textContent = "Adicionar à sacola"; bi.parentNode.querySelector(".ver-sacola")?.remove(); }
+  }
+  if (!d.open) return;
+  desenharSacolaLado(d);
+  const resto = d.querySelectorAll("[data-sl-tirar]");
+  (resto[Math.min(pos, resto.length - 1)] || d.querySelector("[data-sl-fechar]")).focus();
+}
+function desenharSacolaLado(d){
+  const itens = itensDaSacola(), rolou = d.querySelector(".sl-lista")?.scrollTop || 0;
+  const X = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+  const topo = `<div class="sl-topo"><h2 id="slTitulo">Minha sacola${itens.length ? `<small>${itens.length} ${itens.length === 1 ? "item" : "itens"}</small>` : ""}</h2>
+    <button type="button" class="sl-x" data-sl-fechar aria-label="Fechar a sacola">${X}</button></div>`;
+  if (!itens.length) {
+    d.innerHTML = topo + `<div class="sl-vazia"><b>Sua sacola está vazia</b><span>Abra um item e clique em Adicionar à sacola.</span>
+      <button type="button" class="sl-btn" data-sl-catalogo>Ver o catálogo</button></div>`;
+    return;
+  }
+  const temPreco = it => it.preco > 0 && !it.consulte, marcado = it => !desmarcadosSacola.has(it.slug);
+  const pagaveis = itens.filter(it => marcado(it) && temPreco(it)), unid = pagaveis.reduce((t, it) => t + qtdItem(it), 0);
+  const semPreco = itens.filter(it => marcado(it) && !temPreco(it)).length;
+  d.innerHTML = topo + `
+    <ul class="sl-lista">${itens.map(it => `
+      <li class="sl-item" data-item="${esc(it.slug)}">
+        <a href="#item/${esc(it.slug)}" class="sacola-arte" tabindex="-1" aria-hidden="true">${cardArte(it)}</a>
+        <div>
+          <a href="#item/${esc(it.slug)}" class="sl-nome">${esc(it.pt)}</a>
+          ${PIX_MODO ? `<div class="sl-pe"><span class="sacola-preco">${precoLinhaSacola(it)}</span>
+            ${unidadesItem(it).length > 1 ? `<span class="sac-qtd"><button type="button" data-sl-menos="${esc(it.slug)}" aria-label="Menos uma unidade de ${esc(it.pt)}" ${qtdItem(it) <= 1 ? "disabled" : ""}>−</button><b>${qtdItem(it)}</b><button type="button" data-sl-mais="${esc(it.slug)}" aria-label="Mais uma unidade de ${esc(it.pt)}" ${qtdItem(it) >= unidadesItem(it).length ? "disabled" : ""}>+</button></span>` : ""}</div>` : ""}
+          ${marcado(it) ? "" : `<p class="sl-fora">Desmarcado na sacola completa: fora do total.</p>`}
+        </div>
+        <button type="button" class="sl-x" data-sl-tirar="${esc(it.slug)}" aria-label="Remover ${esc(it.pt)} da sacola" title="Remover">${X}</button>
+      </li>`).join("")}</ul>
+    <div class="sl-fim">
+      ${PIX_MODO ? `<div class="sl-total"><span>Total no Pix (${unid} ${unid === 1 ? "item" : "itens"})</span><b>${fmtPreco(somaReais(pagaveis.map(it => valorSacola(it))))}</b></div>
+        ${semPreco ? `<p class="sl-nota">${semPreco === 1 ? "1 item está sem preço fixo e não entrou" : semPreco + " itens estão sem preço fixo e não entraram"} no total.</p>` : ""}` : `<p class="sl-nota" style="margin:0">Na sacola completa você escolhe os itens e pergunta o preço.</p>`}
+      <div class="sl-acoes">
+        ${PIX_MODO ? `
+        <button type="button" class="sl-btn sl-pagar" data-sl-pagar ${pagaveis.length ? "" : "disabled"}><b>Finalizar compra</b><small>Pix ou cartão</small></button>
+        <p class="sl-seguro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 5 6v5.4c0 4.3 2.9 7.7 7 9.4 4.1-1.7 7-5.1 7-9.4V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></svg>Pagamento seguro pelo Mercado Pago</p>
+        <button type="button" class="sl-btn leve" data-sl-discord ${itens.some(marcado) ? "" : "disabled"}>${ICONE_DISCORD}<span>Comprar pelo Discord</span></button>
+        <a href="#sacola" class="sl-link">Ver sacola completa</a>` : `<a href="#sacola" class="sl-btn">Ver sacola completa</a>`}
+      </div>
+      <div class="sl-resposta" role="status"></div>
+    </div>`;
+  d.querySelector(".sl-lista").scrollTop = rolou;
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href="#sacola"]');
+  if (!a || a.closest(".sacola-lado") || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  if (!document.documentElement.classList.contains("com-lateral") || location.hash === "#sacola") return;
+  if (abrirSacolaLado()) e.preventDefault();
+});
 
 /* ---------- Volta da página do Mercado Pago (cartão): /?pedido=<id>#sacola ---------- */
 function conferirVoltaDoMercadoPago(){
