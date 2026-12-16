@@ -824,6 +824,11 @@ html.com-lateral .botao-experimentar .exp-curto{display:inline}
 .coracao[aria-pressed="true"]{color:var(--ouro)}
 .coracao-grande{font-size:16px}
 .coracao-grande .coracao-icone{font-size:22px}
+/* coração desenhado (site principal): contorno; cheio e azul-claro quando é favorito */
+.ico-cor{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.coracao .ico-cor{display:block;width:19px;height:19px;fill:none}
+.coracao-grande .ico-cor{width:26px;height:26px}
+.coracao[aria-pressed="true"] .ico-cor{fill:currentColor}
 
 /* ---------- página de administração ---------- */
 .admin-periodo{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
@@ -1227,6 +1232,17 @@ html.com-lateral .busca::placeholder{color:#93a9d8}
 .sino-silenciar svg{display:block;flex:none;position:relative;top:-1px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* janela "Silenciar notificações" */
 .silencio-caixa{max-width:440px;text-align:left;background:#141c3a;padding:24px 22px 22px}
+/* site principal: todas as janelinhas com o mesmo fundo (o fumê azul → roxo das avaliações), a mesma linha em volta e o mesmo título */
+html.com-lateral .convite-fundo{background:rgba(6,10,30,.6)}
+html.com-lateral .convite-caixa{background:linear-gradient(135deg,rgba(22,54,108,.93),rgba(24,28,74,.94) 50%,rgba(52,30,104,.93));border-color:rgba(160,190,255,.2)}
+html.com-lateral .convite-caixa h2:not(.cubos-ganhos-num){font-family:Sora,var(--corpo);font-weight:600;font-size:20px}
+html.com-lateral .convite-caixa p:not([class]){color:#c9d5f0}
+html.com-lateral .convite-caixa .convite-fechar{top:4px;right:4px;width:44px;height:44px;padding:0;font-size:20px;line-height:1;color:#c9d5f0}
+html.com-lateral .convite-caixa .convite-fechar:hover{color:#fff}
+html.com-lateral .convite-fechar:has(+ #conviteTitulo){font-size:14px}   /* este usa o "✕", que é maior que o "×" das outras */
+html.com-lateral .pix-caixa .pix-estado{margin-top:16px}   /* respiro depois do botão */
+html.com-lateral .convite-secundario{color:#8fe6ff}
+html.com-lateral .convite-secundario:hover{color:#fff}
 .silencio-caixa h2{margin:0 36px 6px 0;font-size:20px}
 .silencio-dica{margin:0 0 12px;color:#b8c4e4;font-size:14px;line-height:1.45}
 .silencio-lista{list-style:none;margin:0;padding:0;max-height:min(480px,62vh);overflow-y:auto}
@@ -8712,8 +8728,8 @@ function coracaoHTML(slug, grande){
   const marcado = meusFavoritos.has(slug);
   const n = contagens[slug] || 0;
   return `<button type="button" class="coracao${grande ? " coracao-grande" : ""}"
-    aria-pressed="${marcado}" title="Favoritar" data-fav="${esc(slug)}">
-    <span class="coracao-icone">♥</span>${n || !SEPARA_CATALOGO ? `<span class="coracao-num">${n}</span>` : ""}</button>`;
+    aria-pressed="${marcado}" title="Favoritar"${SEPARA_CATALOGO ? ' aria-label="Favoritar"' : ""} data-fav="${esc(slug)}">
+    <span class="coracao-icone">${CORACAO}</span>${n || !SEPARA_CATALOGO ? `<span class="coracao-num">${n}</span>` : ""}</button>`;
 }
 
 /* ------------------------------ telas ---------------------------------- */
@@ -10055,6 +10071,8 @@ const EM_V2 = /^\/v2(\/|$)/.test(location.pathname);
 // Fora da /v2 e da /v3, a página inicial mostra só uma vitrine de 3 itens + o card "Ver o catálogo completo";
 // a lista inteira vira uma tela própria: o mesmo endereço com ?catalogo (o "voltar" do navegador funciona).
 const SEPARA_CATALOGO = !EM_V2 && !/^\/v3(\/|$)/.test(location.pathname);
+// Coração: no site principal, o mesmo desenho do menu (contorno; cheio quando é favorito); na /v2 e na /v3 elas trocam o "♥" por conta própria
+const CORACAO = !SEPARA_CATALOGO ? "♥" : '<svg class="ico-cor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>';
 const TEM_TODOS = EM_V2 || SEPARA_CATALOGO;   // botão "Todos" nas categorias
 // O catálogo abre em Visuais (pedido dela, 15/12). Enquanto a pessoa não escolhe uma aba, a busca procura em Todos.
 let abaEscolhida = false;
@@ -10227,14 +10245,14 @@ function telaGrade(){
           </div>
           ${depoimentosHTML()}
           ${MOSTRAR_MAIS_CURTIDOS && curtidos.length ? `<div class="ranking-curtidos">
-            <div class="ranking-cab"><span class="novos-pix">♥ a comunidade ama</span><h3>Mais curtidos</h3></div>
+            <div class="ranking-cab"><span class="novos-pix">${CORACAO} a comunidade ama</span><h3>Mais curtidos</h3></div>
             ${curtidos.slice(0, 3).map((it, i) => {
               const mini = it.tipo === "furni" && MEDIDAS_MOBIS[it.slug] ? "/mobis/" + it.slug + ".png" : arteDoItem(it);
               return `<a class="rank-linha" href="#item/${esc(it.slug)}">
                 <span class="rank-pos rank-pos-${i + 1}" role="img" aria-label="${i + 1}º lugar" title="${i + 1}º lugar"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z" fill="currentColor"/><rect x="7" y="19" width="10" height="2.5" rx="1" fill="currentColor"/><path d="M9.5 5.5v3.2a2.5 2.5 0 0 0 1.2 2.1" stroke="#fff" stroke-opacity=".55" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg></span>
                 <span class="rank-mini">${mini ? `<img src="${esc(mini)}" alt="" loading="lazy">` : ""}</span>
                 <span class="rank-nome">${esc(it.pt)}<small>${esc(categoriaDoItem(it) || (ABAS.find(a => a.id === it.tipo) || {}).rotulo || "")}</small></span>
-                ${MOSTRAR_CURTIDAS ? `<span class="rank-qtd">♥ ${contagens[it.slug] || 0}</span>` : ""}</a>`; }).join("")}
+                ${MOSTRAR_CURTIDAS ? `<span class="rank-qtd">${CORACAO} ${contagens[it.slug] || 0}</span>` : ""}</a>`; }).join("")}
           </div>` : ""}
         </div>
       </section>
@@ -17615,7 +17633,7 @@ function textoNotif(n){
 }
 // quanto o favorito baixou, numa etiqueta (ex.: −12%)
 const pctBaixou = n => n.tipo === "baixou" && n.de > 0 ? `<span class="aviso-pct">−${Math.round((1 - n.para / n.de) * 100)}%</span>` : "";
-const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Vendido no mercado", baixou: "♥ Favorito: preço baixou", voltou: "♥ Favorito: voltou", acabando: "♥ Favorito: acabando",
+const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Vendido no mercado", baixou: CORACAO + " Favorito: preço baixou", voltou: CORACAO + " Favorito: voltou", acabando: CORACAO + " Favorito: acabando",
   novidade: "Novidade no catálogo", sorteio: "Sorteio", loja: "Loja de Cubos", nivel: "Subiu de nível" };
 
 // Silenciar notificações: cada tipo pode parar de pular na tela; o que foi silenciado continua guardado na lista do sininho
