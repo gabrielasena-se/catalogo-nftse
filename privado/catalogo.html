@@ -3029,8 +3029,20 @@ html.com-lateral .quarto-botoes button:hover{background:var(--bt2-h);color:#fff}
 html.com-lateral .sacola-qtd{color:#160a2e;font-weight:900}
 @media(min-width:701px){html.com-lateral .topo .auth-area{flex:none;flex-wrap:nowrap}}   /* o avatar não cai para a linha de baixo: quem encolhe é o anúncio */
 /* anúncio do topo com moldura bem leve, da mesma família da busca */
-@media(min-width:1100px){html.com-lateral .anuncios{box-sizing:border-box;padding-right:8px;border:1px solid rgba(120,160,235,.2);border-radius:12px;background:rgba(46,63,117,.28)}
-  html.com-lateral .anuncio{border-radius:11px}}
+/* anúncio sem moldura: um fumê do azul ao roxo que some nas pontas (escolha dela, 16/12); as bolinhas ficam perto do texto */
+@media(min-width:1100px){
+  html.com-lateral .anuncios{isolation:isolate}
+  html.com-lateral .anuncios::before{content:"";position:absolute;z-index:-1;inset:-9px -6px -9px -26px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(63,216,255,.26) 12%,rgba(150,90,255,.3) 45%,transparent 90%);
+    -webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+  html.com-lateral .anuncios:hover::before{filter:brightness(1.35)}
+  html.com-lateral .anuncio:hover{background:none}
+  html.com-lateral .anuncios-janela{flex:0 1 auto;width:402px}   /* cabe o texto mais comprido dos três */
+}
+/* buscar: só o fundo, sem contorno; a linha aparece ao clicar */
+html.com-lateral .topo .busca{border-color:transparent;font-family:var(--corpo)}
+html.com-lateral .topo .busca:hover{background-color:rgba(58,78,140,.62)}
+html.com-lateral .topo .busca:focus{border-color:rgba(95,200,240,.7)}
 /* etiquetas */
 html.com-lateral :is(.etiqueta-uso,.item-proximo,.item-xp,.rec-estoque,.rec-selo,.rec-um){display:inline-flex;align-items:center;box-sizing:border-box;
   min-height:28px;padding:0 12px;border:0;border-radius:8px;font:700 12px/1 var(--corpo)}
