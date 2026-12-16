@@ -12,6 +12,7 @@ function exec([cmd, chave, ...resto]) {
   const c = cmd.toUpperCase();
   if (c === 'GET') return dados.has(chave) ? dados.get(chave) : null;
   if (c === 'SET') { if (resto.includes('NX') && dados.has(chave)) return null; dados.set(chave, String(resto[0])); return 'OK'; }
+  if (c === 'GETDEL') { const v = dados.has(chave) ? dados.get(chave) : null; dados.delete(chave); return v; }
   if (c === 'DEL') return dados.delete(chave) ? 1 : 0;
   if (c === 'INCR') { const n = Number(dados.get(chave) || 0) + 1; dados.set(chave, String(n)); return n; }
   if (c === 'SISMEMBER') return (dados.get(chave) || new Set()).has(resto[0]) ? 1 : 0;
@@ -99,6 +100,45 @@ test('webhook MP: aviso forjado recebe 401 e não consulta o Mercado Pago', asyn
     await sacola(req, res);
     assert.equal(res.statusCode, 401);
     assert.equal(chamadas, 0);
+  } finally {
+    globalThis.fetch = original;
+    delete process.env.MP_WEBHOOK_SECRET;
+    delete process.env.MP_ACCESS_TOKEN;
+  }
+});
+
+test('webhook MP: robô de conferência entra com passe de uso único, só para o pedido dele', async () => {
+  process.env.MP_WEBHOOK_SECRET = 'segredo-de-teste';
+  process.env.MP_ACCESS_TOKEN = 'TOKEN-FALSO';
+  const original = globalThis.fetch;
+  let consultas = 0;
+  // a sacola fala com o Redis por fetch: comando do banco vai para o Redis em memória; o resto conta como consulta ao Mercado Pago
+  globalThis.fetch = async (url, op) => {
+    if (String(url).includes('mercadopago.com')) { consultas++; return new Response('{}'); }
+    return Response.json({ result: exec(JSON.parse(op.body).map(String)) });
+  };
+  const { default: sacola } = await import('../api/sacola.js');
+  const chamar = async (passe, id) => {
+    const res = resposta();
+    await sacola({ method: 'POST', headers: passe === undefined ? {} : { 'x-passe-conferencia': passe }, query: { webhook: 'mp' },
+      body: { type: 'order', data: { id } } }, res);
+    return res.statusCode;
+  };
+  const bom = 'ab'.repeat(32), outro = 'cd'.repeat(32), PEDIDO = 'ORD01PASSEDOROBO';
+  try {
+    assert.equal(await chamar(undefined, PEDIDO), 401);            // sem passe nem assinatura
+    assert.equal(await chamar(bom, PEDIDO), 401);                  // passe inventado
+    assert.equal(await chamar('__proto__', PEDIDO), 401);          // formato errado
+    assert.equal(consultas, 0);
+    dados.set('mp:passe:' + outro, PEDIDO);
+    assert.equal(await chamar(outro, 'ORD01OUTROPEDIDO'), 401);    // passe de um pedido usado em outro
+    assert.equal(consultas, 0);
+    dados.set('mp:passe:' + bom, PEDIDO);
+    assert.equal(await chamar(bom, PEDIDO), 200);                  // certo: consulta o Mercado Pago
+    assert.ok(consultas > 0);
+    const antes = consultas;
+    assert.equal(await chamar(bom, PEDIDO), 401);                  // o mesmo passe não serve duas vezes
+    assert.equal(consultas, antes);
   } finally {
     globalThis.fetch = original;
     delete process.env.MP_WEBHOOK_SECRET;

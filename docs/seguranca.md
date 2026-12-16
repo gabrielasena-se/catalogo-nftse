@@ -52,7 +52,7 @@ Entradas sem login (detalhes em `scripts/seguranca/rotas-publicas.json`):
 |---|---|---|
 | `GET /api/app?visitante=1` | HTML de ~1 MB + 3–4 comandos no Redis | memória (5–10 min); **falta regra no Firewall** |
 | `POST /api/sessao/recompensas` | 3+ leituras no Redis | **falta regra no Firewall** |
-| `POST /api/sacola?webhook=mp` | 1 chamada ao MP + Redis | assinatura HMAC (com a chave), senão 60/min/IP |
+| `POST /api/sacola?webhook=mp` | 1 chamada ao MP + Redis | assinatura HMAC (com a chave) ou passe do robô (60/min/IP), senão 60/min/IP |
 | `POST /api/registro` (prévia) | 4 comandos no Redis | 30/min/IP + consentimento |
 | `GET /api/login-discord` | 1 gravação no Redis | 20/min/IP |
 | `GET /api/catalogo?publico=1` | Redis | cache de CDN 120 s |
@@ -116,7 +116,9 @@ Confira a lista na documentação do Mercado Pago na época.
 
 1. **`MP_WEBHOOK_SECRET`:** Mercado Pago → Suas integrações → Site NFT-SE → Webhooks → copiar a
    "Assinatura secreta" (uma para Teste e outra para Produção) → criar a variável na Vercel → Redeploy.
-   Faça antes do Passo 1 de `ROTEIRO-PRODUCAO.md`.
+   Está nos Passos 1 e 3 de `ROTEIRO-PRODUCAO.md`. O robô de conferência (`scripts/pix-conferir.mjs`) não tem a
+   assinatura: desde 16/12/2026 ele entra com um passe de uso único (`mp:passe:<64 hex>` no Redis, 60 s, preso
+   ao pedido, lido com GETDEL). Antes disso, ligar a chave fazia o site recusar o robô com 401.
 2. **Identificação na Política de Privacidade — risco aceito em 09/12/2026.** Por decisão de quem
    cuida do projeto, a política identifica só "NFT-SE" e o e-mail `contato@nft-se.com`, sem nome ou
    razão social, CPF/CNPJ e endereço. Riscos registrados: falta de transparência (LGPD arts. 6º, VI,

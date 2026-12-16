@@ -9,7 +9,7 @@
     { "rota": "GET /api/catalogo?publico=1", "protecao": "Só os preços. Cache de CDN s-maxage=120." },
     { "rota": "GET /api/figuredata?visitante=1", "protecao": "Dados públicos do Habbo, guardados 1 h na memória." },
     { "rota": "POST /api/registro {acao:previa}", "protecao": "Funil. Exige consentimento no navegador. Limite de 30 por minuto por IP." },
-    { "rota": "POST /api/sacola?webhook=mp", "protecao": "Assinatura HMAC do Mercado Pago (MP_WEBHOOK_SECRET). Sem a chave, limite de 60 por minuto por IP. O pedido sempre é reconsultado no Mercado Pago." },
+    { "rota": "POST /api/sacola?webhook=mp", "protecao": "Assinatura HMAC do Mercado Pago (MP_WEBHOOK_SECRET) ou passe de uso único do robô de conferência (Redis, 60 s, preso ao pedido). Sem a chave, limite de 60 por minuto por IP. O pedido sempre é reconsultado no Mercado Pago." },
     { "rota": "POST /api/sessao/recompensas", "protecao": "Somente leitura. Precisa de rate limit no Firewall da Vercel." },
     { "rota": "POST /api/sessao/sair", "protecao": "Só encerra o token enviado." },
     { "rota": "POST /api/discord", "protecao": "Assinatura Ed25519 conferida antes de tudo." }

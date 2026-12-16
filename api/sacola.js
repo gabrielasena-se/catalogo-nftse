@@ -393,18 +393,29 @@ async function cancelarPedidoPix(sessao, corpo, res, chaveSacola) {
   return res.status(200).json({ ok: true, situacao: p.situacao });
 }
 
+// PASSE DO ROBÔ DE CONFERÊNCIA (scripts/pix-conferir.mjs): ele não tem a assinatura do Mercado Pago.
+// Antes de chamar, grava no Redis um passe sorteado (mp:passe:<64 hex> = id do pedido, 60 s) e manda no
+// cabeçalho x-passe-conferencia. Só quem já tem acesso ao Redis consegue criar um. Aqui o passe é
+// lido e apagado de uma vez (GETDEL): serve uma vez só, e só para aquele pedido.
+async function passeDoRobo(req, mpId) {
+  const passe = String((req.headers || {})["x-passe-conferencia"] || "");
+  if (!/^[0-9a-f]{64}$/.test(passe) || !mpId) return false;
+  if (!(await dentroDoLimite(req, "passe-mp", { max: 60, segundos: 60 }))) return false;
+  try { return (await redis("GETDEL", "mp:passe:" + passe)) === mpId; } catch { return false; }
+}
+
 // Aviso do Mercado Pago: responde 200 sempre (senão ele repete a cada 15 min) e reconsulta o pedido lá.
 async function avisoMercadoPago(req, res) {
   // Rota aberta: sem a assinatura certa, ninguém consegue fazer o site consultar o Mercado Pago
   // em nome dele (cada aviso falso custaria uma chamada à API e ao Redis).
+  const q = req.query || {}, b = (req.body && typeof req.body === "object") ? req.body : {};
+  const mpId = String((b.data && b.data.id) || q["data.id"] || q.id || "").trim();
   const assinatura = assinaturaWebhookValida(req);
-  if (assinatura === false) { console.error("[webhook mp] assinatura inválida"); return res.status(401).json({ ok: false }); }
+  if (assinatura === false && !(await passeDoRobo(req, mpId))) { console.error("[webhook mp] assinatura inválida"); return res.status(401).json({ ok: false }); }
   if (assinatura === null) {
     console.warn("[webhook mp] MP_WEBHOOK_SECRET não configurada: aviso aceito sem conferir a assinatura");
     if (!(await dentroDoLimite(req, "webhook-mp", { max: 60, segundos: 60 }))) return res.status(429).json({ ok: false });
   }
-  const q = req.query || {}, b = (req.body && typeof req.body === "object") ? req.body : {};
-  const mpId = String((b.data && b.data.id) || q["data.id"] || q.id || "").trim();
   const tipo = String(b.type || q.type || q.topic || "");
   if (!PIX_ATIVO() || !/^ORD[0-9A-Za-z]{6,60}$/.test(mpId) || (tipo && tipo !== "order")) return res.status(200).json({ ok: true, ignorado: true });
   // no máximo uma consulta por pedido a cada 5 s (o Mercado Pago às vezes manda o mesmo aviso repetido)
