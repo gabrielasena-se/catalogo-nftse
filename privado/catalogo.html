@@ -3084,13 +3084,17 @@ html.com-lateral #app .visual-acoes .copiado{color:#6ee7a8}
 html.com-lateral #app > :not(.inicio) h1{font:600 30px/1.2 Sora,var(--corpo)!important;letter-spacing:-.5px}
 html.com-lateral #app > :not(.inicio) h1:is(.cub-h1,.rec-h1){margin-bottom:8px!important}
 html.com-lateral #app > .envoltorio h1.cub-h1:not(:has(+ .dica)){margin-bottom:16px!important}   /* sem frase embaixo: respiro maior até o conteúdo */
-html.com-lateral #app > .envoltorio :is(.secao h2,.rec-titulo,.rec-premio-card h2){font:600 20px/1.3 Sora,var(--corpo)!important;letter-spacing:-.2px!important}
+html.com-lateral #app > .envoltorio :is(.secao h2,.rec-titulo,.rec-premio-card h2,.pet-sugestoes .perfil-sug-tit){font:600 20px/1.3 Sora,var(--corpo)!important;letter-spacing:-.2px!important}
+/* listas de sugestões (efeitos, pets, balões, emblemas): título ao lado do quarto igual ao "No quarto"; dentro de um quadro, um degrau menor */
+html.com-lateral :is(.pet-sugestoes .perfil-sug-tit,.perfil-lado .perfil-sug-tit,.outros-baloes h3){color:var(--texto)}
+html.com-lateral :is(.perfil-lado .perfil-sug-tit,.outros-baloes h3){font:600 16px/1.3 Sora,var(--corpo);letter-spacing:-.2px}
+html.com-lateral .pet-sug span{font-weight:700;color:var(--texto)}
 html.com-lateral #app > .envoltorio .rec-titulo small{font:400 13px var(--corpo);letter-spacing:0}
 html.com-lateral #app > .envoltorio :is(.cub-titulo,.coluna-cores-titulo,.rec-caixa h3){font-size:16px;font-weight:800;line-height:1.35}
 html.com-lateral .busca-favoritos{font-family:var(--corpo)}
 @media(max-width:640px){
   html.com-lateral #app > :not(.inicio) h1{font-size:24px!important}
-  html.com-lateral #app > .envoltorio :is(.secao h2,.rec-titulo,.rec-premio-card h2){font-size:18px!important}
+  html.com-lateral #app > .envoltorio :is(.secao h2,.rec-titulo,.rec-premio-card h2,.pet-sugestoes .perfil-sug-tit){font-size:18px!important}
 }
 /* Recompensas: as seções com título respiram como na página do item (34px em cima; a seguinte também) */
 html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine){margin-top:34px}
@@ -3180,6 +3184,7 @@ html.com-lateral .sacola-pagar > #sacolaResultado > :first-child{margin-top:12px
 }
 /* Meus Cubos: saldo em cima e nível embaixo (pedido dela, 16/12); o botão ocupa a ponta direita do saldo */
 html.com-lateral .cub-trocar{margin:0 0 0 auto}
+@media(min-width:561px){html.com-lateral .cta.cub-trocar{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;font-size:13.5px}}   /* discreto: quem chama atenção ali é o saldo */
 @media(max-width:560px){html.com-lateral .cub-trocar{flex:1 1 100%;text-align:center}}
 </style>
 </head>
@@ -10688,7 +10693,7 @@ async function telaCubinhos(){
         <b class="cub-numero">${fmtCub(c.saldo)}</b>
         <span class="cub-rotulo">${c.saldo === 1 ? "Cubo" : "Cubos"}</span>
       </div>${SEPARA_CATALOGO ? `
-      <a class="cta cub-trocar" href="#recompensas">Trocar por prêmios</a>` : ""}
+      <a class="cta cta-leve cub-trocar" href="#recompensas">Trocar por prêmios</a>` : ""}
     </section>
 
     <section class="cub-bloco">
