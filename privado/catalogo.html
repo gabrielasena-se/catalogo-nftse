@@ -2730,6 +2730,9 @@ html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone[aria-pressed
 .item-mini.peca-oculta{opacity:.45}
 .item-mini.peca-oculta .ocultar-peca{opacity:1}
 @media(hover:none){.item-mini .ocultar-peca{display:none}}
+/* primeiro clique no olho: só avisa; o segundo oculta (para ninguém ocultar sem querer) */
+.item-mini .ocultar-peca.confirmar,.item-mini .ocultar-peca.confirmar:hover{display:flex;opacity:1;background:#3fd8ff;border-color:#3fd8ff;color:#06122b}
+@media(hover:none){.item-mini .ocultar-peca.confirmar{width:32px;height:32px}}
 .ver-ocultas{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 4px;padding:7px 14px;border-radius:10px;
   background:none;border:1px dashed rgba(120,180,255,.3);color:#8fa3c8;font:700 12px var(--corpo);cursor:pointer}
 .ver-ocultas:hover{color:#3fd8ff;border-color:rgba(63,216,255,.6)}
@@ -10355,11 +10358,10 @@ const ICO_DUV = {   // mesmo traço dos ícones do menu
   cubo: '<path d="M12 3.500 19.500 7.800v8.500L12 20.500l-7.500-4.200V7.800zM4.500 7.800 12 12l7.500-4.200M12 12v8.500"/>'
 };
 const icoDuv = id => `<span class="duv-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO_DUV[id]}</svg></span>`;
-// o sorriso dela é um acessório (fa-6396-1) que cobre a boca: para falar, usa as imagens sem ele.
-// Poses: 0 parada sorrindo, 1 boca fechada, 2 boca aberta, 3 e 4 as mesmas com o braço dobrado (crr=0: "segurando" nada)
-const POSES_AT = [["sml", "std", ".fa-6396-1"], ["sml", "std", ""], ["spk", "std", ""], ["sml", "crr=0", ""], ["spk", "crr=0", ""]].map(([gesto, acao, sorriso]) =>
-  `https://www.habbo.com.br/habbo-imaging/avatarimage?figure=hd-6592-1391-10.hr-5795-45.ch-4951-1.lg-3088-110-110.sh-5868-1.he-1607-1.ea-5641-1${sorriso}&size=l&direction=2&head_direction=2&gesture=${gesto}&action=${acao}`);
-const FALA_AT = [2, 1, 4, 3, 4, 3, 4, 4, 3, 2, 1, 4, 3, 4, 3, 1, 0];   // uma pose a cada 160 ms
+// Poses da atendente: 0 parada (boca fechada), 1 boca aberta, 2 e 3 as mesmas com o braço dobrado (crr=0: "segurando" nada)
+const POSES_AT = [["sml", "std"], ["spk", "std"], ["sml", "crr=0"], ["spk", "crr=0"]].map(([gesto, acao]) =>
+  `https://www.habbo.com.br/habbo-imaging/avatarimage?figure=hd-6592-1391-10.hr-5795-45.ch-4951-1.lg-6464-110-110.sh-5868-1.he-1607-1.ea-5641-1.fa-6504-1329.cc-6164-110&size=l&direction=2&head_direction=2&gesture=${gesto}&action=${acao}`);
+const FALA_AT = [1, 0, 3, 2, 3, 2, 3, 3, 2, 1, 0, 3, 2, 3, 2, 0];   // uma pose a cada 160 ms
 let falaAt = 0;
 function atendenteFala(at){
   const poses = [...at.children], mostra = n => poses.forEach((im, i) => im.style.opacity = i === n ? 1 : 0);
@@ -12111,7 +12113,7 @@ let editorSelecionados = {};       // tipo -> { id, colors:[cor1, cor2?] } | nul
    Peça que não estiver lá (nova, por exemplo) continua aparecendo no avatar. */
 let PECAS_DESENHO = null, pecasDesenhoPedido = null;
 const FOLHAS_PECAS = {};
-const VERSAO_PECAS = "20261215";
+const VERSAO_PECAS = "20261216";
 function carregarPecasDesenho(){
   if (!pecasDesenhoPedido) pecasDesenhoPedido = fetch("/pecas/pecas.json?v=" + VERSAO_PECAS).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { PECAS_DESENHO = d; });
   return pecasDesenhoPedido;
@@ -15814,22 +15816,41 @@ function telaEditor(){
     clearTimeout(aviso._t);
     aviso._t = setTimeout(() => { aviso.hidden = true; }, 5000);
   }
+  // Olho da peça: mostrar de novo é direto; ocultar pede um segundo clique (o primeiro só acende o olho e avisa).
+  // Tirando o mouse da peça, ou depois de 4 segundos, volta ao normal.
+  function clicouOlhoEditor(olho){
+    const chave = olho.dataset.ocultar, peca = olho.closest(".item-mini");
+    const oculta = !!(editorOcultas && editorOcultas.has(chave));
+    if (oculta || !SEPARA_CATALOGO || olho.classList.contains("confirmar")) return ocultarPecaEditor(chave, oculta);
+    const nome = t => { olho.dataset.dica = t; olho.setAttribute("aria-label", t); };
+    const desarmar = () => {
+      clearTimeout(olho._t); olho.classList.remove("confirmar"); nome("Ocultar peça");
+      peca.removeEventListener("mouseleave", desarmar);
+      const dica = document.querySelector(".dica-flutuante"); if (dica && dica.textContent.endsWith("para ocultar")) dica.hidden = true;
+    };
+    app.querySelectorAll(".ocultar-peca.confirmar").forEach(o => o._desarmar && o._desarmar());
+    olho._desarmar = desarmar;
+    olho.classList.add("confirmar"); nome(matchMedia("(hover: none)").matches ? "Toque no olho para ocultar" : "Clique de novo para ocultar");
+    olho.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));   // mostra o balãozinho com o aviso
+    peca.addEventListener("mouseleave", desarmar);
+    olho._t = setTimeout(desarmar, 4000);
+  }
   // Cliques das peças da lista: todas (tela nova) ou só as que acabaram de entrar
   function ligarPecasEditor(novas){
     const achar = sel => novas ? novas.flatMap(b => [...(b.matches(sel) ? [b] : []), ...b.querySelectorAll(sel)]) : app.querySelectorAll(sel);
     achar("[data-ocultar]").forEach(s => s.onclick = e => {
       e.stopPropagation(); e.preventDefault();
-      const chave = s.dataset.ocultar;
-      ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
+      clicouOlhoEditor(s);
     });
-    // no celular: segurar o dedo na peça oculta/mostra
+    // no celular: segurar o dedo na peça mostra o olho (tocar nele oculta); numa peça oculta, mostra de novo
     achar(".item-mini.pode-ocultar").forEach(b => {
       let timer = null;
       b.addEventListener("touchstart", () => {
+        delete b.dataset.segurou;
         timer = setTimeout(() => {
           timer = null; b.dataset.segurou = "1";
-          const chave = b.dataset.tipo + "-" + b.dataset.id;
-          ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
+          const olho = b.querySelector(".ocultar-peca");
+          if (olho) clicouOlhoEditor(olho);
         }, 550);
       }, { passive: true });
       const cancelar = () => { if (timer) clearTimeout(timer); timer = null; };
