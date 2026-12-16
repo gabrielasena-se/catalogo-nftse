@@ -2708,6 +2708,16 @@ html.com-lateral .provador-editor .pecas-visual .cta{margin-top:0!important}
 .categorias-fixas .grupos-editor .opt-icone{width:52px;height:42px;border-radius:12px}
 .categorias-fixas .grupos-editor .opt-icone svg{width:24px;height:24px}
 .subcategorias-editor{margin:0;flex-wrap:wrap}
+/* desenhos do jogo nas categorias; a segunda linha sem caixas, só a escolhida com fundinho azul (pedido dela, 16/12) */
+.ico-jogo{display:block;flex:none;image-rendering:pixelated;max-width:100%;object-fit:contain}
+html.com-lateral .categorias-fixas :is(.grupos-editor,.subcategorias-editor) .opt-icone{padding:0;display:inline-flex;align-items:center;justify-content:center}
+html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone{width:48px;height:42px;border-radius:12px;border-color:transparent;background:transparent;box-shadow:none}
+html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone:hover{background:rgba(63,216,255,.08)}
+html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone[aria-pressed="true"]{background:rgba(63,216,255,.18)}
+@media(max-width:700px){
+  html.com-lateral .categorias-fixas .subcategorias-editor{width:100%;flex-wrap:nowrap;gap:2px}
+  html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone{flex:1 1 0;min-width:0;max-width:62px;width:auto;height:44px}
+}
 .separador-grupos{width:1px;align-self:stretch;margin:4px 2px;background:rgba(120,180,255,.2)}
 .coluna-cores .busca-editor{margin-bottom:16px}
 .coluna-cores #buscaEditor{height:38px;box-sizing:border-box;border-radius:10px;width:100%}
@@ -12033,6 +12043,12 @@ const ICONES_EDITOR = {
   sit:'<circle cx="9" cy="4.5" r="2"/><path d="M9 7.5v6.5h6.5v6.5M9 10l4 1.5M4 13v8M4 17h14"/>'
 };
 const icone = (k, tam = 22) => `<svg viewBox="0 0 24 24" width="${tam}" height="${tam}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_EDITOR[k] || ""}</svg>`;
+// Editor (site principal): categorias com os desenhos do guarda-roupa do jogo (public/editor-icones, com contorno claro para o fundo escuro)
+const ICONES_JOGO = { rosto:[21,24], cabeca:[34,24], tronco:[32,23], pernas:[21,23], outros:[24,9], hr:[31,27], ha:[27,24], he:[33,29], ea:[37,18], fa:[29,22], ch:[31,26], cp:[32,26], cc:[33,31], ca:[27,27], lg:[21,22], sh:[39,12], wa:[38,20], pt:[25,23] };
+ICONES_JOGO.mc = ICONES_JOGO.outros;
+const iconeCategoria = (k, reserva) => SEPARA_CATALOGO && ICONES_JOGO[k]
+  ? `<img class="ico-jogo" src="/editor-icones/${k === "mc" ? "outros" : k}.png" width="${ICONES_JOGO[k][0]}" height="${ICONES_JOGO[k][1]}" alt="">`
+  : reserva;
 // Balãozinho com o nome dos botões de ícone (data-dica). Fica solto na página (position fixed),
 // para não ser cortado pelos cartões que têm rolagem.
 (() => {
@@ -15145,7 +15161,7 @@ function telaEditor(){
   const grupoAtivo = grupos.find(g => g.tipos.includes(editorTipoAtivo)) || grupos[0];
   const abasGrupo = grupos.filter(g => g.tipos.length).map(g => `
     <button type="button" class="opt opt-icone" data-grupo="${g.id}" aria-pressed="${g === grupoAtivo}"
-      data-dica="${g.rotulo}" aria-label="${g.rotulo}">${icone(g.icone, 24)}</button>`).join("");
+      data-dica="${g.rotulo}" aria-label="${g.rotulo}">${iconeCategoria(g.id, icone(g.icone, 24))}</button>`).join("");
   // olho lá em cima: mostra/esconde as peças que a pessoa ocultou (só aparece se ela já ocultou alguma)
   const qtdOcultasCat = (editorOcultas && editorTipoAtivo) ? [...editorOcultas].filter(k => k.startsWith(editorTipoAtivo + "-")).length : 0;
   const dicaOcultas = editorVerOcultas ? "Esconder as peças ocultas" : "Ver peças ocultas (" + qtdOcultasCat + ")";
@@ -15156,7 +15172,7 @@ function telaEditor(){
   const abasCategoria = grupoAtivo.tipos.map(tipo => `
     <button type="button" class="opt opt-icone" data-cat="${tipo}" aria-pressed="${editorTipoAtivo === tipo}"
       data-dica="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}" aria-label="${esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}">
-      ${ICONES_EDITOR[tipo] ? icone(tipo, 24) : esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo)}
+      ${iconeCategoria(tipo, ICONES_EDITOR[tipo] ? icone(tipo, 24) : esc(FIGUREDATA_COMPLETO.settypes[tipo].rotulo))}
     </button>`).join("");
 
   let grade = "";
