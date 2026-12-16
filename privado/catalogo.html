@@ -3025,8 +3025,8 @@ html.com-lateral .grade-mais button{box-sizing:border-box;min-height:44px;paddin
 html.com-lateral .grade-mais button:hover{background:var(--bt2-h);color:#fff}
 html.com-lateral .quarto-botoes button{box-sizing:border-box;min-height:36px;padding:0 14px;border:0;background:var(--bt2);color:#e6edff;font:700 13px var(--corpo)}
 html.com-lateral .quarto-botoes button:hover{background:var(--bt2-h);color:#fff}
-/* números do sino e da sacola: escuros sobre o roxo (branco dava ~3,3:1; escuro dá ~6:1) */
-html.com-lateral .sacola-qtd{color:#160a2e;font-weight:900}
+/* números do sino e da sacola */
+html.com-lateral .topo .sacola-qtd{background:#8f45f5;color:#fff;font-weight:800}   /* branco (preferência dela, 16/12); roxo mais forte que o #b56cff para dar leitura: 4,8:1 */
 @media(min-width:701px){html.com-lateral .topo .auth-area{flex:none;flex-wrap:nowrap}}   /* o avatar não cai para a linha de baixo: quem encolhe é o anúncio */
 /* anúncio do topo com moldura bem leve, da mesma família da busca */
 /* anúncio sem moldura: um fumê azul bem sutil que some nas pontas (escolha dela, 16/12); as bolinhas ficam perto do texto */
@@ -3041,10 +3041,8 @@ html.com-lateral .sacola-qtd{color:#160a2e;font-weight:900}
   .anuncio-arte i{position:absolute;border-radius:50%;pointer-events:none}
   html.com-lateral .anuncios-janela{flex:0 1 auto;width:402px}   /* cabe o texto mais comprido dos três */
 }
-/* buscar: só o fundo, sem contorno; a linha aparece ao clicar */
-html.com-lateral .topo .busca{border-color:transparent;font-family:var(--corpo)}
-html.com-lateral .topo .busca:hover{background-color:rgba(58,78,140,.62)}
-html.com-lateral .topo .busca:focus{border-color:rgba(95,200,240,.7)}
+/* buscar: com o contorno azul fino de sempre (preferência dela, 16/12) e a letra do site */
+html.com-lateral .topo .busca{font-family:var(--corpo)}
 @media(min-width:701px){html.com-lateral .topo .busca{height:34px;padding-top:0;padding-bottom:0}}   /* no computador, mais baixo; no celular fica com 40 por causa do dedo */
 /* etiquetas */
 html.com-lateral :is(.etiqueta-uso,.item-proximo,.item-xp,.rec-estoque,.rec-selo,.rec-um){display:inline-flex;align-items:center;box-sizing:border-box;
@@ -3166,6 +3164,7 @@ html.com-lateral #app > .envoltorio:is(.cub-tela,.rec-tela){max-width:calc(980px
 html.com-lateral .secao-colecao,html.com-lateral .linha-movimento > .secao-colecao{max-width:none}
 html.com-lateral :is(.sacola-lista,.pix-resumo,.sacola-ok){max-width:none}
 html.com-lateral .sacola-pagar .pix-botoes{margin-top:14px}
+@media(min-width:641px){html.com-lateral .sacola-lista .sacola-preco{min-width:78px;text-align:right}}   /* preços na mesma coluna: o − e o + não andam de uma linha para a outra */
 html.com-lateral .sacola-pagar > #sacolaResultado > :first-child{margin-top:12px}   /* aviso e resposta não encostam no quadro */
 @media(min-width:1100px){
   /* Sacola: itens à esquerda e o pagamento à direita, acompanhando a rolagem */
@@ -11378,7 +11377,7 @@ function telaSacola(){
           </div>
           <p class="pix-cartao-nota" id="cartaoNota"></p>
           <p class="pix-mp">Pagamentos processados com segurança pelo <b>Mercado Pago</b>. No cartão, você paga na página do Mercado Pago, em até 12x (com juros do cartão).</p>
-          <p class="pix-mp">Prefere comprar falando com a gente? Use <b>Comprar pelo Discord</b>: abrimos um ticket com os itens e combinamos tudo por lá.</p>
+          <p class="pix-mp">Prefere comprar falando com a gente?<br>Use <b>Comprar pelo Discord</b>: abrimos um ticket com os itens e combinamos tudo por lá.</p>
         </div><div id="sacolaResultado"></div></div>` : `<button type="button" class="cta" id="perguntarPreco" style="margin-top:16px"></button><div id="sacolaResultado"></div>`}`}
     </div>`;
 
