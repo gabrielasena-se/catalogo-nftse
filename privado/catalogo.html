@@ -3021,10 +3021,9 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-balcao{position:relative;display:flex;align-items:center;min-height:305px;box-sizing:border-box;padding:24px 34px 24px 296px;border-radius:20px;overflow:hidden;
   background:radial-gradient(ellipse at 20% 78%,rgba(63,216,255,.34),transparent 52%),linear-gradient(150deg,rgba(32,78,148,.5),rgba(70,36,120,.5))}
 /* zoom: "e" é quanto cada pixel do boneco (128 x 220) aumenta; aparece do coque até a camiseta */
-.duv-at{--e:2.3;position:absolute;left:14px;bottom:0;width:calc(128px*var(--e));height:calc(124px*var(--e));overflow:hidden}
+.duv-at{--e:2.1;position:absolute;left:26px;bottom:0;width:calc(128px*var(--e));height:calc(140px*var(--e));overflow:hidden}
 .duv-at img{position:absolute;left:0;top:calc(-30px*var(--e));width:100%;height:calc(220px*var(--e));max-width:none;image-rendering:pixelated}
-.duv-at .duv-at-fala{opacity:0}.duv-at.falando .duv-at-fala{animation:duvFala .36s steps(1) 4}
-@keyframes duvFala{0%{opacity:1}50%{opacity:0}}
+.duv-at img:not(:first-child){opacity:0}
 .duv-fala{display:grid;align-items:center;width:100%}   /* sem balão: balão de fala é só das avaliações (pedido dela, 16/12) */
 .duv-resp{grid-area:1/1;visibility:hidden}.duv-resp.ativa{visibility:visible}   /* todas no mesmo lugar: o painel não muda de tamanho */
 .duv-resp h3{margin:0;font:700 22px/1.3 Sora,var(--corpo);color:#fff}.duv-resp p{margin:10px 0 0;color:#dce7ff;font-size:16.5px;line-height:1.6}.duv-resp b{color:#fff}.duv-resp a{color:#3fd8ff}
@@ -3057,7 +3056,7 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
   .duv-lista details p{padding-right:18px}
 }
 @media(max-width:640px){.duv-ini h2{font-size:22px}}
-@media(prefers-reduced-motion:reduce){.duv-at.falando .duv-at-fala{animation:none}.duv-pergs button{transition:none}}
+@media(prefers-reduced-motion:reduce){.duv-pergs button{transition:none}}
 .vitrine-inicio{max-width:1240px;margin:56px auto 64px;padding:0 26px}
 .vitrine-cab{margin-bottom:22px}
 .vitrine-cab h2{font-family:Sora,var(--corpo);font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:8px 0 10px}
@@ -10357,7 +10356,19 @@ const ICO_DUV = {   // mesmo traço dos ícones do menu
   cubo: '<path d="M12 3.500 19.500 7.800v8.500L12 20.500l-7.500-4.200V7.800zM4.500 7.800 12 12l7.500-4.200M12 12v8.500"/>'
 };
 const icoDuv = id => `<span class="duv-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO_DUV[id]}</svg></span>`;
-const ATENDENTE = "https://www.habbo.com.br/habbo-imaging/avatarimage?figure=hd-6592-1391-10.hr-5795-45.ch-4951-1.lg-5623-1.sh-5868-1.he-1607-1.ea-5641-1.fa-6396-1&size=l&direction=2&head_direction=2&gesture=";
+// o sorriso dela é um acessório (fa-6396-1) que cobre a boca: para falar, usa as imagens sem ele.
+// Poses: 0 parada sorrindo, 1 boca fechada, 2 boca aberta, 3 e 4 as mesmas com o braço dobrado (crr=0: "segurando" nada)
+const POSES_AT = [["sml", "std", ".fa-6396-1"], ["sml", "std", ""], ["spk", "std", ""], ["sml", "crr=0", ""], ["spk", "crr=0", ""]].map(([gesto, acao, sorriso]) =>
+  `https://www.habbo.com.br/habbo-imaging/avatarimage?figure=hd-6592-1391-10.hr-5795-45.ch-4951-1.lg-5623-1.sh-5868-1.he-1607-1.ea-5641-1${sorriso}&size=l&direction=2&head_direction=2&gesture=${gesto}&action=${acao}`);
+const FALA_AT = [2, 1, 4, 3, 4, 3, 4, 4, 3, 2, 1, 4, 3, 4, 3, 1, 0];   // uma pose a cada 160 ms
+let falaAt = 0;
+function atendenteFala(at){
+  const poses = [...at.children], mostra = n => poses.forEach((im, i) => im.style.opacity = i === n ? 1 : 0);
+  clearInterval(falaAt); mostra(0);
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || !at.offsetWidth || !poses.every(im => im.complete && im.naturalWidth)) return;
+  let k = 0; mostra(FALA_AT[0]);
+  falaAt = setInterval(() => { mostra(FALA_AT[++k]); if (k >= FALA_AT.length - 1) clearInterval(falaAt); }, 160);
+}
 const duvidaHTML = d => `<details><summary>${esc(d.p)}${SETA_DUV}</summary><p>${d.r}</p></details>`;
 // Página inicial: a pessoa escolhe a pergunta e a atendente responde ao lado (abas: setas do teclado também trocam)
 function duvidasInicioHTML(){
@@ -10370,7 +10381,7 @@ function duvidasInicioHTML(){
       <div class="duv-pergs" role="tablist" aria-orientation="vertical" aria-labelledby="duvTitulo">${lista.map((d, i) =>
         `<button type="button" role="tab" id="duvP${i}" aria-controls="duvR${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" style="--n:${i}">${icoDuv(d.ico)}<span>${esc(d.p)}</span></button>`).join("")}</div>
       <div class="duv-balcao">
-        <div class="duv-at" aria-hidden="true"><img src="${ATENDENTE}sml" alt="" loading="lazy"><img class="duv-at-fala" src="${ATENDENTE}spk" alt="" loading="lazy"></div>
+        <div class="duv-at" aria-hidden="true">${POSES_AT.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join("")}</div>
         <div class="duv-fala">${lista.map((d, i) => `<div class="duv-resp${i ? "" : " ativa"}" role="tabpanel" id="duvR${i}" aria-labelledby="duvP${i}" style="--n:${i}"><h3>${esc(d.p)}</h3><p>${d.r}</p></div>`).join("")}</div>
       </div>
     </section>`;
@@ -10379,7 +10390,7 @@ function responderDuvida(botao){
   const sec = botao.closest(".duv-ini"), y = botao.getBoundingClientRect().top, at = sec.querySelector(".duv-at");
   sec.querySelectorAll("[role=tab]").forEach(b => { b.setAttribute("aria-selected", b === botao); b.tabIndex = b === botao ? 0 : -1; });
   sec.querySelectorAll(".duv-resp").forEach(r => r.classList.toggle("ativa", r.id === botao.getAttribute("aria-controls")));
-  at.classList.remove("falando"); void at.offsetWidth; at.classList.add("falando");   // recomeça a animação da boca
+  atendenteFala(at);
   // no celular a resposta de cima fecha e a lista encolhe: segura a pergunta tocada no mesmo lugar da tela
   const pulo = botao.getBoundingClientRect().top - y;
   if (Math.abs(pulo) > 1) scrollBy(0, pulo);
