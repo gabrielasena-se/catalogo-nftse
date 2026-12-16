@@ -137,6 +137,7 @@ a{color:var(--ouro)}
 @media(min-width:901px){.pet-sug-grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:none}.pet-sug-grade .pet-sug{padding:16px 10px 14px;font-size:12.5px}.pet-sug-grade .pet-sug img{width:104px;height:104px}}
 .pet-sug{padding:12px 8px 10px}
 .pet-sug img{width:72px;height:72px;border-radius:8px}
+.efeito-ver{min-height:20px;margin:14px 0 0;font-size:13.5px}.efeito-ver a{color:#3fd8ff;text-decoration:none}.efeito-ver a:hover{text-decoration:underline}
 .pet-sug em{font-style:normal;font-size:11px;color:#c9a6ff}
 .perfil-sug a:hover{text-decoration:underline}
 @media (max-width:520px){.perfil-sugestoes{grid-template-columns:repeat(3,1fr)}.perfil-sugestoes .perfil-sug:nth-child(n+7){display:none}}/* no celular: 6 sugestões = 2 fileiras completas */
@@ -3159,8 +3160,10 @@ html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine) + .cub-bloco{margin-to
   html.com-lateral .perf-numeros .rec-rot{white-space:normal}
 }
 /* ---------- Margens (16/12, só no site principal): todas as telas começam e terminam na mesma linha ----------
-   Exceção (pedido dela, 14/12 e 16/12): Meus Cubos e Recompensas ficam mais estreitas e centralizadas, as duas com a mesma margem. */
+   Exceção (pedido dela, 14/12 e 16/12): Meus Cubos e Recompensas ficam mais estreitas e centralizadas. */
 html.com-lateral #app > .envoltorio:is(.cub-tela,.rec-tela){max-width:calc(980px + 2 * var(--margem-pagina))}
+html.com-lateral #app > .envoltorio.cub-tela{max-width:calc(720px + 2 * var(--margem-pagina))}   /* Meus Cubos é um extrato: larga demais, o valor fica longe da descrição (pedido dela, 16/12) */
+html.com-lateral :is(.palco,.vitrine) .vazio{font-size:13px;color:#b9c6e6}
 html.com-lateral .secao-colecao,html.com-lateral .linha-movimento > .secao-colecao{max-width:none}
 html.com-lateral :is(.sacola-lista,.pix-resumo,.sacola-ok){max-width:none}
 html.com-lateral .sacola-pagar .pix-botoes{margin-top:14px}
@@ -8296,7 +8299,7 @@ const CATALOGO = [
   { slug:"cabelo-bengala-doce", tipo:"roupa", pt:"Cabelo Bengala Doce", en:"Candy Cane Hair",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_candycanehair.gif", peca:"hr-6647-45-1408", desc:"" },
   { slug:"gorro-de-urso-polar", tipo:"roupa", pt:"Gorro de Urso Polar", en:"Floppy Polar Bear Hat",
-    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/crafted/clothing_nft26_polarbearhat.png", semFoto:true, peca:"ha-6641-1408", desc:"" },   // semFoto: a foto oficial está fora do ar (15/12), mostra o avatar vestindo; tirar quando ela voltar
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/crafted/clothing_nft26_polarbearhat.png", semFoto:true, peca:"ha-6641-1408", desc:"" },   // semFoto: a foto oficial está fora do ar (15/12); os cards tentam a foto e mostram "Imagem não disponível"; as miniaturas usam o avatar. Tirar quando ela voltar
   { slug:"bengala-doce", tipo:"roupa", pt:"Bengala Doce", en:"Candy Cane Cane",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_candycanecane.png", peca:"mc-6656-0", desc:"" },
   { slug:"chapeu-de-quebra-nozes", tipo:"roupa", pt:"Chapéu de Quebra-Nozes", en:"Nutcracker's Hat",
@@ -8693,10 +8696,11 @@ function arteDoItem(it){
 }
 
 function cardArte(it, altura){
-  const src = arteDoItem(it);
-  if (!src) return `<div class="vazio">Sem imagem cadastrada</div>`;
-  return `<img src="${esc(src)}" alt="${esc(it.pt)}" loading="lazy"
-    onerror="this.outerHTML='&lt;div class=\\'vazio\\'&gt;Sem imagem cadastrada&lt;/div&gt;'">`;
+  const src = it.semFoto && SEPARA_CATALOGO ? it.img : arteDoItem(it);   // foto fora do ar: tenta assim mesmo, para voltar sozinha
+  const semImagem = SEPARA_CATALOGO ? "Imagem não disponível" : "Sem imagem cadastrada";
+  if (!src) return `<div class="vazio">${semImagem}</div>`;
+  return `<img src="${esc(src)}" alt="${esc(it.pt)}" loading="lazy" data-sem="${semImagem}"
+    onerror="this.outerHTML='&lt;div class=\\'vazio\\'&gt;'+this.dataset.sem+'&lt;/div&gt;'">`;
 }
 
 function coracaoHTML(slug, grande){
@@ -11842,9 +11846,10 @@ function pintarPeca(tela, folha, desenho, cores, quadro, doTipo){
   tela.style.top = px((quadro - tela.height / dpr) / 2);
 }
 // As cores da grade seguem a cor escolhida na categoria; sem escolha, a primeira da paleta
-function desenharPecasEditor(){
+// "novas": só as peças que acabaram de entrar na lista; sem isso, desenha todas
+function desenharPecasEditor(novas){
   const porTipo = {};
-  document.querySelectorAll("#gradeEditor canvas[data-peca]").forEach(c => { const [t] = c.dataset.peca.split("-"); (porTipo[t] = porTipo[t] || []).push(c); });
+  (novas ? novas.flatMap(b => [...b.querySelectorAll("canvas[data-peca]")]) : document.querySelectorAll("#gradeEditor canvas[data-peca]")).forEach(c => { const [t] = c.dataset.peca.split("-"); (porTipo[t] = porTipo[t] || []).push(c); });
   for (const tipo in porTipo) {
     const paleta = FIGUREDATA_COMPLETO.palettes[FIGUREDATA_COMPLETO.settypes[tipo].paletteid] || [];
     const sel = editorSelecionados[tipo], ids = sel && sel.colors && sel.colors.length ? sel.colors : [];
@@ -11874,6 +11879,7 @@ let FIGUREDATA_COMPLETO = null;    // cache do resultado de /api/figuredata
 let editorCarregando = false;
 let editorErroCarregar = "";
 let editorTipoAtivo = null;        // categoria (tipo de duas letras) selecionada nas abas
+let deslocamentoAvatarEditor = "";   // último ajuste de altura do avatar: a tela redesenhada já nasce com ele (sem pulo)
 const MEIO_AVATAR_EDITOR = new Map();   // url do avatar -> altura do meio do desenho (para centralizar)
 let editorOcultas = null;           // Set de "tp-123" que a pessoa ocultou no editor (null = ainda não carregou)
 let editorOcultasCarregando = false;
@@ -15056,6 +15062,7 @@ function telaEditor(){
 
   let grade = "";
   let painelCores = "";
+  let pecasEntre = null, totalPecas = 0;   // peças da lista de uma posição à outra (para acrescentar sem redesenhar a tela)
   const termoBusca = semAcento(editorBusca.trim());
   if (FIGUREDATA_COMPLETO && termoBusca) {
     // Busca pelo nome em todas as categorias (peças sem nome entram pelo código, ex.: ch-3030)
@@ -15073,6 +15080,8 @@ function telaEditor(){
     }
     achados.sort((a, b) => (grupoEditor(a.tipo, a.s.id) - grupoEditor(b.tipo, b.s.id)) || (idNovidade(b.s.id) - idNovidade(a.s.id)));   // busca: mesma ordem
     const qtd = editorQtdMostrada.__busca || 55;
+    totalPecas = achados.length;
+    pecasEntre = (de, ate) => achados.slice(de, ate).map(a => botaoItemEditor(a.tipo, a.s)).join("");
     grade = `
       <p class="contador-itens" style="text-align:center;margin:0 0 8px">Busca “${esc(editorBusca.trim())}”: ${achados.length} ${achados.length === 1 ? "item" : "itens"}</p>
       ${achados.length ? `<div class="rolagem-itens" id="rolagemEditor" data-chave="__busca:${esc(termoBusca)}" data-restam="${Math.max(0, achados.length - qtd)}">
@@ -15097,6 +15106,11 @@ function telaEditor(){
     });
     const qtd = editorQtdMostrada[editorTipoAtivo] || 55;
     const visiveis = todos.slice(0, qtd);
+    if (!termoBusca) {
+      const tipoDaLista = editorTipoAtivo;
+      totalPecas = todos.length;
+      pecasEntre = (de, ate) => todos.slice(de, ate).map(s => botaoItemEditor(tipoDaLista, s)).join("");
+    }
     const selAtual = editorSelecionados[editorTipoAtivo];
     const semNenhum = TIPOS_MANDATORIOS_EDITOR.includes(editorTipoAtivo);
     const paleta = FIGUREDATA_COMPLETO.palettes[info.paletteid] || [];
@@ -15182,7 +15196,7 @@ function telaEditor(){
               </span>
             </div>
             <p class="dica" id="avisoNickEditor"></p>
-            <img id="espelhoEditorImg" src="" alt="Pré-visualização do avatar">
+            <img id="espelhoEditorImg" src="" alt="Pré-visualização do avatar"${SEPARA_CATALOGO && deslocamentoAvatarEditor ? ` style="transform:${deslocamentoAvatarEditor}"` : ""}>
             <button type="button" class="avatar-flutuante" id="avatarFlutuante" hidden aria-label="Voltar para o avatar">
               <img id="avatarFlutuanteImg" src="" alt=""></button>
             <div class="girar">
@@ -15242,7 +15256,8 @@ function telaEditor(){
     const aplicar = meio => {
       if (img.dataset.url !== url || meio == null) return;
       const escala = (img.clientHeight || 250) / 220;
-      img.style.transform = "translateY(" + Math.round((110 - meio) * escala) + "px)";
+      deslocamentoAvatarEditor = "translateY(" + Math.round((110 - meio) * escala) + "px)";
+      img.style.transform = deslocamentoAvatarEditor;
     };
     if (MEIO_AVATAR_EDITOR.has(url)) return aplicar(MEIO_AVATAR_EDITOR.get(url));
     const m = new Image();
@@ -15393,9 +15408,23 @@ function telaEditor(){
     const verSeCarrega = () => {
       if (+caixaPecas.dataset.restam <= 0) return;
       if (caixaPecas.scrollTop + caixaPecas.clientHeight < caixaPecas.scrollHeight - 250) return;
+      carregarMaisPecas();
+    };
+    // tela alta: se a caixa ainda não encheu (sem barra para rolar), já mostra mais peças
+    const encherCaixa = () => requestAnimationFrame(() => { if (caixaPecas.isConnected && caixaPecas.scrollHeight <= caixaPecas.clientHeight + 250) verSeCarrega(); });
+    // só acrescenta as peças novas no fim: redesenhar a tela inteira fazia o avatar pular enquanto a pessoa rolava
+    const carregarMaisPecas = () => {
       const chave = editorBusca.trim() ? "__busca" : editorTipoAtivo;
-      editorQtdMostrada[chave] = (editorQtdMostrada[chave] || 55) + 56;
-      telaEditor();
+      const de = editorQtdMostrada[chave] || 55, ate = de + 56;
+      editorQtdMostrada[chave] = ate;
+      if (!SEPARA_CATALOGO || !pecasEntre) { telaEditor(); return; }
+      const lista = document.getElementById("gradeEditor"), jaTinha = lista.children.length;
+      lista.insertAdjacentHTML("beforeend", pecasEntre(de, ate));
+      const novas = [...lista.children].slice(jaTinha);
+      caixaPecas.dataset.restam = Math.max(0, totalPecas - ate);
+      ligarPecasEditor(novas);
+      desenharPecasEditor(novas);
+      encherCaixa();
     };
     caixaPecas.onscroll = verSeCarrega;
     // celular: a lista não tem rolagem própria, então olha a rolagem da página
@@ -15403,15 +15432,11 @@ function telaEditor(){
       const verPagina = () => {
         if (!caixaPecas.isConnected) { removeEventListener("scroll", verPagina); return; }
         if (+caixaPecas.dataset.restam <= 0 || caixaPecas.getBoundingClientRect().bottom > innerHeight + 400) return;
-        removeEventListener("scroll", verPagina);
-        const chave = editorBusca.trim() ? "__busca" : editorTipoAtivo;
-        editorQtdMostrada[chave] = (editorQtdMostrada[chave] || 55) + 56;
-        telaEditor();
+        carregarMaisPecas();   // se a tela for redesenhada, esta caixa sai dela e o aviso se desliga sozinho (linha de cima)
       };
       addEventListener("scroll", verPagina, { passive: true });
     }
-    // tela alta: se a caixa ainda não encheu (sem barra para rolar), já mostra mais peças
-    requestAnimationFrame(() => { if (caixaPecas.isConnected && caixaPecas.scrollHeight <= caixaPecas.clientHeight + 250) verSeCarrega(); });
+    encherCaixa();
   }
 
   // Ocultar / mostrar de novo uma peça (fica guardado na conta do Discord)
@@ -15439,48 +15464,52 @@ function telaEditor(){
     clearTimeout(aviso._t);
     aviso._t = setTimeout(() => { aviso.hidden = true; }, 5000);
   }
-  app.querySelectorAll("[data-ocultar]").forEach(s => s.onclick = e => {
-    e.stopPropagation(); e.preventDefault();
-    const chave = s.dataset.ocultar;
-    ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
-  });
-  // no celular: segurar o dedo na peça oculta/mostra
-  app.querySelectorAll(".item-mini.pode-ocultar").forEach(b => {
-    let timer = null;
-    b.addEventListener("touchstart", () => {
-      timer = setTimeout(() => {
-        timer = null; b.dataset.segurou = "1";
-        const chave = b.dataset.tipo + "-" + b.dataset.id;
-        ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
-      }, 550);
-    }, { passive: true });
-    const cancelar = () => { if (timer) clearTimeout(timer); timer = null; };
-    b.addEventListener("touchend", cancelar); b.addEventListener("touchmove", cancelar, { passive: true });
-    b.addEventListener("contextmenu", e => { if (matchMedia("(hover: none)").matches) e.preventDefault(); });
-  });
+  // Cliques das peças da lista: todas (tela nova) ou só as que acabaram de entrar
+  function ligarPecasEditor(novas){
+    const achar = sel => novas ? novas.flatMap(b => [...(b.matches(sel) ? [b] : []), ...b.querySelectorAll(sel)]) : app.querySelectorAll(sel);
+    achar("[data-ocultar]").forEach(s => s.onclick = e => {
+      e.stopPropagation(); e.preventDefault();
+      const chave = s.dataset.ocultar;
+      ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
+    });
+    // no celular: segurar o dedo na peça oculta/mostra
+    achar(".item-mini.pode-ocultar").forEach(b => {
+      let timer = null;
+      b.addEventListener("touchstart", () => {
+        timer = setTimeout(() => {
+          timer = null; b.dataset.segurou = "1";
+          const chave = b.dataset.tipo + "-" + b.dataset.id;
+          ocultarPecaEditor(chave, editorOcultas && editorOcultas.has(chave));
+        }, 550);
+      }, { passive: true });
+      const cancelar = () => { if (timer) clearTimeout(timer); timer = null; };
+      b.addEventListener("touchend", cancelar); b.addEventListener("touchmove", cancelar, { passive: true });
+      b.addEventListener("contextmenu", e => { if (matchMedia("(hover: none)").matches) e.preventDefault(); });
+    });
+    achar("[data-tipo][data-id]").forEach(b => b.onclick = () => {
+      if (b.dataset.segurou) { delete b.dataset.segurou; return; }   // foi um "segurar" (ocultar), não um clique
+      const tipo = b.dataset.tipo, id = b.dataset.id, maxCor = parseInt(b.dataset.cor, 10) || 0;
+      editorTipoAtivo = tipo;   // na busca, a peça pode ser de outra categoria (as cores seguem ela)
+      const paleta = FIGUREDATA_COMPLETO.palettes[FIGUREDATA_COMPLETO.settypes[tipo].paletteid] || [];
+      const corPadrao = (paleta[0] || { id: "1" }).id;
+      // mantém a última cor escolhida nesta categoria (trocar de jaqueta não volta para a cor padrão)
+      const ultima = editorUltimaCor[tipo] || [];
+      const cor1 = ultima[0] || corPadrao, cor2 = ultima[1] || cor1;
+      const especial = CORES_PADRAO_EDITOR[tipo + "-" + id];   // ex.: Pele de Manequim já vem cinza
+      const colors = especial ? especial.slice(0, maxCor)
+        : (maxCor >= 2 ? [cor1, cor2] : (maxCor >= 1 ? [cor1] : []));
+      editorSelecionados[tipo] = { id, colors };
+      // traje que só aparece inteiro: veste as outras partes junto
+      partesDoTrajeEditor(tipo, id).forEach(p => { editorSelecionados[p.tipo] = { id: p.id, colors: [] }; });
+      telaEditor();
+    });
+  }
+  ligarPecasEditor();
   const btnVerOcultas = document.getElementById("verOcultasEditor");
   if (btnVerOcultas) btnVerOcultas.onclick = () => { editorVerOcultas = !editorVerOcultas; telaEditor(); };
 
   app.querySelectorAll("[data-remover]").forEach(b => b.onclick = () => {
     editorSelecionados[b.dataset.remover] = null;
-    telaEditor();
-  });
-
-  app.querySelectorAll("[data-tipo][data-id]").forEach(b => b.onclick = () => {
-    if (b.dataset.segurou) { delete b.dataset.segurou; return; }   // foi um "segurar" (ocultar), não um clique
-    const tipo = b.dataset.tipo, id = b.dataset.id, maxCor = parseInt(b.dataset.cor, 10) || 0;
-    editorTipoAtivo = tipo;   // na busca, a peça pode ser de outra categoria (as cores seguem ela)
-    const paleta = FIGUREDATA_COMPLETO.palettes[FIGUREDATA_COMPLETO.settypes[tipo].paletteid] || [];
-    const corPadrao = (paleta[0] || { id: "1" }).id;
-    // mantém a última cor escolhida nesta categoria (trocar de jaqueta não volta para a cor padrão)
-    const ultima = editorUltimaCor[tipo] || [];
-    const cor1 = ultima[0] || corPadrao, cor2 = ultima[1] || cor1;
-    const especial = CORES_PADRAO_EDITOR[tipo + "-" + id];   // ex.: Pele de Manequim já vem cinza
-    const colors = especial ? especial.slice(0, maxCor)
-      : (maxCor >= 2 ? [cor1, cor2] : (maxCor >= 1 ? [cor1] : []));
-    editorSelecionados[tipo] = { id, colors };
-    // traje que só aparece inteiro: veste as outras partes junto
-    partesDoTrajeEditor(tipo, id).forEach(p => { editorSelecionados[p.tipo] = { id: p.id, colors: [] }; });
     telaEditor();
   });
 
@@ -15834,7 +15863,38 @@ async function carregarQuartoEfeito(it){
   try {
     await carregarVisualizador();
     await MobiHabbo.montarQuartoEfeito(caixa, { lib: EFEITOS_QUARTO[it.slug], nome: it.pt, avatar: avatarDoQuarto });
-  } catch (e) { const sec = document.getElementById("secaoQuartoEfeito"); if (sec) sec.remove(); }
+  } catch (e) { const sec = document.getElementById("secaoQuartoEfeito"); if (sec) sec.remove(); return; }
+  if (SEPARA_CATALOGO) ligarSugestoesEfeito(it);
+}
+// Do lado do quarto: todos os efeitos. Clicar troca o efeito que o avatar está usando.
+function ligarSugestoesEfeito(it){
+  const caixa = document.getElementById("quartoEfeito"), lado = document.getElementById("efeitoSugestoes");
+  if (!caixa || !lado) return;
+  const efeitos = CATALOGO.filter(e => e.tipo === "efeito" && EFEITOS_QUARTO[e.slug]);
+  if (efeitos.length < 2) { lado.remove(); return; }
+  let noQuarto = it.slug;
+  lado.innerHTML = `<h3 class="perfil-sug-tit">Outros efeitos</h3>
+    <p class="dica" style="margin:-4px 0 10px">Clique para ver no avatar.</p>
+    <div class="pet-sug-grade">${efeitos.map(e => `<button type="button" class="perfil-sug pet-sug" data-efeito="${esc(e.slug)}">
+        <img src="${esc(arteDoItem(e))}" alt="" loading="lazy"><span>${esc(e.pt)}</span><em></em></button>`).join("")}</div>
+    <p class="efeito-ver" aria-live="polite"></p>`;
+  const marcar = () => {
+    lado.querySelectorAll("[data-efeito]").forEach(b => {
+      const usando = b.dataset.efeito === noQuarto;
+      b.classList.toggle("no-quadro", usando);
+      b.setAttribute("aria-pressed", usando);
+      b.querySelector("em").textContent = usando ? "no avatar" : b.dataset.efeito === it.slug ? "esta página" : "";
+    });
+    const e = itemPorSlug(noQuarto);
+    lado.querySelector(".efeito-ver").innerHTML = noQuarto === it.slug ? "" : `<a href="#item/${esc(e.slug)}">Ver a página de ${esc(e.pt)} →</a>`;
+  };
+  marcar();
+  lado.addEventListener("click", async ev => {
+    const b = ev.target.closest("[data-efeito]"); if (!b || b.dataset.efeito === noQuarto) return;
+    const e = itemPorSlug(b.dataset.efeito); if (!e) return;
+    noQuarto = e.slug; marcar();
+    try { await MobiHabbo.montarQuartoEfeito(caixa, { lib: EFEITOS_QUARTO[e.slug], nome: e.pt, avatar: avatarDoQuarto }); } catch (_) {}
+  });
 }
 // Pets no quarto: desenhos do arquivo do pet no Habbo, numa folha por cor (/pets/dragondog-<cor>.png)
 function petDoItem(it){
@@ -16256,10 +16316,13 @@ function telaItem(it){
       <section class="secao secao-vendas" id="secaoVendas" hidden></section>
       ${it.tipo === "balao" && ESTILOS_BALAO[it.slug] ? blocoTesteBalao() : ""}
       ${it.tipo === "efeito" && EFEITOS_QUARTO[it.slug] ? `
-      <section class="secao" id="secaoQuartoEfeito">
+      <section class="secao${SEPARA_CATALOGO ? " quarto-e-sugestoes" : ""}" id="secaoQuartoEfeito">
+        <div>
         <h2>No quarto</h2>
         <p class="dica" style="margin:-4px 0 10px">${VISITANTE ? "Um avatar" : "O seu avatar"} com o efeito, do jeito que aparece no Habbo. Clique no chão para andar.</p>
         <div class="quarto-mobi quarto-pet" id="quartoEfeito"><p class="dica">Montando o quarto...</p></div>
+        </div>
+        ${SEPARA_CATALOGO ? `<aside class="pet-sugestoes" id="efeitoSugestoes"></aside>` : ""}
       </section>` : ""}
       ${it.tipo === "pet" && petDoItem(it) ? `
       <section class="secao quarto-e-sugestoes" id="secaoQuartoPet">
