@@ -1522,6 +1522,9 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .rec-passos li > b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3fd8ff,#b56cff);color:#10131c;font-weight:800}
 .rec-passos strong{display:block;color:var(--texto);font-size:13.5px}
 .rec-h1{text-wrap:balance}   /* título quebra em linhas do mesmo tamanho */
+/* celular: título e texto mais compridos, usando a largura toda (pedido dela, 16/12) */
+.rec-so-cel{display:none}
+@media(max-width:700px){html.com-lateral .rec-h1{text-wrap:wrap}.rec-h1 .rec-so-cel{display:inline}p.rec-so-cel{display:block}.rec-so-pc{display:none}}
 .rec-secao{margin:0 0 18px}
 .rec-titulo{font-size:18px;margin:0 0 10px}
 .rec-rot{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo)}
@@ -2997,6 +3000,11 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 @media(max-width:880px){.vitrine-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){.vitrine-inicio{padding:0 18px;margin-top:40px}}
 @media(max-width:640px){.vitrine-cab h2{font-size:22px}}
+/* card estreito (celular e janelas menores): o texto do botão encurta e ele nunca passa da largura do card */
+.vitrine-ir{max-width:100%;box-sizing:border-box;gap:0;justify-content:center}.vitrine-ir svg{flex:none;margin-left:8px}
+.vitrine-ir-extra{white-space:pre}
+@media(max-width:640px),(min-width:881px) and (max-width:1350px){.vitrine-ir-extra{display:none}}
+@media(max-width:640px){.vitrine-mais{padding-inline:12px}.vitrine-ir{width:100%;padding-inline:10px}}
 @media(max-width:380px){.vitrine-grade{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.vitrine-ir{transition:none}}
 /* ---------- Padrão de botões e etiquetas (16/12, só no site principal) ----------
@@ -3118,6 +3126,14 @@ html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine) + .cub-bloco{margin-to
 /* ---------- Celular (16/12, só no site principal): tudo que se toca tem pelo menos 44px ----------
    Onde o desenho é pequeno de propósito (coração, selo, bolinhas) só a área do toque cresce, pelo ::after. */
 @media(max-width:700px){
+  /* menu ☰: na largura da barra, em duas colunas (categorias em cima, atalhos da pessoa embaixo) */
+  html.com-lateral .topo .menu-cat{position:static}
+  html.com-lateral .cat-menu{left:0;right:0;top:calc(100% + 8px);padding:6px 10px 12px;max-height:calc(100dvh - 160px);overflow-y:auto}
+  html.com-lateral .cat-menu:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 6px}
+  html.com-lateral .cat-menu-tit{grid-column:1/-1;padding:10px 10px 4px;color:#9fb0d6;font-size:12.5px;font-weight:700}
+  html.com-lateral .cat-menu button + .cat-menu-tit{margin-top:8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+  html.com-lateral .cat-menu :is(button,a){display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:10px;color:#dfe7f5;font:700 14.5px var(--corpo);text-decoration:none}
+  html.com-lateral .cat-menu a[aria-current]{background:rgba(63,216,255,.12);color:#fff}
   /* barra de cima */
   html.com-lateral .topo-int:has(.menu-sino) .busca{height:40px;border-radius:12px;font-family:var(--corpo)}
   html.com-lateral .topo :is(.cat-btn,.link-editor,.sino-btn,.auth-entrar.botao-sacola){width:44px;height:44px;padding:0!important;justify-content:center}
@@ -3160,14 +3176,26 @@ html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine) + .cub-bloco{margin-to
   html.com-lateral :is(.busca,.busca-favoritos,#pixCarteira,#recCod,#buscaEditor,#nickEditor){font-size:16px!important}
   html.com-lateral :is(.busca-favoritos,#pixCarteira,#recCod){min-height:44px;box-sizing:border-box}
   /* Editor: a linha de ações ocupa a largura toda (a lixeira saía do quadro) */
-  html.com-lateral .provador-editor>.espelho{grid-template-areas:"img topo" "img girar" "acoes acoes" "poses poses" "aviso aviso" "salvar salvar" "msg msg" "pecas pecas"}
+  /* nick e gênero em cima; o avatar no meio, com uma seta de cada lado (pedido dela, 16/12) */
+  html.com-lateral .provador-editor>.espelho{grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);column-gap:20px;
+    grid-template-areas:"topo topo topo" "aviso aviso aviso" "esq img dir" "acoes acoes acoes" "poses poses poses" "salvar salvar salvar" "msg msg msg" "pecas pecas pecas"}
+  html.com-lateral .provador-editor .espelho img#espelhoEditorImg{height:220px;margin:4px 0 -4px}   /* 220 = tamanho original do desenho: pixels nítidos */
+  html.com-lateral .provador-editor .espelho .girar{display:contents}
+  html.com-lateral .provador-editor #girarEsqEditor{grid-area:esq;justify-self:end}
+  html.com-lateral .provador-editor #girarDirEditor{grid-area:dir;justify-self:start}
+  html.com-lateral .provador-editor .espelho-topo{gap:8px}
+  html.com-lateral .provador-editor .nick-titulo{height:44px;box-sizing:border-box;border:1px solid rgba(120,180,255,.2);border-radius:12px;background:rgba(255,255,255,.05)}
+  html.com-lateral .provador-editor .nick-titulo:focus-within{border-color:#3fd8ff}
+  html.com-lateral .provador-editor .nick-titulo::after{display:none}
+  html.com-lateral .provador-editor .nick-titulo:has(input:placeholder-shown:not(:focus))::before{left:11px}
   html.com-lateral .provador-editor .espelho-topo .opt-icone{width:44px;height:44px}
   html.com-lateral .provador-editor .espelho .girar button{width:44px;height:44px;border-radius:12px}
-  html.com-lateral .provador-editor .espelho .acoes-avatar{margin-top:20px;gap:8px}
+  html.com-lateral .provador-editor .espelho .acoes-avatar{margin-top:14px;gap:8px}
   html.com-lateral .provador-editor .espelho .acoes-avatar .opt-icone{flex:1;width:auto;height:44px;border-radius:12px}
   html.com-lateral .linha-cel-editor :is(#buscaEditor,.botao-cores-cel){height:44px;border-radius:12px}
   html.com-lateral .provador-editor .pecas-visual .cta{min-height:44px!important}
-  html.com-lateral .nick-titulo input#nickEditor{padding-top:10px;padding-bottom:10px}
+  html.com-lateral .nick-titulo input#nickEditor{height:42px;padding:0 12px 0 14px}
+  html.com-lateral .nick-titulo input#nickEditor::placeholder{color:#93a9d8;font-weight:500}
 }
 @media(max-width:390px){   /* celular estreito: a 2ª linha da barra não quebra, nem com saldo de 5 dígitos */
   html.com-lateral .topo .topo-int:has(.menu-sino){gap:8px 2px;padding-left:10px}
@@ -10153,7 +10181,7 @@ function vitrineInicioHTML(){
           <span class="vitrine-pilha" aria-hidden="true">${artes.map(u => `<span><img src="${esc(u)}" alt="" loading="lazy"></span>`).join("")}</span>
           <b>+${Math.max(0, total - 3).toLocaleString("pt-BR")} itens</b>
           <span class="vitrine-mais-sub">Mobis, visuais, balões de fala, emblemas, efeitos e pets.</span>
-          <a class="vitrine-ir" href="?catalogo" data-ir-catalogo>Ver o catálogo completo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+          <a class="vitrine-ir" href="?catalogo" data-ir-catalogo>Ver o catálogo<span class="vitrine-ir-extra"> completo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </section>`;
@@ -10907,8 +10935,9 @@ async function telaRecompensas(recarregar = true){
       <header class="rec-topo">
         <div class="rec-topo-txt">
           <span class="rec-sobre">Recompensas</span>
-          <h1 class="rec-h1">Acumule Cubos e troque por prêmios</h1>
-          <p class="dica">Participe de sorteios, abra caixas misteriosas e resgate itens na loja.</p>
+          <h1 class="rec-h1">Acumule Cubos e troque por prêmios${SEPARA_CATALOGO ? `<span class="rec-so-cel"> exclusivos</span>` : ""}</h1>
+          <p class="dica${SEPARA_CATALOGO ? " rec-so-pc" : ""}">Participe de sorteios, abra caixas misteriosas e resgate itens na loja.</p>${SEPARA_CATALOGO ? `
+          <p class="dica rec-so-cel">Participe de sorteios mensais, abra caixas misteriosas para ganhar prêmios e resgate itens na loja.</p>` : ""}
         </div>
         ${saldoHTML}
       </header>
@@ -15210,7 +15239,7 @@ function telaEditor(){
           <div class="espelho">
             <div class="espelho-topo">
               <label class="nick-titulo" title="Digite o nick e aperte Enter">
-                <input id="nickEditor" placeholder="nick" aria-label="Nick no Habbo (aperte Enter para carregar)" value="${esc(ed.nick)}"
+                <input id="nickEditor" placeholder="${celularEd && SEPARA_CATALOGO ? "Digite um nick" : "nick"}" aria-label="Nick no Habbo (aperte Enter para carregar)" value="${esc(ed.nick)}"
                   autocomplete="off" spellcheck="false" maxlength="30">
               </label>
               <span class="opcoes">
@@ -20447,6 +20476,20 @@ window.addEventListener("hashchange", render);
   document.body.appendChild(nav);
   const btn = nav.querySelector(".lat-abrir");
 
+  // Celular: o ☰ da barra de cima junta as categorias e os atalhos da pessoa (antes só ficavam na cabecinha)
+  const menuCel = document.getElementById("catMenu"), btnCel = document.getElementById("catBtn");
+  if (menuCel && btnCel) {
+    btnCel.setAttribute("aria-label", "Menu");
+    const linkCel = (rota, ico, rotulo) => `<a href="#${rota}" data-cel="${rota}">${svg(ICO[ico])}${rotulo}</a>`;
+    menuCel.insertAdjacentHTML("afterbegin", `<span class="cat-menu-tit">Catálogo</span>`);
+    menuCel.insertAdjacentHTML("beforeend", `<span class="cat-menu-tit">Para você</span>${linkCel("favoritos", "favoritos", "Favoritos")}${linkCel("visuais", "visuais", "Meus visuais")}${linkCel("cubos", "cubos", "Fidelidade")}${linkCel("recompensas", "recompensas", "Recompensas")}`);
+    menuCel.addEventListener("click", e => {
+      const a = e.target.closest("a[data-cel]"); if (!a) return;
+      menuCel.hidden = true; btnCel.setAttribute("aria-expanded", "false");
+      if (VISITANTE && a.dataset.cel !== "recompensas") { e.preventDefault(); mostrarConvite(a.dataset.cel === "cubos" ? "cubinhos" : a.dataset.cel === "visuais" ? "padrao" : "favoritos"); }
+    });
+  }
+
   const aberto = () => raiz.classList.contains("lateral-aberta");
   const abrir = () => { if (!PC.matches) return; raiz.classList.add("lateral-aberta"); btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-label", "Fechar menu"); };
   let timer = 0;
@@ -20488,6 +20531,7 @@ window.addEventListener("hashchange", render);
       const sim = (d === "" ? !rota && !naTelaCatalogo() : d === "catalogo" ? !rota && naTelaCatalogo() : d === rota) || (d === "cubos" && rota === "cubinhos");
       if (sim) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    document.querySelectorAll("#catMenu a[data-cel]").forEach(a => { if (a.dataset.cel === rota) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     nav.querySelectorAll("[data-cat]").forEach(b => { if (!rota && naTelaCatalogo() && b.dataset.cat === aba) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
   };
   window.addEventListener("hashchange", marcar);
