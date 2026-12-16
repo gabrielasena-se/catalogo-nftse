@@ -3037,12 +3037,15 @@ html.com-lateral .sacola-qtd{color:#160a2e;font-weight:900}
     -webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
   html.com-lateral .anuncios:hover::before{filter:brightness(1.35)}
   html.com-lateral .anuncio:hover{background:none}
+  .anuncio-arte{position:relative;display:flex;flex:none}
+  .anuncio-arte i{position:absolute;border-radius:50%;pointer-events:none}
   html.com-lateral .anuncios-janela{flex:0 1 auto;width:402px}   /* cabe o texto mais comprido dos três */
 }
 /* buscar: só o fundo, sem contorno; a linha aparece ao clicar */
 html.com-lateral .topo .busca{border-color:transparent;font-family:var(--corpo)}
 html.com-lateral .topo .busca:hover{background-color:rgba(58,78,140,.62)}
 html.com-lateral .topo .busca:focus{border-color:rgba(95,200,240,.7)}
+@media(min-width:701px){html.com-lateral .topo .busca{height:34px;padding-top:0;padding-bottom:0}}   /* no computador, mais baixo; no celular fica com 40 por causa do dedo */
 /* etiquetas */
 html.com-lateral :is(.etiqueta-uso,.item-proximo,.item-xp,.rec-estoque,.rec-selo,.rec-um){display:inline-flex;align-items:center;box-sizing:border-box;
   min-height:28px;padding:0 12px;border:0;border-radius:8px;font:700 12px/1 var(--corpo)}
@@ -20459,25 +20462,44 @@ function fecharBuscaCompacta(devolverFoco){
   if (!document.documentElement.classList.contains("com-lateral")) return;
   const marca = document.querySelector(".topo .marca"); if (!marca) return;
   const LISTA = [
-    { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp" },
-    { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-rara.webp" },
-    { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp" }
+    { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
+    { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-rara.webp", po: CORES_BRILHO_CAIXA.azul },
+    { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp", po: CORES_BRILHO_CAIXA.dourado }
   ];
   const caixa = document.createElement("div");
   caixa.className = "anuncios"; caixa.setAttribute("role", "region"); caixa.setAttribute("aria-label", "Novidades da NFT-SE");
   caixa.innerHTML = `<div class="anuncios-janela">${LISTA.map((a, i) => `
       <a class="anuncio${i ? "" : " atual"}" href="${esc(a.href)}"${a.convite ? ` data-convite-anuncio="${esc(a.convite)}"` : ""}${i ? ` tabindex="-1" aria-hidden="true"` : ""}>
-        <img src="${esc(a.img)}" alt="" loading="lazy"><span class="anuncio-txt"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></span></a>`).join("")}</div>
+        <span class="anuncio-arte"><img src="${esc(a.img)}" alt="" loading="lazy"></span><span class="anuncio-txt"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></span></a>`).join("")}</div>
     <span class="anuncios-pontos">${LISTA.map((a, i) => `<button type="button" class="anuncios-ponto${i ? "" : " atual"}" aria-label="Mostrar: ${esc(a.titulo)} (para a troca)"${i ? "" : ` aria-current="true"`}><i></i></button>`).join("")}</span>`;
   marca.after(caixa);
   // sem botão de pausa (pedido dela): os pontinhos são o controle — escolher um mostra aquele anúncio e PARA a troca (WCAG 2.2.2)
   const itens = [...caixa.querySelectorAll(".anuncio")], pontos = [...caixa.querySelectorAll(".anuncios-ponto")];
-  let atual = 0, pausado = matchMedia("(prefers-reduced-motion:reduce)").matches, emCima = false;
+  const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let atual = 0, pausado = calmo, emCima = false, poAte = 0, poAndando = false;
+  // poeirinha brilhante subindo da imagem: só nos primeiros segundos de cada anúncio, depois descansa
+  const soltarPo = () => {
+    if (Date.now() > poAte || document.hidden || !caixa.offsetParent) { poAndando = false; return; }
+    const arte = itens[atual].querySelector(".anuncio-arte"), cores = LISTA[atual].po;
+    const g = document.createElement("i"), cor = cores[Math.floor(Math.random() * cores.length)], d = 2 + Math.random() * 1.8, dura = 1500 + Math.random() * 1000;
+    g.style.cssText = `left:${-12 + Math.random() * 120}%;top:${20 + Math.random() * 70}%;width:${d}px;height:${d}px;background:${cor};box-shadow:0 0 ${d * 2.5}px ${d * .5}px ${cor},0 0 ${d}px #fff`;
+    arte.appendChild(g);
+    g.animate([
+      { transform: "translate(0,0) scale(.4)", opacity: 0 },
+      { opacity: 1, offset: .2 }, { opacity: .6, offset: .45 }, { opacity: 1, offset: .7 },
+      { transform: `translate(${(Math.random() - .5) * 12}px,${-12 - Math.random() * 14}px) scale(.6)`, opacity: 0 }
+    ], { duration: dura, easing: "ease-out", fill: "both" });
+    setTimeout(() => g.remove(), dura);   // pelo relógio: não acumula nem se o navegador congelar as animações
+    setTimeout(soltarPo, 130 + Math.random() * 130);
+  };
+  const poeira = () => { if (calmo) return; poAte = Date.now() + 4500; if (!poAndando) { poAndando = true; soltarPo(); } };
   const mostrar = n => {
     atual = (n + itens.length) % itens.length;
     itens.forEach((a, i) => { const s = i === atual; a.classList.toggle("atual", s); if (s) { a.removeAttribute("tabindex"); a.removeAttribute("aria-hidden"); } else { a.tabIndex = -1; a.setAttribute("aria-hidden", "true"); } });
     pontos.forEach((p, i) => { p.classList.toggle("atual", i === atual); if (i === atual) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current"); });
+    poeira();
   };
+  poeira();
   setInterval(() => { if (!pausado && !emCima && !document.hidden) mostrar(atual + 1); }, 7000);
   caixa.addEventListener("pointerenter", () => { emCima = true; });
   caixa.addEventListener("pointerleave", () => { emCima = false; });
