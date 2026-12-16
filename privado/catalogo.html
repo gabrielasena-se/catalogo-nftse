@@ -3187,24 +3187,32 @@ html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine) + .cub-bloco{margin-to
   html.com-lateral :is(.busca-favoritos,#pixCarteira,#recCod){min-height:44px;box-sizing:border-box}
   /* Editor: a linha de ações ocupa a largura toda (a lixeira saía do quadro) */
   /* nick e gênero em cima; o avatar no meio, com uma seta de cada lado (pedido dela, 16/12) */
-  html.com-lateral .provador-editor>.espelho{grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);column-gap:20px;
-    grid-template-areas:"topo topo topo" "aviso aviso aviso" "esq img dir" "acoes acoes acoes" "poses poses poses" "salvar salvar salvar" "msg msg msg" "pecas pecas pecas"}
-  html.com-lateral .provador-editor .espelho img#espelhoEditorImg{height:220px;margin:4px 0 -4px}   /* 220 = tamanho original do desenho: pixels nítidos */
+  html.com-lateral .provador-editor>.espelho{grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:0;
+    grid-template-areas:"topo topo topo" "aviso aviso aviso" "esq img dir" "acoes acoes acoes" "salvar salvar salvar" "msg msg msg" "pecas pecas pecas"}
+  html.com-lateral .provador-editor>.espelho::before{content:"";grid-area:img;align-self:end;justify-self:center;width:110px;height:24px;margin-bottom:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}   /* sombra no chão */
+  html.com-lateral .provador-editor .espelho img#espelhoEditorImg{position:relative;height:220px;margin:-16px 0 0;justify-self:center}   /* 220 = tamanho original do desenho: pixels nítidos */
   html.com-lateral .provador-editor .espelho .girar{display:contents}
   html.com-lateral .provador-editor #girarEsqEditor{grid-area:esq;justify-self:end}
   html.com-lateral .provador-editor #girarDirEditor{grid-area:dir;justify-self:start}
-  html.com-lateral .provador-editor .espelho-topo{gap:8px}
-  html.com-lateral .provador-editor .nick-titulo{height:44px;box-sizing:border-box;border:1px solid rgba(120,180,255,.2);border-radius:12px;background:rgba(255,255,255,.05)}
-  html.com-lateral .provador-editor .nick-titulo:focus-within{border-color:#3fd8ff}
-  html.com-lateral .provador-editor .nick-titulo::after{display:none}
-  html.com-lateral .provador-editor .nick-titulo:has(input:placeholder-shown:not(:focus))::before{left:11px}
-  html.com-lateral .provador-editor .espelho-topo .opt-icone{width:44px;height:44px}
-  html.com-lateral .provador-editor .espelho .girar button{width:44px;height:44px;border-radius:12px}
-  html.com-lateral .provador-editor .espelho .acoes-avatar{margin-top:14px;gap:8px}
-  html.com-lateral .provador-editor .espelho .acoes-avatar .opt-icone{flex:1;width:auto;height:44px;border-radius:12px}
+  /* sem caixas: só o que está escolhido ganha um fundinho azul (pedido dela, 16/12) */
+  html.com-lateral .provador-editor .espelho :is(.girar button,.espelho-topo .opt-icone,.acoes-avatar .opt-icone){height:44px;border-radius:12px;background:transparent;border-color:transparent;box-shadow:none}
+  html.com-lateral .provador-editor .espelho :is(.girar button,.espelho-topo .opt-icone){width:44px}
+  html.com-lateral .provador-editor .espelho .girar button{color:#3fd8ff;font-size:22px}
+  html.com-lateral .provador-editor .espelho :is(.girar button,.acoes-avatar .opt-icone):active{background:rgba(63,216,255,.13)}
+  html.com-lateral .provador-editor .espelho-topo .opt-icone{color:#93a9d8}
+  html.com-lateral .provador-editor .espelho-topo .opt-icone[aria-pressed="true"]{color:#3fd8ff;background:rgba(63,216,255,.13)}
+  html.com-lateral .provador-editor .espelho-topo{gap:8px;position:relative;z-index:1}
+  html.com-lateral .provador-editor .nick-titulo{height:44px;box-sizing:border-box}
+  html.com-lateral .provador-editor .nick-titulo::after{bottom:4px}
+  html.com-lateral .provador-editor .nick-titulo:has(input:placeholder-shown:not(:focus))::before{left:3px}
+  html.com-lateral .provador-editor .espelho .acoes-avatar{margin-top:10px;gap:4px}
+  html.com-lateral .provador-editor .espelho .acoes-avatar .opt-icone{flex:1;width:auto}
+  html.com-lateral .provador-editor .espelho .pecas-visual{margin-top:6px;background:none;border:0;border-top:1px solid rgba(120,180,255,.16);border-radius:0}
+  html.com-lateral .salvar-visual-linha :is(#nomeVisualEditor,#confirmarSalvarVisual){height:44px;box-sizing:border-box;border-radius:12px}
+  html.com-lateral #nomeVisualEditor{font-size:16px!important}   /* abaixo de 16 o iPhone dá zoom ao tocar */
   html.com-lateral .linha-cel-editor :is(#buscaEditor,.botao-cores-cel){height:44px;border-radius:12px}
   html.com-lateral .provador-editor .pecas-visual .cta{min-height:44px!important}
-  html.com-lateral .nick-titulo input#nickEditor{height:42px;padding:0 12px 0 14px}
+  html.com-lateral .nick-titulo input#nickEditor{height:44px;padding:0 8px 0 6px}
   html.com-lateral .nick-titulo input#nickEditor::placeholder{color:#93a9d8;font-weight:500}
 }
 @media(max-width:390px){   /* celular estreito: a 2ª linha da barra não quebra, nem com saldo de 5 dígitos */
@@ -11999,6 +12007,7 @@ const ICONES_EDITOR = {
   copiar:'<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/>',
   coracao:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/>',
   lixeira:'<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>',
+  pose:'<circle cx="13" cy="4.5" r="2"/><path d="m7 11 3.5-3 3 1 2 3 3 1M11 9l-1 5 3.5 2.5L14 21M10 14l-1.5 3.5L5 20"/>',
   aleatorio:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.1" fill="currentColor"/>',
   baixar:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
   M:'<circle cx="10" cy="14" r="5.5"/><path d="M14 10l6-6M15 4h5v5"/>',
@@ -15249,6 +15258,9 @@ function telaEditor(){
 
   // Celular: busca e botão "Cores" ficam na barra presa no topo; as cores abrem numa gaveta que sobe de baixo
   const celularEd = matchMedia("(max-width:700px)").matches;
+  // celular (site principal): um botão só troca a pose no próprio avatar; as quatro miniaturas ficam no computador
+  const poseNoBotao = celularEd && SEPARA_CATALOGO;
+  const rotuloPose = () => "Trocar a pose (agora: " + (ACOES.find(a => a.id === ed.acao) || ACOES[0]).rotulo.toLowerCase() + ")";
   if (!painelCores) editorGavetaCores = false;
   const selCores = editorTipoAtivo && editorSelecionados[editorTipoAtivo];
   const paletaSel = FIGUREDATA_COMPLETO && editorTipoAtivo ? (FIGUREDATA_COMPLETO.palettes[FIGUREDATA_COMPLETO.settypes[editorTipoAtivo].paletteid] || []) : [];
@@ -15293,8 +15305,9 @@ function telaEditor(){
               <button class="mini" id="girarEsqEditor" aria-label="Girar para a esquerda">&#8592;</button>
               <button class="mini" id="girarDirEditor" aria-label="Girar para a direita">&#8594;</button>
             </div>
-            <div class="opcoes acoes-icones">${botoesAcoes}</div>
+            ${poseNoBotao ? "" : `<div class="opcoes acoes-icones">${botoesAcoes}</div>`}
             <div class="acoes-avatar">
+              ${poseNoBotao ? `<button type="button" class="opt opt-icone" id="trocarPoseEditor" data-dica="Trocar a pose" aria-label="${rotuloPose()}">${icone("pose", 20)}</button>` : ""}
               <button type="button" class="opt opt-icone" id="aleatorioEditor" data-dica="Aleatório" aria-label="Visual aleatório">${icone("aleatorio", 18)}</button>
               <button type="button" class="opt opt-icone" id="baixarPngEditor" data-dica="Baixar PNG" aria-label="Baixar PNG">${icone("baixar", 18)}</button>
               <button type="button" class="opt opt-icone" id="copiarCodigoEditor" data-dica="Copiar código" aria-label="Copiar código">${icone("copiar", 18)}</button>
@@ -15623,6 +15636,12 @@ function telaEditor(){
   // Aleatório: sorteia peças do jogo (cabelo, blusa, calça e sapato sempre; acessórios às vezes) com cores sorteadas
   // Aleatório: primeiro tenta um visual salvo por alguém (público, do mesmo gênero, sem nome de ninguém);
   // se não houver (ou for visitante), sorteia peças do jogo. Em qualquer caso, sai o nick lá de cima.
+  const botaoPose = document.getElementById("trocarPoseEditor");
+  if (botaoPose) botaoPose.onclick = () => {
+    ed.acao = ACOES[(ACOES.findIndex(a => a.id === ed.acao) + 1) % ACOES.length].id;
+    botaoPose.setAttribute("aria-label", rotuloPose());
+    atualizarEditor();
+  };
   document.getElementById("aleatorioEditor").onclick = async () => {
     const botao = document.getElementById("aleatorioEditor");
     if (!VISITANTE) {
