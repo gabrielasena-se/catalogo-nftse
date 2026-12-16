@@ -3221,11 +3221,18 @@ html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine) + .cub-bloco{margin-to
   html.com-lateral .provador-editor .espelho .pecas-visual{margin-top:6px;background:none;border:0;border-top:1px solid rgba(120,180,255,.16);border-radius:0}
   html.com-lateral .salvar-visual-linha :is(#nomeVisualEditor,#confirmarSalvarVisual){height:44px;box-sizing:border-box;border-radius:12px}
   html.com-lateral #nomeVisualEditor{font-size:16px!important}   /* abaixo de 16 o iPhone dá zoom ao tocar */
+  /* lista de peças: 6 por linha, como no guarda-roupa do jogo (pedido dela, 16/12); cada uma ainda com 44px ou mais para o dedo */
+  html.com-lateral .provador-editor .opcoes-itens{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  html.com-lateral .provador-editor .opcoes-itens .item-mini{padding:2px}
+  html.com-lateral .provador-editor .opcoes-itens .item-mini[data-remover]{font-size:10.5px;letter-spacing:-.2px}
+  html.com-lateral .provador-editor .opcoes-itens .selo-origem{transform:scale(.66)}
   html.com-lateral .linha-cel-editor :is(#buscaEditor,.botao-cores-cel){height:44px;border-radius:12px}
   html.com-lateral .provador-editor .pecas-visual .cta{min-height:44px!important}
   html.com-lateral .nick-titulo input#nickEditor{height:44px;padding:0 8px 0 6px}
   html.com-lateral .nick-titulo input#nickEditor::placeholder{color:#93a9d8;font-weight:500}
 }
+@media(max-width:374px){html.com-lateral .provador-editor .opcoes-itens{gap:4px}}
+@media(max-width:355px){html.com-lateral .provador-editor .opcoes-itens{grid-template-columns:repeat(5,minmax(0,1fr))}}   /* muito estreito: 5, para não ficar menor que o dedo */
 @media(max-width:390px){   /* celular estreito: a 2ª linha da barra não quebra, nem com saldo de 5 dígitos */
   html.com-lateral .topo .topo-int:has(.menu-sino){gap:8px 2px;padding-left:10px}
   html.com-lateral .topo .auth-area{gap:0}
