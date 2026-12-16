@@ -2986,11 +2986,11 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
    Botões lisos, cantos de 12px, em dois tamanhos: grande (44px) e pequeno (36px; no celular, 44px para o dedo).
    Etiquetas lisas, cantos de 8px, um tamanho só. A cor diz o papel: ciano = principal, verde = Pix,
    roxo = cartão, azul-marinho = secundário. A etiqueta pixelada de raridade fica de fora (é a cara do site). */
-html.com-lateral{--bt:#3fd8ff;--bt-h:#86e9ff;--bt2:#263468;--bt2-h:#34468a}
-html.com-lateral .cta{box-sizing:border-box;padding:11px 18px;border:0;border-radius:12px;background:var(--bt);color:#04202e;
+html.com-lateral{--bt:#3fd8ff;--bt-g:linear-gradient(180deg,#5fe1ff,#22b4ee);--bt-gh:linear-gradient(180deg,#9aeeff,#52c8f6);--bt2:#263468;--bt2-h:#34468a}
+html.com-lateral .cta{box-sizing:border-box;padding:11px 18px;border:0;border-radius:12px;background:var(--bt-g);color:#04202e;
   font:800 14px/22px var(--corpo);text-align:center;box-shadow:none;transition:background-color .15s,color .15s}
 html.com-lateral .cta:active{transform:none}
-html.com-lateral :is(.cta,.cta[data-sacola]:not(.cta-na-sacola)):not(:disabled):hover{background:var(--bt-h)}
+html.com-lateral :is(.cta,.cta[data-sacola]:not(.cta-na-sacola)):not(:disabled):hover{background:var(--bt-gh)}
 html.com-lateral :is(.rec-item-pe,.rec-saldo-vis,.rec-caixa,.perf-form) .cta{padding:8px 14px;font-size:13px;line-height:20px}
 html.com-lateral .rec-comprar .cta{font-size:14px}
 html.com-lateral .rec-caixa .cta{padding:7px 13px}   /* tem 1px de moldura: fica com os mesmos 36px */
@@ -3065,12 +3065,12 @@ html.com-lateral #app .visual-acoes .copiado{color:#6ee7a8}
 @container (max-width:170px){html.com-lateral #app > .envoltorio:not(:has(#adminConteudo)) .visual-acoes [data-abrir]{flex-basis:100%}html.com-lateral #app > .envoltorio:not(:has(#adminConteudo)) .visual-acoes .visual-ico{flex:1 1 36px}}
 @media(max-width:820px){@container (max-width:215px){html.com-lateral #app > .envoltorio:not(:has(#adminConteudo)) .visual-acoes [data-abrir]{flex-basis:100%}html.com-lateral #app > .envoltorio:not(:has(#adminConteudo)) .visual-acoes .visual-ico{flex:1 1 36px}}}
 /* ---------- Títulos e letras (16/12, só no site principal) ----------
-   Sora nos títulos, Nunito Sans no resto. Três tamanhos: página 30px, seção 20px, quadro 16px (no celular, 24, 18 e 16).
+   Sora 600 nos títulos (mais leve que no Início, escolha dela), Nunito Sans no resto. Três tamanhos: página 30px, seção 20px, quadro 16px (no celular, 24, 18 e 16).
    Fora da regra: a frase grande do Início e os títulos dele, que já eram Sora. */
-html.com-lateral #app > :not(.inicio) h1{font:800 30px/1.2 Sora,var(--corpo)!important;letter-spacing:-.5px}
+html.com-lateral #app > :not(.inicio) h1{font:600 30px/1.2 Sora,var(--corpo)!important;letter-spacing:-.5px}
 html.com-lateral #app > :not(.inicio) h1:is(.cub-h1,.rec-h1){margin-bottom:8px!important}
 html.com-lateral #app > .envoltorio h1.cub-h1:not(:has(+ .dica)){margin-bottom:16px!important}   /* sem frase embaixo: respiro maior até o conteúdo */
-html.com-lateral #app > .envoltorio :is(.secao h2,.rec-titulo,.rec-premio-card h2){font:700 20px/1.3 Sora,var(--corpo)!important;letter-spacing:-.2px!important}
+html.com-lateral #app > .envoltorio :is(.secao h2,.rec-titulo,.rec-premio-card h2){font:600 20px/1.3 Sora,var(--corpo)!important;letter-spacing:-.2px!important}
 html.com-lateral #app > .envoltorio .rec-titulo small{font:400 13px var(--corpo);letter-spacing:0}
 html.com-lateral #app > .envoltorio :is(.cub-titulo,.coluna-cores-titulo,.rec-caixa h3){font-size:16px;font-weight:800;line-height:1.35}
 html.com-lateral .busca-favoritos{font-family:var(--corpo)}
@@ -3081,6 +3081,70 @@ html.com-lateral .busca-favoritos{font-family:var(--corpo)}
 /* Recompensas: as seções com título respiram como na página do item (34px em cima; a seguinte também) */
 html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine){margin-top:34px}
 html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine) + .cub-bloco{margin-top:34px}
+/* ---------- Celular (16/12, só no site principal): tudo que se toca tem pelo menos 44px ----------
+   Onde o desenho é pequeno de propósito (coração, selo, bolinhas) só a área do toque cresce, pelo ::after. */
+@media(max-width:700px){
+  /* barra de cima */
+  html.com-lateral .topo-int:has(.menu-sino) .busca{height:40px;border-radius:12px;font-family:var(--corpo)}
+  html.com-lateral .topo :is(.cat-btn,.link-editor,.sino-btn,.auth-entrar.botao-sacola){width:44px;height:44px;padding:0!important;justify-content:center}
+  html.com-lateral .topo .auth-entrar.botao-sacola{margin:0}
+  html.com-lateral .topo .botao-cub{min-height:44px;margin-right:2px}
+  html.com-lateral .topo .auth-area{gap:4px}
+  /* cards */
+  html.com-lateral .card-mais{width:44px;height:44px;border-radius:12px}
+  html.com-lateral .card .coracao::after{inset:-13px -15px}
+  html.com-lateral .coracao-grande{position:relative}
+  html.com-lateral .coracao-grande::after{content:"";position:absolute;inset:-10px -13px}
+  html.com-lateral .card-tenho::after{content:"";position:absolute;inset:-11px}
+  /* quantidade, zoom do quarto e botões do perfil */
+  html.com-lateral .sac-qtd{border-radius:12px}
+  html.com-lateral .sac-qtd button{width:44px;height:44px;font-size:18px}
+  html.com-lateral .sac-qtd b{font-size:15px}
+  html.com-lateral .quarto-zoom button{width:44px;height:44px;border-radius:12px;font-size:20px}
+  html.com-lateral .quarto-dica{left:118px}
+  html.com-lateral .perf-botoes .opt{min-height:44px}
+  /* Perfil: os quatro quadrinhos em duas linhas, para "Itens diferentes" e "XP de colecionador" caberem */
+  html.com-lateral .perf-topo{margin-top:0}
+  html.com-lateral .perf-numeros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.com-lateral .perf-numeros > div{padding:10px 12px}
+  html.com-lateral .perf-numeros b{font-size:18px}
+  html.com-lateral .perf-numeros .rec-rot{font-size:11px;letter-spacing:0;white-space:nowrap}
+  /* linhas que abrem, marcar e links soltos */
+  html.com-lateral :is(.visual-pecas,.col-mais) summary{padding:12px 0}
+  html.com-lateral .provador-editor .pecas-visual summary{margin:-10px -12px;padding:14px 12px}
+  html.com-lateral .provador-editor .pecas-visual[open] summary{margin-bottom:0}
+  html.com-lateral .caixa-marcar{min-height:44px;font-size:13px}
+  html.com-lateral .sacola-todos{min-height:44px;margin-bottom:2px}
+  html.com-lateral .sacola-marca{position:relative}
+  html.com-lateral .sacola-marca::after{content:"";position:absolute;inset:-9px -10px}
+  html.com-lateral .rec-saldo-txt > a{display:inline-block;position:relative}
+  html.com-lateral .rec-saldo-txt > a::after{content:"";position:absolute;inset:-12px -8px}
+  html.com-lateral .depo-pontos{gap:16px}
+  html.com-lateral .depo-pontos button{position:relative}
+  html.com-lateral .depo-pontos button::after{content:"";position:absolute;inset:-18px -8px}
+  /* campos com letra de 16px: abaixo disso o iPhone dá zoom sozinho ao tocar */
+  html.com-lateral :is(.busca,.busca-favoritos,#pixCarteira,#recCod,#buscaEditor,#nickEditor){font-size:16px!important}
+  html.com-lateral :is(.busca-favoritos,#pixCarteira,#recCod){min-height:44px;box-sizing:border-box}
+  /* Editor: a linha de ações ocupa a largura toda (a lixeira saía do quadro) */
+  html.com-lateral .provador-editor>.espelho{grid-template-areas:"img topo" "img girar" "acoes acoes" "poses poses" "aviso aviso" "salvar salvar" "msg msg" "pecas pecas"}
+  html.com-lateral .provador-editor .espelho-topo .opt-icone{width:44px;height:44px}
+  html.com-lateral .provador-editor .espelho .girar button{width:44px;height:44px;border-radius:12px}
+  html.com-lateral .provador-editor .espelho .acoes-avatar{margin-top:20px;gap:8px}
+  html.com-lateral .provador-editor .espelho .acoes-avatar .opt-icone{flex:1;width:auto;height:44px;border-radius:12px}
+  html.com-lateral .linha-cel-editor :is(#buscaEditor,.botao-cores-cel){height:44px;border-radius:12px}
+  html.com-lateral .provador-editor .pecas-visual .cta{min-height:44px!important}
+  html.com-lateral .nick-titulo input#nickEditor{padding-top:10px;padding-bottom:10px}
+}
+@media(max-width:390px){   /* celular estreito: a 2ª linha da barra não quebra, nem com saldo de 5 dígitos */
+  html.com-lateral .topo .topo-int:has(.menu-sino){gap:8px 2px;padding-left:10px}
+  html.com-lateral .topo .auth-area{gap:0}
+}
+@media(max-width:350px){
+  html.com-lateral .topo .botao-cub{padding:0 2px;margin:0;gap:2px}
+  html.com-lateral .topo .botao-cub b{font-size:13px}
+  html.com-lateral .topo :is(.cat-btn,.link-editor,.sino-btn,.auth-entrar.botao-sacola){width:35px}
+  html.com-lateral .perf-numeros .rec-rot{white-space:normal}
+}
 /* ---------- Margens (16/12, só no site principal): todas as telas começam e terminam na mesma linha ----------
    Exceção (pedido dela, 14/12 e 16/12): Meus Cubos e Recompensas ficam mais estreitas e centralizadas, as duas com a mesma margem. */
 html.com-lateral #app > .envoltorio:is(.cub-tela,.rec-tela){max-width:calc(980px + 2 * var(--margem-pagina))}
@@ -3096,11 +3160,10 @@ html.com-lateral .sacola-pagar > #sacolaResultado > :first-child{margin-top:12px
   html.com-lateral .envoltorio > .sacola-pagar{grid-column:2;position:sticky;top:84px;width:100%}
   html.com-lateral .sacola-pagar .pix-resumo{margin-top:0}
   html.com-lateral .sacola-pagar .pix-botoes .cta{flex:1 1 100%}
-  /* Meus Cubos: saldo ao lado do nível; histórico e regras embaixo, na largura toda */
-  html.com-lateral #cubConteudo:has(> .cub-saldo){display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;margin-top:10px}
-  html.com-lateral #cubConteudo:has(> .cub-saldo) > *{margin:0}
-  html.com-lateral #cubConteudo > :nth-child(n+3){grid-column:1/-1}
 }
+/* Meus Cubos: saldo em cima e nível embaixo (pedido dela, 16/12); o botão ocupa a ponta direita do saldo */
+html.com-lateral .cub-trocar{margin:0 0 0 auto}
+@media(max-width:560px){html.com-lateral .cub-trocar{flex:1 1 100%;text-align:center}}
 </style>
 </head>
 <body>
@@ -10606,7 +10669,8 @@ async function telaCubinhos(){
         <span class="cub-rotulo">Seu saldo</span>
         <b class="cub-numero">${fmtCub(c.saldo)}</b>
         <span class="cub-rotulo">${c.saldo === 1 ? "Cubo" : "Cubos"}</span>
-      </div>
+      </div>${SEPARA_CATALOGO ? `
+      <a class="cta cub-trocar" href="#recompensas">Trocar por prêmios</a>` : ""}
     </section>
 
     <section class="cub-bloco">
