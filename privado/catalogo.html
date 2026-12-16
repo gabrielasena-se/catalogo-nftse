@@ -2985,6 +2985,76 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 @media(max-width:640px){.vitrine-cab h2{font-size:22px}}
 @media(max-width:380px){.vitrine-grade{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.vitrine-ir{transition:none}}
+/* ---------- Padrão de botões e etiquetas (16/12, só no site principal) ----------
+   Botões lisos, cantos de 12px, em dois tamanhos: grande (44px) e pequeno (36px; no celular, 44px para o dedo).
+   Etiquetas lisas, cantos de 8px, um tamanho só. A cor diz o papel: ciano = principal, verde = Pix,
+   roxo = cartão, azul-marinho = secundário. A etiqueta pixelada de raridade fica de fora (é a cara do site). */
+html.com-lateral{--bt:#3fd8ff;--bt-h:#86e9ff;--bt2:#263468;--bt2-h:#34468a}
+html.com-lateral .cta{box-sizing:border-box;padding:11px 18px;border:0;border-radius:12px;background:var(--bt);color:#04202e;
+  font:800 14px/22px var(--corpo);text-align:center;box-shadow:none;transition:background-color .15s,color .15s}
+html.com-lateral .cta:active{transform:none}
+html.com-lateral :is(.cta,.cta[data-sacola]:not(.cta-na-sacola)):not(:disabled):hover{background:var(--bt-h)}
+html.com-lateral :is(.rec-item-pe,.rec-saldo-vis,.rec-caixa,.perf-form) .cta{padding:8px 14px;font-size:13px;line-height:20px}
+html.com-lateral .rec-comprar .cta{font-size:14px}
+html.com-lateral .rec-caixa .cta{padding:7px 13px}   /* tem 1px de moldura: fica com os mesmos 36px */
+html.com-lateral .cta.cta-pix{background:#3fe0b0;color:#062a20}
+html.com-lateral .cta.cta-pix:not(:disabled):hover{background:#74efcb}
+html.com-lateral .cta.cta-cartao{background:#7b4fe0;color:#fff}
+html.com-lateral .cta.cta-cartao:not(:disabled):hover{background:#8d63ec}
+html.com-lateral .cta.cta-leve{background:var(--bt2);color:#e6edff}
+html.com-lateral .cta.cta-leve:not(:disabled):hover{background:var(--bt2-h);color:#fff}
+html.com-lateral .cta.cta-na-sacola{background:var(--bt2);color:#7fe6ff;box-shadow:inset 0 0 0 1.5px var(--bt)}
+html.com-lateral .cta.cta-na-sacola:not(:disabled):hover{background:var(--bt2-h);color:#bff3ff}
+html.com-lateral .botao-experimentar{min-height:44px;border:0;border-radius:12px;background:var(--bt2);color:#e6edff}
+html.com-lateral .botao-experimentar:hover{background:var(--bt2-h);color:#fff}
+html.com-lateral .botao-experimentar:active{background:var(--bt2-h)}
+html.com-lateral .botao-experimentar:hover svg{filter:none}
+html.com-lateral .provador-editor .pecas-visual .cta{border:0;border-radius:12px;min-height:36px;background:rgba(63,216,255,.16)}
+html.com-lateral .provador-editor .pecas-visual .cta:not(:disabled):hover{background:rgba(63,216,255,.28);color:#fff}
+html.com-lateral .vitrine-ir{color:#04202e}
+html.com-lateral .sl-btn.leve{background:var(--bt2);color:#e6edff}
+html.com-lateral .sl-btn.leve:hover{background:var(--bt2-h);color:#fff}
+html.com-lateral .cubos-ganhos .pix-botoes{gap:10px}
+html.com-lateral .cubos-ganhos .pix-botoes > *{flex:1 1 0;min-width:0;height:44px;padding:0 8px;white-space:nowrap}
+/* secundários: Voltar, Remover, Abrir no editor, Mostrar mais, Girar... (o :where deixa a regra fraca: botão marcado continua aceso) */
+html.com-lateral :where(.opt:not(.opt-icone,.cor)){border:0;border-radius:12px;background:var(--bt2);color:#e6edff;font-family:var(--corpo);font-weight:700}
+html.com-lateral :where(.opt:not(.opt-icone,.cor,[aria-pressed="true"],:disabled)):hover{background:var(--bt2-h);color:#fff}
+html.com-lateral #app > .envoltorio:not(:has(#adminConteudo)) :is(.sacola-tirar,.visual-acoes .opt,.perf-car .opt,[data-col-sacola]){box-sizing:border-box;min-height:36px;padding:0 14px;font-size:13px;line-height:20px}
+html.com-lateral #adminConteudo .opt:not(.opt-icone,.cor){border-radius:9px}
+html.com-lateral .voltar{min-height:36px;padding:0 14px 0 8px;background:var(--bt2);color:#e6edff;font-size:13px!important}
+html.com-lateral .voltar:is(:hover,:active){background:var(--bt2-h);color:#fff}
+html.com-lateral .grade-mais button{box-sizing:border-box;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--bt2);color:#e6edff}
+html.com-lateral .grade-mais button:hover{background:var(--bt2-h);color:#fff}
+html.com-lateral .quarto-botoes button{box-sizing:border-box;min-height:36px;padding:0 14px;border:0;background:var(--bt2);color:#e6edff;font:700 13px var(--corpo)}
+html.com-lateral .quarto-botoes button:hover{background:var(--bt2-h);color:#fff}
+/* números do sino e da sacola: escuros sobre o roxo (branco dava ~3,3:1; escuro dá ~6:1) */
+html.com-lateral .sacola-qtd{color:#160a2e;font-weight:900}
+@media(min-width:701px){html.com-lateral .topo .auth-area{flex:none;flex-wrap:nowrap}}   /* o avatar não cai para a linha de baixo: quem encolhe é o anúncio */
+/* anúncio do topo com moldura bem leve, da mesma família da busca */
+@media(min-width:1100px){html.com-lateral .anuncios{box-sizing:border-box;padding-right:8px;border:1px solid rgba(120,160,235,.2);border-radius:12px;background:rgba(46,63,117,.28)}
+  html.com-lateral .anuncio{border-radius:11px}}
+/* etiquetas */
+html.com-lateral :is(.etiqueta-uso,.item-proximo,.item-xp,.rec-estoque,.rec-selo,.rec-um){display:inline-flex;align-items:center;box-sizing:border-box;
+  min-height:28px;padding:0 12px;border:0;border-radius:8px;font:700 12px/1 var(--corpo)}
+html.com-lateral .etiqueta-uso{background:#162045;color:#a9b8d0}
+html.com-lateral .item-proximo{gap:4px;background:rgba(181,108,255,.2)}
+html.com-lateral .item-xp{background:rgba(245,196,81,.18)}
+html.com-lateral .rec-estoque{min-height:24px;padding:0 9px;font-size:11px;background:rgba(10,16,36,.78);color:#c3d0ea}
+html.com-lateral .rec-selo{font-weight:800}
+html.com-lateral .rec-um{min-height:22px;padding:0 8px;font-size:11px;background:rgba(245,196,81,.18)}
+html.com-lateral .cub-nivel{border-radius:8px}
+@media(max-width:820px){
+  html.com-lateral .cta{min-height:44px}
+  html.com-lateral :is(.voltar,.quarto-botoes button,.opt-mini){min-height:44px}
+  html.com-lateral .quarto-botoes button{padding:0 12px;font-size:12.5px}
+  html.com-lateral #app > .envoltorio:not(:has(#adminConteudo)) :is(.sacola-tirar,.visual-acoes .opt,.perf-car .opt,[data-col-sacola]){min-height:44px}
+  html.com-lateral #app > .envoltorio .sacola-tirar{padding:0 10px}
+}
+@media(max-width:760px){   /* celular: botões da página do item alinhados à esquerda; os de pagamento, todos da mesma largura */
+  html.com-lateral .item-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+  html.com-lateral .item-acoes :is(.cta,.experimentar-caixa,.ver-sacola){margin:0}
+  html.com-lateral .pix-resumo .pix-botoes .cta{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
