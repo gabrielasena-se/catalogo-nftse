@@ -2854,11 +2854,7 @@ html.com-lateral .aba[aria-selected="true"]{background:#3fd8ff;color:#04202e}
 @media(max-width:820px){html.com-lateral .aba{min-height:44px}}
 /* rodapé: o texto e a linha de cima começam e terminam na borda do conteúdo */
 html.com-lateral .rodape{width:calc(100% - 2 * var(--margem-pagina));max-width:calc(var(--pagina) - 2 * var(--margem-pagina));margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}
-/* Meus Cubos e Recompensas voltam à largura em que foram desenhadas, centralizadas (pedido dela, 14/12: na largura
-   cheia ficaram esticadas); a margem dos lados continua a mesma das outras páginas */
 html.com-lateral #app > .envoltorio-editor{width:auto}   /* o editor começa e termina na mesma linha das outras páginas */
-html.com-lateral #app > .envoltorio.cub-tela{max-width:calc(720px + 2 * var(--margem-pagina))}
-html.com-lateral #app > .envoltorio.rec-tela{max-width:calc(980px + 2 * var(--margem-pagina))}
 
 /* ---------- Botão "Voltar" de verdade e "Voltar ao topo" (plano v2, itens 9 e 11; só fora da /v2 e /v3) ---------- */
 /* discreto, como o da v2: sem borda, fundo de painel e texto apagado; acende no hover */
@@ -3054,6 +3050,27 @@ html.com-lateral .cub-nivel{border-radius:8px}
   html.com-lateral .item-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
   html.com-lateral .item-acoes :is(.cta,.experimentar-caixa,.ver-sacola){margin:0}
   html.com-lateral .pix-resumo .pix-botoes .cta{flex:1 1 100%}
+}
+/* ---------- Margens (16/12, só no site principal): todas as telas começam e terminam na mesma linha ----------
+   Em 14/12 ela achou Meus Cubos e Recompensas esticadas na largura cheia: por isso Meus Cubos usa duas colunas. */
+html.com-lateral .secao-colecao,html.com-lateral .linha-movimento > .secao-colecao{max-width:none}
+html.com-lateral :is(.sacola-lista,.pix-resumo,.sacola-ok){max-width:none}
+html.com-lateral .sacola-pagar .pix-botoes{margin-top:14px}
+html.com-lateral .sacola-pagar > #sacolaResultado > :first-child{margin-top:12px}   /* aviso e resposta não encostam no quadro */
+@media(min-width:1100px){
+  /* Sacola: itens à esquerda e o pagamento à direita, acompanhando a rolagem */
+  html.com-lateral .envoltorio:has(> .sacola-pagar){display:grid;grid-template-columns:minmax(0,1fr) 372px;column-gap:24px;align-items:start;justify-items:start}
+  html.com-lateral .envoltorio:has(> .sacola-pagar) > *{grid-column:1/-1}
+  html.com-lateral .envoltorio:has(> .sacola-pagar) > .sacola-lista{grid-column:1;width:100%}
+  html.com-lateral .envoltorio > .sacola-pagar{grid-column:2;position:sticky;top:84px;width:100%}
+  html.com-lateral .sacola-pagar .pix-resumo{margin-top:0}
+  html.com-lateral .sacola-pagar .pix-botoes .cta{flex:1 1 100%}
+  /* Meus Cubos: saldo e regras à esquerda, nível e histórico à direita */
+  html.com-lateral #cubConteudo:has(> .cub-saldo){display:grid;grid-template-columns:372px minmax(0,1fr);gap:16px 24px;align-items:start;margin-top:10px}
+  html.com-lateral #cubConteudo:has(> .cub-saldo) > *{margin:0}
+  html.com-lateral #cubConteudo > .cub-saldo{align-self:stretch}
+  html.com-lateral #cubConteudo > :nth-child(3){grid-area:2/2}
+  html.com-lateral #cubConteudo > :nth-child(4){grid-area:2/1}
 }
 </style>
 </head>
@@ -11239,7 +11256,7 @@ function telaSacola(){
             </div>`).join("")}
         </div>
         ${PIX_MODO ? `
-        <div class="pix-resumo">
+        <div class="sacola-pagar"><div class="pix-resumo">
           <div class="pix-total"><span id="pixRotulo">Total no Pix</span><b id="pixTotal">R$ 0,00</b></div>
           <p class="pix-fora" id="pixFora" hidden></p>
           <label class="pix-carteira">Carteira que vai receber os itens
@@ -11254,8 +11271,7 @@ function telaSacola(){
           <p class="pix-cartao-nota" id="cartaoNota"></p>
           <p class="pix-mp">Pagamentos processados com segurança pelo <b>Mercado Pago</b>. No cartão, você paga na página do Mercado Pago, em até 12x (com juros do cartão).</p>
           <p class="pix-mp">Prefere comprar falando com a gente? Use <b>Comprar pelo Discord</b>: abrimos um ticket com os itens e combinamos tudo por lá.</p>
-        </div>` : `<button type="button" class="cta" id="perguntarPreco" style="margin-top:16px"></button>`}
-        <div id="sacolaResultado"></div>`}
+        </div><div id="sacolaResultado"></div></div>` : `<button type="button" class="cta" id="perguntarPreco" style="margin-top:16px"></button><div id="sacolaResultado"></div>`}`}
     </div>`;
 
   document.getElementById("voltarSacola").onclick = () => { location.hash = ""; };
