@@ -13,6 +13,8 @@ function exec([cmd, chave, ...resto]) {
   if (c === 'GET') return dados.has(chave) ? dados.get(chave) : null;
   if (c === 'SET') { if (resto.includes('NX') && dados.has(chave)) return null; dados.set(chave, String(resto[0])); return 'OK'; }
   if (c === 'GETDEL') { const v = dados.has(chave) ? dados.get(chave) : null; dados.delete(chave); return v; }
+  if (c === 'LRANGE') return dados.get(chave) || [];
+  if (c === 'MGET') return [chave, ...resto].map((k) => dados.get(k) ?? null);
   if (c === 'DEL') return dados.delete(chave) ? 1 : 0;
   if (c === 'INCR') { const n = Number(dados.get(chave) || 0) + 1; dados.set(chave, String(n)); return n; }
   if (c === 'SISMEMBER') return (dados.get(chave) || new Set()).has(resto[0]) ? 1 : 0;
@@ -143,6 +145,42 @@ test('webhook MP: robô de conferência entra com passe de uso único, só para 
     globalThis.fetch = original;
     delete process.env.MP_WEBHOOK_SECRET;
     delete process.env.MP_ACCESS_TOKEN;
+  }
+});
+
+// ---------- Carteira confirmada antes de pagar ----------
+test('pagamento: carteira nova ou primeiras compras só seguem depois de confirmar o endereço', async () => {
+  process.env.MP_ACCESS_TOKEN = 'TOKEN-FALSO';
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, op) => Response.json({ result: exec(JSON.parse(op.body).map(String)) });
+  const { default: sacola } = await import('../api/sacola.js');
+  const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), LISTA = `pedidos:discord:${SESSAO.discordUserId}`;
+  const pagar = async (acao, carteira, extra = {}) => {
+    const res = resposta();
+    await sacola({ method: 'POST', headers: {}, query: {}, body: { acao, carteira, slugs: ['x'], ...extra } }, res);
+    return res;
+  };
+  const compras = (n, carteira, situacao = 'pago') => {
+    const ids = Array.from({ length: n }, (_, i) => 'Pteste00' + i);
+    ids.forEach((id) => dados.set('pedido:' + id, JSON.stringify({ id, carteira, situacao, teste: true })));
+    dados.set(LISTA, ids);
+  };
+  try {
+    for (const acao of ['pix', 'cartao']) {
+      dados.delete(LISTA);
+      const r = await pagar(acao, A);
+      assert.equal(r.statusCode, 409); assert.equal(r.corpo.confirmarCarteira, true);
+      assert.equal((await pagar(acao, A, { carteiraConfirmada: B })).statusCode, 409);      // confirmou outra
+      assert.equal((await pagar(acao, A, { carteiraConfirmada: true })).statusCode, 409);   // "true" não serve
+      assert.notEqual((await pagar(acao, A, { carteiraConfirmada: A })).statusCode, 409);   // confirmou: segue
+      compras(2, A); assert.equal((await pagar(acao, A)).statusCode, 409);                  // 3ª compra ainda pede
+      compras(3, A); assert.notEqual((await pagar(acao, A)).statusCode, 409);               // 4ª, mesma carteira: não pede
+      const nova = await pagar(acao, B);                                                    // 4ª com carteira nova: pede
+      assert.equal(nova.statusCode, 409); assert.equal(nova.corpo.carteiraNova, true);
+      compras(5, A, 'cancelado'); assert.equal((await pagar(acao, A)).statusCode, 409);     // pedido não pago não conta
+    }
+  } finally {
+    dados.delete(LISTA); globalThis.fetch = original; delete process.env.MP_ACCESS_TOKEN;
   }
 });
 

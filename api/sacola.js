@@ -28,6 +28,9 @@
 //        (a taxa do cartão vai para o cliente), parcelas com juros pagos pelo cliente, até R$ 500.
 //        -> { pedido, url }  (o site manda a pessoa para a url; ela volta em /?pedido=<id>#sacola
 //        e o site pergunta "pix-status" com esse id, que serve para os dois jeitos de pagar)
+//        CONFIRMAR A CARTEIRA: nas 3 primeiras compras e sempre que a carteira for diferente das que já
+//        receberam uma compra paga, "pix" e "cartao" respondem 409 { confirmarCarteira:true } e só seguem com
+//        carteiraConfirmada igual à carteira (a janela do site manda depois que a pessoa confere).
 //   POST /api/sacola?webhook=mp   AVISO DO MERCADO PAGO (sem login). Configurado no painel do
 //        Mercado Pago (app → Webhooks, evento "Order (Mercado Pago)"). Garante que o pagamento entra
 //        mesmo se a pessoa pagar e fechar a aba. O aviso só serve de gatilho: o pedido é reconsultado
@@ -56,6 +59,7 @@ const MAX_ITENS = 50;               // itens na sacola
 const MAX_POR_PEDIDO = 30;          // itens num mesmo "perguntar o preço"
 const SEGUNDOS_ENTRE_PEDIDOS = 60;  // evita cliques repetidos abrindo vários tickets
 const MAX_ITENS_PIX = 20;           // itens num mesmo Pix
+const COMPRAS_COM_CONFIRMACAO = 3;  // nas primeiras compras, a pessoa confirma a carteira antes de pagar
 const MAX_TOTAL_PIX = 3000;         // R$ por Pix
 const MINUTOS_PIX = 30;             // validade do Pix (o mínimo do Mercado Pago)
 const DIAS_PEDIDO = 400;            // quanto tempo o pedido fica guardado
@@ -215,11 +219,30 @@ async function ticketDoPedidoPago(p, cubos, saldo) {
   }
 }
 
+// Item enviado para a carteira errada não volta. Nas primeiras compras, e sempre que a carteira for nova,
+// a pessoa precisa confirmar o endereço antes de pagar. Na dúvida (banco fora do ar), pede a confirmação.
+async function faltaConfirmarCarteira(sessao, carteira, corpo) {
+  const alvo = carteira.toLowerCase();
+  if (typeof corpo.carteiraConfirmada === "string" && corpo.carteiraConfirmada.trim().toLowerCase() === alvo) return null;
+  let pagos = [];
+  try {
+    const ids = (await redis("LRANGE", `pedidos:discord:${sessao.discordUserId}`, 0, 49) || []).filter(id => /^P[0-9a-z]{6,30}$/.test(id));
+    const lidos = ids.length ? await redis("MGET", ...ids.map(id => "pedido:" + id)) : [];
+    pagos = (lidos || []).map(t => { try { return JSON.parse(t || "null"); } catch { return null; } })
+      .filter(p => p && p.situacao === "pago" && (!p.teste || PIX_TESTE()));
+  } catch (e) { console.error("[sacola] não li as compras anteriores:", e); }
+  const conhecida = pagos.some(p => String(p.carteira || "").toLowerCase() === alvo);
+  if (conhecida && pagos.length >= COMPRAS_COM_CONFIRMACAO) return null;
+  return { erro: "Confirme a carteira antes de pagar.", confirmarCarteira: true, carteiraNova: pagos.length > 0 && !conhecida };
+}
+
 async function criarPedidoPix(sessao, corpo, res) {
   const modo = await pixLiberado(sessao);
   if (!modo) return res.status(403).json({ erro: "O pagamento por Pix ainda não está liberado." });
   const carteira = String(corpo.carteira || "").trim();
   if (!carteiraValida(carteira)) return res.status(400).json({ erro: "Confira a carteira: ela começa com 0x e tem 42 caracteres." });
+  const falta = await faltaConfirmarCarteira(sessao, carteira, corpo);
+  if (falta) return res.status(409).json(falta);
   const precos = await lerPrecos();
   if (!precos) return res.status(503).json({ erro: "Os preços estão sendo atualizados. Tente de novo em alguns minutos." });
   const montado = montarItens(corpo, precos);
@@ -274,6 +297,8 @@ async function criarPedidoCartao(sessao, corpo, res) {
   if (!modo) return res.status(403).json({ erro: "O pagamento com cartão ainda não está liberado." });
   const carteira = String(corpo.carteira || "").trim();
   if (!carteiraValida(carteira)) return res.status(400).json({ erro: "Confira a carteira: ela começa com 0x e tem 42 caracteres." });
+  const falta = await faltaConfirmarCarteira(sessao, carteira, corpo);
+  if (falta) return res.status(409).json(falta);
   const precos = await lerPrecos();
   if (!precos) return res.status(503).json({ erro: "Os preços estão sendo atualizados. Tente de novo em alguns minutos." });
   const montado = montarItens(corpo, precos);

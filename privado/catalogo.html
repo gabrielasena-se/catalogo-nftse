@@ -2862,7 +2862,7 @@ html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone[aria-pressed
    .inicio usa a margem menos 8. scrollbar-gutter: a página não pula para o lado entre telas com e sem barra de rolagem. */
 html.com-lateral{--pagina:1240px;--margem-pagina:clamp(26px,4.6vw,72px);scrollbar-gutter:stable}   /* 14/12: a margem cresce com a tela (em 100% num notebook ficava só 26px e parecia esticado) */
 @media(max-width:820px){html.com-lateral{--margem-pagina:18px}}
-html.com-lateral #app > :is(.envoltorio,.titulo-todos,.vitrine-inicio),
+html.com-lateral #app > :is(.envoltorio,.titulo-todos,.vitrine-inicio,.duv-ini),
 html.com-lateral #app > .barra-abas > .abas{max-width:var(--pagina);margin-left:auto;margin-right:auto;padding-left:var(--margem-pagina);padding-right:var(--margem-pagina)}
 /* a entrada tem a altura do quarto (antes 600px fixos: sobrava vazio em cima e embaixo) e as seções ficam mais perto */
 @media(min-width:821px){html.com-lateral .heroi{min-height:0;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}html.com-lateral .heroi .sala-caixa{margin-inline:calc(-64px*var(--esc))}html.com-lateral .heroi-arte{min-height:0;padding-top:52px}html.com-lateral .heroi-txt{padding-top:30px;padding-bottom:0}html.com-lateral .heroi + .novos{margin-top:36px}html.com-lateral .vitrine-inicio{margin-top:48px}}
@@ -2995,6 +2995,39 @@ html.com-abas .menu-abas{bottom:calc(var(--fundo-botao,18px) + 118px)}
 @media(prefers-reduced-motion:reduce){.ir-topo,html.com-lateral .voltar{transition:none}}
 /* Início × Catálogo: na inicial a lista inteira some e entra a vitrine (3 itens + "ver o catálogo completo") */
 html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
+/* ---------- Confirmar a carteira antes de pagar (16/12/2026) ---------- */
+.conf-cart .conf-cart-end{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;gap:8px 14px;margin:16px 0;padding:16px 12px;border-radius:12px;background:rgba(5,10,30,.5);color:#fff;font:700 16px ui-monospace,Consolas,monospace;user-select:text}
+.conf-cart-end span{position:relative}.conf-cart-end i{font-style:normal;color:#9fb2dc;position:absolute;right:100%}
+.conf-cart .conf-cart-aviso{margin:0 0 8px;color:#ffd98a;font-size:14px;line-height:1.5;text-wrap:balance}.conf-cart-aviso b{color:#ffe9bd}
+.conf-cart-ok{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;color:#fff;font-weight:600;font-size:14px;line-height:1.35;text-align:left;cursor:pointer}
+.conf-cart-ok input{width:20px;height:20px;flex:none;accent-color:#3fd8ff}
+.conf-cart .pix-botoes{flex-wrap:nowrap}.conf-cart .pix-botoes .cta{flex:1;min-height:44px;padding:0 10px;white-space:nowrap}
+@media(max-width:360px){.conf-cart .conf-cart-end{font-size:14px;column-gap:9px}}
+/* ---------- Dúvidas: seção na página inicial e página completa (#duvidas) ---------- */
+.duv-ini{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:56px;align-items:start;max-width:1240px;box-sizing:border-box;margin:0 auto 64px;padding:0 26px}
+.duv-ini h2{font-family:Sora,var(--corpo);font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:8px 0 10px}
+.duv-ini-cab p{color:#a9b8d0;margin:0 0 8px;line-height:1.5}
+.duv-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#3fd8ff;font-weight:700;text-decoration:none}
+.duv-link:hover{color:#86e9ff}.duv-link svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.duv-lista details{border-bottom:1px solid rgba(120,180,255,.18)}.duv-lista details:first-child{border-top:1px solid rgba(120,180,255,.18)}
+.duv-lista summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;box-sizing:border-box;padding:12px 0;color:#fff;font-weight:700;font-size:16px;line-height:1.35;cursor:pointer;list-style:none}
+.duv-lista summary::-webkit-details-marker{display:none}.duv-lista summary:hover{color:#86e9ff}
+.duv-lista summary svg{width:20px;height:20px;flex:none;fill:none;stroke:#3fd8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.duv-lista [open] > summary svg{transform:rotate(180deg)}
+.duv-lista summary:focus-visible,.duv-link:focus-visible,.duv-indice a:focus-visible{outline:2px solid #3fd8ff;outline-offset:3px;border-radius:6px}
+.duv-lista details p{margin:0 44px 18px 0;max-width:68ch;color:#c9d5f0;font-size:15px;line-height:1.6}.duv-lista a{color:#3fd8ff}
+.duv-pagina{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;align-items:start;max-width:980px}
+.duv-indice{position:sticky;top:96px;display:flex;flex-direction:column}
+.duv-indice a{display:flex;align-items:center;min-height:40px;color:#c9d5f0;font-weight:700;font-size:15px;text-decoration:none}.duv-indice a:hover{color:#fff}
+.duv-grupo{margin-bottom:40px;scroll-margin-top:96px}.duv-grupo h2{font-family:Sora,var(--corpo);font-size:20px;font-weight:700;margin:0 0 12px}.duv-grupo h2:focus{outline:none}
+.duv-ajuda{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:4px}.duv-ajuda p{margin:0;color:#c9d5f0}.duv-ajuda .cta{margin:0;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:820px){
+  .duv-ini{grid-template-columns:minmax(0,1fr);gap:16px;padding:0 18px;margin-bottom:40px}
+  .duv-pagina{grid-template-columns:minmax(0,1fr);gap:24px}
+  .duv-indice{position:static;flex-direction:row;flex-wrap:wrap;gap:0 20px}.duv-indice a{min-height:44px}
+  .duv-lista details p{margin-right:0}
+}
+@media(max-width:640px){.duv-ini h2{font-size:22px}}
 .vitrine-inicio{max-width:1240px;margin:56px auto 64px;padding:0 26px}
 .vitrine-cab{margin-bottom:22px}
 .vitrine-cab h2{font-family:Sora,var(--corpo);font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:8px 0 10px}
@@ -10251,6 +10284,75 @@ function vitrineInicioHTML(){
     </section>`;
 }
 
+// ---------- Dúvidas (16/12/2026) ----------
+// Mudou uma regra do site (prazo, parcelas, limite, Cubos)? Mude a resposta aqui também.
+// Textos fixos, escritos por nós (podem ter <b> e links). "inicio: true" aparece também na página inicial.
+const DUVIDAS = [
+  { id: "comprar", titulo: "Comprar", itens: [
+    { p: "Preciso ter conta para comprar?", r: `Você entra com a sua conta do <b>Discord</b>, sem criar senha nova. Para só olhar o catálogo e os preços, não precisa entrar.` },
+    { p: "Como eu compro?", r: `Abra o item, coloque na sacola, informe a sua carteira e pague com Pix ou cartão. Se preferir conversar antes, use <b>Comprar pelo Discord</b> na sacola.` },
+    { p: "Por que o preço muda?", r: `Os preços acompanham o mercado de NFTs, que sobe e desce o tempo todo. Vale o preço que aparece na hora em que você gera o pagamento.` },
+    { p: "As vendas que aparecem nos avisos são da NFT-SE?", r: `Não. Elas mostram a movimentação do <b>mercado global</b>: vendas de NFTs do Habbo entre colecionadores do mundo todo. Assim você acompanha quais itens estão saindo e quantos ainda restam.` },
+    { p: "O que quer dizer “Consulte”?", r: `É um item raro ou com poucos anúncios à venda. O preço é combinado com você no atendimento, pelo Discord.` }
+  ] },
+  { id: "pagamento", titulo: "Pagamento", itens: [
+    { p: "Quais são as formas de pagamento?", r: `<b>Pix</b> ou <b>cartão de crédito</b>, processados pelo Mercado Pago. Os dados do seu cartão são digitados na página deles e não passam pelo nosso site.` },
+    { p: "Posso parcelar?", inicio: true, r: `Sim, no cartão, em <b>até 12x</b>, com os juros do cartão. O limite é de R$ 500 por compra. No Pix, o pagamento é à vista.` },
+    { p: "Por que no cartão é mais caro?", r: `No cartão o valor é 5% maior por causa da taxa cobrada em cada venda. No Pix você paga o preço que aparece no site.` },
+    { p: "Quanto tempo vale o Pix?", r: `30 minutos. Se o código vencer, é só voltar à sacola e gerar outro.` }
+  ] },
+  { id: "entrega", titulo: "Entrega", itens: [
+    { p: "Como recebo o meu item?", inicio: true, r: `Ele vai para a carteira que você informar na sacola. Depois do pagamento, abrimos um ticket no Discord só seu e avisamos por lá quando o item for enviado.` },
+    { p: "Em quanto tempo chega?", r: `Em geral, em <b>até 2 horas</b> depois do pagamento confirmado. Se precisar de mais tempo, avisamos no seu ticket.` },
+    { p: "E se o item esgotar depois que eu pagar?", inicio: true, r: `A gente <b>devolve o seu dinheiro</b>. O mesmo vale se não conseguirmos mais o item pelo preço que você pagou.` },
+    { p: "E se eu errar a carteira?", r: `Chame a gente no ticket o quanto antes: se o item ainda não saiu, dá para corrigir. Depois de enviado, <b>não dá para desfazer</b>. Por isso pedimos que você confirme o endereço nas primeiras compras e sempre que usar uma carteira nova.` }
+  ] },
+  { id: "carteira", titulo: "Carteira e segurança", itens: [
+    { p: "O que é a carteira?", r: `É onde os seus NFTs ficam guardados. Cada carteira tem um endereço público, que começa com <b>0x</b>: é ele que você informa para receber o item.` },
+    { p: "Ainda não tenho uma carteira. E agora?", r: `A mais usada é a <b>MetaMask</b>, que é gratuita. Se tiver dificuldade, chame a gente no Discord antes de comprar.` },
+    { p: "Vocês pedem a senha da minha carteira?", inicio: true, r: `<b>Nunca.</b> Só precisamos do endereço, que é público. Não passe a senha nem a frase secreta (as 12 ou 24 palavras) para ninguém, nem para quem disser que é da nossa equipe.` }
+  ] },
+  { id: "cubos", titulo: "Cubos", itens: [
+    { p: "O que são os Cubos?", r: `São os pontos da NFT-SE. A cada <b>R$ 1</b> em compras você ganha <b>1 Cubo</b>, e pode trocar por prêmios, bilhetes de sorteio e caixas em <a href="#recompensas">Recompensas</a>.` },
+    { p: "Quando posso usar os meus Cubos?", r: `Os Cubos de uma compra ficam disponíveis <b>24 horas</b> depois dela.` }
+  ] }
+];
+const SETA_DUV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+const duvidaHTML = (d, aberta) => `<details${aberta ? " open" : ""}><summary>${esc(d.p)}${SETA_DUV}</summary><p>${d.r}</p></details>`;
+function duvidasInicioHTML(){
+  const ordem = ["Como recebo", "Posso parcelar", "Vocês pedem", "E se o item esgotar"];
+  const pos = d => ordem.findIndex(o => d.p.startsWith(o));
+  const lista = DUVIDAS.flatMap(g => g.itens).filter(d => d.inicio).sort((a, b) => pos(a) - pos(b));
+  return `
+    <section class="duv-ini" aria-labelledby="duvTitulo">
+      <div class="duv-ini-cab"><span class="titulo-pix">✦ dúvidas</span><h2 id="duvTitulo">Primeira compra?<br>A gente te ajuda.</h2>
+        <p>O que todo mundo pergunta antes de comprar um NFT do Habbo.</p>
+        <a class="duv-link" href="#duvidas">Ver todas as dúvidas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a></div>
+      <div class="duv-lista">${lista.map((d, i) => duvidaHTML(d, !i)).join("")}</div>
+    </section>`;
+}
+function telaDuvidas(){
+  app.innerHTML = `
+    <div class="envoltorio">
+      <button type="button" class="voltar" id="voltarDuvidas"><svg class="voltar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15 4 10l5-5M4 10h10.5a4.5 4.5 0 0 1 0 9H11"/></svg>Voltar</button>
+      <h1 class="cub-h1">Dúvidas frequentes</h1>
+      <p class="dica" style="margin:0 0 28px">Toque em uma pergunta para ver a resposta.</p>
+      <div class="duv-pagina">
+        <nav class="duv-indice" aria-label="Assuntos">${DUVIDAS.map(g => `<a href="#duvidas" data-duv="${g.id}">${esc(g.titulo)}</a>`).join("")}</nav>
+        <div>
+          ${DUVIDAS.map(g => `<section class="duv-grupo" id="duv-${g.id}"><h2 tabindex="-1">${esc(g.titulo)}</h2><div class="duv-lista">${g.itens.map(d => duvidaHTML(d)).join("")}</div></section>`).join("")}
+          <div class="duv-ajuda"><p>Não achou a sua dúvida? Fale com a gente.</p><a class="cta" href="${CONVITE_DISCORD}" target="_blank" rel="noopener">Abrir o Discord</a></div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById("voltarDuvidas").onclick = () => { if (history.length > 1) history.back(); else location.hash = ""; };
+  app.querySelectorAll("[data-duv]").forEach(a => a.onclick = e => {
+    e.preventDefault();
+    const g = document.getElementById("duv-" + a.dataset.duv);
+    g.scrollIntoView({ block: "start" }); g.querySelector("h2").focus({ preventScroll: true });
+  });
+}
+
 function telaGrade(){
   const busca = semAcento(termo.trim());
   if (aba !== "roupa" && !(TEM_TODOS && aba === "todos") && !ABAS.some(a => a.id === aba) && !(ABA_TEMA && aba === ABA_TEMA.id)) aba = "roupa";
@@ -10349,7 +10451,7 @@ function telaGrade(){
         </div>
       </section>
       ${conviteServidorHTML()}
-    </div>` + (modoInicio ? vitrineInicioHTML() : tituloTodos);
+    </div>` + (modoInicio ? vitrineInicioHTML() + duvidasInicioHTML() : tituloTodos);
 
   // no site principal a ordenação fica na linha das categorias e a legenda das cores logo acima das cartas (a v2 monta a dela)
   const ordenarHTML = `<label class="ordenar">${EM_V2 ? "Ordenar por" : "Ordenar"}
@@ -11498,6 +11600,7 @@ function telaSacola(){
           <p class="pix-cartao-nota" id="cartaoNota"></p>
           <p class="pix-mp">Pagamentos processados com segurança pelo <b>Mercado Pago</b>. No cartão, você paga na página do Mercado Pago, em até 12x (com juros do cartão).</p>
           <p class="pix-mp">Prefere comprar falando com a gente?<br>Use <b>Comprar pelo Discord</b>: abrimos um ticket com os itens e combinamos tudo por lá.</p>
+          ${SEPARA_CATALOGO ? `<p class="pix-mp">Ficou com alguma dúvida? <a href="#duvidas">Veja as perguntas frequentes</a>.</p>` : ""}
         </div><div id="sacolaResultado"></div></div>` : `<button type="button" class="cta" id="perguntarPreco" style="margin-top:16px"></button><div id="sacolaResultado"></div>`}`}
     </div>`;
 
@@ -11569,11 +11672,9 @@ function telaSacola(){
     resultado.innerHTML = "";
     botaoCartao.disabled = true; botaoCartao.textContent = "Abrindo o Mercado Pago...";
     try {
-      const r = await apiFetch(API_BASE + "/api/sacola", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ acao: "cartao", carteira, slugs: lista.map(it => it.slug), qtds: Object.fromEntries(lista.map(it => [it.slug, qtdItem(it)])), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) })
-      });
-      const dados = await r.json();
+      const resposta = await pedirPagamento({ acao: "cartao", carteira, slugs: lista.map(it => it.slug), qtds: Object.fromEntries(lista.map(it => [it.slug, qtdItem(it)])), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) });
+      if (!resposta) { atualizarBotao(); campo.focus(); campo.select(); return; }   // quis corrigir a carteira
+      const { r, dados } = resposta;
       if (!r.ok || !dados.url) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui abrir o pagamento com cartão agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
       ULTIMA_CARTEIRA = carteira;
       location.href = dados.url;   // página do Mercado Pago; a pessoa volta em /?pedido=<id>#sacola
@@ -11595,11 +11696,9 @@ function telaSacola(){
     resultado.innerHTML = "";
     botaoPix.disabled = true; botaoPix.textContent = "Gerando o Pix...";
     try {
-      const r = await apiFetch(API_BASE + "/api/sacola", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ acao: "pix", carteira, slugs: lista.map(it => it.slug), qtds: Object.fromEntries(lista.map(it => [it.slug, qtdItem(it)])), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) })
-      });
-      const dados = await r.json();
+      const resposta = await pedirPagamento({ acao: "pix", carteira, slugs: lista.map(it => it.slug), qtds: Object.fromEntries(lista.map(it => [it.slug, qtdItem(it)])), nomes: Object.fromEntries(lista.map(it => [it.slug, it.pt])) });
+      if (!resposta) { atualizarBotao(); campo.focus(); campo.select(); return; }   // quis corrigir a carteira
+      const { r, dados } = resposta;
       if (!r.ok) { resultado.innerHTML = `<p class="aviso-sem-imagem">${esc(dados.erro || "Não consegui gerar o Pix agora. Tente de novo em instantes.")}</p>`; atualizarBotao(); return; }
       ULTIMA_CARTEIRA = carteira;
       atualizarBotao();
@@ -11615,6 +11714,54 @@ function telaSacola(){
     if (await pedirPeloDiscord(marcados(), document.getElementById("sacolaResultado"))) botao.textContent = "Pedido enviado ✓";
     else atualizarBotao();
   };
+}
+
+// Pede o Pix ou a página do cartão. Nas primeiras compras, ou com uma carteira nova, o servidor responde
+// "confirmarCarteira": a janela mostra o endereço e só segue depois que a pessoa confere. null = quis corrigir.
+async function pedirPagamento(corpo){
+  const mandar = extra => apiFetch(API_BASE + "/api/sacola", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...corpo, ...extra }) });
+  let r = await mandar(), dados = await r.json();
+  if (r.status === 409 && dados.confirmarCarteira) {
+    if (!(await confirmarCarteira(corpo.carteira, dados.carteiraNova))) return null;
+    r = await mandar({ carteiraConfirmada: corpo.carteira }); dados = await r.json();
+  }
+  return { r, dados };
+}
+function confirmarCarteira(carteira, nova){
+  return new Promise(responder => {
+    const antes = document.activeElement;
+    const fundo = document.createElement("div");
+    fundo.className = "convite-fundo";
+    fundo.innerHTML = `
+      <div class="convite-caixa pix-caixa conf-cart" role="dialog" aria-modal="true" aria-labelledby="confCartTit" aria-describedby="confCartTxt">
+        <button type="button" class="convite-fechar" data-nao aria-label="Fechar">×</button>
+        <h2 id="confCartTit">Confirme sua carteira</h2>
+        <p id="confCartTxt">${nova ? "Você ainda não recebeu nenhuma compra neste endereço. " : ""}Confira se o endereço abaixo corresponde ao da sua carteira.</p>
+        <p class="conf-cart-end">${esc(carteira).replace(/^0x/, "").match(/.{1,4}/g).map((x, i) => `<span>${i ? "" : "<i>0x</i>"}${x}</span>`).join("")}</p>
+        <p class="conf-cart-aviso"><b>Atenção:</b> o envio é irreversível. Caso o endereço esteja incorreto, não será possível recuperar o item.</p>
+        <label class="conf-cart-ok"><input type="checkbox" id="confCartOk"><span>Confirmo que este endereço está correto</span></label>
+        <div class="pix-botoes"><button type="button" class="cta cta-leve" data-nao>Corrigir endereço</button><button type="button" class="cta" id="confCartSim" disabled>Continuar</button></div>
+      </div>`;
+    document.body.appendChild(fundo);
+    const ok = fundo.querySelector("#confCartOk"), sim = fundo.querySelector("#confCartSim");
+    const fim = valor => {
+      removeEventListener("keydown", tecla, true); removeEventListener("hashchange", sair);
+      fundo.remove(); if (antes && antes.isConnected) antes.focus();
+      responder(valor);
+    };
+    const sair = () => fim(false);
+    const tecla = e => {
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); sair(); return; }
+      if (e.key !== "Tab") return;
+      const focos = [...fundo.querySelectorAll("button:not(:disabled),input")], i = focos.indexOf(document.activeElement);   // o Tab fica dentro da janela
+      if (e.shiftKey ? i <= 0 : i === focos.length - 1 || i < 0) { e.preventDefault(); focos[e.shiftKey ? focos.length - 1 : 0].focus(); }
+    };
+    addEventListener("keydown", tecla, true); addEventListener("hashchange", sair);
+    ok.onchange = () => { sim.disabled = !ok.checked; };
+    sim.onclick = () => { if (ok.checked) fim(true); };
+    fundo.querySelectorAll("[data-nao]").forEach(b => { b.onclick = sair; });
+    ok.focus();
+  });
 }
 
 // Manda os itens para o atendimento (abre o ticket, ou deixa a lista copiada) e escreve a resposta em "resultado".
@@ -17748,13 +17895,13 @@ function textoNotif(n){
 }
 // quanto o favorito baixou, numa etiqueta (ex.: −12%)
 const pctBaixou = n => n.tipo === "baixou" && n.de > 0 ? `<span class="aviso-pct">−${Math.round((1 - n.para / n.de) * 100)}%</span>` : "";
-const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Vendido no mercado", baixou: CORACAO + " Favorito: preço baixou", voltou: CORACAO + " Favorito: voltou", acabando: CORACAO + " Favorito: acabando",
+const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Movimentação no mercado global", baixou: CORACAO + " Favorito: preço baixou", voltou: CORACAO + " Favorito: voltou", acabando: CORACAO + " Favorito: acabando",
   novidade: "Novidade no catálogo", sorteio: "Sorteio", loja: "Loja de Cubos", nivel: "Subiu de nível" };
 
 // Silenciar notificações: cada tipo pode parar de pular na tela; o que foi silenciado continua guardado na lista do sininho
 const CHAVE_SILENCIO = "nftse_notif_silencio_v1";
 const GRUPOS_NOTIF = [
-  ["venda", "Produtos vendidos", "Quando um item é vendido no mercado."],
+  ["venda", "Produtos vendidos", "Quando um item é vendido no mercado global de NFTs."],
   ["cubos", "Cubos ganhos", "Compras, bônus e prêmios em Cubos."],
   ["favoritos", "Preço baixou nos favoritos", "Também quando um favorito volta a ter ofertas ou está acabando."],
   ["precos", "Atualização de preços", "O aviso amarelo de preços atualizados."],
@@ -20380,6 +20527,7 @@ function registrarPagina(rota, entrada){
   else if (rota === "cubos" || rota === "cubinhos") titulo = "Meus Cubos";
   else if (rota === "recompensas") titulo = "Recompensas";
   else if (rota === "perfil") titulo = "Meu perfil";
+  else if (rota === "duvidas") titulo = "Dúvidas";
   else if (rota === "editor") titulo = "Editor de Visuais";
   else if (rota === "admin") titulo = "Administração";
   apiFetch(API_BASE + "/api/registro", {
@@ -20412,6 +20560,7 @@ function render(){
     }
     // Recompensas: aberta para todos (trocar, bilhete e código pedem o login)
     if (rotaV === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
+    if (rotaV === "duvidas") { telaDuvidas(); window.scrollTo(0, 0); return; }
     if (rotaV === "perfil") { history.replaceState(null, "", location.pathname + location.search); mostrarConvite("perfil"); telaGrade(); return; }
     // favoritos, sacola, meus visuais, admin: pedem login
     if (rotaV) {
@@ -20443,6 +20592,7 @@ function render(){
   if (rota === "sacola") { telaSacola(); if (mudouDeTela) window.scrollTo(0, 0); return; }
   if (rota === "cubos" || rota === "cubinhos") { telaCubinhos(); window.scrollTo(0, 0); return; }
   if (rota === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
+  if (rota === "duvidas") { telaDuvidas(); window.scrollTo(0, 0); return; }
   if (rota === "perfil") { telaPerfil(); window.scrollTo(0, 0); return; }
   if (rota === "editor") { telaEditor(); window.scrollTo(0, 0); return; }
   if (rota === "admin") { telaAdmin(); if (mudouDeTela) window.scrollTo(0, 0); return; }
@@ -20560,6 +20710,8 @@ window.addEventListener("hashchange", render);
     </ul>
     ${DISCORD ? `<div class="lat-pe"><a class="lat-link" href="${esc(DISCORD)}" target="_blank" rel="noopener noreferrer" title="Servidor no Discord" aria-label="Servidor no Discord (abre em outra aba)">${svg(ICO.discord).replace("<svg ", '<svg class="lat-cheio" ')}<span class="lat-txt">Servidor no Discord</span></a></div>` : ""}`;
   document.body.appendChild(nav);
+  const politicas = document.querySelector(".rodape .aviso-rodape:last-of-type");
+  if (politicas) politicas.insertAdjacentHTML("afterbegin", `<a href="#duvidas">Dúvidas frequentes</a> · `);
   const btn = nav.querySelector(".lat-abrir");
 
   // Celular: o ☰ da barra de cima junta as categorias e os atalhos da pessoa (antes só ficavam na cabecinha)
