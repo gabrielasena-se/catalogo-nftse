@@ -16,7 +16,7 @@
 
 import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessao } from "../_sessao.js";
 import { contaCubinhos } from "../../lib/cubinhos.js";
-import { fazerCheckin } from "../../lib/checkin.js";
+import { estadoCheckin, fazerCheckin } from "../../lib/checkin.js";
 import { bonusAutomaticos } from "../../lib/bonus-auto.js";
 import { minhaColecao, salvarCarteira } from "../../lib/colecao.js";
 import { abrirCaixa, comprarBilhetes, escolherCarta, paginaRecompensas, resgatarCodigo, saldoParaGastar, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
@@ -52,6 +52,7 @@ export default async function handler(req, res) {
     await verificarSorteios();   // quem ganhou um sorteio em Cubos já vê o prêmio no saldo
     const conta = await contaCubinhos(String(sessao.discordUserId));
     conta.extrato = conta.extrato.map(({ id, ...x }) => x);   // o id interno do bônus fica só no admin
+    conta.checkin = await estadoCheckin(sessao.discordUserId).catch(() => null);   // pop-up do dia, ao abrir o site
     return res.status(200).json({ ok: true, ...conta });
   }
 

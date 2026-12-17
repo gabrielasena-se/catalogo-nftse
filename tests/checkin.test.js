@@ -34,7 +34,7 @@ test('o dia vira à meia-noite de Brasília', async (c) => {
   c.mock.timers.setTime(BR('2026-12-20T23:59:59'));
   assert.equal((await fazerCheckin('333333')).ganhou, 0);
   c.mock.timers.setTime(BR('2026-12-21T00:00:01'));
-  assert.deepEqual(await estadoCheckin('333333'), { dia: 2, feito: false, cubos: CUBOS_POR_DIA });
+  assert.deepEqual(await estadoCheckin('333333'), { dia: 2, feito: false, cubos: CUBOS_POR_DIA, hoje: '2026-12-21' });
   assert.equal((await fazerCheckin('333333')).ganhou, 2);
 });
 

@@ -1545,6 +1545,64 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ck-acao{flex:none;min-width:150px;text-align:center}
 .ck-ok{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#7ee9ff}
 .ck-ok svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* pop-up do check-in (uma vez por dia, ao abrir o site): de propósito diferente das outras janelas. O alvo fica meio para fora
+   da moldura; ao marcar, o dardo acerta o centro, sai um pulso de luz e as moedas dão um pulinho (a empolgação vem da animação) */
+#ckFundo{overflow:hidden auto;background:rgba(6,8,28,.74)}
+.ck-janela{position:relative;isolation:isolate;width:100%;max-width:440px;margin:auto;padding-top:78px;text-align:center;--ck:230px;animation:ckEntra .4s cubic-bezier(.3,1.3,.5,1) both}
+/* cena do alvo: --ck é a largura; o centro do alvo fica em 43.73% × 48.5% da cena (arte recortada do kit dela) e é ele que fica no meio da janela */
+.ck-alvo{position:absolute;z-index:2;left:50%;top:0;width:var(--ck);aspect-ratio:1020/825;margin-left:calc(var(--ck) * -.4373);pointer-events:none;transform-origin:43.73% 48.5%}
+.ck-alvo > *{position:absolute;display:block}
+.ck-alvo-disco,.ck-dardo{inset:0;width:100%;height:100%;transform-origin:43.73% 48.5%}
+.ck-alvo-disco{filter:drop-shadow(0 0 14px rgba(150,110,255,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.ck-dardo{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));scale:.75;transform:translate(46px,-16px);animation:ckMira 2.2s ease-in-out infinite}
+.ck-acertou .ck-dardo{transform:none;animation:none}
+.ck-pulso{left:43.73%;top:48.5%;width:calc(var(--ck) * .7);aspect-ratio:1;margin:calc(var(--ck) * -.35) 0 0 calc(var(--ck) * -.35);border-radius:50%;box-shadow:0 0 0 2px #9ff3ff,0 0 26px 6px rgba(200,110,255,.8),inset 0 0 30px 4px rgba(255,110,230,.5);opacity:0}
+/* chão da cena: sombra embaixo do alvo e das moedas + a luz rosa e ciano do alvo refletida */
+.ck-chao{left:-14%;top:76%;width:122%;height:46%;background:radial-gradient(37% 26% at 50% 38%,rgba(4,3,18,.8),rgba(4,3,18,.4) 55%,transparent),radial-gradient(28% 50% at 28% 50%,rgba(255,60,220,.36),transparent),radial-gradient(32% 50% at 67% 50%,rgba(40,190,255,.32),transparent)}
+.ck-moeda,.ck-sombra{left:var(--x);top:var(--y);width:var(--t);translate:-50% -50%}
+.ck-moeda{aspect-ratio:1;object-fit:contain;rotate:var(--g);filter:brightness(.72) contrast(1.28) saturate(1.35) drop-shadow(0 4px 3px rgba(4,3,18,.8))}   /* as moedas são claras: escurecem para a mesma luz do alvo de metal */
+.ck-sombra{top:calc(var(--y) + var(--d));height:7%;background:radial-gradient(50% 50%,rgba(3,2,14,.95),transparent)}
+.ck-painel{position:relative;isolation:isolate;border:1.5px solid transparent;border-radius:22px;padding:135px 24px 20px;
+  background:radial-gradient(80% 46% at 50% 0,rgba(124,82,220,.42),transparent 75%) padding-box,linear-gradient(160deg,#11234f,#1a1b4e 48%,#2b1a5c) padding-box,linear-gradient(135deg,#7fe9ff,#8b9cff 45%,#c9a2ff) border-box;
+  box-shadow:0 0 30px rgba(140,130,255,.28),0 24px 60px rgba(0,0,0,.5)}
+.ck-luzes{position:absolute;z-index:-1;inset:0;overflow:hidden;border-radius:inherit}
+.ck-luzes i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bff5ff;box-shadow:0 0 7px 1px rgba(127,233,255,.8);opacity:.25;animation:ckLuz 3.6s ease-in-out infinite}
+.ck-luzes i:nth-child(even){background:#e6d2ff;box-shadow:0 0 7px 1px rgba(201,162,255,.9)}
+.ck-painel .convite-fechar{top:4px;right:4px;width:44px;height:44px;padding:0;font-size:20px;line-height:1;color:#d5d8f5}
+.ck-sobre{margin:0 0 2px;font-size:13.5px;font-weight:800;color:#8ff0ff}
+.ck-tit{margin:20px 0 11px;font:700 24px/1.25 Sora,var(--corpo);color:#fff}   /* sem a linha de cima (depois de marcar), a margem mantém a janela da mesma altura */
+.ck-sobre + .ck-tit{margin:0}
+.ck-premio{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 6px;font:800 34px/1.1 Sora,var(--corpo);color:#fff}
+.ck-premio img{width:44px;height:44px;object-fit:contain}
+.ck-jan-frase{margin:0 0 18px;font-size:15px;line-height:1.5;color:#e3e7fb;text-wrap:balance;outline:0}
+.ck-jan-frase b{white-space:nowrap;color:#fff}
+.ck-janela .ck-dias{grid-template-columns:repeat(7,1fr);gap:7px}
+.ck-janela .ck-dias li{color:#cdd3f2}.ck-janela .ck-dias .hoje{color:#fff}
+.ck-janela .ck-q{position:relative}
+.ck-janela .feito .ck-q::after{content:"";position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;background:#0f6fb0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px #1b1d50}
+.ck-janela .agora .ck-q::after{animation:ckAcende .45s .15s ease-out both}
+.ck-janela .ck-dias .hoje .ck-q{border:1.5px solid #e39bff;background:rgba(200,120,255,.28);box-shadow:0 0 0 1px #e39bff,0 0 12px rgba(215,130,255,.6)}
+.ck-janela .ck-dias .hoje:not(.feito) .ck-q{animation:ckHoje 1.8s ease-in-out infinite}
+.ck-janela .ck-dias li:last-child .ck-q{border-color:#f2c45a;background:linear-gradient(180deg,rgba(242,196,90,.24),rgba(242,196,90,.07));color:#ffe3a0}
+.ck-janela .ck-dias li:last-child img{filter:none;opacity:1}
+.ck-janela .ck-dias li:last-child{color:#ffe3a0}
+.ck-jan-acao{display:flex;justify-content:center;gap:10px;margin:22px 0 10px}
+.ck-jan-acao .cta{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-width:0;height:48px;margin:0;padding:0 10px;box-sizing:border-box;white-space:nowrap;font-size:15.5px}
+.ck-janela .ck-jan-nota{margin:0;min-height:27px;font-size:12.5px;line-height:1.5;color:#cdd3f2}
+.ck-jan-nota a{color:#8ff0ff;white-space:nowrap;display:inline-block;padding:4px 0}
+/* Cubos do check-in voando até o saldo: por cima da janela (1000) e do menu */
+.ck-voo{position:fixed;inset:0;z-index:1001;overflow:hidden;pointer-events:none}
+.ck-voo .botao-cub{position:absolute;margin:0!important;box-sizing:border-box;border-radius:12px;background:#17204a;box-shadow:0 0 0 1px rgba(127,233,255,.55),0 0 18px rgba(95,225,255,.45)}
+.ck-voo .botao-cub b{color:#fff}
+.ck-acertou .ck-premio{text-shadow:0 0 18px rgba(95,225,255,.6);animation:ckAcende .45s ease-out,ckRevela 1.6s ease-out}
+.ck-acertou .ck-premio img{filter:drop-shadow(0 0 10px rgba(95,225,255,.6))}
+@keyframes ckEntra{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes ckMira{50%{transform:translate(54px,-19px)}}
+@keyframes ckHoje{50%{border-color:#ffc9ff;box-shadow:0 0 0 3px rgba(227,155,255,.22),0 0 24px 3px rgba(225,130,255,.95)}}
+@keyframes ckRevela{25%{text-shadow:0 0 12px #bff6ff,0 0 38px rgba(63,216,255,1)}}
+@keyframes ckLuz{50%{opacity:.95}}
+@media(max-width:400px){.ck-janela{--ck:214px}.ck-painel{padding:120px 14px 14px}.ck-janela .ck-dias{gap:5px}.ck-jan-acao .cta{flex:1 1 auto;font-size:14.5px;padding:0 6px}}
+@media(prefers-reduced-motion:reduce){.ck-janela,.ck-dardo,.ck-luzes i,.ck-janela .ck-dias .hoje .ck-q,.ck-acertou .ck-premio,.ck-janela .agora .ck-q::after{animation:none!important}}
 @media(max-width:700px){.ck-dias{flex:1 1 100%;grid-template-columns:repeat(7,1fr);gap:5px}.ck-dias li{font-size:11.5px}.ck-q{border-radius:10px}.ck-acao{flex:1 1 100%}.ck-acao .cta{width:100%}}
 @media(prefers-reduced-motion:reduce){.ck-dias .agora .ck-q img{animation:none}}
 .rec-passos{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -3191,7 +3249,7 @@ html.com-lateral .topo .sacola-qtd{background:#8f45f5;color:#fff;font-weight:800
   html.com-lateral .anuncio:hover{background:none}
   .anuncio-arte{position:relative;display:flex;flex:none}
   .anuncio-arte i{position:absolute;border-radius:50%;pointer-events:none}
-  html.com-lateral .anuncios-janela{flex:0 1 auto;width:402px}   /* cabe o texto mais comprido dos três */
+  html.com-lateral .anuncios-janela{flex:0 1 auto;width:402px}   /* cabe o texto mais comprido dos anúncios */
 }
 /* buscar: com o contorno azul fino de sempre (preferência dela, 16/12) e a letra do site */
 html.com-lateral .topo .busca{font-family:var(--corpo)}
@@ -9624,6 +9682,25 @@ function suspenseCarta(fundo, voo){
     }
   };
 }
+// rastro: a cada quadro, cada moeda no ar solta um grão de poeira que fica para trás, cai um pouquinho e some
+// (cartas das caixas e check-in; para sozinho quando a camada sai da tela)
+function rastroDeBrilhos(camada){
+  const CORES_RASTRO = ["#7fe3ff", "#ff9cf2", "#ffffff", "#b9a6ff"], rnd = (a, b) => a + Math.random() * (b - a);
+  const rastro = () => {
+    if (!camada.isConnected) return;
+    camada.querySelectorAll("img").forEach(m => {
+      const mt = new DOMMatrix(getComputedStyle(m).transform); if (!+getComputedStyle(m).opacity) return;
+      for (let g = 0; g < 2; g++) {
+        const p = document.createElement("i"); p.style.cssText = `left:${(mt.e + rnd(-6, 6)).toFixed(1)}px;top:${(mt.f + rnd(-6, 6)).toFixed(1)}px;--c:${CORES_RASTRO[Math.floor(Math.random() * 4)]}`;
+        if (Math.random() < .25) p.className = "br";
+        camada.appendChild(p);
+        p.animate([{ opacity: .95, transform: "scale(1)" }, { opacity: 0, transform: `translate(${rnd(-10, 10).toFixed(1)}px,${rnd(6, 22).toFixed(1)}px) scale(.2)` }], { duration: rnd(450, 800), easing: "ease-out", fill: "forwards" }).finished.then(() => p.remove(), () => {});
+      }
+    });
+    requestAnimationFrame(rastro);
+  };
+  requestAnimationFrame(rastro);
+}
 // Prêmio em Cubos: as moedas saem de trás da carta, voam em arco até a moedinha do menu lá em cima e o saldo vai subindo
 // a cada moeda que entra. O menu fica embaixo do fundo escuro da mesa, então uma cópia dele aparece por cima durante a animação.
 function moedasParaOMenu(fundo, carta, de, ate, aoTerminar){
@@ -9640,23 +9717,7 @@ function moedasParaOMenu(fundo, carta, de, ate, aoTerminar){
   const alvoImg = fantasma.querySelector("img"), ra = (alvoImg || fantasma).getBoundingClientRect(), ax = ra.left + ra.width / 2, ay = ra.top + ra.height / 2;
   const N = Math.max(8, Math.min(18, Math.round(4 + Math.log2(Math.max(1, ate - de)) * 1.2))), rnd = (a, b) => a + Math.random() * (b - a);
   let chegaram = 0;
-  // rastro: a cada quadro, cada moeda no ar solta um grão de poeira que fica para trás, cai um pouquinho e some
-  const CORES_RASTRO = ["#7fe3ff", "#ff9cf2", "#ffffff", "#b9a6ff"];
-  let quadro = 0;
-  const rastro = () => {
-    if (!camada.isConnected) return;
-    if (quadro++ >= 0) camada.querySelectorAll("img").forEach(m => {
-      const mt = new DOMMatrix(getComputedStyle(m).transform); if (!+getComputedStyle(m).opacity) return;
-      for (let g = 0; g < 2; g++) {
-        const p = document.createElement("i"); p.style.cssText = `left:${(mt.e + rnd(-6, 6)).toFixed(1)}px;top:${(mt.f + rnd(-6, 6)).toFixed(1)}px;--c:${CORES_RASTRO[Math.floor(Math.random() * 4)]}`;
-        if (Math.random() < .25) p.className = "br";
-        camada.appendChild(p);
-        p.animate([{ opacity: .95, transform: "scale(1)" }, { opacity: 0, transform: `translate(${rnd(-10, 10).toFixed(1)}px,${rnd(6, 22).toFixed(1)}px) scale(.2)` }], { duration: rnd(450, 800), easing: "ease-out", fill: "forwards" }).finished.then(() => p.remove(), () => {});
-      }
-    });
-    requestAnimationFrame(rastro);
-  };
-  requestAnimationFrame(rastro);
+  rastroDeBrilhos(camada);
   for (let n = 0; n < N; n++) {
     const m = document.createElement("img"); m.src = "/cubinhos/virada-64.webp?v=2"; m.alt = ""; camada.appendChild(m);
     // 1) escapa por trás da borda da carta  2) sobe em arco até o menu, diminuindo
@@ -11257,17 +11318,72 @@ function fraseCheckin(k){
   if (k.feito) return k.dia === 7 ? `Sequência completa! Você ganhou ${nCubos(total)}. Amanhã começa outra.` : `Você ganhou ${nCubos(hoje)} hoje. Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`;
   return k.dia === 1 ? `Entre todos os dias e ganhe até ${nCubos(total)} a cada 7 dias.` : `Hoje vale ${nCubos(hoje)}. Continue a sua sequência!`;
 }
+function diasCheckinHTML(k, acendeu){
+  return `<ol class="ck-dias">${k.cubos.map((n, i) => {
+    const d = i + 1, hoje = d === k.dia, feito = d < k.dia || hoje && k.feito;
+    return `<li class="${feito ? "feito" : ""}${hoje ? " hoje" : ""}${acendeu && hoje ? " agora" : ""}" aria-label="Dia ${d}: ${n} ${n === 1 ? "Cubo" : "Cubos"}, ${feito ? "feito" : hoje ? "é o de hoje" : "ainda não chegou"}"><span class="ck-q" aria-hidden="true"><img src="/cubinhos/virada-64.webp?v=2" alt="">+${n}</span><span aria-hidden="true">${hoje ? "Hoje" : "Dia " + d}</span></li>`;
+  }).join("")}</ol>`;
+}
 function checkinHTML(k, acendeu){
   if (!k || !Array.isArray(k.cubos)) return "";
   return `
       <section class="cub-bloco ck" id="ckBloco" aria-labelledby="ckTitulo">
         <div class="ck-txt"><h2 class="cub-titulo" id="ckTitulo">Check-in diário</h2><p id="ckFrase" tabindex="-1" aria-live="polite">${fraseCheckin(k)}</p><small>Se pular um dia, a sequência volta para o Dia 1. <a href="#duvidas/checkin">Como funciona?</a></small></div>
-        <ol class="ck-dias">${k.cubos.map((n, i) => {
-          const d = i + 1, hoje = d === k.dia, feito = d < k.dia || hoje && k.feito;
-          return `<li class="${feito ? "feito" : ""}${hoje ? " hoje" : ""}${acendeu && hoje ? " agora" : ""}" aria-label="Dia ${d}: ${n} ${n === 1 ? "Cubo" : "Cubos"}, ${feito ? "feito" : hoje ? "é o de hoje" : "ainda não chegou"}"><span class="ck-q" aria-hidden="true"><img src="/cubinhos/virada-64.webp?v=2" alt="">+${n}</span><span aria-hidden="true">${hoje ? "Hoje" : "Dia " + d}</span></li>`;
-        }).join("")}</ol>
+        ${diasCheckinHTML(k, acendeu)}
         <div class="ck-acao">${k.feito ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Check-in feito</span>` : `<button type="button" class="cta" id="ckBotao">Fazer check-in</button>`}</div>
       </section>`;
+}
+// marca o check-in de hoje no servidor e já atualiza o saldo na tela
+async function marcarCheckin(){   // quem chama mostra o saldo no menu: ele sobe junto com os Cubos que voam (cubosParaOSaldo)
+  const r = await apiFetch(API_BASE + "/api/sessao/checkin", { method: "POST" });
+  const x = await r.json().catch(() => ({}));
+  if (!r.ok || !x.ok) throw new Error(x.erro || "Não deu certo agora. Tente de novo.");
+  if (typeof x.saldo === "number") saldoCubinhos = x.saldo;
+  return x;
+}
+// Os Cubos do dia saem do quadradinho de "Hoje" e voam até a moedinha do menu: um voo por Cubo, e o saldo sobe de um em um.
+// O menu fica embaixo do fundo escuro da janela, então uma cópia dele aparece por cima enquanto os Cubos chegam.
+// Devolve quanto tempo leva (0 = sem voo: "reduzir movimento" ligado ou saldo que não dá para mostrar).
+function cubosParaOSaldo(origem, ganhou, ate){
+  const menu = document.querySelector(".botao-cub"), rm = menu?.getBoundingClientRect(), de = ate - ganhou;
+  document.querySelector(".ck-voo")?.remove();
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches || !origem || !rm?.width || !(ganhou > 0) || !(de >= 0)) { mostrarSaldoCubinhos(); return 0; }
+  const voo = document.createElement("div"), copia = menu.cloneNode(true), estilo = getComputedStyle(menu);
+  voo.className = "ck-voo"; voo.setAttribute("aria-hidden", "true");
+  copia.removeAttribute("href"); copia.querySelector(".dica-topo")?.remove();
+  const num = copia.querySelector("b"), moeda = copia.querySelector("img");
+  num.style.fontSize = getComputedStyle(menu.querySelector("b")).fontSize; num.removeAttribute("id"); num.textContent = fmtCub(de);
+  // com a página rolada no celular, o menu sai da tela: a cópia fica no alto
+  copia.style.cssText = `right:${Math.max(8, document.documentElement.clientWidth - rm.right)}px;top:${Math.max(8, rm.top)}px;height:${rm.height}px;padding:${estilo.padding};gap:${estilo.gap}`;
+  voo.appendChild(copia); document.body.appendChild(voo);
+  copia.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: "both" });
+  const centro = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  // mesmo voo das cartas das caixas: salta para fora do quadradinho, sobe em arco até o saldo e deixa o rastro de brilhos
+  const [cx, cy] = centro(origem), [ax, ay] = centro(moeda), PASSO = 230, VOO = 1500, rnd = (a, b) => a + Math.random() * (b - a);
+  const camada = document.createElement("div"); camada.className = "moedas-voo"; voo.insertBefore(camada, copia); rastroDeBrilhos(camada);
+  for (let n = 0; n < ganhou; n++) {
+    const c = document.createElement("img"), inicio = 250 + n * PASSO, gira = rnd(-200, 200);
+    c.src = "/cubinhos/virada-64.webp?v=2"; c.alt = ""; c.style.opacity = 0; camada.appendChild(c);
+    const px = cx + (n % 2 ? 1 : -1) * rnd(18, 42), py = cy - rnd(38, 62);
+    const mx = Math.min(innerWidth - 20, Math.max(20, (px + ax) / 2 + rnd(-130, 130))), my = Math.min(py, ay) - rnd(20, 90);
+    const q = [{ transform: `translate(${cx}px,${cy}px) scale(.5)`, opacity: 0 }, { transform: `translate(${px}px,${py}px) scale(1)`, opacity: 1, offset: .28, easing: "ease-in-out" }];
+    for (let j = 1; j <= 8; j++) {
+      const u = j / 8, x = (1 - u) * (1 - u) * px + 2 * (1 - u) * u * mx + u * u * ax, y = (1 - u) * (1 - u) * py + 2 * (1 - u) * u * my + u * u * ay;
+      q.push({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1 - u * .45).toFixed(2)}) rotate(${Math.round(u * gira)}deg)`, opacity: 1, offset: +(.28 + u * .72).toFixed(3) });
+    }
+    c.animate(q, { duration: VOO, delay: inicio, easing: "cubic-bezier(.6,0,.85,.6)", fill: "forwards" });
+    setTimeout(() => {
+      if (voo.isConnected) origem.animate([{ transform: "none" }, { transform: "scale(.78)" }, { transform: "none" }], { duration: 180 });
+    }, inicio);
+    setTimeout(() => {
+      if (!voo.isConnected) return;
+      c.remove(); num.textContent = fmtCub(de + n + 1); somDeMoeda(n);
+      moeda.animate([{ transform: "scale(1.4)" }, { transform: "none" }], { duration: 240, easing: "ease-out" });
+    }, inicio + VOO);
+  }
+  const total = 250 + (ganhou - 1) * PASSO + VOO;
+  setTimeout(() => { mostrarSaldoCubinhos(); copia.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }); setTimeout(() => voo.remove(), 300); }, total + 900);
+  return total;
 }
 function ligarCheckin(){
   const b = document.getElementById("ckBotao");
@@ -11275,19 +11391,138 @@ function ligarCheckin(){
   b.onclick = async () => {
     b.disabled = true;
     try {
-      const r = await apiFetch(API_BASE + "/api/sessao/checkin", { method: "POST" });
-      const x = await r.json().catch(() => ({}));
-      if (!r.ok || !x.ok) throw new Error(x.erro || "Não deu certo agora. Tente de novo.");
+      const x = await marcarCheckin();
       recDados.checkin = x.checkin;
-      if (typeof x.saldo === "number") { recDados.saldo = saldoCubinhos = x.saldo; recDados.livre = x.livre; mostrarSaldoCubinhos(); }
-      if (location.hash !== "#recompensas") return;
+      if (typeof x.saldo === "number") { recDados.saldo = x.saldo; recDados.livre = x.livre; }
+      if (location.hash !== "#recompensas") { mostrarSaldoCubinhos(); return; }
       const y = scrollY;
       await telaRecompensas(false, true);   // redesenha com o saldo novo, sem sair do lugar
       scrollTo(0, y);
       document.getElementById("ckFrase")?.focus({ preventScroll: true });
-      if (x.ganhou && x.checkin.dia === 7) mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!");
+      const voo = cubosParaOSaldo(document.querySelector(".ck-dias .agora img"), x.ganhou, x.saldo);
+      if (x.ganhou && x.checkin.dia === 7) setTimeout(() => { if (location.hash === "#recompensas") mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!"); }, voo ? voo + 900 : 0);
     } catch (e) { b.disabled = false; const f = document.getElementById("ckFrase"); if (f) f.textContent = e.message; }
   };
+}
+
+// Pop-up do check-in: ao abrir o site, uma vez por dia, só para quem está logado e ainda não marcou o de hoje.
+// Espera a vez: não abre por cima de outra janela, do aviso de cookies, nem de quem está digitando.
+const CHAVE_CHECKIN_VISTO = "nftse_checkin_visto_v1";
+function oferecerCheckin(k, tentativas = 60){
+  if (VISITANTE || !k || k.feito || !k.hoje || !Array.isArray(k.cubos) || lerLocal(CHAVE_CHECKIN_VISTO, "") === k.hoje) return;
+  // a arte carrega antes: a janela já abre com o alvo no lugar (se a imagem falhar, abre assim mesmo)
+  const arte = Promise.all(["/checkin/alvo.webp", "/checkin/dardo.webp", ...CK_MOEDAS.map(m => "/cubinhos/" + m[0])].map(u => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); }));
+  setTimeout(async () => {
+    await Promise.race([arte, new Promise(r => setTimeout(r, 4000))]);
+    if (/^#(recompensas|sacola|admin)/.test(location.hash)) return;   // Recompensas já tem o bloco; pagamento e painel não se interrompe
+    const ocupado = document.hidden || document.querySelector(".convite-fundo,#nftseCookies") || document.activeElement?.matches("input,textarea,select,[contenteditable=true]");
+    if (ocupado) { if (tentativas > 1) oferecerCheckin(k, tentativas - 1); return; }
+    gravarLocal(CHAVE_CHECKIN_VISTO, k.hoje);
+    abrirCheckin(k);
+  }, 1500);
+}
+// Arte do kit dela (dezembro/2026): alvo e dardo em duas camadas do mesmo tamanho, com a ponta do dardo no centro do alvo.
+// As moedas são as oficiais, pousadas no pé do alvo, cada uma com a sua sombra: [arte, x, y, tamanho, giro, quanto a sombra desce], em % da cena.
+const CK_MOEDAS = [["pilha-320.webp", 79, 88, 32, 0, 16], ["recompensa/moeda-deitada.webp", 17, 97, 22, -4, 6], ["recompensa/moeda-deitada.webp", 56, 104, 19, 5, 5.3]];
+const CK_CENA = `<i class="ck-chao"></i><img class="ck-alvo-disco" src="/checkin/alvo.webp" alt=""><i class="ck-pulso"></i><img class="ck-dardo" src="/checkin/dardo.webp" alt="">`
+  + CK_MOEDAS.map(([arte, x, y, t, g, d]) => { const onde = `--x:${x}%;--y:${y}%;--t:${t}%;--g:${g}deg;--d:${d}%`; return `<i class="ck-sombra" style="${onde}"></i><img class="ck-moeda" src="/cubinhos/${arte}" style="${onde}" alt="">`; }).join("");
+// o dardo toma distância, voa até o centro e crava; no impacto: o alvo treme, sai um pulso de luz e as moedas pulam
+function lancarDardo(janela){
+  const dardo = janela.querySelector(".ck-dardo"), disco = janela.querySelector(".ck-alvo-disco"), pulso = janela.querySelector(".ck-pulso");
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) { janela.classList.add("ck-acertou"); return Promise.resolve(); }
+  dardo.animate([
+    { transform: "translate(46px,-16px)", easing: "ease-out" },
+    { transform: "translate(98px,-35px) scale(1.1)", offset: .55, easing: "cubic-bezier(.7,0,1,1)" },
+    { transform: "none" }
+  ], { duration: 520 });
+  return new Promise(pronto => setTimeout(() => {
+    janela.classList.add("ck-acertou");
+    if (!janela.isConnected) { pronto(); return; }
+    dardo.animate([0, 3, -2.5, 1.5, -.7, 0].map(g => ({ transform: `rotate(${g}deg)` })), { duration: 420, easing: "ease-out" });
+    disco.animate([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
+    [0, 140].forEach(atraso => pulso.animate([{ transform: "scale(.25)", opacity: .95 }, { transform: "scale(1.75)", opacity: 0 }], { duration: 720, delay: atraso, easing: "cubic-bezier(.1,.7,.3,1)" }));
+    // as moedas já estão no pé do alvo: com o impacto, cada uma dá um pulinho e assenta
+    janela.querySelectorAll(".ck-moeda").forEach((m, i) => m.animate([
+      { transform: "none", easing: "cubic-bezier(.2,.7,.4,1)" },
+      { transform: `translateY(${-9 - i % 3 * 4}px) rotate(${i % 2 ? 5 : -5}deg)`, offset: .4, easing: "cubic-bezier(.6,0,.8,.5)" },
+      { transform: "none", offset: .78 }, { transform: "translateY(-2px)", offset: .88 }, { transform: "none" }
+    ], { duration: 460, delay: 30 + i * 25 }));
+    somDoDardo();
+    pronto();
+  }, 500));
+}
+// "toc" abafado do dardo cravando, feito na hora (sem arquivo de som), no mesmo volume baixo das moedas
+function somDoDardo(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    recompAudio = recompAudio || new AC();
+    const ctx = recompAudio, t0 = ctx.currentTime + .005, saida = ctx.createGain();
+    if (ctx.state === "suspended") ctx.resume();
+    saida.gain.value = .22; saida.connect(ctx.destination);
+    [["triangle", 210, 85, .9, .13], ["sine", 1150, 420, .18, .035]].forEach(([tipo, de, ate, vol, dura]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = tipo;
+      o.frequency.setValueAtTime(de, t0); o.frequency.exponentialRampToValueAtTime(ate, t0 + dura);
+      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0008, t0 + dura);
+      o.connect(g); g.connect(saida);
+      o.start(t0); o.stop(t0 + dura + .02);
+    });
+  } catch (e) {}
+}
+function abrirCheckin(k){
+  const antes = document.activeElement, fundo = document.createElement("div");
+  fundo.className = "convite-fundo"; fundo.id = "ckFundo";
+  fundo.innerHTML = `<div class="ck-janela" role="dialog" aria-modal="true" aria-labelledby="ckJanTitulo" aria-describedby="ckJanFrase">
+      <span class="ck-alvo" aria-hidden="true">${CK_CENA}</span>
+      <div class="ck-painel"></div>
+    </div>`;
+  const janela = fundo.firstElementChild, caixa = janela.querySelector(".ck-painel"), fechar = () => { fundo.remove(); document.querySelector(".ck-voo")?.remove(); mostrarSaldoCubinhos(); if (antes && antes !== document.body && document.contains(antes)) antes.focus({ preventScroll: true }); };
+  const luzes = [[7, 22], [16, 48], [9, 74], [27, 12], [34, 88], [68, 10], [76, 30], [93, 24], [88, 52], [94, 80], [60, 94]]
+    .map(([x, y], i) => `<i style="left:${x}%;top:${y}%;animation-delay:-${(i * .7).toFixed(1)}s"></i>`).join("");
+  const desenhar = acendeu => {
+    const n = k.cubos[k.dia - 1], unidade = n === 1 ? "Cubo" : "Cubos";
+    const titulo = k.feito ? "Check-in diário" : k.dia === 7 ? "Hoje é o prêmio maior!" : "Acerte o alvo de hoje!";
+    const frase = !k.feito ? (k.dia === 1 ? `Faça o check-in todos os dias e ganhe até ${nCubos(k.cubos.reduce((a, x) => a + x, 0))} em 7 dias.` : k.dia === 7 ? "Falta só este check-in<br>para completar a sequência." : `Este é o Dia ${k.dia} da sua sequência.<br>${k.dia === 6 ? "Falta 1 dia" : `Faltam ${7 - k.dia} dias`} para o prêmio maior!`)
+      : `Sua recompensa já está no saldo!<br>${k.dia === 7 ? "Amanhã começa outra sequência." : `Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`}`;
+    caixa.innerHTML = `
+      <span class="ck-luzes" aria-hidden="true">${luzes}</span>
+      <button type="button" class="convite-fechar" data-ck="fechar" aria-label="Fechar">×</button>
+      ${k.feito ? "" : `<p class="ck-sobre">Check-in diário</p>`}
+      <h2 class="ck-tit" id="ckJanTitulo">${titulo}</h2>
+      <p class="ck-premio">+${n} ${unidade}<img src="/cubinhos/virada-128.webp?v=2" alt=""></p>
+      <p id="ckJanFrase" class="ck-jan-frase" tabindex="-1">${frase}</p>
+      ${diasCheckinHTML(k, acendeu)}
+      <div class="ck-jan-acao">${k.feito ? `<a class="cta cta-leve" href="#recompensas" data-ck="fechar">Ver recompensas</a><button type="button" class="cta" data-ck="fechar">Continuar</button>` : `<button type="button" class="cta" data-ck="marcar">Fazer check-in</button>`}</div>
+      <p class="ck-jan-nota">${k.feito ? "Mantenha sua sequência e ganhe ainda mais Cubos!" : `Se pular um dia, a sequência volta para o Dia 1. <a href="#duvidas/checkin" data-ck="fechar">Como funciona?</a>`}</p>`;
+    caixa.querySelectorAll('[data-ck="fechar"]').forEach(b => b.onclick = fechar);
+    const b = caixa.querySelector('[data-ck="marcar"]');
+    if (b) b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const x = await marcarCheckin();
+        k = x.checkin;
+        if (!fundo.isConnected) { mostrarSaldoCubinhos(); return; }   // fechou enquanto marcava: os Cubos já entraram
+        await lancarDardo(janela);
+        if (!fundo.isConnected) return;
+        desenhar(true);
+        document.getElementById("ckJanFrase").focus({ preventScroll: true });
+        const voo = cubosParaOSaldo(caixa.querySelector(".agora img"), x.ganhou, x.saldo);
+        if (x.ganhou && k.dia === 7) setTimeout(() => { if (fundo.isConnected) { fechar(); mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!"); } }, voo ? voo + 900 : 1700);
+      } catch (e) { b.disabled = false; const f = document.getElementById("ckJanFrase"); if (f) { f.textContent = e.message; f.focus({ preventScroll: true }); } }
+    };
+  };
+  desenhar(false);
+  document.body.appendChild(fundo);
+  fundo.addEventListener("click", e => { if (e.target === fundo) fechar(); });
+  fundo.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+    if (e.key !== "Tab") return;
+    const f = [...caixa.querySelectorAll("a,button:not(:disabled)")], a = document.activeElement, ultimo = f[f.length - 1];
+    if (e.shiftKey && (a === f[0] || !f.includes(a))) { e.preventDefault(); ultimo.focus(); }
+    else if (!e.shiftKey && a === ultimo) { e.preventDefault(); f[0].focus(); }
+  });
+  caixa.querySelector('[data-ck="marcar"]').focus({ preventScroll: true });
 }
 
 async function telaRecompensas(recarregar = true, acendeu = false){
@@ -18055,7 +18290,7 @@ async function buscarSaldoCubinhos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); oferecerCheckin(c.checkin); }
   } catch (e) {}
   buscandoCubinhos = false;
 }
@@ -21108,6 +21343,7 @@ function fecharBuscaCompacta(devolverFoco){
   if (!document.documentElement.classList.contains("com-lateral")) return;
   const marca = document.querySelector(".topo .marca"); if (!marca) return;
   const LISTA = [
+    { titulo: "Check-in diário", texto: "Entre todos os dias e ganhe até 20 Cubos a cada 7 dias", href: "#recompensas", convite: "cubinhos", img: "/anuncios/checkin.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
     { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
     { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-rara.webp", po: CORES_BRILHO_CAIXA.azul },
     { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp", po: CORES_BRILHO_CAIXA.dourado }
