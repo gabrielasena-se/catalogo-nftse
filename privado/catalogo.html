@@ -1654,15 +1654,16 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 @media(max-width:389px){.ck-holo{--ck:112px;column-gap:5px}.ck-holo .ck-txt .ck-ganho,.ck-holo .ck-baixo p{font-size:14.5px}}
 @media(max-width:360px){.ck-holo{--ck:100px;margin-top:36px;column-gap:6px}}
 @media(prefers-reduced-motion:reduce){.ck-dias .agora .ck-q img{animation:none}}
-/* Missões: tarefas que valem Cubos uma vez só. A insígnia é a única arte do bloco; cada cartão tem só ícone, valor, texto e botão. */
-.ms{position:relative;margin:44px 0 22px;padding:20px;border-radius:20px;border:1.5px solid transparent;   /* só as cores da insígnia: azul-noite, azul vivo, ciano e prata (nada de roxo nem arco-íris) */
+/* Missões: tarefas que valem Cubos uma vez só. A coroa de louros, com o andamento no meio, é a única arte do bloco; cada cartão tem só ícone, valor, texto e botão. */
+.ms{position:relative;scroll-margin-top:96px;margin:22px 0 22px;padding:20px;border-radius:20px;border:1.5px solid transparent;   /* só as cores dos louros: azul-noite, azul vivo, ciano e prata (nada de roxo nem arco-íris) */
   background:linear-gradient(112deg,transparent 8%,rgba(226,228,255,.06) 20%,rgba(226,228,255,.01) 31%,transparent 60%,rgba(226,228,255,.04) 78%,transparent 90%) padding-box,linear-gradient(150deg,#0f3a6e,#0b2350 45%,#0c2c5c) padding-box,linear-gradient(120deg,#eaf8ff,#58bdf5 24%,#2f78c8 52%,#d6efff 80%,#4fb4f2) border-box}
 .ms-topo{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;margin:0 0 16px}
 .ms-tit{display:flex;align-items:center;gap:14px;min-width:0}
-.ms-arte{position:relative;flex:none;aspect-ratio:410/386;height:118px;margin:-40px -4px -8px -8px;filter:drop-shadow(0 6px 14px rgba(70,170,255,.4))}   /* a insígnia sai um pouco por cima do bloco, como o alvo do check-in */
+.ms-arte{position:relative;flex:none;display:grid;place-items:center;aspect-ratio:440/377;height:88px;color:#fff;filter:drop-shadow(0 4px 12px rgba(70,170,255,.35))}
+.ms-arte b{position:relative;margin-top:-6px;font-size:32px;font-weight:800;line-height:1}.ms-arte svg{position:relative;margin-top:-6px;width:36px;height:36px;fill:none;stroke:#e9f9ff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .ms-arte img,.ms-luz{position:absolute;inset:0;width:100%;height:100%}
-/* ao chegar nas Missões, um reflexo passa pelo cristal; ao receber Cubos, a insígnia brilha */
-.ms-luz{-webkit-mask:url(/missoes/insignia.webp) center/100% 100% no-repeat;mask:url(/missoes/insignia.webp) center/100% 100% no-repeat;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) 130% 0/260% 100% no-repeat}
+/* ao chegar nas Missões, um reflexo passa pelos louros; ao receber Cubos, eles brilham */
+.ms-luz{-webkit-mask:url(/missoes/louros.webp) center/100% 100% no-repeat;mask:url(/missoes/louros.webp) center/100% 100% no-repeat;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) 130% 0/260% 100% no-repeat}
 .ms-chega .ms-luz{animation:msLuz 1.1s .15s ease-in-out both}
 .ms-brilha .ms-arte{animation:msBrilho 1s ease-out}
 @keyframes msLuz{to{background-position:-30% 0}}
@@ -1670,33 +1671,31 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 @media(prefers-reduced-motion:reduce){.ms-chega .ms-luz,.ms-brilha .ms-arte{animation:none}}
 .ms .rec-titulo{font-size:26px;margin:2px 0 3px}
 .ms-sub{margin:0;font-size:14px;line-height:1.4;color:#cdd3f2}.ms-sub b{color:#fff}
-.ms-conta{flex:none;width:168px;font-size:13.5px;text-align:right;color:#cdd3f2}.ms-conta b{color:#fff}
-.ms-passos{display:grid;grid-auto-flow:column;gap:5px;margin-top:7px}
-.ms-passos i{height:7px;border-radius:99px;background:rgba(255,255,255,.14)}
-.ms-passos .ok{background:linear-gradient(90deg,#4db8ff,#e9f8ff);box-shadow:0 0 10px rgba(130,210,255,.55)}
-.ms-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ms-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ms-item[hidden]{display:none}
+.ms-mais{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:12px auto 0;padding:0 18px;border:0;border-radius:12px;background:none;color:#a9e6ff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}.ms-mais:hover{color:#fff;background:rgba(130,200,255,.12)}
+.ms-mais svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ms-mais[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(max-width:1080px){.ms-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ms-item{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center;gap:12px;padding:16px;border-radius:18px;border:1.5px solid rgba(130,195,245,.3);background:rgba(7,20,50,.62)}
 .ms-icone{width:46px;height:46px;border-radius:13px;box-sizing:border-box;display:grid;place-items:center;color:#dff6ff;border:1.5px solid transparent;background:linear-gradient(#0e2c5c,#0e2c5c) padding-box,linear-gradient(135deg,#f2fbff,#4fc3ff 50%,#b9d4ee) border-box}
 .ms-icone svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ms-vale{justify-self:end;display:inline-flex;align-items:center;gap:5px;font-size:20px;font-weight:800;line-height:1.3;color:#fff;white-space:nowrap}
 .ms-vale img{width:26px;height:26px;object-fit:contain}
-.ms-txt{grid-column:1/-1;align-self:start}
+.ms-txt{grid-column:1/-1;align-self:stretch;display:flex;flex-direction:column}
 .ms-item h3{margin:0 0 3px;font-size:16.5px;line-height:1.3;color:#fff}
 .ms-item p{margin:0;font-size:14px;line-height:1.4;color:#c3cbe8;text-wrap:pretty}
 .ms-pe{grid-column:1/-1}
-.ms-pe .cta,.ms-pe .ck-ok{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:0 14px;white-space:nowrap}
+.ms-pe .cta,.ms-pe .ck-ok{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;box-sizing:border-box;margin:0;padding:0 14px;white-space:nowrap}
 .ms-item.pronta{border:2px solid transparent;margin:-.5px;background:linear-gradient(#0b2a59,#0a1f47) padding-box,linear-gradient(115deg,#f4fcff,#45c8ff 30%,#2a86e0 52%,#e3f5ff 76%,#45c8ff) border-box;box-shadow:0 0 20px rgba(80,190,255,.3)}
 .ms-pe .cta.cta-leve{background:#16508f!important;border:1.5px solid #6fd3ff!important;color:#fff!important}.ms-pe .cta.cta-leve:hover{background:#1c62ad!important}
 .ms-pronta .cta{position:relative;isolation:isolate;overflow:hidden;border:0;background:linear-gradient(90deg,#6fd9ff,#e9f9ff 50%,#6fd9ff)!important;color:#06264a!important;box-shadow:0 0 16px rgba(95,205,255,.4),inset 0 1px 0 #fff}
 .ms-pronta .cta:hover{background:linear-gradient(90deg,#93e4ff,#fff 50%,#93e4ff)!important}
 .ms-item.recebida .ms-icone{color:#fff;background:#0f6fb0;border-color:#7ee9ff}
-.ms-barra{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap}
+.ms-barra{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:9px;font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap}
 .ms-barra i{flex:1;height:7px;border-radius:99px;background:linear-gradient(90deg,#3fd2ff,#9cf0ff) 0/var(--ate) 100% no-repeat rgba(255,255,255,.14)}
 .ms-item.recebida .ms-icone svg{stroke-width:3}
 .ms-item.recebida .ms-vale{opacity:.7}
 .ms-msg{margin:12px 0 0;font-size:14px;text-align:center;outline:0}.ms-msg:empty{display:none}
-@media(max-width:700px){.ms{padding:16px 12px 14px}.ms-topo{flex-wrap:wrap;margin-bottom:14px}.ms-tit{gap:10px}.ms-arte{height:96px;margin:-34px -4px -6px -6px}.ms .rec-titulo{font-size:22px}.ms-sub{font-size:13.5px}
-  .ms-conta{width:100%;display:flex;align-items:center;gap:12px;text-align:left}.ms-passos{flex:1;margin:0}
+@media(max-width:700px){.ms{padding:16px 12px 14px}.ms-topo{flex-wrap:wrap;margin-bottom:14px}.ms-tit{gap:10px}.ms-arte{height:76px}.ms-arte b{font-size:27px}.ms-arte svg{width:31px;height:31px}.ms .rec-titulo{font-size:22px}.ms-sub{font-size:13.5px}
   .ms-lista{grid-template-columns:1fr;gap:10px}
   .ms-item{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:none;gap:12px;padding:14px}.ms-txt{grid-column:2;grid-row:1;align-self:center}.ms-item p{font-size:13.5px}.ms-vale{align-self:start;font-size:18px}.ms-vale img{width:22px;height:22px}}
 .rec-passos{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -10577,7 +10576,7 @@ const DUVIDAS = [
     { p: "Como funciona o check-in diário?", r: `No seu primeiro acesso do dia, uma janela de check-in aparecerá para você resgatar seus Cubos gratuitamente. Se preferir fazer isso mais tarde, basta clicar no anúncio de check-in no topo do site ou acessar a seção <a href="#recompensas">Recompensas</a>.</p><p>As recompensas aumentam ao longo da sequência, totalizando <b>20 Cubos</b> em 7 dias consecutivos. Você pode começar em qualquer dia e, ao completar o sétimo dia, uma nova sequência começa no dia seguinte.` },
     { p: "O que acontece se eu perder um dia?", r: `Sua sequência volta ao primeiro dia, mas todos os Cubos que você já ganhou permanecem no seu saldo.` },
     { p: "Quantas vezes posso fazer check-in por dia?", r: `Você pode fazer um check-in por dia. Uma nova recompensa fica disponível à meia-noite, no horário de Brasília.` },
-    { p: "Como funcionam as missões?", r: `As missões ficam na seção <a href="#recompensas">Recompensas</a> e cada uma vale Cubos uma única vez:</p><ul><li><b>Conectar sua carteira:</b> 20 Cubos.</li><li><b>Salvar seu primeiro visual:</b> 10 Cubos.</li><li><b>Favoritar 5 itens:</b> 10 Cubos.</li></ul><p>Ao concluir uma missão, clique em <b>Receber</b> para adicionar os Cubos ao seu saldo. Cada carteira é válida para apenas uma conta.` }
+    { p: "Como funcionam as missões?", r: `As missões ficam na seção <a href="#recompensas">Recompensas</a> e cada uma vale Cubos uma única vez:</p><ul><li><b>Conectar sua carteira:</b> 20 Cubos.</li><li><b>Salvar seu primeiro visual:</b> 10 Cubos.</li><li><b>Favoritar 5 itens:</b> 10 Cubos.</li><li><b>Conhecer o site e o nosso Discord:</b> 5 Cubos em cada uma das outras 8 missões.</li></ul><p>Ao concluir uma missão, clique em <b>Receber</b> para adicionar os Cubos ao seu saldo. Cada carteira é válida para apenas uma conta.` }
   ] }
 ];
 const SETA_DUV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -10814,6 +10813,7 @@ function telaGrade(){
       </div>
       <div class="grade">${conteudoGrade}</div>
     </div>`;
+  if (aba === "roupa") vigiarPasseio("visuais", app.querySelector(".grade"));
 
   app.querySelectorAll("[data-aba]").forEach(b =>
     b.onclick = () => {
@@ -11526,8 +11526,25 @@ function ligarCheckin(){
 }
 
 // Missões: tarefas que valem Cubos uma vez só. O servidor diz o andamento e quais já foram recebidas, e confere de novo antes de pagar.
-// Com as três recebidas, o bloco sai da página na visita seguinte.
+// Aparecem primeiro as prontas para receber, depois as que faltam e, no fim, as recebidas (a ordem só muda ao entrar de novo na página).
+// Com todas recebidas, o bloco sai da página na visita seguinte.
 const TELA_MISSOES = {
+  site: { titulo: "Acesse o site", texto: "Entre com o seu Discord.", botao: "Acessar", ir: () => { location.hash = ""; },
+    icone: `<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l4 4-4 4"/><path d="M14 12H4"/>` },
+  servidor: { titulo: "Faça parte do nosso Discord", texto: "Entre no servidor da NFT-SE.", botao: "Entrar no servidor", ir: () => { window.open(CONVITE_DISCORD, "_blank", "noopener"); },
+    icone: `<path d="M4 5.5h16a1.500 1.500 0 0 1 1.500 1.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-8L7.500 20.500V17H4a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 4 5.500z"/><path d="M8 11.300h.01M12 11.300h.01M16 11.300h.01"/>` },
+  verificacao: { titulo: "Faça a verificação no Discord", texto: "Confirme seu nick do Habbo no nosso servidor.", botao: "Abrir o Discord", ir: () => { window.open(CONVITE_DISCORD, "_blank", "noopener"); },
+    icone: `<path d="M12 3 19.500 6v5.500c0 4.600-3.100 8-7.500 9.500-4.400-1.500-7.500-4.900-7.500-9.500V6z"/><path d="m8.800 12 2.300 2.300 4.200-4.500"/>` },
+  visuais: { titulo: "Navegue pelos Visuais", texto: "Conheça as roupas e os acessórios do catálogo.", botao: "Ver Visuais", ir: () => irCatalogo("roupa"),
+    icone: `<path d="M8.500 4 4 6.300 2.800 11l3.200.8V20h12v-8.200l3.200-.8L20 6.300 15.500 4a3.500 3.500 0 0 1-7 0z"/>` },
+  quarto: { titulo: "Experimente o Simulador de Quarto", texto: "Veja como um mobi fica dentro do quarto.", botao: "Abrir simulador", ir: () => abrirSimulador("furni", "quartoMobi"),
+    icone: `<path d="M12 3.500 20.500 8v8.500L12 21l-8.500-4.500V8z"/><path d="M3.500 8 12 12.300 20.500 8M12 12.300V21"/>` },
+  efeitos: { titulo: "Experimente um efeito", texto: "Veja um efeito no seu avatar.", botao: "Testar efeito", ir: () => abrirSimulador("efeito", "quartoEfeito"),
+    icone: `<path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900z"/><path d="M18.500 15.500v5M16 18h5M18.500 3.500v3M17 5h3"/>` },
+  baloes: { titulo: "Teste os Balões de Fala", texto: "Escreva uma mensagem e veja seu avatar falando.", botao: "Testar balão", ir: () => abrirSimulador("balao", "quartoBalao"),
+    icone: `<path d="M20.500 11.500c0 4.100-3.800 7.500-8.500 7.500-1.200 0-2.400-.2-3.400-.6L4 20l1.300-3.700c-1.100-1.300-1.800-3-1.800-4.800C3.500 7.400 7.300 4 12 4s8.500 3.400 8.500 7.500z"/>` },
+  sacola: { titulo: "Coloque um item na sacola", texto: "Escolha um dos seus favoritos.", botao: "Escolher item", ir: () => { if (meusFavoritos.size) location.hash = "#favoritos"; else irCatalogo(SEPARA_CATALOGO ? "todos" : ""); },
+    icone: `<path d="M5.500 8h13l1 12.500h-15zM9 10.500V7a3 3 0 0 1 6 0v3.500"/>` },
   carteira: { titulo: "Conecte sua carteira", texto: "Acompanhe sua coleção no perfil.", botao: "Conectar carteira", ir: () => { location.hash = "#perfil"; },
     icone: `<path d="M18 7.5V6a2 2 0 0 0-2-2H5.5a2.5 2.5 0 0 0 0 5H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5V6.5"/><path d="M16.5 14.5h.01"/>` },
   visual: { titulo: "Salve seu primeiro visual", texto: "Crie e salve uma combinação no Editor de Visuais.", botao: "Criar visual", ir: () => { location.hash = "#editor"; },
@@ -11535,31 +11552,36 @@ const TELA_MISSOES = {
   favoritos: { titulo: "Favorite 5 itens", texto: "Marque com o coração os itens que mais gosta.", botao: "Explorar catálogo", ir: () => irCatalogo(SEPARA_CATALOGO ? "todos" : ""),
     icone: `<path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>` }
 };
+const MS_A_VISTA = 4;   // quantas aparecem antes do "Ver todas"
+let msOrdem = [], msAbertas = false;
 function missoesHTML(lista, mostrarCompletas){
-  const ms = (Array.isArray(lista) ? lista : []).filter(m => TELA_MISSOES[m.id]), prontas = ms.filter(m => m.recebida || m.feito >= m.meta).length;
+  const grupo = m => m.recebida ? 2 : m.feito >= m.meta ? 0 : 1, ms = (Array.isArray(lista) ? lista : []).filter(m => TELA_MISSOES[m.id]);
+  if (!mostrarCompletas || !msOrdem.length) { msAbertas = false; msOrdem = [...ms].sort((a, b) => grupo(a) - grupo(b)).map(m => m.id); }
+  ms.sort((a, b) => msOrdem.indexOf(a.id) - msOrdem.indexOf(b.id));
+  const prontas = ms.filter(m => m.recebida || m.feito >= m.meta).length;
   if (!ms.length || ms.every(m => m.recebida) && !mostrarCompletas) return "";
   const faltam = ms.reduce((t, m) => t + (m.recebida ? 0 : m.cubos), 0);
   return `
       <section class="ms" id="msBloco" aria-labelledby="msTitulo">
         <div class="ms-topo">
-          <div class="ms-tit"><span class="ms-arte" aria-hidden="true"><img src="/missoes/insignia.webp" alt=""><span class="ms-luz"></span></span><div><h2 class="rec-titulo" id="msTitulo">Missões</h2><p class="ms-sub">${faltam ? `Ganhe até ${nCubos(faltam)} extras!` : "Você completou todas as missões!"}</p></div></div>
-          <div class="ms-conta"><span><b>${prontas} de ${ms.length}</b> ${prontas === 1 ? "concluída" : "concluídas"}</span><span class="ms-passos" aria-hidden="true">${ms.map((m, i) => `<i${i < prontas ? ' class="ok"' : ""}></i>`).join("")}</span></div>
+          <div class="ms-tit"><span class="ms-arte" role="img" aria-label="${prontas} de ${ms.length} missões concluídas"><img src="/missoes/louros.webp" alt=""><span class="ms-luz"></span>${prontas === ms.length ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>` : `<b aria-hidden="true">${prontas}</b>`}</span><div><h2 class="rec-titulo" id="msTitulo">Missões</h2><p class="ms-sub">${faltam ? `Ganhe até ${nCubos(faltam)} extras!` : "Você completou todas as missões!"}</p></div></div>
         </div>
-        <ul class="ms-lista">${ms.map(m => {
-          const t = TELA_MISSOES[m.id], pronta = !m.recebida && m.feito >= m.meta;
+        <ul class="ms-lista" id="msLista">${ms.map((m, i) => {
+          const t = TELA_MISSOES[m.id], pronta = !m.recebida && m.feito >= m.meta, feito = m.recebida ? m.meta : Math.min(m.feito, m.meta);
           return `
-          <li class="ms-item${m.recebida ? " recebida" : pronta ? " pronta" : ""}" data-missao="${esc(m.id)}">
+          <li class="ms-item${m.recebida ? " recebida" : pronta ? " pronta" : ""}" data-missao="${esc(m.id)}"${i >= MS_A_VISTA && !msAbertas ? " hidden" : ""}>
             <span class="ms-icone" aria-hidden="true"><svg viewBox="0 0 24 24">${m.recebida ? `<path d="M5 12.5 10 17.5 19 7.5"/>` : t.icone}</svg></span><span class="ms-vale" role="img" aria-label="Vale ${m.cubos} Cubos">+${m.cubos}<img src="/cubinhos/virada-64.webp?v=2" alt=""></span>
-            <div class="ms-txt"><h3>${t.titulo}</h3><p>${pronta ? "Missão concluída! Receba seus Cubos." : t.texto}</p>${m.meta > 1 && !pronta && !m.recebida ? `<div class="ms-barra"><i aria-hidden="true" style="--ate:${Math.round(m.feito / m.meta * 100)}%"></i>${m.feito} de ${m.meta}</div>` : ""}</div>
+            <div class="ms-txt"><h3>${t.titulo}</h3><p>${pronta ? "Missão concluída! Receba seus Cubos." : t.texto}</p><div class="ms-barra"><i aria-hidden="true" style="--ate:${Math.round(feito / m.meta * 100)}%"></i>${feito} de ${m.meta}</div></div>
             <div class="ms-pe${pronta ? " ms-pronta" : ""}">${
               m.recebida ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Recebido</span>`
               : pronta ? `<button type="button" class="cta" data-ms-receber aria-label="Receber ${m.cubos} Cubos: ${t.titulo}">Receber ${m.cubos} Cubos</button>`
               : `<button type="button" class="cta cta-leve" data-ms-ir>${t.botao}</button>`}</div>
           </li>`; }).join("")}</ul>
+        ${ms.length > MS_A_VISTA ? `<button type="button" class="ms-mais" id="msMais" aria-expanded="${msAbertas}" aria-controls="msLista"><span>${msAbertas ? "Mostrar menos" : `Ver todas as ${ms.length} missões`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` : ""}
         <p class="ms-msg" id="msMsg" role="status" tabindex="-1"></p>
       </section>`;
 }
-let msChegou = false;   // o reflexo na insígnia passa uma vez por visita ao site
+let msChegou = false;   // o reflexo nos louros passa uma vez por visita ao site
 function ligarMissoes(){
   const bloco = document.getElementById("msBloco");
   if (!bloco) return;
@@ -11571,6 +11593,15 @@ function ligarMissoes(){
     olho.observe(bloco.querySelector(".ms-arte"));
   }
   const qual = b => b.closest("[data-missao]").dataset.missao;
+  const mais = document.getElementById("msMais");
+  if (mais) mais.onclick = () => {
+    msAbertas = !msAbertas;
+    const itens = [...bloco.querySelectorAll(".ms-item")];
+    itens.forEach((li, i) => { li.hidden = i >= MS_A_VISTA && !msAbertas; });
+    mais.setAttribute("aria-expanded", msAbertas);
+    mais.firstElementChild.textContent = msAbertas ? "Mostrar menos" : `Ver todas as ${itens.length} missões`;
+    if (!msAbertas) bloco.scrollIntoView({ block: "nearest" });
+  };
   bloco.querySelectorAll("[data-ms-ir]").forEach(b => { b.onclick = () => TELA_MISSOES[qual(b)].ir(); });
   bloco.querySelectorAll("[data-ms-receber]").forEach(b => { b.onclick = async () => {
     const id = qual(b), msg = document.getElementById("msMsg");
@@ -11591,6 +11622,54 @@ function ligarMissoes(){
       cubosParaOSaldo(document.querySelector(`[data-missao="${id}"] .ms-vale img`), x.ganhou, x.saldo);
     } catch (e) { b.disabled = false; msg.textContent = e.message; }
   }; });
+}
+
+// Missões de passeio (Visuais, quarto, efeitos e balões): contam quando a parte do site fica 1,5 s na tela de quem está logado.
+// passeios = as que faltam, segundo o servidor (null = ainda não respondeu); as vistas antes da resposta esperam em passeiosVistos.
+let passeios = null;
+const passeiosVistos = new Set();
+function receberPasseios(lista){
+  if (!Array.isArray(lista) || passeios) return;
+  passeios = new Set(lista);
+  passeiosVistos.forEach(contarPasseio);
+}
+async function contarPasseio(id){
+  if (!passeios) { passeiosVistos.add(id); return; }
+  if (!passeios.delete(id)) return;   // já contou
+  try {
+    const r = await apiFetch(API_BASE + "/api/sessao/missao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passeio: id }) });
+    const x = await r.json().catch(() => ({}));
+    if (!r.ok || !x.ok) throw new Error();
+    if (x.concluida) mostrarAviso({ tipo: "missao", missao: id, cubos: x.cubos });
+  } catch (e) { passeios.add(id); }   // não deu: tenta de novo na próxima vez que a pessoa passar ali
+}
+function vigiarPasseio(id, el){
+  if (VISITANTE || !el || !("IntersectionObserver" in window) || passeios && !passeios.has(id)) return;
+  let espera = 0;
+  const olho = new IntersectionObserver(v => {
+    clearTimeout(espera);
+    if (!el.isConnected) { olho.disconnect(); return; }
+    if (v[v.length - 1].isIntersecting) espera = setTimeout(() => { if (el.isConnected && !document.hidden) { olho.disconnect(); contarPasseio(id); } }, 1500);
+  }, { rootMargin: "-25% 0px -25% 0px" });   // precisa chegar ao meio da tela
+  olho.observe(el);
+}
+// Recompensas, já nas Missões (espera a página carregar)
+function irParaMissoes(vezes = 40){
+  const b = location.hash === "#recompensas" && document.getElementById("msBloco");
+  if (b) setTimeout(() => b.isConnected && b.scrollIntoView({ block: "start" }), 300);
+  else if (vezes) setTimeout(irParaMissoes, 150, vezes - 1);
+}
+// Abre um item que tenha o simulador (quarto, efeito ou balão) e desce até ele
+function abrirSimulador(tipo, idCaixa){
+  const tem = { furni: i => MEDIDAS_MOBIS[i.slug], efeito: i => EFEITOS_QUARTO[i.slug], balao: i => ESTILOS_BALAO[i.slug] }[tipo];
+  const opcoes = CATALOGO.filter(i => i.tipo === tipo && tem(i));
+  if (!opcoes.length) { irCatalogo(tipo); return; }
+  location.hash = "#item/" + opcoes[Math.floor(Math.random() * opcoes.length)].slug;
+  let mexeu = false;
+  const parar = () => { mexeu = true; };
+  ["wheel", "touchstart", "keydown"].forEach(e => addEventListener(e, parar, { once: true, passive: true }));
+  const descer = () => { const c = document.getElementById(idCaixa); if (c && !mexeu) c.closest("section").scrollIntoView({ block: "center" }); };
+  [150, 700, 1600].forEach(ms => setTimeout(descer, ms));   // de novo depois que o que vem acima (vendas, coleção) termina de carregar
 }
 
 // Pop-up do check-in: ao abrir o site, uma vez por dia, só para quem está logado e ainda não marcou o de hoje.
@@ -17337,6 +17416,7 @@ function telaItem(it){
   if (it.tipo === "emblema") ligarPerfilEmblema(it);
   if (ehRoupa) carregarCarrosselVisuais(it);
   if (it.tipo === "furni") { carregarQuarto(it); mostrarSugestoes(it); }
+  vigiarPasseio({ furni: "quarto", efeito: "efeitos", balao: "baloes" }[it.tipo], document.getElementById({ furni: "quartoMobi", efeito: "quartoEfeito", balao: "quartoBalao" }[it.tipo] || ""));
   if (it.tipo === "pet" && petDoItem(it)) carregarQuartoPet(it);
   if (it.tipo === "efeito" && EFEITOS_QUARTO[it.slug]) carregarQuartoEfeito(it);
   if (it.tipo === "balao" && ESTILOS_BALAO[it.slug]) ligarTesteBalao(it);
@@ -18520,7 +18600,7 @@ async function buscarSaldoCubinhos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); oferecerCheckin(c.checkin); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); receberPasseios(c.passeios); oferecerCheckin(c.checkin); }
   } catch (e) {}
   buscandoCubinhos = false;
 }
@@ -18592,6 +18672,7 @@ let notificacoes = lerLocal(CHAVE_NOTIF, []);
 const itemPorSlug = slug => CATALOGO.find(i => i.slug === slug);
 
 function textoNotif(n){
+  if (n.tipo === "missao") return `${TELA_MISSOES[n.missao].titulo}: receba <b>${fmtCub(n.cubos)} Cubos</b> em Recompensas.`;
   const it = itemPorSlug(n.slug), nome = `<b>${esc(it ? it.pt : n.slug)}</b>`;
   if (n.tipo === "venda") return `${nome} foi vendido${n.vezes > 1 ? ` ${n.vezes} vezes` : ""}. ${n.restam ? `Restam ${n.restam} ${n.restam === 1 ? "oferta" : "ofertas"}!` : "Não restam ofertas à venda."}`;
   if (n.tipo === "baixou") return `O preço de ${nome} baixou: <s class="preco-antigo">${fmtPreco(n.de)}</s> → <b class="preco-novo">${fmtPreco(n.para)}</b>`;
@@ -18619,7 +18700,7 @@ function textoNotif(n){
 }
 // quanto o favorito baixou, numa etiqueta (ex.: −12%)
 const pctBaixou = n => n.tipo === "baixou" && n.de > 0 ? `<span class="aviso-pct">−${Math.round((1 - n.para / n.de) * 100)}%</span>` : "";
-const ROTULO_NOTIF = { cubos: "Cubos ganhos", vencendo: "Seus Cubos vão expirar", precos: "Preços atualizados", venda: "Movimentação no mercado global", baixou: CORACAO + " Favorito: preço baixou", voltou: CORACAO + " Favorito: voltou", acabando: CORACAO + " Favorito: acabando",
+const ROTULO_NOTIF = { missao: "Missão concluída!", cubos: "Cubos ganhos", vencendo: "Seus Cubos vão expirar", precos: "Preços atualizados", venda: "Movimentação no mercado global", baixou: CORACAO + " Favorito: preço baixou", voltou: CORACAO + " Favorito: voltou", acabando: CORACAO + " Favorito: acabando",
   novidade: "Novidade no catálogo", sorteio: "Sorteio", loja: "Loja de Cubos", nivel: "Subiu de nível" };
 
 // Silenciar notificações: cada tipo pode parar de pular na tela; o que foi silenciado continua guardado na lista do sininho
@@ -18640,7 +18721,7 @@ const notifSilenciada = n => silenciadas.has(grupoNotif(n.tipo));
 const URL_SEGURA = u => typeof u === "string" && /^(https:\/\/|\/)[^\s"'<>]+$/.test(u);
 // imagem de cada notificação (a do item, quando tem; senão uma arte do tipo)
 function arteNotif(n){
-  if (n.tipo === "cubos" || n.tipo === "nivel" || n.tipo === "vencendo") return ARTE_CUBO;
+  if (n.tipo === "cubos" || n.tipo === "missao" || n.tipo === "nivel" || n.tipo === "vencendo") return ARTE_CUBO;
   const it = itemPorSlug(n.slug);
   if (it) return arteDoItem(it);
   if (URL_SEGURA(n.imagem)) return n.imagem;
@@ -18649,6 +18730,7 @@ function arteNotif(n){
 // para onde leva o clique na notificação
 function abrirNotif(n){
   if (n.tipo === "cubos" || n.tipo === "nivel" || n.tipo === "vencendo") { location.hash = "#cubos"; return; }
+  if (n.tipo === "missao") { location.hash = "#recompensas"; irParaMissoes(); return; }
   if (n.tipo === "sorteio" || n.tipo === "loja") { location.hash = "#recompensas"; return; }
   if (n.tipo === "novidade" && n.qtd > 1) { ordem = "recentes"; irCatalogo(SEPARA_CATALOGO ? "todos" : ""); return; }
   if (itemPorSlug(n.slug)) location.hash = "#item/" + n.slug;

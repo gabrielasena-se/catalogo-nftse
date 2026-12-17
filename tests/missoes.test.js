@@ -8,6 +8,7 @@ const h = (k) => { if (!dados.has(k)) dados.set(k, {}); return dados.get(k); };
 const exec = ([c, k, ...r]) => {
   if (c === 'GET') return dados.get(k) ?? null;
   if (c === 'SET') { if (r.includes('NX') && dados.has(k)) return null; assert.ok(r.includes('EX'), 'chave nova sem prazo: ' + k); dados.set(k, r[0]); return 'OK'; }
+  if (c === 'HMGET') return r.map((f) => (dados.get(k) || {})[f] ?? null);
   if (c === 'HGET') return (dados.get(k) || {})[r[0]] ?? null;
   if (c === 'HLEN') return Object.keys(dados.get(k) || {}).length;
   if (c === 'SCARD') return (dados.get(k) || new Set()).size;
@@ -17,14 +18,53 @@ const exec = ([c, k, ...r]) => {
   throw new Error('comando inesperado: ' + c);
 };
 mock.module('../lib/redis.js', { exports: { redis: async (...c) => exec(c) } });
-const { MISSOES, estadoMissoes, receberMissao } = await import('../lib/missoes.js');
+const { MISSOES, estadoMissoes, marcarPasseio, passeiosQueFaltam, receberMissao } = await import('../lib/missoes.js');
 
 const W1 = '0x' + 'aB'.repeat(20), W2 = '0x' + '12'.repeat(20);
 const cubos = (id) => Object.values(dados.get('cubinhos:mov:' + id) || {}).reduce((s, m) => s + JSON.parse(m).cubinhos, 0);
 const publico = (e) => e.publico === true;
 
-test('valores combinados: 20, 10 e 10 Cubos', () => {
-  assert.deepEqual(MISSOES.map((m) => [m.id, m.cubos, m.meta]), [['carteira', 20, 1], ['visual', 10, 1], ['favoritos', 10, 5]]);
+const PASSEIOS = ['visuais', 'quarto', 'efeitos', 'baloes'];
+const das = async (id, ids) => { const e = await estadoMissoes(id); return ids.map((x) => e.find((m) => m.id === x)); };
+
+test('valores combinados: oito de 5, mais 20, 10 e 10 (80 Cubos no total)', () => {
+  assert.deepEqual(MISSOES.map((m) => [m.id, m.cubos, m.meta]), [...['site', 'servidor', 'verificacao', ...PASSEIOS, 'sacola'].map((x) => [x, 5, 1]),
+    ['carteira', 20, 1], ['visual', 10, 1], ['favoritos', 10, 5]]);
+  assert.equal(MISSOES.reduce((s, m) => s + m.cubos, 0), 80);
+  assert.deepEqual(MISSOES.filter((m) => m.passeio).map((m) => m.id), PASSEIOS);
+});
+
+test('quem acabou de entrar já tem duas concluídas; verificação e sacola dependem do banco', async () => {
+  const id = '777777';
+  assert.deepEqual((await estadoMissoes(id)).filter((m) => m.feito >= m.meta).map((m) => m.id), ['site', 'servidor']);
+  assert.equal((await receberMissao(id, 'site')).ganhou, 5);
+  assert.equal((await receberMissao(id, 'site')).ganhou, 0);
+  for (const m of ['verificacao', 'sacola']) await assert.rejects(receberMissao(id, m), publico);
+  h('cubinhos:auto:' + id).verificado = '1';
+  dados.set('sacola:discord:' + id, new Set(['a']));
+  for (const m of ['verificacao', 'sacola']) assert.equal((await receberMissao(id, m)).ganhou, 5);
+  assert.equal(cubos(id), 15);
+});
+
+test('passeio: avisar só anota, paga uma vez no Receber', async () => {
+  const id = '888888';
+  assert.deepEqual(await passeiosQueFaltam(id), PASSEIOS);
+  await assert.rejects(receberMissao(id, 'quarto'), publico);
+  const r = await Promise.all(Array.from({ length: 10 }, () => marcarPasseio(id, 'quarto')));
+  assert.equal(r.filter((x) => x.concluida).length, 1);
+  assert.equal(cubos(id), 0);
+  assert.deepEqual(await passeiosQueFaltam(id), ['visuais', 'efeitos', 'baloes']);
+  const p = await Promise.all(Array.from({ length: 10 }, () => receberMissao(id, 'quarto')));
+  assert.equal(p.reduce((s, x) => s + x.ganhou, 0), 5);
+  assert.equal(cubos(id), 5);
+});
+
+test('ataque: o aviso de passeio não conclui as outras missões nem cria campo novo', async () => {
+  const antes = dados.size;
+  for (const m of ['carteira', 'visual', 'favoritos', 'verificacao', 'sacola', 'verificado', '__proto__', '', null, { id: 'quarto' }, ['quarto']]) await assert.rejects(marcarPasseio('999999', m), publico);
+  await assert.rejects(marcarPasseio('1:*', 'quarto'), publico);
+  assert.deepEqual(await passeiosQueFaltam('__proto__'), []);
+  assert.equal(dados.size, antes);
 });
 
 test('mostra o andamento e paga cada missão cumprida', async () => {
@@ -32,19 +72,19 @@ test('mostra o andamento e paga cada missão cumprida', async () => {
   dados.set('carteira:discord:' + id, W1);
   h('visuais:discord:' + id).a = '{}';
   dados.set('favoritos:discord:' + id, new Set(['a', 'b', 'c']));
-  assert.deepEqual((await estadoMissoes(id)).map((m) => [m.feito, m.recebida]), [[1, false], [1, false], [3, false]]);
+  assert.deepEqual((await das(id, ['carteira', 'visual', 'favoritos'])).map((m) => [m.feito, m.recebida]), [[1, false], [1, false], [3, false]]);
   assert.equal((await receberMissao(id, 'carteira')).ganhou, 20);
   assert.equal((await receberMissao(id, 'visual')).ganhou, 10);
   await assert.rejects(receberMissao(id, 'favoritos'), publico);
   dados.set('favoritos:discord:' + id, new Set(['a', 'b', 'c', 'd', 'e', 'f']));
   const r = await receberMissao(id, 'favoritos');
   assert.equal(r.ganhou, 10);
-  assert.ok(r.missoes.every((m) => m.recebida && m.feito === m.meta));
+  assert.ok(r.missoes.filter((m) => m.recebida).length === 3 && r.missoes.filter((m) => m.recebida).every((m) => m.feito === m.meta));
   assert.equal(cubos(id), 40);
 });
 
 test('ataque: pedir a missão sem ter cumprido não paga', async () => {
-  for (const m of ['carteira', 'visual', 'favoritos']) await assert.rejects(receberMissao('222222', m), publico);
+  for (const m of ['carteira', 'visual', 'favoritos', 'verificacao', 'sacola', ...PASSEIOS]) await assert.rejects(receberMissao('222222', m), publico);
   dados.set('carteira:discord:222222', 'minha carteira');
   await assert.rejects(receberMissao('222222', 'carteira'), publico);
   assert.equal(cubos('222222'), 0);
@@ -56,7 +96,7 @@ test('ataque: vários toques juntos, ou desfazer e refazer, paga uma vez só', a
   const r = await Promise.all(Array.from({ length: 20 }, () => receberMissao(id, 'visual')));
   assert.equal(r.reduce((s, x) => s + x.ganhou, 0), 10);
   dados.delete('visuais:discord:' + id);
-  assert.equal((await estadoMissoes(id))[1].recebida, true);
+  assert.equal((await das(id, ['visual']))[0].recebida, true);
   h('visuais:discord:' + id).b = '{}';
   assert.equal((await receberMissao(id, 'visual')).ganhou, 0);
   dados.delete('cubinhos:mov:' + id);   // o admin desfez o lançamento

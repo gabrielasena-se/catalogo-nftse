@@ -9,6 +9,7 @@
 // POST /api/sessao/bilhetes  { sorteio, qtd }    — compra bilhetes do sorteio com Cubos.
 // POST /api/sessao/checkin                     — marca o check-in de hoje (a data é a do servidor).
 // POST /api/sessao/missao    { missao }          — recebe os Cubos de uma missão já cumprida (quem confere é o servidor).
+//                            { passeio }         — anota que a pessoa viu aquela parte do site (não paga nada).
 // POST /api/sessao/caixa     { caixa }           — paga e abre uma Caixa Misteriosa (3 cartas de costas).
 // POST /api/sessao/carta     { abertura, carta } — escolhe a carta (0, 1 ou 2): é o prêmio; as outras são reveladas.
 //
@@ -18,7 +19,7 @@
 import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessao } from "../_sessao.js";
 import { contaCubinhos } from "../../lib/cubinhos.js";
 import { estadoCheckin, fazerCheckin } from "../../lib/checkin.js";
-import { receberMissao } from "../../lib/missoes.js";
+import { marcarPasseio, passeiosQueFaltam, receberMissao } from "../../lib/missoes.js";
 import { bonusAutomaticos } from "../../lib/bonus-auto.js";
 import { minhaColecao, salvarCarteira } from "../../lib/colecao.js";
 import { abrirCaixa, comprarBilhetes, escolherCarta, paginaRecompensas, resgatarCodigo, saldoParaGastar, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
@@ -55,6 +56,7 @@ export default async function handler(req, res) {
     const conta = await contaCubinhos(String(sessao.discordUserId));
     conta.extrato = conta.extrato.map(({ id, ...x }) => x);   // o id interno do bônus fica só no admin
     conta.checkin = await estadoCheckin(sessao.discordUserId).catch(() => null);   // pop-up do dia, ao abrir o site
+    conta.passeios = await passeiosQueFaltam(sessao.discordUserId).catch(() => null);   // missões de passeio ainda por fazer
     return res.status(200).json({ ok: true, ...conta });
   }
 
@@ -99,7 +101,9 @@ export default async function handler(req, res) {
     const sessao = await exigirSessao(req, res);
     if (!sessao) return;
     try {
-      const r = await receberMissao(sessao.discordUserId, (req.body || {}).missao);
+      const corpo = req.body || {};
+      if (corpo.passeio !== undefined) return res.status(200).json({ ok: true, ...await marcarPasseio(sessao.discordUserId, corpo.passeio) });
+      const r = await receberMissao(sessao.discordUserId, corpo.missao);
       const s = r.ganhou ? await saldoParaGastar(String(sessao.discordUserId)) : null;
       return res.status(200).json({ ok: true, ...r, ...(s ? { saldo: s.saldo, livre: s.livre } : {}) });
     } catch (e) {
