@@ -3009,7 +3009,7 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 /* ---------- Dúvidas: seção na página inicial e página completa (#duvidas) ---------- */
 .duv-ini{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:22px 24px;max-width:1240px;box-sizing:border-box;margin:0 auto 64px;padding:0 26px}
 .duv-ini-cab{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
-.duv-ini-cab > :not(.duv-link){grid-column:1}.duv-ini-cab .duv-link{grid-column:2;grid-row:3}
+.duv-ini-cab > :not(.duv-link){grid-column:1}.duv-ini-cab .duv-link{grid-column:2;grid-row:2}
 .duv-ini h2{font-family:Sora,var(--corpo);font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.5px;margin:8px 0 10px}
 .duv-ini-cab p{color:#a9b8d0;margin:0;line-height:1.5}
 .duv-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:-11px;color:#3fd8ff;font-weight:700;text-decoration:none}
@@ -3020,7 +3020,7 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-pergs{display:flex;flex-direction:column;gap:10px}
 .duv-pergs button{flex:1;display:flex;align-items:center;gap:14px;min-height:64px;margin:0;padding:8px 16px 8px 12px;border:0;border-radius:12px;background:rgba(40,66,130,.35);color:#dce7ff;font:700 15.5px/1.35 var(--corpo);text-align:left;cursor:pointer;transition:background .15s}
 .duv-pergs button:hover{background:rgba(56,90,168,.5);color:#fff}
-.duv-pergs button[aria-selected=true]{background:rgba(63,216,255,.2);color:#fff;box-shadow:inset 3px 0 0 #3fd8ff}
+.duv-pergs button[aria-selected=true]{background:rgba(63,216,255,.2);color:#fff}
 .duv-balcao{position:relative;display:flex;align-items:center;min-height:212px;box-sizing:border-box;padding:16px 24px 18px 326px;border-radius:20px;overflow:hidden;
   background:radial-gradient(ellipse at 20% 78%,rgba(63,216,255,.34),transparent 52%),linear-gradient(150deg,rgba(32,78,148,.5),rgba(70,36,120,.5))}
 /* a cena, de trás para a frente: encosto da cadeira, as poses dela, braço da cadeira, mesa (Escrivaninha Loft Urbano), notebook e o Ventilador Marrom Miniatura */
@@ -3065,10 +3065,10 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
   .duv-ini{gap:8px}.duv-ini-cab{order:-1;margin-bottom:6px}
   .duv-pergs,.duv-balcao,.duv-fala{display:contents}.duv-at,.duv-balao{display:none}
   .duv-pergs button{order:calc(var(--n)*2);min-height:56px;font-size:15px}.duv-pergs .duv-ico{width:36px;height:36px}
-  .duv-resp{display:none}.duv-ini.aberta .duv-resp.ativa{display:block;order:calc(var(--n)*2 + 1);grid-area:auto;margin-top:-8px;padding:12px 16px 18px;border-radius:0 0 12px 12px;background:rgba(63,216,255,.1);box-shadow:inset 3px 0 0 #3fd8ff}
+  .duv-resp{display:none}.duv-ini.aberta .duv-resp.ativa{display:block;order:calc(var(--n)*2 + 1);grid-area:auto;margin-top:-8px;padding:12px 16px 18px;border-radius:0 0 12px 12px;background:rgba(63,216,255,.1)}
   .duv-ini.aberta .duv-pergs button[aria-selected=true]{border-radius:12px 12px 0 0}
   /* começam todas fechadas: a seção só ganha "aberta" quando a pessoa toca numa pergunta */
-  .duv-ini:not(.aberta) .duv-pergs button[aria-selected=true]{background:rgba(40,66,130,.35);color:#dce7ff;box-shadow:none}
+  .duv-ini:not(.aberta) .duv-pergs button[aria-selected=true]{background:rgba(40,66,130,.35);color:#dce7ff}
   .duv-ini:not(.aberta) .duv-pergs [aria-selected=true] .duv-ico{background:rgba(63,216,255,.12);color:#5fdcff}
   .duv-resp h3{display:none}.duv-resp p{margin:0;font-size:15px}
   .duv-pagina{grid-template-columns:minmax(0,1fr);gap:24px}
@@ -10394,7 +10394,7 @@ function duvidasInicioHTML(){
   const lista = DUVIDAS.flatMap(g => g.itens).filter(d => d.inicio).sort((a, b) => a.inicio - b.inicio);
   return `
     <section class="duv-ini" aria-labelledby="duvTitulo">
-      <div class="duv-ini-cab"><span class="titulo-pix">✦ dúvidas</span><h2 id="duvTitulo">Primeira compra? A gente te ajuda.</h2>
+      <div class="duv-ini-cab"><h2 id="duvTitulo">Primeira compra? A gente te ajuda.</h2>
         <p>O que todo mundo pergunta antes de comprar um NFT do Habbo.</p>
         <a class="duv-link" href="#duvidas">Ver todas as dúvidas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a></div>
       <div class="duv-pergs" role="tablist" aria-orientation="vertical" aria-labelledby="duvTitulo">${lista.map((d, i) =>
