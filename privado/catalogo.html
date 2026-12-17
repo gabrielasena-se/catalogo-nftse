@@ -1530,6 +1530,7 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ck-txt .cub-titulo{margin:0 0 4px}
 .ck-txt p{margin:0;font-size:14px;line-height:1.45;color:var(--texto);outline:0}
 .ck-txt b{white-space:nowrap}
+.ck-curta{display:none}
 .ck-txt small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--mudo)}
 .ck-txt a{color:#5fe6ff;white-space:nowrap;display:inline-block;padding:4px 0}
 .ck-dias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,48px);gap:8px}
@@ -1554,7 +1555,8 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ck-alvo{position:absolute;z-index:2;left:50%;top:0;width:var(--ck);aspect-ratio:1020/825;margin-left:calc(var(--ck) * -.37);pointer-events:none;transform-origin:43.73% 48.5%}
 .ck-alvo > *{position:absolute;display:block}
 .ck-alvo-disco,.ck-dardo{inset:0;width:100%;height:100%;transform-origin:43.73% 48.5%}
-.ck-alvo-disco{filter:drop-shadow(0 0 16px rgba(225,215,255,.42)) drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+/* o brilho em volta é um degradê atrás do alvo: com filter:drop-shadow o Safari do iPhone cortava o brilho num quadrado */
+.ck-alvo::before{content:"";position:absolute;left:37%;top:50%;width:104%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(225,215,255,.5) 66%,rgba(225,215,255,.2) 80%,transparent)}
 .ck-dardo{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));scale:.75;transform:translate(calc(var(--ck) * .2),calc(var(--ck) * -.07));animation:ckMira 2.2s ease-in-out infinite}
 .ck-acertou .ck-dardo{transform:none;animation:none}
 /* impacto: clarão no centro, anel holográfico que se abre, onda de luz que corre pelos anéis do alvo e faíscas (sem raios: ela não gosta) */
@@ -1642,8 +1644,15 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 /* tela média: alvo e texto em cima, dias e botão embaixo (sem o botão cair sozinho) */
 @media(min-width:701px) and (max-width:1179px){.ck-holo .ck-txt{flex-basis:calc(100% - 220px)}.ck-holo .ck-dias{gap:10px;margin-right:14px}}
 @media(min-width:1180px){.ck-holo{min-height:150px;box-sizing:border-box;column-gap:16px;padding-right:24px}.ck-holo .ck-alvo{margin-right:calc(var(--ck) * -.2)}.ck-holo .ck-dias{grid-template-columns:repeat(7,46px);gap:8px;margin-right:10px}.ck-holo .ck-q img{width:24px;height:24px}.ck-holo .ck-txt{flex-basis:200px}}
-@media(max-width:700px){.ck-holo{--ck:136px;margin-top:44px;padding:14px;gap:20px 12px}html.com-lateral #app .ck-holo .ck-txt .cub-titulo{font-size:17px;letter-spacing:-.02em;white-space:nowrap}.ck-holo .ck-ok{width:100%;box-sizing:border-box;justify-content:center}.ck-holo .ck-alvo{align-self:flex-start}.ck-holo .ck-txt{flex-basis:150px}.ck-dias{flex:1 1 100%;grid-template-columns:repeat(7,1fr);gap:5px}.ck-dias li{font-size:11.5px}.ck-q{border-radius:10px}.ck-acao{flex:1 1 100%}.ck-acao .cta{width:100%}}
-@media(max-width:360px){.ck-holo{--ck:108px;margin-top:36px;gap:20px 8px}.ck-holo .ck-txt{flex-basis:140px}}
+@media(max-width:700px){.ck-holo{--ck:118px;margin-top:40px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}html.com-lateral #app .ck-holo .ck-txt .cub-titulo{font-size:17px;letter-spacing:-.02em;white-space:nowrap}.ck-holo .ck-ok{width:100%;box-sizing:border-box;justify-content:center}
+  /* alvo com o título e o ganho ao lado; o resto do texto embaixo, na largura toda (17/12, pedido dela: antes sobrava um vazio embaixo do alvo) */
+  .ck-holo .ck-txt{display:contents}.ck-holo .ck-alvo{grid-row:1/3;align-self:start;margin-bottom:10px}.ck-holo .ck-txt h2{align-self:end}.ck-holo .ck-txt .ck-ganho{align-self:start;margin-bottom:9px;font-size:16px}
+  .ck-holo :is(.ck-baixo,.ck-dias,.ck-acao){grid-column:1/-1}.ck-holo .ck-dias{margin:16px 0 18px}
+  .ck-baixo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 10px}.ck-holo .ck-baixo p{font-size:15px}.ck-holo .ck-baixo small{margin:0}.ck-holo .ck-baixo a{padding:10px 0;margin:-6px 0}
+  .ck-longa{display:none}.ck-curta{display:inline}
+  .ck-dias{flex:1 1 100%;grid-template-columns:repeat(7,1fr);gap:5px}.ck-dias li{font-size:11.5px}.ck-q{border-radius:10px}.ck-acao{flex:1 1 100%}.ck-acao .cta{width:100%}}
+@media(max-width:389px){.ck-holo{--ck:112px;column-gap:5px}.ck-holo .ck-txt .ck-ganho,.ck-holo .ck-baixo p{font-size:14.5px}}
+@media(max-width:360px){.ck-holo{--ck:100px;margin-top:36px;column-gap:6px}}
 @media(prefers-reduced-motion:reduce){.ck-dias .agora .ck-q img{animation:none}}
 .rec-passos{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rec-passos li{display:flex;align-items:center;gap:10px;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mudo)}
@@ -3148,6 +3157,7 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-pergs button{display:flex;align-items:center;gap:14px;min-height:64px;margin:0;padding:8px 16px 8px 12px;border:0;border-radius:12px;background:rgba(40,66,130,.35);color:#dce7ff;font:700 15.5px/1.35 var(--corpo);text-align:left;cursor:pointer;transition:background .15s}
 .duv-pergs button:hover{background:rgba(56,90,168,.5);color:#fff}
 .duv-pergs button[aria-selected=true]{background:rgba(63,216,255,.2);color:#fff}
+@media(min-width:821px){.duv-pergs button[aria-selected=true]{background:rgba(63,216,255,.24);box-shadow:inset 0 0 0 1.5px rgba(63,216,255,.75)}}   /* a pergunta escolhida ganha contorno ciano (no celular ela já abre emendada na resposta) */
 .duv-balcao{position:relative;display:flex;align-items:center;min-height:212px;box-sizing:border-box;padding:16px 32px 18px 326px;border-radius:20px;overflow:hidden;
   background:radial-gradient(ellipse at 20% 78%,rgba(63,216,255,.34),transparent 52%),linear-gradient(150deg,rgba(32,78,148,.5),rgba(70,36,120,.5))}
 /* a cena, de trás para a frente: encosto da cadeira, as poses dela, braço da cadeira, mesa (Escrivaninha Loft Urbano), notebook e o Ventilador Marrom Miniatura */
@@ -3170,7 +3180,8 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 @media(prefers-reduced-motion:no-preference){.duv-balao.surge{animation:duvBalao .24s steps(3)}}
 @keyframes duvBalao{from{opacity:0;transform:translateY(8px)}}
 .duv-resp{grid-area:1/1;visibility:hidden}.duv-resp.ativa{visibility:visible}   /* todas no mesmo lugar: o painel não muda de tamanho */
-.duv-resp h3{margin:0;font:700 21px/1.3 Sora,var(--corpo);color:#fff;text-wrap:balance}.duv-resp p{margin:8px 0 0;max-width:640px;color:#dce7ff;font-size:17px;line-height:1.55;text-wrap:pretty}.duv-resp b{color:#fff}.duv-resp a{color:#3fd8ff}
+.duv-resp h3{margin:0;font:700 21px/1.3 Sora,var(--corpo);color:#fff;text-wrap:balance}.duv-resp p{margin:8px 0 0;max-width:800px;color:#dce7ff;font-size:17px;line-height:1.55;text-wrap:pretty}.duv-resp b{color:#fff}.duv-resp a{color:#3fd8ff}
+@media(min-width:1161px){.duv-balcao{padding-left:350px;padding-right:40px}.duv-resp p{font-size:18px}}   /* mesmo respiro dos dois lados do texto */
 .duv-lista{display:flex;flex-direction:column;gap:10px}
 .duv-lista details{border-radius:12px;background:rgba(40,66,130,.32)}.duv-lista [open]{background:linear-gradient(120deg,rgba(32,86,158,.5),rgba(52,40,112,.5))}
 .duv-lista summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;box-sizing:border-box;padding:12px 18px;border-radius:12px;color:#fff;font-weight:700;font-size:16px;line-height:1.35;cursor:pointer;list-style:none}
@@ -10483,7 +10494,7 @@ const DUVIDAS = [
   { id: "comprar", ico: "sacola", titulo: "Comprar", itens: [
     { p: "O que são os NFTs do Habbo?", inicio: 1, soPC: true, fala: "Colecionáveis!", ico: "cubo", curta: `São itens colecionáveis oficiais do Habbo, como mobis, visuais e balões de fala, que possuem um registro digital de propriedade.`, r: `São itens colecionáveis oficiais do Habbo, como mobis, visuais e balões de fala, que possuem um registro digital de propriedade. Ao <a href="${TUTORIAL_CONECTAR}" target="_blank" rel="noopener">conectar sua carteira digital</a> à sua conta Habbo, você pode utilizar seus itens no hotel.</p><p>Diferentemente dos visuais comuns do jogo, os visuais NFT podem ser utilizados no seu avatar sem perder a possibilidade de negociá-los posteriormente. Ou seja, você pode usar, colecionar, vender ou trocar seus visuais quando quiser.` },
     { p: "Preciso criar uma conta para comprar?", r: `Para comprar, basta entrar com sua conta do <b>Discord</b> e fazer parte do nosso servidor. Não é necessário criar um novo cadastro ou senha. Você pode explorar nosso catálogo e ver os preços mesmo sem estar conectado.` },
-    { p: "Quais são as vantagens de entrar com minha conta do Discord?", inicio: 2, fala: "Recompensas!", ico: "pessoa", curta: `Você libera todos os recursos: sacola, favoritos, visuais salvos, histórico de vendas, check-in diário, Cubos, caixas e sorteios. O acesso é gratuito.`, r: `Você pode explorar o catálogo e consultar os preços sem precisar entrar. Ao conectar sua conta do Discord, você tem acesso a todos os recursos da NFT-SE:</p><ul><li><b>Sacola:</b> compre vários itens de uma só vez.</li><li><b>Favoritos:</b> salve os itens que deseja adquirir.</li><li><b>Meus visuais:</b> salve as combinações criadas no Editor de Visuais.</li><li><b>Histórico de vendas:</b> acompanhe as vendas de cada item nos últimos 7 dias.</li><li><b>Meu perfil:</b> acompanhe sua coleção, sua evolução na comunidade e sua posição no ranking de colecionadores.</li><li><b>Check-in diário e Cubos:</b> acumule Cubos, resgate prêmios, abra Caixas Misteriosas e participe de sorteios.</li></ul><p>O acesso é gratuito, basta fazer parte do nosso servidor. A autenticação é realizada diretamente pelo Discord, e nunca temos acesso à sua senha.` },
+    { p: "Quais são as vantagens de entrar com minha conta do Discord?", inicio: 2, fala: "Libera tudo!", ico: "pessoa", curta: `Você libera todos os recursos: sacola, favoritos, visuais salvos, histórico de vendas, check-in diário, Cubos, caixas e sorteios. O acesso é gratuito.`, r: `Você pode explorar o catálogo e consultar os preços sem precisar entrar. Ao conectar sua conta do Discord, você tem acesso a todos os recursos da NFT-SE:</p><ul><li><b>Sacola:</b> compre vários itens de uma só vez.</li><li><b>Favoritos:</b> salve os itens que deseja adquirir.</li><li><b>Meus visuais:</b> salve as combinações criadas no Editor de Visuais.</li><li><b>Histórico de vendas:</b> acompanhe as vendas de cada item nos últimos 7 dias.</li><li><b>Meu perfil:</b> acompanhe sua coleção, sua evolução na comunidade e sua posição no ranking de colecionadores.</li><li><b>Check-in diário e Cubos:</b> acumule Cubos, resgate prêmios, abra Caixas Misteriosas e participe de sorteios.</li></ul><p>O acesso é gratuito, basta fazer parte do nosso servidor. A autenticação é realizada diretamente pelo Discord, e nunca temos acesso à sua senha.` },
     { p: "Como faço uma compra?", inicio: 3, soPC: true, fala: "É bem fácil!", ico: "sacola", r: `Escolha seus itens, adicione-os à sacola, informe o endereço da sua carteira digital e selecione a forma de pagamento. Se preferir um atendimento personalizado, você também pode finalizar sua compra pelo Discord.` },
     { p: "Por que os preços dos itens variam?", r: `Nossos preços acompanham as movimentações do mercado de NFTs do Habbo e podem sofrer alterações. O valor da sua compra é definido no momento em que o pagamento é gerado.` },
     { p: "As vendas que aparecem nas notificações são da NFT-SE?", r: `Não. As notificações exibem movimentações do <b>mercado global</b> de NFTs do Habbo, permitindo que você acompanhe as vendas realizadas entre colecionadores de todo o mundo e a disponibilidade dos itens.` },
@@ -11366,10 +11377,12 @@ async function carregarRecompensas(){
 
 // Check-in diário: o servidor manda em que dia da sequência a pessoa está (1 a 7), se o de hoje já foi feito e quanto vale cada dia
 const nCubos = n => `<b>${n} ${n === 1 ? "Cubo" : "Cubos"}</b>`;
-function fraseCheckin(k){   // [a recompensa do dia, em destaque; o andamento da sequência]
+function fraseCheckin(k){   // [a recompensa do dia, em destaque; o andamento da sequência; o andamento curto, do celular]
   const hoje = nCubos(k.cubos[k.dia - 1]);
-  if (k.feito) return [`Você ganhou ${hoje} hoje!`, k.dia === 7 ? "Sequência completa! Volte amanhã." : `Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`];
-  return [`Hoje você ganha ${hoje}!`, `Dia ${k.dia} de 7 · ${k.dia === 1 ? "Comece sua sequência!" : k.dia === 7 ? "Complete sua sequência!" : "Continue sua sequência."}`];
+  if (k.feito) return [`Você ganhou ${hoje} hoje!`, k.dia === 7 ? "Sequência completa! Volte amanhã." : `Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`,
+    k.dia === 7 ? "Sequência completa!" : `Ganhe mais ${nCubos(k.cubos[k.dia])} amanhã!`];
+  return [`Hoje você ganha ${hoje}!`, `Dia ${k.dia} de 7 · ${k.dia === 1 ? "Comece sua sequência!" : k.dia === 7 ? "Complete sua sequência!" : "Continue sua sequência."}`,
+    `Dia ${k.dia} de 7 · ${k.dia === 1 ? "Comece hoje!" : k.dia === 7 ? "Complete!" : "Continue!"}`];
 }
 function diasCheckinHTML(k, acendeu){
   return `<ol class="ck-dias">${k.cubos.map((n, i) => {
@@ -11379,11 +11392,11 @@ function diasCheckinHTML(k, acendeu){
 }
 function checkinHTML(k, acendeu){
   if (!k || !Array.isArray(k.cubos)) return "";
-  const [ganho, andamento] = fraseCheckin(k);
+  const [ganho, andamento, curto] = fraseCheckin(k);
   return `
       <section class="ck ck-holo${k.feito ? " ck-acertou" : ""}" id="ckBloco" aria-labelledby="ckTitulo">
         ${CK_LUZES}<span class="ck-alvo" aria-hidden="true">${CK_CENA}</span>
-        <div class="ck-txt"><h2 class="cub-titulo" id="ckTitulo">${k.feito ? "Check-in concluído!" : "Check-in diário"}</h2><p id="ckFrase" class="ck-ganho" tabindex="-1" aria-live="polite">${ganho}</p><p>${andamento}</p><small><a href="#duvidas/checkin">Como funciona?</a></small></div>
+        <div class="ck-txt"><h2 class="cub-titulo" id="ckTitulo">${k.feito ? "Check-in concluído!" : "Check-in diário"}</h2><p id="ckFrase" class="ck-ganho" tabindex="-1" aria-live="polite">${ganho}</p><div class="ck-baixo"><p><span class="ck-longa">${andamento}</span><span class="ck-curta">${curto}</span></p><small><a href="#duvidas/checkin">Como funciona?</a></small></div></div>
         ${diasCheckinHTML(k, acendeu)}
         <div class="ck-acao">${k.feito ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Dia ${k.dia} de 7</span>` : `<button type="button" class="cta" id="ckBotao">Fazer check-in</button>`}</div>
       </section>`;
