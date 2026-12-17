@@ -1556,7 +1556,7 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ck-alvo > *{position:absolute;display:block}
 .ck-alvo-disco,.ck-dardo{inset:0;width:100%;height:100%;transform-origin:43.73% 48.5%}
 /* o brilho em volta é um degradê atrás do alvo: com filter:drop-shadow o Safari do iPhone cortava o brilho num quadrado */
-.ck-alvo::before{content:"";position:absolute;left:37%;top:50%;width:104%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(225,215,255,.5) 66%,rgba(225,215,255,.2) 80%,transparent)}
+.ck-alvo::before{content:"";position:absolute;left:37%;top:50%;width:122%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(215,200,255,.3) 54%,rgba(215,200,255,.16) 66%,rgba(215,200,255,.06) 82%,transparent)}
 .ck-dardo{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));scale:.75;transform:translate(calc(var(--ck) * .2),calc(var(--ck) * -.07));animation:ckMira 2.2s ease-in-out infinite}
 .ck-acertou .ck-dardo{transform:none;animation:none}
 /* impacto: clarão no centro, anel holográfico que se abre, onda de luz que corre pelos anéis do alvo e faíscas (sem raios: ela não gosta) */
@@ -18563,7 +18563,7 @@ function mostrarAviso(n){
   const hora = n.tipo === "venda" && n.quando ? ` · <span class="aviso-hora">${dias >= 1 ? `há ${dias} ${dias === 1 ? "dia" : "dias"}` : quandoNotif(n.quando)}</span>` : "";
   const el = document.createElement("div");
   el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : n.tipo === "cubos" ? " notif-cubos" : "");
-  if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços do mercado atualizados hoje às <b>${esc(n.hora)}</b></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
+  if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços atualizados hoje <span class="aviso-hora">às <b>${esc(n.hora)}</b></span></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   else el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${hora}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
