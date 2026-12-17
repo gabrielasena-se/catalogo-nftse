@@ -3037,9 +3037,9 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-at .pose~.pose{opacity:0}
 .duv-fala{display:grid;align-items:center;width:100%}
 /* balãozinho da atendente: "Posso ajudar?" ao chegar e a resposta curta (fala, em DUVIDAS) ao escolher uma pergunta */
-.duv-balao{position:absolute;left:150px;top:22px;padding:7px 11px 8px;background:#fff;color:#0b1533;font:13px/1.2 var(--pixel);white-space:nowrap;box-shadow:0 -2px #0b1533,0 2px #0b1533,-2px 0 #0b1533,2px 0 #0b1533}
-.duv-balao::before,.duv-balao::after{content:"";position:absolute;top:100%;clip-path:polygon(0 0,100% 0,0 100%)}
-.duv-balao::before{left:8px;width:15px;height:13px;background:#0b1533}.duv-balao::after{left:10px;width:10px;height:8px;background:#fff}
+.duv-balao{position:absolute;left:150px;top:22px;padding:7px 13px 8px;border-radius:9px;background:#fff;color:#0b1533;font:16px/1.2 Ubuntu,var(--corpo);white-space:nowrap;box-shadow:0 0 0 2px #0b1533}   /* formato e letra do balão do jogo */
+.duv-balao::before,.duv-balao::after{content:"";position:absolute;top:100%;clip-path:polygon(0 0,100% 0,50% 100%)}
+.duv-balao::before{left:24px;width:16px;height:10px;background:#0b1533}.duv-balao::after{left:27px;width:10px;height:6.5px;background:#fff}
 @media(prefers-reduced-motion:no-preference){.duv-balao.surge{animation:duvBalao .24s steps(3)}}
 @keyframes duvBalao{from{opacity:0;transform:translateY(8px)}}
 .duv-resp{grid-area:1/1;visibility:hidden}.duv-resp.ativa{visibility:visible}   /* todas no mesmo lugar: o painel não muda de tamanho */
