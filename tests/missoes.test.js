@@ -47,20 +47,28 @@ test('quem acabou de entrar já tem duas concluídas; verificação e sacola dep
   assert.equal(cubos(id), 15);
 });
 
-test('check-in: conta os dias no total, mesmo sem ser seguidos, e só os check-ins', async () => {
+test('check-in: conta dias seguidos; pular um recomeça, mas a meta já alcançada fica', async (ctx) => {
   const id = '121212', mov = h('cubinhos:mov:' + id), c = (d) => { mov['ck-2027-01-' + String(d).padStart(2, '0')] = JSON.stringify({ cubinhos: 1 }); };
+  const hoje = (d) => ctx.mock.timers.setTime(Date.parse('2027-01-01T23:30:00-03:00') + (d - 1) * 864e5);   // 23h30 em Brasília: em UTC já é o dia seguinte
   const feitos = async () => (await das(id, ['checkin1', 'checkin5', 'checkin10', 'checkin20', 'checkin30'])).map((m) => m.feito);
+  ctx.mock.timers.enable({ apis: ['Date'] });
+  hoje(1);
+  Object.assign(mov, { 'ms-checkin5': '{"cubinhos":0}', abc123: '{"cubinhos":0}', 'ck-': '{"cubinhos":0}', 'ck-2027-99-99': '{"cubinhos":0}' });   // outros lançamentos não contam
   assert.deepEqual(await feitos(), [0, 0, 0, 0, 0]);
-  Object.assign(mov, { 'ms-checkin5': '{"cubinhos":0}', abc123: '{"cubinhos":0}', 'ck-': '{"cubinhos":0}' });   // outros lançamentos não contam
-  assert.deepEqual(await feitos(), [0, 0, 0, 0, 0]);
-  for (const d of [1, 3, 4, 9]) c(d);
-  assert.deepEqual(await feitos(), [1, 4, 4, 4, 4]);
+  for (const d of [1, 2, 3, 4]) c(d);
+  hoje(4); assert.deepEqual(await feitos(), [1, 4, 4, 4, 4]);
+  hoje(5); assert.deepEqual(await feitos(), [1, 4, 4, 4, 4]);   // ainda dá tempo de marcar hoje
+  hoje(6); assert.deepEqual(await feitos(), [1, 0, 0, 0, 0]);   // pulou o dia 5
+  for (const d of [6, 8, 9]) c(d);
+  hoje(9); assert.deepEqual(await feitos(), [1, 2, 2, 2, 2]);   // 7 dias no total, só 2 seguidos
   for (const m of ['checkin5', 'checkin10', 'checkin20', 'checkin30']) await assert.rejects(receberMissao(id, m), publico);
-  c(20);
+  for (const d of [10, 11, 12]) c(d);
+  hoje(20); assert.deepEqual(await feitos(), [1, 5, 0, 0, 0]);   // fez 5 seguidos e parou: a missão de 5 continua por receber
   assert.equal((await receberMissao(id, 'checkin5')).ganhou, 5);
   assert.equal((await receberMissao(id, 'checkin5')).ganhou, 0);
+  await assert.rejects(receberMissao(id, 'checkin10'), publico);
   for (let d = 1; d <= 30; d++) c(d);
-  assert.deepEqual(await feitos(), [1, 5, 10, 20, 30]);
+  hoje(30); assert.deepEqual(await feitos(), [1, 5, 10, 20, 30]);
   assert.equal((await receberMissao(id, 'checkin30')).ganhou, 30);
   await assert.rejects(marcarPasseio(id, 'checkin20'), publico);
 });

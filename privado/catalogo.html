@@ -1669,6 +1669,8 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 @keyframes msLuz{to{background-position:-30% 0}}
 @keyframes msBrilho{30%{filter:drop-shadow(0 0 18px rgba(150,220,255,1)) brightness(1.25)}}
 @media(prefers-reduced-motion:reduce){.ms-chega .ms-luz,.ms-brilha .ms-arte{animation:none}}
+.ms-total{flex:0 1 340px;min-width:0;padding-right:4px}.ms-total p{display:flex;gap:5px;margin:0 0 9px;font-size:14.5px;line-height:1.3;color:#cdd3f2}.ms-total b{color:#fff}.ms-total span{margin-left:auto;font-weight:700;color:#a9e6ff}
+.ms-total i{display:block;height:10px;border-radius:99px;background:linear-gradient(90deg,#3fd2ff,#9cf0ff) 0/var(--ate) 100% no-repeat rgba(255,255,255,.14)}
 .ms .rec-titulo{font-size:26px;margin:2px 0 3px}
 .ms-sub{margin:0;font-size:14px;line-height:1.4;color:#cdd3f2}.ms-sub b{color:#fff}
 .ms-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ms-item[hidden]{display:none}
@@ -1695,7 +1697,7 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ms-item.recebida .ms-icone svg{stroke-width:3}
 .ms-item.recebida .ms-vale{opacity:.7}
 .ms-msg{margin:12px 0 0;font-size:14px;text-align:center;outline:0}.ms-msg:empty{display:none}
-@media(max-width:700px){.ms{padding:16px 12px 14px}.ms-topo{flex-wrap:wrap;margin-bottom:14px}.ms-tit{gap:10px}.ms-arte{height:76px}.ms-arte b{font-size:27px}.ms-arte svg{width:31px;height:31px}.ms .rec-titulo{font-size:22px}.ms-sub{font-size:13.5px}
+@media(max-width:700px){.ms{padding:16px 12px 14px}.ms-topo{flex-wrap:wrap;gap:12px;margin-bottom:16px}.ms-total{flex:1 0 100%;padding:0 4px;box-sizing:border-box}.ms-total p{font-size:14px;margin-bottom:7px}.ms-total i{height:9px}.ms-tit{gap:10px}.ms-arte{height:76px}.ms-arte b{font-size:27px}.ms-arte svg{width:31px;height:31px}.ms .rec-titulo{font-size:22px}.ms-sub{font-size:13.5px}
   .ms-lista{grid-template-columns:1fr;gap:10px}
   .ms-item{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:none;gap:12px;padding:14px}.ms-txt{grid-column:2;grid-row:1;align-self:center}.ms-item p{font-size:13.5px}.ms-vale{align-self:start;font-size:18px}.ms-vale img{width:22px;height:22px}}
 .rec-passos{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -10576,7 +10578,7 @@ const DUVIDAS = [
     { p: "Como funciona o check-in diário?", r: `No seu primeiro acesso do dia, uma janela de check-in aparecerá para você resgatar seus Cubos gratuitamente. Se preferir fazer isso mais tarde, basta clicar no anúncio de check-in no topo do site ou acessar a seção <a href="#recompensas">Recompensas</a>.</p><p>As recompensas aumentam ao longo da sequência, totalizando <b>20 Cubos</b> em 7 dias consecutivos. Você pode começar em qualquer dia e, ao completar o sétimo dia, uma nova sequência começa no dia seguinte.` },
     { p: "O que acontece se eu perder um dia?", r: `Sua sequência volta ao primeiro dia, mas todos os Cubos que você já ganhou permanecem no seu saldo.` },
     { p: "Quantas vezes posso fazer check-in por dia?", r: `Você pode fazer um check-in por dia. Uma nova recompensa fica disponível à meia-noite, no horário de Brasília.` },
-    { p: "Como funcionam as missões?", r: `As missões ficam na seção <a href="#recompensas">Recompensas</a> e cada uma vale Cubos uma única vez:</p><ul><li><b>Conectar sua carteira:</b> 20 Cubos.</li><li><b>Salvar seu primeiro visual:</b> 10 Cubos.</li><li><b>Favoritar 5 itens:</b> 10 Cubos.</li><li><b>Conhecer o site e o nosso Discord:</b> 5 Cubos em cada uma das 8 missões.</li><li><b>Fazer check-in:</b> 5 Cubos no 1º dia, 5 com 5 dias, 10 com 10 dias, 20 com 20 dias e 30 com 30 dias. Os dias não precisam ser seguidos.</li></ul><p>Ao concluir uma missão, clique em <b>Receber</b> para adicionar os Cubos ao seu saldo. Cada carteira é válida para apenas uma conta.` }
+    { p: "Como funcionam as missões?", r: `As missões ficam na seção <a href="#recompensas">Recompensas</a> e cada uma vale Cubos uma única vez:</p><ul><li><b>Conectar sua carteira:</b> 20 Cubos.</li><li><b>Salvar seu primeiro visual:</b> 10 Cubos.</li><li><b>Favoritar 5 itens:</b> 10 Cubos.</li><li><b>Conhecer o site e o nosso Discord:</b> 5 Cubos em cada uma das 8 missões.</li><li><b>Fazer check-in:</b> 5 Cubos no primeiro, 5 com 5 dias seguidos, 10 com 10, 20 com 20 e 30 com 30. Se você pular um dia, a contagem recomeça.</li></ul><p>Ao concluir uma missão, clique em <b>Receber</b> para adicionar os Cubos ao seu saldo. Cada carteira é válida para apenas uma conta.` }
   ] }
 ];
 const SETA_DUV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -11457,8 +11459,9 @@ async function marcarCheckin(){   // quem chama mostra o saldo no menu: ele sobe
   if (typeof x.saldo === "number") saldoCubinhos = x.saldo;
   if (x.ganhou && Array.isArray(x.missoes)) {
     if (recDados) recDados.missoes = x.missoes;
-    // o número de dias de hoje fechou uma missão (1, 5, 10, 20 ou 30)? Avisa quando a janela e o voo dos Cubos terminarem
-    const ck = x.missoes.filter(m => /^checkin\d+$/.test(m.id)), dias = Math.max(...ck.map(m => m.feito)), nova = ck.find(m => m.meta === dias && !m.recebida);
+    // o número de dias seguidos de hoje fechou uma missão (1, 5, 10, 20 ou 30)? Avisa quando a janela e o voo dos Cubos terminarem
+    const dias = (x.missoes.find(m => m.id === "checkin30") || {}).feito;   // a missão mais longa mostra a sequência de agora
+    const nova = x.missoes.find(m => /^checkin\d+$/.test(m.id) && m.meta === dias && !m.recebida);
     if (nova) setTimeout(avisarMissao, 2500, nova.id, nova.cubos);   // dá tempo do dardo
   }
   return x;
@@ -11541,37 +11544,37 @@ const irParaCheckin = () => {
   (botao || document.getElementById("ckFrase"))?.focus({ preventScroll: true });
 };
 const TELA_MISSOES = {
-  site: { titulo: "Acesse o site", texto: "Entre com o seu Discord.", botao: "Acessar", ir: () => { location.hash = ""; },
+  site: { titulo: "Acesse o site", texto: "Entre com sua conta do Discord.", botao: "Acessar", ir: () => { location.hash = ""; },
     icone: `<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l4 4-4 4"/><path d="M14 12H4"/>` },
-  servidor: { titulo: "Faça parte do nosso Discord", texto: "Entre no servidor da NFT-SE.", botao: "Entrar no servidor", ir: () => { window.open(CONVITE_DISCORD, "_blank", "noopener"); },
+  servidor: { titulo: "Faça parte do nosso Discord", texto: "Entre para a comunidade NFT-SE.", botao: "Entrar no servidor", ir: () => { window.open(CONVITE_DISCORD, "_blank", "noopener"); },
     icone: `<path d="M4 5.5h16a1.500 1.500 0 0 1 1.500 1.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-8L7.500 20.500V17H4a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 4 5.500z"/><path d="M8 11.300h.01M12 11.300h.01M16 11.300h.01"/>` },
   checkin1: { titulo: "Faça seu primeiro check-in", texto: "Acerte o alvo e ganhe os Cubos do dia.", botao: "Ver check-in", ir: irParaCheckin,
     icone: `<rect x="4" y="5.500" width="16" height="15" rx="2.200"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>` },
-  verificacao: { titulo: "Faça a verificação no Discord", texto: "Confirme seu nick do Habbo no nosso servidor.", botao: "Abrir o Discord", ir: () => { window.open(CONVITE_DISCORD, "_blank", "noopener"); },
+  verificacao: { titulo: "Verifique seu nick do Habbo", texto: "Confirme seu nick no nosso servidor do Discord.", botao: "Abrir Discord", ir: () => { window.open(CONVITE_DISCORD, "_blank", "noopener"); },
     icone: `<path d="M12 3 19.500 6v5.500c0 4.600-3.100 8-7.500 9.500-4.400-1.500-7.500-4.900-7.500-9.500V6z"/><path d="m8.800 12 2.300 2.300 4.200-4.500"/>` },
-  visuais: { titulo: "Navegue pelos Visuais", texto: "Conheça as roupas e os acessórios do catálogo.", botao: "Ver Visuais", ir: () => irCatalogo("roupa"),
+  visuais: { titulo: "Explore os Visuais", texto: "Conheça as roupas e os acessórios do catálogo.", botao: "Ver Visuais", ir: () => irCatalogo("roupa"),
     icone: `<path d="M8.500 4 4 6.300 2.800 11l3.200.8V20h12v-8.200l3.200-.8L20 6.300 15.500 4a3.500 3.500 0 0 1-7 0z"/>` },
-  quarto: { titulo: "Experimente o Simulador de Quarto", texto: "Veja como um mobi fica dentro do quarto.", botao: "Abrir simulador", ir: () => abrirSimulador("furni", "quartoMobi"),
+  quarto: { titulo: "Experimente o Simulador de Quarto", texto: "Veja como os mobis ficam dentro de um quarto.", botao: "Abrir simulador", ir: () => abrirSimulador("furni", "quartoMobi"),
     icone: `<path d="M12 3.500 20.500 8v8.500L12 21l-8.500-4.500V8z"/><path d="M3.500 8 12 12.300 20.500 8M12 12.300V21"/>` },
-  efeitos: { titulo: "Experimente um efeito", texto: "Veja um efeito no seu avatar.", botao: "Testar efeito", ir: () => abrirSimulador("efeito", "quartoEfeito"),
+  efeitos: { titulo: "Teste um efeito", texto: "Veja como ele fica no seu avatar.", botao: "Testar efeito", ir: () => abrirSimulador("efeito", "quartoEfeito"),
     icone: `<path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900z"/><path d="M18.500 15.500v5M16 18h5M18.500 3.500v3M17 5h3"/>` },
-  baloes: { titulo: "Teste os Balões de Fala", texto: "Escreva uma mensagem e veja seu avatar falando.", botao: "Testar balão", ir: () => abrirSimulador("balao", "quartoBalao"),
+  baloes: { titulo: "Teste um balão de fala", texto: "Escreva uma mensagem e veja seu avatar falando.", botao: "Testar balão", ir: () => abrirSimulador("balao", "quartoBalao"),
     icone: `<path d="M20.500 11.500c0 4.100-3.800 7.500-8.500 7.500-1.200 0-2.400-.2-3.400-.6L4 20l1.300-3.700c-1.100-1.300-1.800-3-1.800-4.800C3.500 7.400 7.300 4 12 4s8.500 3.400 8.500 7.500z"/>` },
-  sacola: { titulo: "Coloque um item na sacola", texto: "Escolha um dos seus favoritos.", botao: "Escolher item", ir: () => { if (meusFavoritos.size) location.hash = "#favoritos"; else irCatalogo(SEPARA_CATALOGO ? "todos" : ""); },
+  sacola: { titulo: "Adicione um item à sacola", texto: "Escolha qualquer item do catálogo.", botao: "Explorar catálogo", ir: () => irCatalogo(SEPARA_CATALOGO ? "todos" : ""),
     icone: `<path d="M5.500 8h13l1 12.500h-15zM9 10.500V7a3 3 0 0 1 6 0v3.500"/>` },
   carteira: { titulo: "Conecte sua carteira", texto: "Acompanhe sua coleção no perfil.", botao: "Conectar carteira", ir: () => { location.hash = "#perfil"; },
     icone: `<path d="M18 7.5V6a2 2 0 0 0-2-2H5.5a2.5 2.5 0 0 0 0 5H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5V6.5"/><path d="M16.5 14.5h.01"/>` },
   visual: { titulo: "Salve seu primeiro visual", texto: "Crie e salve uma combinação no Editor de Visuais.", botao: "Criar visual", ir: () => { location.hash = "#editor"; },
     icone: `<path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/>` },
-  favoritos: { titulo: "Favorite 5 itens", texto: "Marque com o coração os itens que mais gosta.", botao: "Explorar catálogo", ir: () => irCatalogo(SEPARA_CATALOGO ? "todos" : ""),
+  favoritos: { titulo: "Favorite 5 itens", texto: "Marque com um coração os itens de que mais gosta.", botao: "Explorar catálogo", ir: () => irCatalogo(SEPARA_CATALOGO ? "todos" : ""),
     icone: `<path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>` },
-  checkin5: { titulo: "Faça check-in por 5 dias", texto: "Não precisam ser dias seguidos.", botao: "Ver check-in", ir: irParaCheckin,
+  checkin5: { titulo: "Faça check-in por 5 dias seguidos", texto: "Mantenha sua sequência diária.", botao: "Ver check-in", ir: irParaCheckin,
     icone: `<rect x="4" y="5.500" width="16" height="15" rx="2.200"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>` },
-  checkin10: { titulo: "Faça check-in por 10 dias", texto: "Não precisam ser dias seguidos.", botao: "Ver check-in", ir: irParaCheckin,
+  checkin10: { titulo: "Faça check-in por 10 dias seguidos", texto: "Mantenha sua sequência diária.", botao: "Ver check-in", ir: irParaCheckin,
     icone: `<rect x="4" y="5.500" width="16" height="15" rx="2.200"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>` },
-  checkin20: { titulo: "Faça check-in por 20 dias", texto: "Não precisam ser dias seguidos.", botao: "Ver check-in", ir: irParaCheckin,
+  checkin20: { titulo: "Faça check-in por 20 dias seguidos", texto: "Mantenha sua sequência diária.", botao: "Ver check-in", ir: irParaCheckin,
     icone: `<rect x="4" y="5.500" width="16" height="15" rx="2.200"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>` },
-  checkin30: { titulo: "Faça check-in por 30 dias", texto: "Não precisam ser dias seguidos.", botao: "Ver check-in", ir: irParaCheckin,
+  checkin30: { titulo: "Faça check-in por 30 dias seguidos", texto: "Mantenha sua sequência diária.", botao: "Ver check-in", ir: irParaCheckin,
     icone: `<rect x="4" y="5.500" width="16" height="15" rx="2.200"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>` }
 };
 const MS_A_VISTA = 4;   // quantas aparecem antes do "Ver todas"
@@ -11586,16 +11589,17 @@ function missoesHTML(lista, mostrarCompletas){
   return `
       <section class="ms" id="msBloco" aria-labelledby="msTitulo">
         <div class="ms-topo">
-          <div class="ms-tit"><span class="ms-arte" role="img" aria-label="${prontas} de ${ms.length} missões concluídas"><img src="/missoes/louros.webp" alt=""><span class="ms-luz"></span>${prontas === ms.length ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>` : `<b aria-hidden="true">${prontas}</b>`}</span><div><h2 class="rec-titulo" id="msTitulo">Missões</h2><p class="ms-sub">${faltam ? `Ganhe até ${nCubos(faltam)} extras!` : "Você completou todas as missões!"}</p></div></div>
+          <div class="ms-tit"><span class="ms-arte" aria-hidden="true"><img src="/missoes/louros.webp" alt=""><span class="ms-luz"></span>${prontas === ms.length ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>` : `<b aria-hidden="true">${prontas}</b>`}</span><div><h2 class="rec-titulo" id="msTitulo">Missões</h2><p class="ms-sub">${faltam ? `Ganhe até ${nCubos(faltam)} extras!` : "Você completou todas as missões!"}</p></div></div>
+          <div class="ms-total"><p><b>${prontas} de ${ms.length}</b> concluídas<span>${prontas === ms.length ? "Tudo pronto!" : ms.length - prontas === 1 ? "Falta 1" : `Faltam ${ms.length - prontas}`}</span></p><i aria-hidden="true" style="--ate:${Math.round(prontas / ms.length * 100)}%"></i></div>
         </div>
         <ul class="ms-lista" id="msLista">${ms.map((m, i) => {
           const t = TELA_MISSOES[m.id], pronta = !m.recebida && m.feito >= m.meta, feito = m.recebida ? m.meta : Math.min(m.feito, m.meta);
           return `
           <li class="ms-item${m.recebida ? " recebida" : pronta ? " pronta" : ""}" data-missao="${esc(m.id)}"${i >= MS_A_VISTA && !msAbertas ? " hidden" : ""}>
             <span class="ms-icone" aria-hidden="true"><svg viewBox="0 0 24 24">${m.recebida ? `<path d="M5 12.5 10 17.5 19 7.5"/>` : t.icone}</svg></span><span class="ms-vale" role="img" aria-label="Vale ${m.cubos} Cubos">+${m.cubos}<img src="/cubinhos/virada-64.webp?v=2" alt=""></span>
-            <div class="ms-txt"><h3>${t.titulo.replace("check-in", '<span class="ms-junto">check-in</span>')}</h3><p>${pronta ? "Missão concluída! Receba seus Cubos." : t.texto}</p><div class="ms-barra"><i aria-hidden="true" style="--ate:${Math.round(feito / m.meta * 100)}%"></i>${feito} de ${m.meta}</div></div>
+            <div class="ms-txt"><h3>${t.titulo.replace("check-in", '<span class="ms-junto">check-in</span>')}</h3><p>${m.recebida ? "Missão concluída!" : pronta ? "Missão concluída! Sua recompensa está disponível." : t.texto}</p><div class="ms-barra"><i aria-hidden="true" style="--ate:${Math.round(feito / m.meta * 100)}%"></i>${feito} de ${m.meta}</div></div>
             <div class="ms-pe${pronta ? " ms-pronta" : ""}">${
-              m.recebida ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Recebido</span>`
+              m.recebida ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Cubos recebidos</span>`
               : pronta ? `<button type="button" class="cta" data-ms-receber aria-label="Receber ${m.cubos} Cubos: ${t.titulo}">Receber ${m.cubos} Cubos</button>`
               : `<button type="button" class="cta cta-leve" data-ms-ir>${t.botao}</button>`}</div>
           </li>`; }).join("")}</ul>
