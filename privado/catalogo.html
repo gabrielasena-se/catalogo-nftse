@@ -3241,6 +3241,7 @@ html.com-lateral .rec-tela > .rec-secao:not(.rec-vitrine) + .cub-bloco{margin-to
   html.com-lateral .topo .busca:placeholder-shown:not(:focus){background-size:20px 20px,2px 19px;animation:buscaCursor 1.05s steps(1) infinite}
   html.com-lateral .topo .busca:focus{outline:0;box-shadow:inset 0 -2px #3fd8ff}
   html.com-lateral .topo :is(.cat-btn,.link-editor,.sino-btn,.auth-entrar.botao-sacola){width:44px;height:44px;padding:0!important;justify-content:center}
+  html.com-lateral .topo .link-editor .editor-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}   /* só o cabide em toda a faixa do celular (entre 481 e 700 px o texto ficava por cima do menu) */
   html.com-lateral .topo .auth-entrar.botao-sacola{margin:0}
   html.com-lateral .topo .botao-cub{min-height:44px;margin-right:2px}
   html.com-lateral .topo .auth-area{gap:4px}
@@ -10372,6 +10373,7 @@ const DUVIDAS = [
   { id: "cubos", ico: "cubo", titulo: "Cubos", itens: [
     { p: "O que são os Cubos?", r: `Cubos são a moeda de fidelidade da NFT-SE! A cada <b>R$ 1</b> em compras, você ganha <b>1 Cubo</b>. Acumule seus Cubos e utilize-os para resgatar <a href="#recompensas">recompensas</a>, abrir Caixas Misteriosas e participar de sorteios.` },
     { p: "Quando posso utilizar meus Cubos?", r: `Os Cubos conquistados em suas compras ficam disponíveis para utilização <b>24 horas</b> após a compra.` },
+    { p: "Meus Cubos expiram?", r: `Sim! Seus Cubos têm validade de <b>365 dias</b> a partir da data em que foram recebidos. Após esse período, os Cubos não utilizados expiram automaticamente.</p><p>Sempre que você utilizar seu saldo, os Cubos mais antigos serão descontados primeiro, ajudando você a aproveitar suas recompensas antes que expirem.` },
     { p: "Como funcionam as Caixas Misteriosas?", r: `Utilize seus Cubos para abrir uma Caixa Misteriosa e escolha uma entre três cartas para revelar sua recompensa.</p><p>Se a recompensa for em Cubos, o valor será adicionado imediatamente ao seu saldo. Caso seja um NFT, nossa equipe realizará a entrega por meio de um ticket exclusivo no Discord.</p><p>Você pode conferir as possíveis recompensas de cada caixa na seção <a href="#recompensas">Recompensas</a> do site.` },
     { p: "Como funcionam os sorteios?", r: `Você pode trocar seus Cubos por bilhetes para participar dos sorteios disponíveis na seção <a href="#recompensas">Recompensas</a>. Cada bilhete representa uma chance de ganhar.</p><p>Caso o sorteio não atinja a quantidade mínima de bilhetes até a data prevista, o prazo será prorrogado por mais 3 dias. Se, mesmo após a prorrogação, o mínimo não for atingido, o sorteio será cancelado e todos os Cubos utilizados serão devolvidos aos participantes.` }
   ] }
