@@ -3178,7 +3178,8 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-lista summary svg{width:20px;height:20px;flex:none;fill:none;stroke:#3fd8ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .duv-lista [open] > summary svg{transform:rotate(180deg)}
 .duv-lista summary:focus-visible,.duv-link:focus-visible,.duv-indice a:focus-visible,.duv-pergs button:focus-visible{outline:2px solid #3fd8ff;outline-offset:3px;border-radius:12px}
-.duv-lista details p{margin:0;padding:0 54px 18px 18px;max-width:68ch;color:#d3def7;font-size:15px;line-height:1.6}.duv-lista a{color:#3fd8ff}
+.duv-lista details p{margin:0;padding:0 54px 18px 18px;max-width:720px;box-sizing:border-box;text-wrap:pretty;color:#d3def7;font-size:15px;line-height:1.6}.duv-lista a{color:#3fd8ff}
+.duv-lista details ul{margin:-8px 0 0;padding:0 54px 14px 38px;color:#d3def7;font-size:15px;line-height:1.6}.duv-lista details li{margin:4px 0}.duv-lista details li::marker{color:#3fd8ff}
 .duv-pagina{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;align-items:start;max-width:980px}
 .duv-indice{position:sticky;top:96px;display:flex;flex-direction:column}
 .duv-indice a{display:flex;align-items:center;min-height:40px;color:#c9d5f0;font-weight:700;font-size:15px;text-decoration:none}.duv-indice a:hover{color:#fff}
@@ -10482,6 +10483,7 @@ const DUVIDAS = [
   { id: "comprar", ico: "sacola", titulo: "Comprar", itens: [
     { p: "O que são os NFTs do Habbo?", r: `São itens colecionáveis oficiais do Habbo, como mobis, visuais e balões de fala, que possuem um registro digital de propriedade. Ao <a href="${TUTORIAL_CONECTAR}" target="_blank" rel="noopener">conectar sua carteira digital</a> à sua conta Habbo, você pode utilizar seus itens no hotel.</p><p>Diferentemente dos visuais comuns do jogo, os visuais NFT podem ser utilizados no seu avatar sem perder a possibilidade de negociá-los posteriormente. Ou seja, você pode usar, colecionar, vender ou trocar seus visuais quando quiser.` },
     { p: "Preciso criar uma conta para comprar?", r: `Para comprar, basta entrar com sua conta do <b>Discord</b> e fazer parte do nosso servidor. Não é necessário criar um novo cadastro ou senha. Você pode explorar nosso catálogo e ver os preços mesmo sem estar conectado.` },
+    { p: "Quais são as vantagens de entrar com minha conta do Discord?", inicio: 1, fala: "São várias!", ico: "pessoa", curta: `Você libera todos os recursos: sacola, favoritos, visuais salvos, histórico de vendas, check-in diário, Cubos, caixas e sorteios. O acesso é gratuito.`, r: `Você pode explorar o catálogo e consultar os preços sem precisar entrar. Ao conectar sua conta do Discord, você tem acesso a todos os recursos da NFT-SE:</p><ul><li><b>Sacola:</b> compre vários itens de uma só vez.</li><li><b>Favoritos:</b> salve os itens que deseja adquirir.</li><li><b>Meus visuais:</b> salve as combinações criadas no Editor de Visuais.</li><li><b>Histórico de vendas:</b> acompanhe as vendas de cada item nos últimos 7 dias.</li><li><b>Meu perfil:</b> acompanhe sua coleção, sua evolução na comunidade e sua posição no ranking de colecionadores.</li><li><b>Check-in diário e Cubos:</b> acumule Cubos, resgate prêmios, abra Caixas Misteriosas e participe de sorteios.</li></ul><p>O acesso é gratuito, basta fazer parte do nosso servidor. A autenticação é realizada diretamente pelo Discord, e nunca temos acesso à sua senha.` },
     { p: "Como faço uma compra?", r: `Escolha seus itens, adicione-os à sacola, informe o endereço da sua carteira digital e selecione a forma de pagamento. Se preferir um atendimento personalizado, você também pode finalizar sua compra pelo Discord.` },
     { p: "Por que os preços dos itens variam?", r: `Nossos preços acompanham as movimentações do mercado de NFTs do Habbo e podem sofrer alterações. O valor da sua compra é definido no momento em que o pagamento é gerado.` },
     { p: "As vendas que aparecem nas notificações são da NFT-SE?", r: `Não. As notificações exibem movimentações do <b>mercado global</b> de NFTs do Habbo, permitindo que você acompanhe as vendas realizadas entre colecionadores de todo o mundo e a disponibilidade dos itens.` },
@@ -10495,7 +10497,7 @@ const DUVIDAS = [
     { p: "Qual é o prazo para realizar o pagamento via Pix?", r: `O código Pix é válido por <b>30 minutos</b>. Caso expire, basta retornar à sacola e gerar um novo pagamento.` }
   ] },
   { id: "entrega", ico: "pacote", titulo: "Entrega", itens: [
-    { p: "Como recebo meus itens?", inicio: 1, fala: "Na sua carteira!", ico: "pacote", curta: `Seus itens são enviados direto para a carteira informada na compra. Após o pagamento, abrimos um ticket exclusivo no Discord para acompanhar seu pedido.`, r: `Seus itens serão enviados diretamente para a carteira digital informada durante a compra. Após a confirmação do pagamento, abriremos um ticket exclusivo no Discord para acompanhar seu pedido e notificar você sobre a entrega.` },
+    { p: "Como recebo meus itens?", inicio: 3, fala: "Na sua carteira!", ico: "pacote", curta: `Seus itens são enviados direto para a carteira informada na compra. Após o pagamento, abrimos um ticket exclusivo no Discord para acompanhar seu pedido.`, r: `Seus itens serão enviados diretamente para a carteira digital informada durante a compra. Após a confirmação do pagamento, abriremos um ticket exclusivo no Discord para acompanhar seu pedido e notificar você sobre a entrega.` },
     { p: "Qual é o prazo de entrega?", r: `As entregas geralmente são realizadas em <b>até 2 horas</b> após a confirmação do pagamento. Caso seja necessário um prazo maior, nossa equipe entrará em contato pelo seu ticket no Discord.` },
     { p: "Como acompanho meu pedido?", r: `Após a confirmação do pagamento, abriremos um ticket exclusivo para você no Discord. Por lá, você poderá acompanhar o andamento do seu pedido, receber a confirmação de entrega e esclarecer dúvidas diretamente com nossa equipe.` },
     { p: "E se o item ficar indisponível após a compra?", r: `Se o item esgotar ou não estiver mais disponível pelo preço da sua compra, você receberá o <b>reembolso integral</b> do valor pago.` },
@@ -10505,7 +10507,7 @@ const DUVIDAS = [
     { p: "O que é uma carteira?", r: `É uma ferramenta que permite armazenar e gerenciar seus NFTs. Cada carteira possui um endereço público, que começa com <b>0x</b> na rede utilizada pelos NFTs do Habbo. É esse endereço que você deverá informar para receber seus itens.` },
     { p: "Preciso ter uma carteira digital para comprar?", r: `Sim! Para receber seus NFTs, você precisa ter uma carteira digital. Recomendamos a <b>MetaMask</b>, que é gratuita. Se ainda não possui uma carteira, disponibilizamos um <a href="${TUTORIAL_CARTEIRA}" target="_blank" rel="noopener">tutorial</a> com o passo a passo para ajudar você. Caso tenha alguma dificuldade, nossa equipe está à disposição no Discord.` },
     { p: "Como encontro o endereço da minha carteira?", r: `Abra sua carteira MetaMask, selecione sua conta e copie o endereço que começa com <b>0x</b>. Em seguida, cole-o no campo indicado em sua sacola.</p><p>Recomendamos sempre copiar e colar o endereço, evitando digitá-lo manualmente. Confira todos os caracteres antes de finalizar a compra, pois uma transferência para o endereço errado não poderá ser revertida.` },
-    { p: "A NFT-SE precisa da senha da minha carteira?", inicio: 3, fala: "Nunca!", ico: "cadeado", curta: `<b>Nunca!</b> Só precisamos do endereço público. Jamais compartilhe sua senha ou frase de recuperação, nem com alguém que diga ser da nossa equipe.`, r: `<b>Nunca!</b> Para realizar a entrega dos seus itens, precisamos apenas do endereço público da sua carteira.</p><p>Jamais compartilhe sua senha, chave privada ou frase de recuperação (12 ou 24 palavras), mesmo com alguém que se identifique como membro da nossa equipe.` }
+    { p: "A NFT-SE precisa da senha da minha carteira?", r: `<b>Nunca!</b> Para realizar a entrega dos seus itens, precisamos apenas do endereço público da sua carteira.</p><p>Jamais compartilhe sua senha, chave privada ou frase de recuperação (12 ou 24 palavras), mesmo com alguém que se identifique como membro da nossa equipe.` }
   ] },
   { id: "cubos", ico: "cubo", titulo: "Cubos", itens: [
     { p: "O que são os Cubos?", r: `Cubos são a moeda de fidelidade da NFT-SE! A cada <b>R$ 1</b> em compras, você ganha <b>1 Cubo</b>. Acumule seus Cubos e utilize-os para resgatar <a href="#recompensas">recompensas</a>, abrir Caixas Misteriosas e participar de sorteios.` },
@@ -10515,9 +10517,9 @@ const DUVIDAS = [
     { p: "Como funcionam os sorteios?", r: `Você pode trocar seus Cubos por bilhetes para participar dos sorteios disponíveis na seção <a href="#recompensas">Recompensas</a>. Cada bilhete representa uma chance de ganhar.</p><p>Caso o sorteio não atinja a quantidade mínima de bilhetes até a data prevista, o prazo será prorrogado por mais 3 dias. Se, mesmo após a prorrogação, o mínimo não for atingido, o sorteio será cancelado e todos os Cubos utilizados serão devolvidos aos participantes.` }
   ] },
   { id: "checkin", ico: "agenda", titulo: "Check-in", itens: [
-    { p: "Como funciona o check-in diário?", r: `Acesse a seção <a href="#recompensas">Recompensas</a> uma vez por dia e clique em “Fazer check-in” para ganhar Cubos. Você pode começar em qualquer dia, e a recompensa aumenta ao longo da sequência: são até <b>20 Cubos</b> a cada 7 dias seguidos. Após o Dia 7, uma nova sequência começa.` },
-    { p: "O que acontece se eu perder um dia?", r: `Sua sequência recomeça no Dia 1, mas os Cubos que você já ganhou continuam no seu saldo.` },
-    { p: "Quantas vezes posso fazer check-in por dia?", r: `Uma vez por dia. Um novo check-in é liberado à meia-noite, no horário de Brasília.` }
+    { p: "Como funciona o check-in diário?", r: `No seu primeiro acesso do dia, uma janela de check-in aparecerá para você resgatar seus Cubos gratuitamente. Se preferir fazer isso mais tarde, basta clicar no anúncio de check-in no topo do site ou acessar a seção <a href="#recompensas">Recompensas</a>.</p><p>As recompensas aumentam ao longo da sequência, totalizando <b>20 Cubos</b> em 7 dias consecutivos. Você pode começar em qualquer dia e, ao completar o sétimo dia, uma nova sequência começa no dia seguinte.` },
+    { p: "O que acontece se eu perder um dia?", r: `Sua sequência volta ao primeiro dia, mas todos os Cubos que você já ganhou permanecem no seu saldo.` },
+    { p: "Quantas vezes posso fazer check-in por dia?", r: `Você pode fazer um check-in por dia. Uma nova recompensa fica disponível à meia-noite, no horário de Brasília.` }
   ] }
 ];
 const SETA_DUV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -10526,6 +10528,7 @@ const ICO_DUV = {   // mesmo traço dos ícones do menu
   cartao: '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18M6.5 15h4"/>',
   pacote: '<path d="M12 3.5 20 7.6v8.8l-8 4.1-8-4.1V7.6zM4 7.6l8 4.1 8-4.1M12 11.7v8.8M8 5.5l8 4.1"/>',
   cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.2"/>',
+  pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/>',
   agenda: '<rect x="4" y="5.5" width="16" height="15" rx="2.2"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>',
   cubo: '<path d="M12 3.500 19.500 7.800v8.500L12 20.500l-7.500-4.200V7.800zM4.500 7.800 12 12l7.500-4.200M12 12v8.500"/>'
 };
@@ -11818,7 +11821,7 @@ function urnaHTML(s){
   recUrna.id = s.id; recUrna.faixa = faixa;
   // urna em camadas (kit V3 do GPT, 14/12), todas no mesmo quadro 380×410 e sem mexer na transparência:
   // base, vidro de trás, pilha de bilhetes da faixa (nenhuma quando vazia) e o vidro da frente por cima
-  const pilha = f => f ? `/urna/v3/pilha-${URNA_ARTES[f]}.webp` : "";
+  const pilha = f => f ? `/urna/v3/pilha-${URNA_ARTES[f]}.webp?v=2` : "";
   return `
         <div class="rec-urna-arte" data-rec-urna>
           ${ambienteUrna()}
@@ -11828,7 +11831,7 @@ function urnaHTML(s){
           ${faixa ? `<img src="${pilha(faixa)}" alt="">` : ""}
           ${antes ? `<img class="rec-urna-antes" src="${pilha(antes)}" alt="">` : ""}
           <img class="rec-urna-tampa" src="/urna/v3/base.webp" alt="">
-          <img class="rec-urna-frente" src="/urna/v3/vidro-frente.webp" alt="">
+          <img class="rec-urna-frente" src="/urna/v3/vidro-frente.webp?v=2" alt="">
         </div>`;
 }
 // Ambiente da urna: luz roxa atrás que "respira" devagar (vem antes das imagens). Com "reduzir movimento", fica parada.
