@@ -3023,13 +3023,16 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-pergs button[aria-selected=true]{background:rgba(63,216,255,.2);color:#fff;box-shadow:inset 3px 0 0 #3fd8ff}
 .duv-balcao{position:relative;display:flex;align-items:center;min-height:212px;box-sizing:border-box;padding:16px 24px 18px 326px;border-radius:20px;overflow:hidden;
   background:radial-gradient(ellipse at 20% 78%,rgba(63,216,255,.34),transparent 52%),linear-gradient(150deg,rgba(32,78,148,.5),rgba(70,36,120,.5))}
-/* a cena, de trás para a frente: encosto da cadeira, as poses dela, braço da cadeira, mesa (Escrivaninha Loft Urbano), notebook e Luminária de Mesa */
+/* a cena, de trás para a frente: encosto da cadeira, as poses dela, braço da cadeira, mesa (Escrivaninha Loft Urbano), notebook e o Ventilador Marrom Miniatura */
 .duv-at{position:absolute;left:10px;bottom:-16px;width:332px;height:246px;overflow:hidden;transform:scale(.91);transform-origin:0 100%}   /* medidas em 1,5x, mostradas a 91% */
 .duv-at img{position:absolute;left:0;top:-45px;width:192px;height:330px;max-width:none;image-rendering:pixelated}
 .duv-at .cad{left:6px;top:72px;width:171px;height:246px}
 .duv-at .mesa{left:24px;top:132px;width:300px;height:252px}
 .duv-at .note{left:96px;top:141px;width:144px;height:87px}
-.duv-at .luz{left:114px;top:27px;width:201px;height:201px}
+.duv-at .vent{position:absolute;left:228px;top:73px;width:69px;height:117px;background:url(/duvidas/ventilador.png) 0 0/414px 117px;image-rendering:pixelated}
+/* o ventilador gira uns 5 s quando ela aparece ou responde, e enquanto o mouse está na cena: parado na hora da leitura */
+@media(prefers-reduced-motion:no-preference){.duv-at .vent.gira{animation:duvVento .25s steps(6) 19}.duv-at:hover .vent{animation:duvVento .25s steps(6) infinite}}
+@keyframes duvVento{to{background-position-x:-414px}}
 .duv-at .pose~.pose{opacity:0}
 .duv-fala{display:grid;align-items:center;width:100%}   /* sem balão: balão de fala é só das avaliações (pedido dela, 16/12) */
 .duv-resp{grid-area:1/1;visibility:hidden}.duv-resp.ativa{visibility:visible}   /* todas no mesmo lugar: o painel não muda de tamanho */
@@ -10370,7 +10373,9 @@ const POSES_AT = [["sml", "sit"], ["spk", "sit"], ["sml", "sit,crr=0"], ["spk", 
   `https://www.habbo.com.br/habbo-imaging/avatarimage?figure=hd-6592-1391-10.hr-5795-45.ch-4951-1.lg-6464-110-110.sh-290-110.he-1607-1.ea-5641-1.fa-6504-1329.cc-6164-110&size=l&direction=2&head_direction=2&gesture=${gesto}&action=${acao}`);
 const FALA_AT = [1, 0, 3, 2, 3, 2, 3, 3, 2, 1, 0, 3, 2, 3, 2, 0];   // uma pose a cada 160 ms
 let falaAt = 0;
+function giraVento(at){ const v = at.querySelector(".vent"); v.classList.remove("gira"); void v.offsetWidth; v.classList.add("gira"); }
 function atendenteFala(at){
+  giraVento(at);
   const poses = [...at.querySelectorAll(".pose")], mostra = n => poses.forEach((im, i) => im.style.opacity = i === n ? 1 : 0);
   clearInterval(falaAt); mostra(0);
   if (matchMedia("(prefers-reduced-motion:reduce)").matches || !at.offsetWidth || !poses.every(im => im.complete && im.naturalWidth)) return;
@@ -10390,7 +10395,7 @@ function duvidasInicioHTML(){
       <div class="duv-pergs" role="tablist" aria-orientation="vertical" aria-labelledby="duvTitulo">${lista.map((d, i) =>
         `<button type="button" role="tab" id="duvP${i}" aria-controls="duvR${i}" aria-selected="${!i}"${duvNoCelular() ? ' aria-expanded="false"' : ""} tabindex="${i ? -1 : 0}" style="--n:${i}">${icoDuv(d.ico)}<span>${esc(d.p)}</span></button>`).join("")}</div>
       <div class="duv-balcao">
-        <div class="duv-at" aria-hidden="true"><img class="cad" src="/duvidas/cadeira-tras.png" alt="" loading="lazy">${POSES_AT.map(u => `<img class="pose" src="${esc(u)}" alt="" loading="lazy">`).join("")}<img class="cad" src="/duvidas/cadeira-frente.png" alt="" loading="lazy"><img class="mesa" src="/duvidas/mesa.png" alt="" loading="lazy"><img class="note" src="/duvidas/notebook.png" alt="" loading="lazy"><img class="luz" src="/duvidas/luminaria-costas.png" alt="" loading="lazy"></div>
+        <div class="duv-at" aria-hidden="true"><img class="cad" src="/duvidas/cadeira-tras.png" alt="" loading="lazy">${POSES_AT.map(u => `<img class="pose" src="${esc(u)}" alt="" loading="lazy">`).join("")}<img class="cad" src="/duvidas/cadeira-frente.png" alt="" loading="lazy"><img class="mesa" src="/duvidas/mesa.png" alt="" loading="lazy"><img class="note" src="/duvidas/notebook.png" alt="" loading="lazy"><span class="vent"></span></div>
         <div class="duv-fala">${lista.map((d, i) => `<div class="duv-resp${i ? "" : " ativa"}" role="tabpanel" id="duvR${i}" aria-labelledby="duvP${i}" style="--n:${i}"><h3>${esc(d.p)}</h3><p>${d.r}</p></div>`).join("")}</div>
       </div>
     </section>`;
@@ -10589,6 +10594,8 @@ function telaGrade(){
   const FALAS_SALA = { balao: "Bora conversar!", roupa: "Bora ver as roupas!", furni: "Mobis pra decorar!", editor: "Monte seu visual!", novos: "Chegou coisa nova!", tema: "Clima de festa!", sacola: "Vamos às compras!" };
   pintarBalaoSala(app);
   const salaNaTela = app.querySelector(".heroi-arte .sala");
+  const cenaDuv = app.querySelector(".duv-at");
+  if (cenaDuv && "IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) giraVento(cenaDuv); }), { threshold: .5 }).observe(cenaDuv);
   if (salaNaTela && "IntersectionObserver" in window) {
     new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) falarSala(app); }), { threshold: .5 }).observe(salaNaTela);
   } else if (salaNaTela) falarSala(app);
