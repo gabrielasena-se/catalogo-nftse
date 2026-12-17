@@ -10395,7 +10395,7 @@ function duvidasInicioHTML(){
   return `
     <section class="duv-ini" aria-labelledby="duvTitulo">
       <div class="duv-ini-cab"><h2 id="duvTitulo">Primeira compra? A gente te ajuda.</h2>
-        <p>O que todo mundo pergunta antes de comprar um NFT do Habbo.</p>
+        <p>O que você precisa saber para comprar seus NFTs do Habbo com segurança.</p>
         <a class="duv-link" href="#duvidas">Ver todas as dúvidas<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a></div>
       <div class="duv-pergs" role="tablist" aria-orientation="vertical" aria-labelledby="duvTitulo">${lista.map((d, i) =>
         `<button type="button" role="tab" id="duvP${i}" aria-controls="duvR${i}" aria-selected="${!i}"${duvNoCelular() ? ' aria-expanded="false"' : ""} tabindex="${i ? -1 : 0}" data-fala="${esc(d.fala)}" style="--n:${i}">${icoDuv(d.ico)}<span>${esc(d.p)}</span></button>`).join("")}</div>
