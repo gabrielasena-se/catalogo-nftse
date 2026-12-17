@@ -7,6 +7,7 @@
 // POST /api/sessao/resgatar  { codigo }          — código de campanha vira Cubos.
 // POST /api/sessao/trocar    { item }            — troca Cubos por um item da loja (abre ticket).
 // POST /api/sessao/bilhetes  { sorteio, qtd }    — compra bilhetes do sorteio com Cubos.
+// POST /api/sessao/checkin                     — marca o check-in de hoje (a data é a do servidor).
 // POST /api/sessao/caixa     { caixa }           — paga e abre uma Caixa Misteriosa (3 cartas de costas).
 // POST /api/sessao/carta     { abertura, carta } — escolhe a carta (0, 1 ou 2): é o prêmio; as outras são reveladas.
 //
@@ -15,9 +16,10 @@
 
 import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessao } from "../_sessao.js";
 import { contaCubinhos } from "../../lib/cubinhos.js";
+import { fazerCheckin } from "../../lib/checkin.js";
 import { bonusAutomaticos } from "../../lib/bonus-auto.js";
 import { minhaColecao, salvarCarteira } from "../../lib/colecao.js";
-import { abrirCaixa, comprarBilhetes, escolherCarta, paginaRecompensas, resgatarCodigo, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
+import { abrirCaixa, comprarBilhetes, escolherCarta, paginaRecompensas, resgatarCodigo, saldoParaGastar, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
 
 export default async function handler(req, res) {
   semCache(res);
@@ -70,6 +72,21 @@ export default async function handler(req, res) {
     } catch (e) {
       if (e.publico) return res.status(400).json({ ok: false, erro: e.message });
       console.error("[colecao]", e);
+      return res.status(500).json({ ok: false, erro: "Não deu certo agora. Tente de novo em instantes." });
+    }
+  }
+
+  // a conta é sempre a da sessão, e o corpo do pedido é ignorado
+  if (acao === "checkin") {
+    const sessao = await exigirSessao(req, res);
+    if (!sessao) return;
+    try {
+      const r = await fazerCheckin(sessao.discordUserId);
+      const s = r.ganhou ? await saldoParaGastar(String(sessao.discordUserId)) : null;
+      return res.status(200).json({ ok: true, ...r, ...(s ? { saldo: s.saldo, livre: s.livre } : {}) });
+    } catch (e) {
+      if (e.publico) return res.status(400).json({ ok: false, erro: e.message });
+      console.error("[checkin]", e);
       return res.status(500).json({ ok: false, erro: "Não deu certo agora. Tente de novo em instantes." });
     }
   }

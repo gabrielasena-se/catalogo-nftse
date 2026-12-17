@@ -1524,6 +1524,29 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .rec-saldo-vis .rec-vis-txt{font-size:18px}
 .rec-saldo a{font-size:12.5px;color:#5fe6ff}
 .rec-saldo-vis .cta{margin-top:4px;padding:8px 14px;font:800 13px var(--corpo)}
+/* check-in diário: sete quadradinhos (Dia 1 a Dia 7) com os Cubos de cada dia */
+.ck{display:flex;align-items:center;gap:14px 24px;flex-wrap:wrap}
+.ck-txt{flex:1 1 240px;min-width:0}
+.ck-txt .cub-titulo{margin:0 0 4px}
+.ck-txt p{margin:0;font-size:14px;line-height:1.45;color:var(--texto);outline:0}
+.ck-txt b{white-space:nowrap}
+.ck-txt small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--mudo)}
+.ck-txt a{color:#5fe6ff;white-space:nowrap;display:inline-block;padding:4px 0}
+.ck-dias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,48px);gap:8px}
+.ck-dias li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--mudo);white-space:nowrap}
+.ck-q{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);font-size:14px;font-weight:800;line-height:1.2;color:#c3cde6}
+.ck-q img{width:26px;height:26px;object-fit:contain;filter:grayscale(1);opacity:.4}
+.ck-dias .feito .ck-q{background:rgba(63,216,255,.16);border-color:#3fd8ff;color:#fff}
+.ck-dias .feito .ck-q img,.ck-dias .hoje .ck-q img{filter:none;opacity:1}
+.ck-dias .hoje{color:#fff}
+.ck-dias .hoje:not(.feito) .ck-q{border:1.5px dashed #3fd8ff;color:#fff}
+.ck-dias .agora .ck-q img{animation:ckAcende .45s ease-out}
+@keyframes ckAcende{0%{transform:scale(.4)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+.ck-acao{flex:none;min-width:150px;text-align:center}
+.ck-ok{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#7ee9ff}
+.ck-ok svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.ck-dias{flex:1 1 100%;grid-template-columns:repeat(7,1fr);gap:5px}.ck-dias li{font-size:11.5px}.ck-q{border-radius:10px}.ck-acao{flex:1 1 100%}.ck-acao .cta{width:100%}}
+@media(prefers-reduced-motion:reduce){.ck-dias .agora .ck-q img{animation:none}}
 .rec-passos{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rec-passos li{display:flex;align-items:center;gap:10px;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mudo)}
 .rec-passos li > b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3fd8ff,#b56cff);color:#10131c;font-weight:800}
@@ -10381,6 +10404,11 @@ const DUVIDAS = [
     { p: "Meus Cubos expiram?", r: `Sim! Seus Cubos têm validade de <b>365 dias</b> a partir da data em que foram recebidos. Após esse período, os Cubos não utilizados expiram automaticamente.</p><p>Sempre que você utilizar seu saldo, os Cubos mais antigos serão descontados primeiro, ajudando você a aproveitar suas recompensas antes que expirem.` },
     { p: "Como funcionam as Caixas Misteriosas?", r: `Utilize seus Cubos para abrir uma Caixa Misteriosa e escolha uma entre três cartas para revelar sua recompensa.</p><p>Se a recompensa for em Cubos, o valor será adicionado imediatamente ao seu saldo. Caso seja um NFT, nossa equipe realizará a entrega por meio de um ticket exclusivo no Discord.</p><p>Você pode conferir as possíveis recompensas de cada caixa na seção <a href="#recompensas">Recompensas</a> do site.` },
     { p: "Como funcionam os sorteios?", r: `Você pode trocar seus Cubos por bilhetes para participar dos sorteios disponíveis na seção <a href="#recompensas">Recompensas</a>. Cada bilhete representa uma chance de ganhar.</p><p>Caso o sorteio não atinja a quantidade mínima de bilhetes até a data prevista, o prazo será prorrogado por mais 3 dias. Se, mesmo após a prorrogação, o mínimo não for atingido, o sorteio será cancelado e todos os Cubos utilizados serão devolvidos aos participantes.` }
+  ] },
+  { id: "checkin", ico: "agenda", titulo: "Check-in", itens: [
+    { p: "Como funciona o check-in diário?", r: `Acesse a seção <a href="#recompensas">Recompensas</a> uma vez por dia e clique em “Fazer check-in” para ganhar Cubos. Você pode começar em qualquer dia, e a recompensa aumenta ao longo da sequência: são até <b>20 Cubos</b> a cada 7 dias seguidos. Após o Dia 7, uma nova sequência começa.` },
+    { p: "O que acontece se eu perder um dia?", r: `Sua sequência recomeça no Dia 1, mas os Cubos que você já ganhou continuam no seu saldo.` },
+    { p: "Quantas vezes posso fazer check-in por dia?", r: `Uma vez por dia. Um novo check-in é liberado à meia-noite, no horário de Brasília.` }
   ] }
 ];
 const SETA_DUV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -10389,6 +10417,7 @@ const ICO_DUV = {   // mesmo traço dos ícones do menu
   cartao: '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 10h18M6.5 15h4"/>',
   pacote: '<path d="M12 3.5 20 7.6v8.8l-8 4.1-8-4.1V7.6zM4 7.6l8 4.1 8-4.1M12 11.7v8.8M8 5.5l8 4.1"/>',
   cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2.2"/>',
+  agenda: '<rect x="4" y="5.5" width="16" height="15" rx="2.2"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>',
   cubo: '<path d="M12 3.500 19.500 7.800v8.500L12 20.500l-7.500-4.200V7.800zM4.500 7.800 12 12l7.500-4.200M12 12v8.500"/>'
 };
 const icoDuv = id => `<span class="duv-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO_DUV[id]}</svg></span>`;
@@ -10449,6 +10478,16 @@ document.addEventListener("keydown", e => {
   if (vai === undefined) return;
   e.preventDefault(); const novo = todas[(vai + todas.length) % todas.length]; novo.focus(); responderDuvida(novo);
 });
+// endereço: #duvidas abre a página do começo; #duvidas/checkin já abre no grupo, com a primeira resposta aberta
+const ROTA_DUVIDAS = /^duvidas(?:\/([a-z]{2,20}))?$/;
+function abrirDuvidas(rota){
+  telaDuvidas();
+  const g = DUVIDAS.find(x => x.id === (ROTA_DUVIDAS.exec(rota) || [])[1]), alvo = g && document.getElementById("duv-" + g.id);
+  if (!alvo) { window.scrollTo(0, 0); return; }
+  const primeira = alvo.querySelector("details");
+  if (primeira) primeira.open = true;
+  alvo.scrollIntoView({ block: "start" }); alvo.querySelector("h2").focus({ preventScroll: true });
+}
 function telaDuvidas(){
   app.innerHTML = `
     <div class="envoltorio">
@@ -11000,16 +11039,33 @@ const diasAte = dia => Math.floor((Date.parse(dia + "T23:59:59-03:00") - Date.no
 const AVISAR_VENCER_DIAS = 30;
 function validadeCubosHTML(v){
   if (!Array.isArray(v) || !v.length) return "";
-  const mostra = v.slice(0, 3), resto = v.slice(3).reduce((s, x) => s + x.cubinhos, 0);
+  // datas do mesmo mês ficam juntas (o check-in cria um vencimento por dia)
+  const meses = [];
+  for (const x of v) {
+    const u = meses[meses.length - 1];
+    if (u && u.dia.slice(0, 7) === x.dia.slice(0, 7)) { u.cubinhos += x.cubinhos; u.ate = x.dia; } else meses.push({ ...x, ate: x.dia });
+  }
+  const mostra = meses.slice(0, 3), resto = meses.slice(3).reduce((s, x) => s + x.cubinhos, 0);
   return `
     <section class="cub-bloco">
       <h2 class="cub-titulo">Validade</h2>
       <ul class="cub-validade">${mostra.map(x => { const d = diasAte(x.dia); return `
-        <li${d <= AVISAR_VENCER_DIAS ? ' class="perto"' : ""}><span>Use até ${dataBR(x.dia)}${d <= AVISAR_VENCER_DIAS ? ` (${d < 1 ? "último dia" : d === 1 ? "falta 1 dia" : `faltam ${d} dias`})` : ""}</span><b>${fmtCub(x.cubinhos)} ${x.cubinhos === 1 ? "Cubo" : "Cubos"}</b></li>`; }).join("")}
+        <li${d <= AVISAR_VENCER_DIAS ? ' class="perto"' : ""}><span>${x.ate === x.dia ? `Use até ${dataBR(x.dia)}` : `Vencem de ${dataBR(x.dia)} a ${dataBR(x.ate)}`}${d <= AVISAR_VENCER_DIAS ? ` (${d < 1 ? "último dia" : d === 1 ? "falta 1 dia" : `faltam ${d} dias`})` : ""}</span><b>${fmtCub(x.cubinhos)} ${x.cubinhos === 1 ? "Cubo" : "Cubos"}</b></li>`; }).join("")}
       </ul>
       <p class="dica">${resto ? `Outros ${fmtCub(resto)} Cubos expiram depois dessas datas. ` : ""}Os Cubos mais antigos são sempre usados primeiro.</p>
     </section>
 `;
+}
+
+// Histórico: check-ins seguidos viram uma linha só, para não esconder as compras e os prêmios
+function juntarCheckins(extrato){
+  const r = [];
+  for (const x of extrato) {
+    const u = r[r.length - 1];
+    if (x.tipo === "checkin" && u && u.tipo === "checkin") { u.cubinhos += x.cubinhos; u.vezes++; u.descricao = `Check-in diário: ${u.vezes} dias`; }
+    else r.push(x.tipo === "checkin" ? { ...x, vezes: 1 } : x);
+  }
+  return r;
 }
 
 async function telaCubinhos(){
@@ -11055,10 +11111,10 @@ async function telaCubinhos(){
     ${validadeCubosHTML(c.vencimentos)}
     <section class="cub-bloco">
       <h2 class="cub-titulo">Histórico</h2>
-      ${c.extrato.some(x => x.cubinhos) ? `<div class="cub-extrato">${c.extrato.filter(x => x.cubinhos).map(x => `
+      ${c.extrato.some(x => x.cubinhos) ? `<div class="cub-extrato">${juntarCheckins(c.extrato.filter(x => x.cubinhos)).map(x => `
         <div class="cub-linha">
           <span class="cub-data">${dataBR(x.data)}</span>
-          <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>${({ troca: "Troca nas Recompensas", bilhete: "Sorteio", codigo: "Código de campanha", premio: "Prêmio", caixa: "Caixa Misteriosa", reembolso: "Devolução", expirado: "Validade de 365 dias" })[x.tipo] || "Presente da NFT-SE"}</small>`}</span>
+          <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>${({ troca: "Troca nas Recompensas", bilhete: "Sorteio", codigo: "Código de campanha", premio: "Prêmio", caixa: "Caixa Misteriosa", reembolso: "Devolução", expirado: "Validade de 365 dias", checkin: "Recompensas" })[x.tipo] || "Presente da NFT-SE"}</small>`}</span>
           <span class="cub-valor">
             ${x.cubinhos ? `<b class="${x.cubinhos < 0 ? "neg" : ""}">${x.cubinhos > 0 ? "+" : ""}${fmtCub(x.cubinhos)}</b><img src="/cubinhos/virada-64.webp?v=2" alt="Cubos">` : ""}
           </span>
@@ -11071,6 +11127,7 @@ async function telaCubinhos(){
       <ul class="cub-regras">
         <li>A cada <b>R$ 1</b> em compras com a NFT-SE, você ganha <b>1 Cubo</b>. Compras antigas também contam.</li>
         <li>Bônus no Discord: <b>+40</b> por entrar no site com o Discord, <b>+40</b> pela verificação, <b>+20</b> para convidados e <b>+40</b> a cada mês impulsionando o servidor.</li>
+        <li>Check-in diário em <a href="#recompensas">Recompensas</a>: até <b>+20</b> a cada 7 dias seguidos.</li>
         <li>O seu <b>nível</b> sobe com o total que você já comprou, e nunca desce.</li>
         <li>Troque seus Cubos por prêmios e bilhetes de sorteio em <a href="#recompensas">Recompensas</a>. Cubos de compras ficam disponíveis 24 h depois da compra.</li>
         <li>Seus Cubos valem por <b>365 dias</b> a partir da data em que foram recebidos, e os mais antigos são usados primeiro. Veja as <a href="/regras-cubos.html">regras dos Cubos</a>.</li>
@@ -11193,7 +11250,47 @@ async function carregarRecompensas(){
   return d;
 }
 
-async function telaRecompensas(recarregar = true){
+// Check-in diário: o servidor manda em que dia da sequência a pessoa está (1 a 7), se o de hoje já foi feito e quanto vale cada dia
+const nCubos = n => `<b>${n} ${n === 1 ? "Cubo" : "Cubos"}</b>`;
+function fraseCheckin(k){
+  const hoje = k.cubos[k.dia - 1], total = k.cubos.reduce((s, n) => s + n, 0);
+  if (k.feito) return k.dia === 7 ? `Sequência completa! Você ganhou ${nCubos(total)}. Amanhã começa outra.` : `Você ganhou ${nCubos(hoje)} hoje. Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`;
+  return k.dia === 1 ? `Entre todos os dias e ganhe até ${nCubos(total)} a cada 7 dias.` : `Hoje vale ${nCubos(hoje)}. Continue a sua sequência!`;
+}
+function checkinHTML(k, acendeu){
+  if (!k || !Array.isArray(k.cubos)) return "";
+  return `
+      <section class="cub-bloco ck" id="ckBloco" aria-labelledby="ckTitulo">
+        <div class="ck-txt"><h2 class="cub-titulo" id="ckTitulo">Check-in diário</h2><p id="ckFrase" tabindex="-1" aria-live="polite">${fraseCheckin(k)}</p><small>Se pular um dia, a sequência volta para o Dia 1. <a href="#duvidas/checkin">Como funciona?</a></small></div>
+        <ol class="ck-dias">${k.cubos.map((n, i) => {
+          const d = i + 1, hoje = d === k.dia, feito = d < k.dia || hoje && k.feito;
+          return `<li class="${feito ? "feito" : ""}${hoje ? " hoje" : ""}${acendeu && hoje ? " agora" : ""}" aria-label="Dia ${d}: ${n} ${n === 1 ? "Cubo" : "Cubos"}, ${feito ? "feito" : hoje ? "é o de hoje" : "ainda não chegou"}"><span class="ck-q" aria-hidden="true"><img src="/cubinhos/virada-64.webp?v=2" alt="">+${n}</span><span aria-hidden="true">${hoje ? "Hoje" : "Dia " + d}</span></li>`;
+        }).join("")}</ol>
+        <div class="ck-acao">${k.feito ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Check-in feito</span>` : `<button type="button" class="cta" id="ckBotao">Fazer check-in</button>`}</div>
+      </section>`;
+}
+function ligarCheckin(){
+  const b = document.getElementById("ckBotao");
+  if (!b) return;
+  b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const r = await apiFetch(API_BASE + "/api/sessao/checkin", { method: "POST" });
+      const x = await r.json().catch(() => ({}));
+      if (!r.ok || !x.ok) throw new Error(x.erro || "Não deu certo agora. Tente de novo.");
+      recDados.checkin = x.checkin;
+      if (typeof x.saldo === "number") { recDados.saldo = saldoCubinhos = x.saldo; recDados.livre = x.livre; mostrarSaldoCubinhos(); }
+      if (location.hash !== "#recompensas") return;
+      const y = scrollY;
+      await telaRecompensas(false, true);   // redesenha com o saldo novo, sem sair do lugar
+      scrollTo(0, y);
+      document.getElementById("ckFrase")?.focus({ preventScroll: true });
+      if (x.ganhou && x.checkin.dia === 7) mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!");
+    } catch (e) { b.disabled = false; const f = document.getElementById("ckFrase"); if (f) f.textContent = e.message; }
+  };
+}
+
+async function telaRecompensas(recarregar = true, acendeu = false){
   if (recarregar || !recDados) {
     app.innerHTML = `
       <div class="envoltorio rec-tela">
@@ -11244,7 +11341,7 @@ async function telaRecompensas(recarregar = true){
         </div>
         ${saldoHTML}
       </header>
-
+${logado ? checkinHTML(d.checkin, acendeu) : ""}
       <ol class="rec-passos">
         <li><b>1</b><span><strong>Compre com a NFT-SE</strong>Cada R$ 1 vira 1 Cubo.</span></li>
         <li><b>2</b><span><strong>Ganhe bônus</strong>Verifique-se e impulsione nosso Discord.</span></li>
@@ -11637,6 +11734,8 @@ function ligarRecompensas(){
     const x = d.loja.find(i => i.id === b.dataset.recTrocar);
     if (x) confirmarTroca(x);
   });
+
+  ligarCheckin();
 
   // código
   document.getElementById("recCodForm").onsubmit = async e => {
@@ -18137,7 +18236,7 @@ function checarCubosNovos(c){
   gravarLocal(CHAVE_CUBOS_VISTOS, [...c.extrato.map(x => x.chave).filter(Boolean).slice(0, 300), ...avisados]);
   if (!Array.isArray(vistos)) return;
   const novas = c.extrato
-    .filter(x => x.chave && !vistos.includes(x.chave) && x.cubinhos > 0 && !notificacoes.some(n => n.id === "cub" + x.chave))
+    .filter(x => x.chave && x.tipo !== "checkin" && !vistos.includes(x.chave) && x.cubinhos > 0 && !notificacoes.some(n => n.id === "cub" + x.chave))
     .map(x => ({ id: "cub" + x.chave, tipo: "cubos", origem: x.tipo, motivo: x.tipo !== "compra" ? String(x.descricao || "").slice(0, 120) : "", cubos: x.cubinhos || 0, dourados: x.dourados || 0, quando: Date.now() }));
   adicionarNotif(novas, true);
 }
@@ -20707,7 +20806,7 @@ function registrarPagina(rota, entrada){
   else if (rota === "cubos" || rota === "cubinhos") titulo = "Meus Cubos";
   else if (rota === "recompensas") titulo = "Recompensas";
   else if (rota === "perfil") titulo = "Meu perfil";
-  else if (rota === "duvidas") titulo = "Dúvidas";
+  else if (ROTA_DUVIDAS.test(rota)) titulo = "Dúvidas";
   else if (rota === "editor") titulo = "Editor de Visuais";
   else if (rota === "admin") titulo = "Administração";
   apiFetch(API_BASE + "/api/registro", {
@@ -20740,7 +20839,7 @@ function render(){
     }
     // Recompensas: aberta para todos (trocar, bilhete e código pedem o login)
     if (rotaV === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
-    if (rotaV === "duvidas") { telaDuvidas(); window.scrollTo(0, 0); return; }
+    if (ROTA_DUVIDAS.test(rotaV)) { abrirDuvidas(rotaV); return; }
     if (rotaV === "perfil") { history.replaceState(null, "", location.pathname + location.search); mostrarConvite("perfil"); telaGrade(); return; }
     // favoritos, sacola, meus visuais, admin: pedem login
     if (rotaV) {
@@ -20772,7 +20871,7 @@ function render(){
   if (rota === "sacola") { telaSacola(); if (mudouDeTela) window.scrollTo(0, 0); return; }
   if (rota === "cubos" || rota === "cubinhos") { telaCubinhos(); window.scrollTo(0, 0); return; }
   if (rota === "recompensas") { telaRecompensas(); window.scrollTo(0, 0); return; }
-  if (rota === "duvidas") { telaDuvidas(); window.scrollTo(0, 0); return; }
+  if (ROTA_DUVIDAS.test(rota)) { abrirDuvidas(rota); return; }
   if (rota === "perfil") { telaPerfil(); window.scrollTo(0, 0); return; }
   if (rota === "editor") { telaEditor(); window.scrollTo(0, 0); return; }
   if (rota === "admin") { telaAdmin(); if (mudouDeTela) window.scrollTo(0, 0); return; }
