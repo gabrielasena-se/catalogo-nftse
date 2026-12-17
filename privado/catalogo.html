@@ -3029,11 +3029,11 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-at .cad{left:6px;top:72px;width:171px;height:246px}
 .duv-at .mesa{left:24px;top:132px;width:300px;height:252px}
 .duv-at .note{left:96px;top:141px;width:144px;height:87px}
-.duv-at .vent{position:absolute;left:228px;top:73px;width:69px;height:117px;margin:0;padding:0;border:0;border-radius:8px;cursor:pointer;background:url(/duvidas/ventilador-liga.png) -207px 0/276px 117px no-repeat;image-rendering:pixelated}
+.duv-at .vent{position:absolute;left:225px;top:73px;width:75px;height:117px;margin:0;padding:0;border:0;border-radius:8px;cursor:pointer;background:url(/duvidas/ventilador-tira.png) -225px 0/300px 117px no-repeat;image-rendering:pixelated}
 .duv-at .vent:hover{filter:brightness(1.15)}.duv-at .vent:focus-visible{outline:3px solid #3fd8ff;outline-offset:-1px}
 /* a tira tem 3 quadros girando e o 4º desligado. Clicar liga e desliga (o botão é também o jeito de parar o movimento) */
 .duv-at .vent[aria-pressed=true]{animation:duvVento .25s steps(3) infinite}
-@keyframes duvVento{from{background-position-x:0}to{background-position-x:-207px}}
+@keyframes duvVento{from{background-position-x:0}to{background-position-x:-225px}}
 .duv-at .pose~.pose{opacity:0}
 .duv-fala{display:grid;align-items:center;width:100%}   /* sem balão: balão de fala é só das avaliações (pedido dela, 16/12) */
 .duv-resp{grid-area:1/1;visibility:hidden}.duv-resp.ativa{visibility:visible}   /* todas no mesmo lugar: o painel não muda de tamanho */
