@@ -1,0 +1,92 @@
+// Missões (lib/missoes.js): o servidor confere se foi cumprida, paga uma vez só por conta e cada carteira vale uma vez.
+import { mock, test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const dados = new Map();
+let quebrarMov = false;
+const h = (k) => { if (!dados.has(k)) dados.set(k, {}); return dados.get(k); };
+const exec = ([c, k, ...r]) => {
+  if (c === 'GET') return dados.get(k) ?? null;
+  if (c === 'SET') { if (r.includes('NX') && dados.has(k)) return null; assert.ok(r.includes('EX'), 'chave nova sem prazo: ' + k); dados.set(k, r[0]); return 'OK'; }
+  if (c === 'HGET') return (dados.get(k) || {})[r[0]] ?? null;
+  if (c === 'HLEN') return Object.keys(dados.get(k) || {}).length;
+  if (c === 'SCARD') return (dados.get(k) || new Set()).size;
+  if (c === 'HDEL') { delete h(k)[r[0]]; return 1; }
+  if (c === 'HSET') { if (quebrarMov) throw new Error('banco fora do ar'); h(k)[r[0]] = r[1]; return 1; }
+  if (c === 'HSETNX') { const o = h(k); if (r[0] in o) return 0; o[r[0]] = r[1]; return 1; }
+  throw new Error('comando inesperado: ' + c);
+};
+mock.module('../lib/redis.js', { exports: { redis: async (...c) => exec(c) } });
+const { MISSOES, estadoMissoes, receberMissao } = await import('../lib/missoes.js');
+
+const W1 = '0x' + 'aB'.repeat(20), W2 = '0x' + '12'.repeat(20);
+const cubos = (id) => Object.values(dados.get('cubinhos:mov:' + id) || {}).reduce((s, m) => s + JSON.parse(m).cubinhos, 0);
+const publico = (e) => e.publico === true;
+
+test('valores combinados: 20, 10 e 10 Cubos', () => {
+  assert.deepEqual(MISSOES.map((m) => [m.id, m.cubos, m.meta]), [['carteira', 20, 1], ['visual', 10, 1], ['favoritos', 10, 5]]);
+});
+
+test('mostra o andamento e paga cada missão cumprida', async () => {
+  const id = '111111';
+  dados.set('carteira:discord:' + id, W1);
+  h('visuais:discord:' + id).a = '{}';
+  dados.set('favoritos:discord:' + id, new Set(['a', 'b', 'c']));
+  assert.deepEqual((await estadoMissoes(id)).map((m) => [m.feito, m.recebida]), [[1, false], [1, false], [3, false]]);
+  assert.equal((await receberMissao(id, 'carteira')).ganhou, 20);
+  assert.equal((await receberMissao(id, 'visual')).ganhou, 10);
+  await assert.rejects(receberMissao(id, 'favoritos'), publico);
+  dados.set('favoritos:discord:' + id, new Set(['a', 'b', 'c', 'd', 'e', 'f']));
+  const r = await receberMissao(id, 'favoritos');
+  assert.equal(r.ganhou, 10);
+  assert.ok(r.missoes.every((m) => m.recebida && m.feito === m.meta));
+  assert.equal(cubos(id), 40);
+});
+
+test('ataque: pedir a missão sem ter cumprido não paga', async () => {
+  for (const m of ['carteira', 'visual', 'favoritos']) await assert.rejects(receberMissao('222222', m), publico);
+  dados.set('carteira:discord:222222', 'minha carteira');
+  await assert.rejects(receberMissao('222222', 'carteira'), publico);
+  assert.equal(cubos('222222'), 0);
+});
+
+test('ataque: vários toques juntos, ou desfazer e refazer, paga uma vez só', async () => {
+  const id = '333333';
+  h('visuais:discord:' + id).a = '{}';
+  const r = await Promise.all(Array.from({ length: 20 }, () => receberMissao(id, 'visual')));
+  assert.equal(r.reduce((s, x) => s + x.ganhou, 0), 10);
+  dados.delete('visuais:discord:' + id);
+  assert.equal((await estadoMissoes(id))[1].recebida, true);
+  h('visuais:discord:' + id).b = '{}';
+  assert.equal((await receberMissao(id, 'visual')).ganhou, 0);
+  dados.delete('cubinhos:mov:' + id);   // o admin desfez o lançamento
+  assert.equal((await receberMissao(id, 'visual')).ganhou, 0);
+  assert.equal(cubos(id), 0);
+});
+
+test('ataque: a mesma carteira em outra conta não paga de novo', async () => {
+  dados.set('carteira:discord:444444', W1.toLowerCase());   // mesma carteira da conta 111111, só mudou maiúscula/minúscula
+  await assert.rejects(receberMissao('444444', 'carteira'), publico);
+  assert.equal(cubos('444444'), 0);
+  dados.set('carteira:discord:444444', W2);
+  assert.equal((await receberMissao('444444', 'carteira')).ganhou, 20);
+  assert.ok(![...dados.keys()].some((k) => k.startsWith('missao:') && k.toLowerCase().includes(W2.slice(2))), 'a carteira não fica escrita na chave');
+});
+
+test('ataque: missão ou conta inventada não grava nada', async () => {
+  const antes = dados.size;
+  for (const m of ['__proto__', 'constructor', '', null, undefined, { id: 'carteira' }, ['visual']]) await assert.rejects(receberMissao('555555', m), publico);
+  await assert.rejects(receberMissao('1:*', 'visual'), publico);
+  assert.equal(await estadoMissoes('__proto__'), null);
+  assert.equal(dados.size, antes);
+});
+
+test('se o banco falhar ao lançar os Cubos, a missão continua por receber', async () => {
+  const id = '666666';
+  h('visuais:discord:' + id).a = '{}';
+  quebrarMov = true;
+  await assert.rejects(receberMissao(id, 'visual'));
+  quebrarMov = false;
+  assert.equal((await receberMissao(id, 'visual')).ganhou, 10);
+  assert.equal(cubos(id), 10);
+});
