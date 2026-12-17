@@ -166,7 +166,7 @@ async function painelCubinhos() {
   for (const c of Object.values(porNome)) {
     c.vinculo = vinculos[c.chave] || (c.chave.startsWith("discord:") ? { id: c.chave.slice(8), nick: c.nome, site: true } : null);
     if (c.vinculo && !contas[c.vinculo.id]) contas[c.vinculo.id] = await contaCubinhos(c.vinculo.id, vendas, vinculos);
-    if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo !== "compra") };
+    if (c.vinculo) { const k = contas[c.vinculo.id]; c.conta = { saldo: k.saldo, dourados: k.dourados, totalGasto: k.totalGasto, nivel: k.nivel.nome, bonus: k.extrato.filter(x => x.tipo !== "compra" && x.tipo !== "expirado") };
       // carteira ligada ao perfil (para o ranking de colecionadores); só o admin vê
       const cart = await redis("GET", "carteira:discord:" + c.vinculo.id);
       c.conta.carteira = carteiraValida(cart) ? cart : "";

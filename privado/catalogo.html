@@ -1482,6 +1482,11 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .cub-valor b.neg{color:#ff8a8a}
 .cub-valor b.ouro,.cub-adm-saldo b.ouro{color:#f5c451;margin-left:6px}
 .cub-valor img,.cub-adm-saldo img{width:20px;height:20px;object-fit:contain}
+.cub-validade{list-style:none;margin:0;padding:0;font-size:14px}
+.cub-validade li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--linha)}
+.cub-validade b{color:#7ee9ff;white-space:nowrap}
+.cub-validade .perto,.cub-validade .perto b{color:#ffd147}
+.cub-validade + .dica{margin:10px 0 0}
 .cub-regras{margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:var(--texto)}
 .cub-adm-lista{display:flex;flex-direction:column;gap:10px}
 .cub-adm-topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -3402,7 +3407,7 @@ html.com-lateral .cub-trocar{margin:0 0 0 auto}
 <footer class="rodape">
   Plataforma desenvolvida exclusivamente para a NFT-SE. Reprodução ou redistribuição não autorizada.
   <span class="aviso-rodape">NFT-SE é um projeto independente e não possui vínculo, parceria, patrocínio ou afiliação oficial com Habbo ou Sulake. Habbo e demais marcas relacionadas pertencem aos seus respectivos titulares.</span>
-  <span class="aviso-rodape"><a href="/privacidade.html">Política de Privacidade</a> · <a href="/cookies.html">Política de Cookies</a> · <a href="#" data-preferencias-cookies>Preferências de cookies</a></span>
+  <span class="aviso-rodape"><a href="/privacidade.html">Política de Privacidade</a> · <a href="/cookies.html">Política de Cookies</a> · <a href="/regras-cubos.html">Regras dos Cubos</a> · <a href="#" data-preferencias-cookies>Preferências de cookies</a></span>
 </footer>
 
 <script>
@@ -10990,6 +10995,23 @@ function desenharPerfil(msg = ""){
   marcarSelos();
 }
 
+// Validade: as próximas datas em que os Cubos do saldo expiram (o servidor manda prontas, da mais próxima para a mais distante)
+const diasAte = dia => Math.floor((Date.parse(dia + "T23:59:59-03:00") - Date.now()) / 864e5);
+const AVISAR_VENCER_DIAS = 30;
+function validadeCubosHTML(v){
+  if (!Array.isArray(v) || !v.length) return "";
+  const mostra = v.slice(0, 3), resto = v.slice(3).reduce((s, x) => s + x.cubinhos, 0);
+  return `
+    <section class="cub-bloco">
+      <h2 class="cub-titulo">Validade</h2>
+      <ul class="cub-validade">${mostra.map(x => { const d = diasAte(x.dia); return `
+        <li${d <= AVISAR_VENCER_DIAS ? ' class="perto"' : ""}><span>Use até ${dataBR(x.dia)}${d <= AVISAR_VENCER_DIAS ? ` (${d < 1 ? "último dia" : d === 1 ? "falta 1 dia" : `faltam ${d} dias`})` : ""}</span><b>${fmtCub(x.cubinhos)} ${x.cubinhos === 1 ? "Cubo" : "Cubos"}</b></li>`; }).join("")}
+      </ul>
+      <p class="dica">${resto ? `Outros ${fmtCub(resto)} Cubos expiram depois dessas datas. ` : ""}Os Cubos mais antigos são sempre usados primeiro.</p>
+    </section>
+`;
+}
+
 async function telaCubinhos(){
   app.innerHTML = `
     <div class="envoltorio cub-tela">
@@ -11030,12 +11052,13 @@ async function telaCubinhos(){
       <div class="cub-niveis">${c.niveis.map((n, i) => `<span class="${i <= nv.indice ? "feito" : ""}" style="--cor-nivel:${CORES_NIVEL[n.id]}"><img src="/niveis/${esc(n.id)}-64.png" alt="" onerror="this.replaceWith(document.createElement('i'))">${esc(n.nome)}<small>${n.min >= 1 ? "R$ " + fmtCub(n.min) : n.min ? "1ª compra" : "sem compras"}</small></span>`).join("")}</div>
     </section>
 
+    ${validadeCubosHTML(c.vencimentos)}
     <section class="cub-bloco">
       <h2 class="cub-titulo">Histórico</h2>
       ${c.extrato.some(x => x.cubinhos) ? `<div class="cub-extrato">${c.extrato.filter(x => x.cubinhos).map(x => `
         <div class="cub-linha">
           <span class="cub-data">${dataBR(x.data)}</span>
-          <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>${({ troca: "Troca nas Recompensas", bilhete: "Sorteio", codigo: "Código de campanha", premio: "Prêmio", caixa: "Caixa Misteriosa", reembolso: "Devolução" })[x.tipo] || "Presente da NFT-SE"}</small>`}</span>
+          <span class="cub-desc">${esc(x.descricao)}${x.tipo === "compra" ? `<small>Compra de ${fmtRs(x.valor)}</small>` : `<small>${({ troca: "Troca nas Recompensas", bilhete: "Sorteio", codigo: "Código de campanha", premio: "Prêmio", caixa: "Caixa Misteriosa", reembolso: "Devolução", expirado: "Validade de 365 dias" })[x.tipo] || "Presente da NFT-SE"}</small>`}</span>
           <span class="cub-valor">
             ${x.cubinhos ? `<b class="${x.cubinhos < 0 ? "neg" : ""}">${x.cubinhos > 0 ? "+" : ""}${fmtCub(x.cubinhos)}</b><img src="/cubinhos/virada-64.webp?v=2" alt="Cubos">` : ""}
           </span>
@@ -11050,6 +11073,7 @@ async function telaCubinhos(){
         <li>Bônus no Discord: <b>+40</b> por entrar no site com o Discord, <b>+40</b> pela verificação, <b>+20</b> para convidados e <b>+40</b> a cada mês impulsionando o servidor.</li>
         <li>O seu <b>nível</b> sobe com o total que você já comprou, e nunca desce.</li>
         <li>Troque seus Cubos por prêmios e bilhetes de sorteio em <a href="#recompensas">Recompensas</a>. Cubos de compras ficam disponíveis 24 h depois da compra.</li>
+        <li>Seus Cubos valem por <b>365 dias</b> a partir da data em que foram recebidos, e os mais antigos são usados primeiro. Veja as <a href="/regras-cubos.html">regras dos Cubos</a>.</li>
       </ul>
     </section>`;
 }
@@ -18014,6 +18038,10 @@ function textoNotif(n){
     if (n.origem === "compra") return `Você ganhou ${q} com a sua compra.`;
     return !n.motivo || n.motivo === "Bônus" ? `Você ganhou ${q} de bônus.` : `Você ganhou ${q}: ${esc(n.motivo)}.`;
   }
+  if (n.tipo === "vencendo") {
+    const q = `<b>${fmtCub(n.cubos)} ${n.cubos === 1 ? "Cubo" : "Cubos"}</b>`, dia = `<b>${dataBR(n.dia)}</b>`;
+    return n.varios ? `Você tem ${q} que começam a expirar em ${dia}. Aproveite antes!` : `Use ${q} até ${dia}, antes que ${n.cubos === 1 ? "expire" : "expirem"}.`;
+  }
   if (n.tipo === "acabando") return `${nome} está acabando: ${n.restam === 1 ? "só resta 1 oferta" : `só restam ${n.restam} ofertas`}.`;
   if (n.tipo === "novidade") return n.qtd > 1 ? `${nome} e mais ${n.qtd - 1} ${n.qtd - 1 === 1 ? "item acabaram" : "itens acabaram"} de entrar no catálogo.` : `${nome} acabou de entrar no catálogo.`;
   if (n.tipo === "sorteio") {
@@ -18027,14 +18055,14 @@ function textoNotif(n){
 }
 // quanto o favorito baixou, numa etiqueta (ex.: −12%)
 const pctBaixou = n => n.tipo === "baixou" && n.de > 0 ? `<span class="aviso-pct">−${Math.round((1 - n.para / n.de) * 100)}%</span>` : "";
-const ROTULO_NOTIF = { cubos: "Cubos ganhos", precos: "Preços atualizados", venda: "Movimentação no mercado global", baixou: CORACAO + " Favorito: preço baixou", voltou: CORACAO + " Favorito: voltou", acabando: CORACAO + " Favorito: acabando",
+const ROTULO_NOTIF = { cubos: "Cubos ganhos", vencendo: "Seus Cubos vão expirar", precos: "Preços atualizados", venda: "Movimentação no mercado global", baixou: CORACAO + " Favorito: preço baixou", voltou: CORACAO + " Favorito: voltou", acabando: CORACAO + " Favorito: acabando",
   novidade: "Novidade no catálogo", sorteio: "Sorteio", loja: "Loja de Cubos", nivel: "Subiu de nível" };
 
 // Silenciar notificações: cada tipo pode parar de pular na tela; o que foi silenciado continua guardado na lista do sininho
 const CHAVE_SILENCIO = "nftse_notif_silencio_v1";
 const GRUPOS_NOTIF = [
   ["venda", "Produtos vendidos", "Quando um item é vendido no mercado global de NFTs."],
-  ["cubos", "Cubos ganhos", "Compras, bônus e prêmios em Cubos."],
+  ["cubos", "Cubos", "Compras, bônus, prêmios e Cubos perto de expirar."],
   ["favoritos", "Preço baixou nos favoritos", "Também quando um favorito volta a ter ofertas ou está acabando."],
   ["precos", "Atualização de preços", "O aviso amarelo de preços atualizados."],
   ["novidade", "Novidades no catálogo", "Itens que acabaram de entrar."],
@@ -18042,13 +18070,13 @@ const GRUPOS_NOTIF = [
   ["loja", "Loja de Cubos", "Itens e caixas novos na loja."],
   ["nivel", "Subida de nível", "Quando você sobe de nível na Fidelidade."]
 ];
-const grupoNotif = tipo => tipo === "baixou" || tipo === "voltou" || tipo === "acabando" ? "favoritos" : tipo;
+const grupoNotif = tipo => tipo === "baixou" || tipo === "voltou" || tipo === "acabando" ? "favoritos" : tipo === "vencendo" ? "cubos" : tipo;
 let silenciadas = new Set((Array.isArray(lerLocal(CHAVE_SILENCIO, [])) ? lerLocal(CHAVE_SILENCIO, []) : []).filter(g => GRUPOS_NOTIF.some(x => x[0] === g)));
 const notifSilenciada = n => silenciadas.has(grupoNotif(n.tipo));
 const URL_SEGURA = u => typeof u === "string" && /^(https:\/\/|\/)[^\s"'<>]+$/.test(u);
 // imagem de cada notificação (a do item, quando tem; senão uma arte do tipo)
 function arteNotif(n){
-  if (n.tipo === "cubos" || n.tipo === "nivel") return ARTE_CUBO;
+  if (n.tipo === "cubos" || n.tipo === "nivel" || n.tipo === "vencendo") return ARTE_CUBO;
   const it = itemPorSlug(n.slug);
   if (it) return arteDoItem(it);
   if (URL_SEGURA(n.imagem)) return n.imagem;
@@ -18056,7 +18084,7 @@ function arteNotif(n){
 }
 // para onde leva o clique na notificação
 function abrirNotif(n){
-  if (n.tipo === "cubos" || n.tipo === "nivel") { location.hash = "#cubos"; return; }
+  if (n.tipo === "cubos" || n.tipo === "nivel" || n.tipo === "vencendo") { location.hash = "#cubos"; return; }
   if (n.tipo === "sorteio" || n.tipo === "loja") { location.hash = "#recompensas"; return; }
   if (n.tipo === "novidade" && n.qtd > 1) { ordem = "recentes"; irCatalogo(SEPARA_CATALOGO ? "todos" : ""); return; }
   if (itemPorSlug(n.slug)) location.hash = "#item/" + n.slug;
@@ -18105,12 +18133,28 @@ const CHAVE_CUBOS_VISTOS = "nftse_cubos_vistos_v1", ARTE_CUBO = "/cubinhos/recom
 function checarCubosNovos(c){
   if (!c || !Array.isArray(c.extrato) || document.getElementById("pixFundo")) return;
   const vistos = lerLocal(CHAVE_CUBOS_VISTOS, null);
-  gravarLocal(CHAVE_CUBOS_VISTOS, c.extrato.map(x => x.chave).filter(Boolean).slice(0, 300));
+  const avisados = checarVencimentos(c.vencimentos, (Array.isArray(vistos) ? vistos : []).filter(k => /^ven\d{4}-\d{2}$/.test(k)));
+  gravarLocal(CHAVE_CUBOS_VISTOS, [...c.extrato.map(x => x.chave).filter(Boolean).slice(0, 300), ...avisados]);
   if (!Array.isArray(vistos)) return;
   const novas = c.extrato
     .filter(x => x.chave && !vistos.includes(x.chave) && x.cubinhos > 0 && !notificacoes.some(n => n.id === "cub" + x.chave))
     .map(x => ({ id: "cub" + x.chave, tipo: "cubos", origem: x.tipo, motivo: x.tipo !== "compra" ? String(x.descricao || "").slice(0, 120) : "", cubos: x.cubinhos || 0, dourados: x.dourados || 0, quando: Date.now() }));
   adicionarNotif(novas, true);
+}
+// Cubos perto de expirar: um aviso por mês de vencimento, 30 dias antes do primeiro dia desse mês que tem Cubos vencendo.
+// Se a pessoa gastar parte deles, o aviso guardado no sininho acompanha; se gastar todos (ou passar a data), ele sai.
+function checarVencimentos(vencimentos, avisados){
+  const meses = new Map();
+  for (const v of Array.isArray(vencimentos) ? vencimentos : []) {
+    const id = "ven" + String(v.dia).slice(0, 7), m = meses.get(id);
+    if (m) { m.cubos += v.cubinhos; m.varios = true; } else meses.set(id, { id, cubos: v.cubinhos, dia: v.dia, varios: false });
+  }
+  const antes = JSON.stringify(notificacoes);
+  notificacoes = notificacoes.filter(n => n.tipo !== "vencendo" || meses.has(n.id)).map(n => n.tipo === "vencendo" ? { ...n, ...meses.get(n.id) } : n);
+  if (JSON.stringify(notificacoes) !== antes) { gravarLocal(CHAVE_NOTIF, notificacoes); desenharSino(); }
+  const novos = [...meses.values()].filter(m => diasAte(m.dia) <= AVISAR_VENCER_DIAS && !avisados.includes(m.id));
+  adicionarNotif(novos.map(m => ({ ...m, tipo: "vencendo", quando: Date.now() })), true);
+  return [...avisados, ...novos.map(m => m.id)].slice(-24);
 }
 async function atualizarCubos(){
   if (VISITANTE || estadoSessao !== "ATIVA" || document.hidden) return;
