@@ -1572,7 +1572,7 @@ html.com-lateral .convite-secundario:hover{color:#fff}
   background:linear-gradient(115deg,transparent 12%,rgba(120,240,255,.16) 24%,rgba(200,150,255,.2) 34%,rgba(255,150,225,.18) 44%,rgba(255,230,170,.12) 52%,transparent 64%,rgba(130,255,215,.1) 80%,transparent) padding-box,linear-gradient(165deg,#2a2145,#191430 55%,#221a3c) padding-box,linear-gradient(120deg,#4fdcff,#a274ff 22%,#ff6fd2 42%,#ffd27a 58%,#62ecc4 76%,#6ea6ff) border-box;
   box-shadow:0 0 50px rgba(205,190,255,.4),0 24px 60px rgba(0,0,0,.55)}
 /* o mesmo acabamento na faixa do check-in em Recompensas (17/12/2026, pedido dela), com o alvo ao lado do texto */
-.ck-holo{--ck:194px;position:relative;isolation:isolate;gap:14px 20px;margin:46px 0 14px;padding:14px 20px 14px 12px;border:2px solid transparent;border-radius:18px;
+.ck-holo{--ck:194px;position:relative;isolation:isolate;gap:14px 20px;margin:46px 0 22px;padding:14px 20px 14px 12px;border:2px solid transparent;border-radius:18px;
   background:linear-gradient(105deg,transparent 4%,rgba(120,240,255,.14) 16%,rgba(200,150,255,.2) 30%,rgba(255,150,225,.17) 42%,rgba(255,230,170,.1) 52%,transparent 66%,rgba(130,255,215,.1) 84%,transparent) padding-box,linear-gradient(165deg,#2a2145,#191430 55%,#221a3c) padding-box,linear-gradient(100deg,#4fdcff,#a274ff 22%,#ff6fd2 42%,#ffd27a 58%,#62ecc4 76%,#6ea6ff) border-box;
   box-shadow:0 0 26px rgba(205,190,255,.22)}
 .ck-holo::before{inset:-2px!important;padding:2px!important;border-radius:18px!important}
@@ -2391,7 +2391,7 @@ a.botao-pacote{display:inline-block;text-decoration:none}
 .cp2 .cp-nome b{font-size:1.25em;margin-right:.2em}
 /* seção nas Recompensas */
 /* vitrine das caixas: faixa com fundo próprio, caixas grandes flutuando */
-.rec-vitrine{position:relative;padding:20px 20px 22px;margin-bottom:22px;border-radius:20px;overflow:hidden;
+.rec-vitrine{position:relative;padding:20px 20px 19px;margin-bottom:22px;border-radius:20px;overflow:hidden;
   background:radial-gradient(ellipse at 15% 0,rgba(63,140,255,.25),transparent 55%),radial-gradient(ellipse at 85% 100%,rgba(255,60,200,.2),transparent 55%),linear-gradient(160deg,#141c44,#1d1442);
   border:1px solid rgba(160,140,255,.3);box-shadow:0 0 40px rgba(120,90,255,.15)}
 .rec-vitrine .rec-titulo{font-size:26px;margin:2px 0 6px}
@@ -18564,7 +18564,7 @@ function mostrarAviso(n){
   const hora = n.tipo === "venda" && n.quando ? ` · <span class="aviso-hora">${dias >= 1 ? `há ${dias} ${dias === 1 ? "dia" : "dias"}` : quandoNotif(n.quando)}</span>` : "";
   const el = document.createElement("div");
   el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : n.tipo === "cubos" ? " notif-cubos" : "");
-  if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços atualizados hoje <span class="aviso-hora">às <b>${esc(n.hora)}</b></span></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
+  if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços do mercado atualizados <span class="aviso-hora">às <b>${esc(n.hora)}</b></span></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   else el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${hora}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
