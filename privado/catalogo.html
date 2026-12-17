@@ -3021,15 +3021,15 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-pergs button{flex:1;display:flex;align-items:center;gap:14px;min-height:64px;margin:0;padding:8px 16px 8px 12px;border:0;border-radius:12px;background:rgba(40,66,130,.35);color:#dce7ff;font:700 15.5px/1.35 var(--corpo);text-align:left;cursor:pointer;transition:background .15s}
 .duv-pergs button:hover{background:rgba(56,90,168,.5);color:#fff}
 .duv-pergs button[aria-selected=true]{background:rgba(63,216,255,.2);color:#fff;box-shadow:inset 3px 0 0 #3fd8ff}
-.duv-balcao{position:relative;display:flex;align-items:center;min-height:212px;box-sizing:border-box;padding:16px 20px 18px 356px;border-radius:20px;overflow:hidden;
+.duv-balcao{position:relative;display:flex;align-items:center;min-height:212px;box-sizing:border-box;padding:16px 24px 18px 306px;border-radius:20px;overflow:hidden;
   background:radial-gradient(ellipse at 20% 78%,rgba(63,216,255,.34),transparent 52%),linear-gradient(150deg,rgba(32,78,148,.5),rgba(70,36,120,.5))}
 /* a cena, de trás para a frente: encosto da cadeira, as poses dela, braço da cadeira, mesa (Escrivaninha Loft Urbano), notebook e Luminária de Mesa */
-.duv-at{position:absolute;left:10px;bottom:0;width:332px;height:212px;overflow:hidden}
+.duv-at{position:absolute;left:10px;bottom:0;width:332px;height:246px;overflow:hidden;transform:scale(.8333);transform-origin:0 100%}   /* medidas em 1,5x, mostradas em 1,25x */
 .duv-at img{position:absolute;left:0;top:-45px;width:192px;height:330px;max-width:none;image-rendering:pixelated}
 .duv-at .cad{left:6px;top:72px;width:171px;height:246px}
 .duv-at .mesa{left:24px;top:132px;width:300px;height:252px}
-.duv-at .note{left:114px;top:129px;width:144px;height:87px}
-.duv-at .luz{left:129px;top:27px;width:201px;height:267px}
+.duv-at .note{left:96px;top:141px;width:144px;height:87px}
+.duv-at .luz{left:114px;top:27px;width:201px;height:201px}
 .duv-at .pose~.pose{opacity:0}
 .duv-fala{display:grid;align-items:center;width:100%}   /* sem balão: balão de fala é só das avaliações (pedido dela, 16/12) */
 .duv-resp{grid-area:1/1;visibility:hidden}.duv-resp.ativa{visibility:visible}   /* todas no mesmo lugar: o painel não muda de tamanho */
@@ -3047,7 +3047,7 @@ html.modo-inicio #app > :is(.barra-abas,.envoltorio-grade){display:none}
 .duv-indice a{display:flex;align-items:center;min-height:40px;color:#c9d5f0;font-weight:700;font-size:15px;text-decoration:none}.duv-indice a:hover{color:#fff}
 .duv-grupo{margin-bottom:40px;scroll-margin-top:96px}.duv-grupo h2{display:flex;align-items:center;gap:12px;font-family:Sora,var(--corpo);font-size:20px;font-weight:700;margin:0 0 12px}.duv-grupo h2:focus{outline:none}
 .duv-ajuda{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:4px}.duv-ajuda p{margin:0;color:#c9d5f0}.duv-ajuda .cta{margin:0;min-height:44px;display:inline-flex;align-items:center}
-@media(max-width:1250px) and (min-width:821px){.duv-ini{grid-template-columns:minmax(0,1fr)}.duv-pergs{display:grid;grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1120px) and (min-width:821px){.duv-ini{grid-template-columns:minmax(0,1fr)}.duv-pergs{display:grid;grid-template-columns:repeat(3,1fr)}}
 @media(max-width:820px){
   .duv-ini{grid-template-columns:minmax(0,1fr);gap:14px;padding:0 18px;margin-bottom:40px}
   .duv-ini-cab{grid-template-columns:minmax(0,1fr)}.duv-ini-cab .duv-link{grid-column:1;grid-row:auto;margin-bottom:0;justify-self:start}
@@ -10390,7 +10390,7 @@ function duvidasInicioHTML(){
       <div class="duv-pergs" role="tablist" aria-orientation="vertical" aria-labelledby="duvTitulo">${lista.map((d, i) =>
         `<button type="button" role="tab" id="duvP${i}" aria-controls="duvR${i}" aria-selected="${!i}"${duvNoCelular() ? ' aria-expanded="false"' : ""} tabindex="${i ? -1 : 0}" style="--n:${i}">${icoDuv(d.ico)}<span>${esc(d.p)}</span></button>`).join("")}</div>
       <div class="duv-balcao">
-        <div class="duv-at" aria-hidden="true"><img class="cad" src="/duvidas/cadeira-tras.png" alt="" loading="lazy">${POSES_AT.map(u => `<img class="pose" src="${esc(u)}" alt="" loading="lazy">`).join("")}<img class="cad" src="/duvidas/cadeira-frente.png" alt="" loading="lazy"><img class="mesa" src="/duvidas/mesa.png" alt="" loading="lazy"><img class="note" src="/duvidas/notebook.png" alt="" loading="lazy"><img class="luz" src="/duvidas/luminaria.png" alt="" loading="lazy"></div>
+        <div class="duv-at" aria-hidden="true"><img class="cad" src="/duvidas/cadeira-tras.png" alt="" loading="lazy">${POSES_AT.map(u => `<img class="pose" src="${esc(u)}" alt="" loading="lazy">`).join("")}<img class="cad" src="/duvidas/cadeira-frente.png" alt="" loading="lazy"><img class="mesa" src="/duvidas/mesa.png" alt="" loading="lazy"><img class="note" src="/duvidas/notebook.png" alt="" loading="lazy"><img class="luz" src="/duvidas/luminaria-costas.png" alt="" loading="lazy"></div>
         <div class="duv-fala">${lista.map((d, i) => `<div class="duv-resp${i ? "" : " ativa"}" role="tabpanel" id="duvR${i}" aria-labelledby="duvP${i}" style="--n:${i}"><h3>${esc(d.p)}</h3><p>${d.r}</p></div>`).join("")}</div>
       </div>
     </section>`;
