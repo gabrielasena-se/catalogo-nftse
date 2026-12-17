@@ -1534,7 +1534,7 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ck-txt a{color:#5fe6ff;white-space:nowrap;display:inline-block;padding:4px 0}
 .ck-dias{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,48px);gap:8px}
 .ck-dias li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--mudo);white-space:nowrap}
-.ck-q{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);font-size:14px;font-weight:800;line-height:1.2;color:#c3cde6}
+.ck-q{width:100%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 3px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);font-size:14px;font-weight:800;line-height:1.15;color:#c3cde6}
 .ck-q img{width:26px;height:26px;object-fit:contain;filter:grayscale(1);opacity:.4}
 .ck-dias .feito .ck-q{background:rgba(63,216,255,.16);border-color:#3fd8ff;color:#fff}
 .ck-dias .feito .ck-q img,.ck-dias .hoje .ck-q img{filter:none;opacity:1}
@@ -1546,64 +1546,104 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ck-ok{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#7ee9ff}
 .ck-ok svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* pop-up do check-in (uma vez por dia, ao abrir o site): de propósito diferente das outras janelas. O alvo fica meio para fora
-   da moldura; ao marcar, o dardo acerta o centro, sai um pulso de luz e as moedas dão um pulinho (a empolgação vem da animação) */
+   da moldura; ao marcar, o dardo acerta o centro, sai um pulso de luz e os Cubos voam até o saldo (a empolgação vem da animação) */
 #ckFundo{overflow:hidden auto;background:rgba(6,8,28,.74)}
+.ck-janela,.ck-sete{outline:0}
 .ck-janela{position:relative;isolation:isolate;width:100%;max-width:440px;margin:auto;padding-top:78px;text-align:center;--ck:230px;animation:ckEntra .4s cubic-bezier(.3,1.3,.5,1) both}
-/* cena do alvo: --ck é a largura; o centro do alvo fica em 43.73% × 48.5% da cena (arte recortada do kit dela) e é ele que fica no meio da janela */
-.ck-alvo{position:absolute;z-index:2;left:50%;top:0;width:var(--ck);aspect-ratio:1020/825;margin-left:calc(var(--ck) * -.4373);pointer-events:none;transform-origin:43.73% 48.5%}
+/* cena do alvo: --ck é a largura; o centro do alvo fica em 43.73% × 48.5% da cena (arte recortada do kit dela); no meio da janela fica o alvo inteiro, com a lateral (37%) */
+.ck-alvo{position:absolute;z-index:2;left:50%;top:0;width:var(--ck);aspect-ratio:1020/825;margin-left:calc(var(--ck) * -.37);pointer-events:none;transform-origin:43.73% 48.5%}
 .ck-alvo > *{position:absolute;display:block}
 .ck-alvo-disco,.ck-dardo{inset:0;width:100%;height:100%;transform-origin:43.73% 48.5%}
-.ck-alvo-disco{filter:drop-shadow(0 0 14px rgba(150,110,255,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.5))}
-.ck-dardo{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));scale:.75;transform:translate(46px,-16px);animation:ckMira 2.2s ease-in-out infinite}
+.ck-alvo-disco{filter:drop-shadow(0 0 16px rgba(225,215,255,.42)) drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.ck-dardo{filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));scale:.75;transform:translate(calc(var(--ck) * .2),calc(var(--ck) * -.07));animation:ckMira 2.2s ease-in-out infinite}
 .ck-acertou .ck-dardo{transform:none;animation:none}
-.ck-pulso{left:43.73%;top:48.5%;width:calc(var(--ck) * .7);aspect-ratio:1;margin:calc(var(--ck) * -.35) 0 0 calc(var(--ck) * -.35);border-radius:50%;box-shadow:0 0 0 2px #9ff3ff,0 0 26px 6px rgba(200,110,255,.8),inset 0 0 30px 4px rgba(255,110,230,.5);opacity:0}
-/* chão da cena: sombra embaixo do alvo e das moedas + a luz rosa e ciano do alvo refletida */
-.ck-chao{left:-14%;top:76%;width:122%;height:46%;background:radial-gradient(37% 26% at 50% 38%,rgba(4,3,18,.8),rgba(4,3,18,.4) 55%,transparent),radial-gradient(28% 50% at 28% 50%,rgba(255,60,220,.36),transparent),radial-gradient(32% 50% at 67% 50%,rgba(40,190,255,.32),transparent)}
-.ck-moeda,.ck-sombra{left:var(--x);top:var(--y);width:var(--t);translate:-50% -50%}
-.ck-moeda{aspect-ratio:1;object-fit:contain;rotate:var(--g);filter:brightness(.72) contrast(1.28) saturate(1.35) drop-shadow(0 4px 3px rgba(4,3,18,.8))}   /* as moedas são claras: escurecem para a mesma luz do alvo de metal */
-.ck-sombra{top:calc(var(--y) + var(--d));height:7%;background:radial-gradient(50% 50%,rgba(3,2,14,.95),transparent)}
-.ck-painel{position:relative;isolation:isolate;border:1.5px solid transparent;border-radius:22px;padding:135px 24px 20px;
-  background:radial-gradient(80% 46% at 50% 0,rgba(124,82,220,.42),transparent 75%) padding-box,linear-gradient(160deg,#11234f,#1a1b4e 48%,#2b1a5c) padding-box,linear-gradient(135deg,#7fe9ff,#8b9cff 45%,#c9a2ff) border-box;
-  box-shadow:0 0 30px rgba(140,130,255,.28),0 24px 60px rgba(0,0,0,.5)}
+/* impacto: clarão no centro, anel holográfico que se abre, onda de luz que corre pelos anéis do alvo e faíscas (sem raios: ela não gosta) */
+.ck-pulso{left:43.73%;top:48.5%;width:calc(var(--ck) * .9);aspect-ratio:1;margin:calc(var(--ck) * -.45) 0 0 calc(var(--ck) * -.45);border-radius:50%;background:conic-gradient(#7fe9ff,#b99cff,#ff94e0,#ffdc8f,#8cf5d2,#7fe9ff);-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 90% 95%,transparent);mask:radial-gradient(closest-side,transparent 82%,#000 90% 95%,transparent);opacity:0}
+.ck-clarao{left:43.73%;top:48.5%;width:calc(var(--ck) * .6);aspect-ratio:1;margin:calc(var(--ck) * -.3) 0 0 calc(var(--ck) * -.3);border-radius:50%;background:radial-gradient(closest-side,#fff 12%,rgba(255,190,245,.85) 34%,rgba(120,225,255,.4) 62%,transparent);mix-blend-mode:screen;opacity:0}
+@property --cko{syntax:"<percentage>";inherits:false;initial-value:0%}
+.ck-onda{inset:0;mix-blend-mode:screen;opacity:0;-webkit-mask:url(/checkin/alvo.webp?v=2) center/100% 100%;mask:url(/checkin/alvo.webp?v=2) center/100% 100%;background:radial-gradient(circle at 43.73% 48.5%,transparent calc(var(--cko) - 17%),rgba(255,130,225,.75) calc(var(--cko) - 9%),#fff var(--cko),rgba(110,230,255,.8) calc(var(--cko) + 4%),transparent calc(var(--cko) + 11%))}
+.ck-faisca{left:43.73%;top:48.5%;border-radius:50%;background:#fff}
+/* chão da cena: sombra embaixo do alvo */
+.ck-chao{left:-14%;top:76%;width:122%;height:46%;background:radial-gradient(37% 26% at 47% 40%,rgba(6,2,24,.8),rgba(6,2,24,.35) 58%,transparent)}
+/* acabamento holográfico (17/12/2026, escolha dela): grafite arroxeado com reflexos suaves (roxo forte ficou saturado), moldura e botão iridescentes, alvo cromado; é o que separa esta janela do resto do site */
+.ck-painel{position:relative;isolation:isolate;border:3px solid transparent;border-radius:22px;padding:123px 24px 20px;
+  background:linear-gradient(115deg,transparent 12%,rgba(120,240,255,.16) 24%,rgba(200,150,255,.2) 34%,rgba(255,150,225,.18) 44%,rgba(255,230,170,.12) 52%,transparent 64%,rgba(130,255,215,.1) 80%,transparent) padding-box,linear-gradient(165deg,#2a2145,#191430 55%,#221a3c) padding-box,linear-gradient(120deg,#4fdcff,#a274ff 22%,#ff6fd2 42%,#ffd27a 58%,#62ecc4 76%,#6ea6ff) border-box;
+  box-shadow:0 0 50px rgba(205,190,255,.4),0 24px 60px rgba(0,0,0,.55)}
+/* o mesmo acabamento na faixa do check-in em Recompensas (17/12/2026, pedido dela), com o alvo ao lado do texto */
+.ck-holo{--ck:194px;position:relative;isolation:isolate;gap:14px 20px;margin:46px 0 14px;padding:14px 20px 14px 12px;border:2px solid transparent;border-radius:18px;
+  background:linear-gradient(105deg,transparent 4%,rgba(120,240,255,.14) 16%,rgba(200,150,255,.2) 30%,rgba(255,150,225,.17) 42%,rgba(255,230,170,.1) 52%,transparent 66%,rgba(130,255,215,.1) 84%,transparent) padding-box,linear-gradient(165deg,#2a2145,#191430 55%,#221a3c) padding-box,linear-gradient(100deg,#4fdcff,#a274ff 22%,#ff6fd2 42%,#ffd27a 58%,#62ecc4 76%,#6ea6ff) border-box;
+  box-shadow:0 0 26px rgba(205,190,255,.22)}
+.ck-holo::before{inset:-2px!important;padding:2px!important;border-radius:18px!important}
+.ck-holo .ck-alvo{position:relative;left:auto;flex:none;margin:calc(var(--ck) * -.3) calc(var(--ck) * -.12) -4px 0}   /* o alvo é maior que a faixa e sai por cima, como o avatar no perfil (ideia dela) */
+.ck-holo .ck-txt :is(p,small){text-wrap:pretty}html.com-lateral #app .ck-holo .ck-txt .cub-titulo{font:700 20px/1.25 Sora,var(--corpo);margin:0 0 3px}
+.ck-holo .ck-txt p{font-size:13.5px}.ck-holo .ck-txt small{margin-top:5px}
+.ck-holo .ck-txt .ck-ganho{font-size:16.5px;font-weight:800;line-height:1.35;margin:0 0 3px;color:#fff}
+.ck-holo .ck-ganho b{background:linear-gradient(100deg,#a9f1ff,#d3c0ff 35%,#ffb3ea 70%,#ffe7ac);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ck-holo .ck-acao{min-width:126px}
+.ck-holo .ck-ok{padding:10px 14px;border-radius:12px;background:rgba(235,225,255,.1);color:#d9fbff;white-space:nowrap}
+.ck-holo .ck-txt small{color:#cdd3f2}.ck-holo .ck-txt a{color:#dccfff}
+.ck-holo .ck-acao .cta{height:46px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;margin:0;padding:0 14px}
+/* luz que corre pela moldura */
+@property --ckg{syntax:"<angle>";inherits:false;initial-value:0deg}
+:is(.ck-painel,.ck-holo:not(.ck-acertou))::before{content:"";position:absolute;inset:-3px;padding:3px;border-radius:22px;pointer-events:none;background:conic-gradient(from var(--ckg),transparent 0 58%,rgba(255,255,255,.5) 70%,#fff 76% 84%,rgba(255,255,255,.5) 90%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:ckGira 5s linear infinite}
 .ck-luzes{position:absolute;z-index:-1;inset:0;overflow:hidden;border-radius:inherit}
 .ck-luzes i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bff5ff;box-shadow:0 0 7px 1px rgba(127,233,255,.8);opacity:.25;animation:ckLuz 3.6s ease-in-out infinite}
 .ck-luzes i:nth-child(even){background:#e6d2ff;box-shadow:0 0 7px 1px rgba(201,162,255,.9)}
 .ck-painel .convite-fechar{top:4px;right:4px;width:44px;height:44px;padding:0;font-size:20px;line-height:1;color:#d5d8f5}
-.ck-sobre{margin:0 0 2px;font-size:13.5px;font-weight:800;color:#8ff0ff}
-.ck-tit{margin:20px 0 11px;font:700 24px/1.25 Sora,var(--corpo);color:#fff}   /* sem a linha de cima (depois de marcar), a margem mantém a janela da mesma altura */
-.ck-sobre + .ck-tit{margin:0}
-.ck-premio{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 6px;font:800 34px/1.1 Sora,var(--corpo);color:#fff}
-.ck-premio img{width:44px;height:44px;object-fit:contain}
-.ck-jan-frase{margin:0 0 18px;font-size:15px;line-height:1.5;color:#e3e7fb;text-wrap:balance;outline:0}
+.ck-sobre{margin:0 0 2px;font-size:13.5px;font-weight:800;color:#dccfff}
+.ck-tit{margin:0;font:700 24px/1.25 Sora,var(--corpo);color:#fff}
+.ck-premio{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 5px;font:800 40px/1.1 Sora,var(--corpo);color:#fff}
+.ck-num{background:linear-gradient(100deg,#a9f1ff,#d3c0ff 28%,#ffb3ea 52%,#ffe7ac 76%,#b4ffe4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 10px rgba(205,170,255,.5))}
+.ck-premio img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 10px rgba(95,225,255,.6))}
+.ck-jan-frase{margin:0 0 25px;font-size:15px;line-height:1.5;color:#e3e7fb;text-wrap:balance;outline:0}
 .ck-jan-frase b{white-space:nowrap;color:#fff}
 .ck-janela .ck-dias{grid-template-columns:repeat(7,1fr);gap:7px}
-.ck-janela .ck-dias li{color:#cdd3f2}.ck-janela .ck-dias .hoje{color:#fff}
-.ck-janela .ck-q{position:relative}
-.ck-janela .feito .ck-q::after{content:"";position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;background:#0f6fb0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px #1b1d50}
-.ck-janela .agora .ck-q::after{animation:ckAcende .45s .15s ease-out both}
-.ck-janela .ck-dias .hoje .ck-q{border:1.5px solid #e39bff;background:rgba(200,120,255,.28);box-shadow:0 0 0 1px #e39bff,0 0 12px rgba(215,130,255,.6)}
-.ck-janela .ck-dias .hoje:not(.feito) .ck-q{animation:ckHoje 1.8s ease-in-out infinite}
-.ck-janela .ck-dias li:last-child .ck-q{border-color:#f2c45a;background:linear-gradient(180deg,rgba(242,196,90,.24),rgba(242,196,90,.07));color:#ffe3a0}
-.ck-janela .ck-dias li:last-child img{filter:none;opacity:1}
-.ck-janela .ck-dias li:last-child{color:#ffe3a0}
+:is(.ck-janela,.ck-holo) .ck-dias li{color:#cdd3f2}:is(.ck-janela,.ck-holo) .ck-dias .hoje{color:#fff}
+:is(.ck-janela,.ck-holo) .ck-q{position:relative}
+:is(.ck-janela,.ck-holo) .feito .ck-q::after{content:"";position:absolute;right:-5px;top:-6px;width:17px;height:17px;border-radius:50%;background:#0f6fb0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:0 0 0 2px #1b1d50}
+:is(.ck-janela,.ck-holo) .agora .ck-q::after{animation:ckAcende .45s .15s ease-out both}
+:is(.ck-janela,.ck-holo) .ck-dias .hoje .ck-q{border:1.5px solid #fff;background:rgba(235,225,255,.24);box-shadow:0 0 0 1px #fff,0 0 16px rgba(225,205,255,.8)}
+:is(.ck-janela,.ck-holo) .ck-dias .hoje:not(.feito) .ck-q{animation:ckHoje 1.8s ease-in-out infinite}
+:is(.ck-janela,.ck-holo) .ck-dias li:last-child .ck-q{border:2px solid transparent;padding:4.5px 0 2.5px;background:linear-gradient(160deg,#43356b,#2c2249) padding-box,linear-gradient(135deg,#7fe9ff,#b99cff 28%,#ff94e0 52%,#ffdc8f 74%,#8cf5d2) border-box;box-shadow:0 0 14px rgba(225,170,255,.6);color:#fff}   /* prêmio maior: borda holográfica */
+:is(.ck-janela,.ck-holo) .ck-dias li:last-child.hoje .ck-q{box-shadow:0 0 0 2px #fff,0 0 20px rgba(235,200,255,.95)}
+:is(.ck-janela,.ck-holo) .ck-dias li:last-child img{filter:none;opacity:1}
+:is(.ck-janela,.ck-holo) .ck-dias li:last-child{color:#fff}
 .ck-jan-acao{display:flex;justify-content:center;gap:10px;margin:22px 0 10px}
 .ck-jan-acao .cta{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-width:0;height:48px;margin:0;padding:0 10px;box-sizing:border-box;white-space:nowrap;font-size:15.5px}
+:is(.ck-jan-acao,.ck-acao) .cta:not(.cta-leve){position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(90deg,#b8f4ff,#dcc6ff 20%,#ffc4ee 40%,#ffeebf 60%,#c2ffe9 80%,#b8f4ff) 0 0/200% 100%!important;color:#1d0f42!important;box-shadow:0 0 18px rgba(200,160,255,.45);animation:ckHolo 7s linear infinite}
+:is(.ck-jan-acao,.ck-acao) .cta:not(.cta-leve)::after{content:"";position:absolute;z-index:-1;top:-20%;bottom:-20%;left:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:ckPassa 4s ease-in-out infinite}
 .ck-janela .ck-jan-nota{margin:0;min-height:27px;font-size:12.5px;line-height:1.5;color:#cdd3f2}
-.ck-jan-nota a{color:#8ff0ff;white-space:nowrap;display:inline-block;padding:4px 0}
+.ck-jan-nota a{color:#dccfff;white-space:nowrap;display:inline-block;padding:4px 0}
 /* Cubos do check-in voando até o saldo: por cima da janela (1000) e do menu */
 .ck-voo{position:fixed;inset:0;z-index:1001;overflow:hidden;pointer-events:none}
 .ck-voo .botao-cub{position:absolute;margin:0!important;box-sizing:border-box;border-radius:12px;background:#17204a;box-shadow:0 0 0 1px rgba(127,233,255,.55),0 0 18px rgba(95,225,255,.45)}
 .ck-voo .botao-cub b{color:#fff}
-.ck-acertou .ck-premio{text-shadow:0 0 18px rgba(95,225,255,.6);animation:ckAcende .45s ease-out,ckRevela 1.6s ease-out}
-.ck-acertou .ck-premio img{filter:drop-shadow(0 0 10px rgba(95,225,255,.6))}
+.ck-ganhou .ck-premio{animation:ckAcende .45s ease-out}
+.ck-ganhou .ck-num{animation:ckRevela 1.6s ease-out}
 @keyframes ckEntra{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
-@keyframes ckMira{50%{transform:translate(54px,-19px)}}
-@keyframes ckHoje{50%{border-color:#ffc9ff;box-shadow:0 0 0 3px rgba(227,155,255,.22),0 0 24px 3px rgba(225,130,255,.95)}}
-@keyframes ckRevela{25%{text-shadow:0 0 12px #bff6ff,0 0 38px rgba(63,216,255,1)}}
+@keyframes ckMira{50%{transform:translate(calc(var(--ck) * .235),calc(var(--ck) * -.083))}}
+@keyframes ckHoje{50%{box-shadow:0 0 0 4px rgba(255,255,255,.28),0 0 26px 4px rgba(225,195,255,.95)}}
+@keyframes ckRevela{25%{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 24px rgba(210,160,255,1))}}
+/* 7 dias completos: mesmo acabamento, com o montinho de Cubos no lugar do alvo */
+.ck-painel.ck-sete{box-sizing:border-box;width:100%;max-width:440px;margin:auto;padding:28px 24px 24px;text-align:center}
+.ck-sete .ck-num{display:inline-block}
+.ck-sete .ck-tit{font-size:20px}   /* título comprido: menor que o do check-in, para não ir de ponta a ponta */
+.ck-sete .ck-premio{font-size:33px;margin:8px 0 10px}
+.ck-sete .ck-jan-frase{margin:0 0 6px;font-size:14px}
+.ck-sete .cubos-ganhos-saldo{margin:0;font-size:14px}
+.ck-sete .cubos-ganhos-saldo b{color:#b8f4ff}
+.ck-sete .ck-jan-acao{margin:24px 0 0}
+@keyframes ckGira{to{--ckg:360deg}}
+@keyframes ckHolo{to{background-position:-200% 0}}
+@keyframes ckPassa{0%,55%{transform:translateX(-130%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
 @keyframes ckLuz{50%{opacity:.95}}
-@media(max-width:400px){.ck-janela{--ck:214px}.ck-painel{padding:120px 14px 14px}.ck-janela .ck-dias{gap:5px}.ck-jan-acao .cta{flex:1 1 auto;font-size:14.5px;padding:0 6px}}
-@media(prefers-reduced-motion:reduce){.ck-janela,.ck-dardo,.ck-luzes i,.ck-janela .ck-dias .hoje .ck-q,.ck-acertou .ck-premio,.ck-janela .agora .ck-q::after{animation:none!important}}
-@media(max-width:700px){.ck-dias{flex:1 1 100%;grid-template-columns:repeat(7,1fr);gap:5px}.ck-dias li{font-size:11.5px}.ck-q{border-radius:10px}.ck-acao{flex:1 1 100%}.ck-acao .cta{width:100%}}
+@media(max-width:400px){.ck-janela{--ck:214px}.ck-painel{padding:110px 14px 14px}.ck-janela .ck-dias{gap:5px}.ck-jan-acao .cta{flex:1 1 auto;font-size:14.5px;padding:0 6px}}
+@media(prefers-reduced-motion:reduce){.ck-janela,.ck-dardo,.ck-luzes i,:is(.ck-painel,.ck-holo)::before,:is(.ck-jan-acao,.ck-acao) .cta:not(.cta-leve),:is(.ck-jan-acao,.ck-acao) .cta:not(.cta-leve)::after,:is(.ck-janela,.ck-holo) .ck-dias .hoje .ck-q,.ck-ganhou .ck-premio,.ck-ganhou .ck-num,:is(.ck-janela,.ck-holo) .agora .ck-q::after{animation:none!important}}
+/* tela média: alvo e texto em cima, dias e botão embaixo (sem o botão cair sozinho) */
+@media(min-width:701px) and (max-width:1179px){.ck-holo .ck-txt{flex-basis:calc(100% - 220px)}.ck-holo .ck-dias{gap:10px;margin-right:14px}}
+@media(min-width:1180px){.ck-holo{min-height:150px;box-sizing:border-box;column-gap:16px;padding-right:24px}.ck-holo .ck-alvo{margin-right:calc(var(--ck) * -.2)}.ck-holo .ck-dias{grid-template-columns:repeat(7,46px);gap:8px;margin-right:10px}.ck-holo .ck-q img{width:24px;height:24px}.ck-holo .ck-txt{flex-basis:200px}}
+@media(max-width:700px){.ck-holo{--ck:136px;margin-top:44px;padding:14px;gap:20px 12px}html.com-lateral #app .ck-holo .ck-txt .cub-titulo{font-size:17px;letter-spacing:-.02em;white-space:nowrap}.ck-holo .ck-ok{width:100%;box-sizing:border-box;justify-content:center}.ck-holo .ck-alvo{align-self:flex-start}.ck-holo .ck-txt{flex-basis:150px}.ck-dias{flex:1 1 100%;grid-template-columns:repeat(7,1fr);gap:5px}.ck-dias li{font-size:11.5px}.ck-q{border-radius:10px}.ck-acao{flex:1 1 100%}.ck-acao .cta{width:100%}}
+@media(max-width:360px){.ck-holo{--ck:108px;margin-top:36px;gap:20px 8px}.ck-holo .ck-txt{flex-basis:140px}}
 @media(prefers-reduced-motion:reduce){.ck-dias .agora .ck-q img{animation:none}}
 .rec-passos{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .rec-passos li{display:flex;align-items:center;gap:10px;background:var(--painel);border:1px solid var(--linha);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mudo)}
@@ -3200,7 +3240,7 @@ html.com-lateral{--bt:#3fd8ff;--bt-g:linear-gradient(180deg,#5fe1ff,#22b4ee);--b
 html.com-lateral .cta{box-sizing:border-box;padding:11px 18px;border:0;border-radius:12px;background:var(--bt-g);color:#04202e;
   font:800 14px/22px var(--corpo);text-align:center;box-shadow:none;transition:background-color .15s,color .15s}
 html.com-lateral .cta:active{transform:none}
-html.com-lateral :is(.cta,.cta[data-sacola]:not(.cta-na-sacola)):not(:disabled):hover{background:var(--bt-gh)}
+html.com-lateral :is(.cta:not(.cta-leve),.cta[data-sacola]:not(.cta-na-sacola)):not(:disabled):hover{background:var(--bt-gh)}
 html.com-lateral :is(.rec-item-pe,.rec-saldo-vis,.rec-caixa,.perf-form) .cta{padding:8px 14px;font-size:13px;line-height:20px}
 html.com-lateral .rec-comprar .cta{font-size:14px}
 html.com-lateral .rec-caixa .cta{padding:7px 13px}   /* tem 1px de moldura: fica com os mesmos 36px */
@@ -3245,7 +3285,15 @@ html.com-lateral .topo .sacola-qtd{background:#8f45f5;color:#fff;font-weight:800
   html.com-lateral .anuncios::before{content:"";position:absolute;z-index:-1;inset:-9px -6px -9px -26px;pointer-events:none;
     background:linear-gradient(90deg,transparent,rgba(63,216,255,.19) 12%,rgba(63,216,255,.12) 45%,transparent 90%);
     -webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
-  html.com-lateral .anuncios:hover::before{filter:brightness(1.35)}
+  /* anúncio do check-in: o mesmo fumê, só que holográfico, e o título iridescente */
+  html.com-lateral .anuncios::after{content:"";position:absolute;z-index:-1;inset:-9px -6px -9px -26px;pointer-events:none;opacity:0;
+    background:linear-gradient(90deg,transparent,rgba(120,235,255,.24) 11%,rgba(180,130,255,.3) 32%,rgba(255,130,220,.22) 54%,rgba(255,215,140,.12) 70%,transparent 90%);
+    -webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+  html.com-lateral .anuncios::before,html.com-lateral .anuncios::after{transition:opacity .5s}
+  html.com-lateral .anuncios:has(.anuncio-holo.atual)::before{opacity:0}
+  html.com-lateral .anuncios:has(.anuncio-holo.atual)::after{opacity:1}
+  .anuncio-holo .anuncio-txt b{align-self:flex-start;max-width:100%;background:linear-gradient(100deg,#a9f1ff,#d3c0ff 30%,#ffb3ea 58%,#ffe7ac 82%,#b4ffe4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  html.com-lateral .anuncios:hover::before,html.com-lateral .anuncios:hover::after{filter:brightness(1.35)}
   html.com-lateral .anuncio:hover{background:none}
   .anuncio-arte{position:relative;display:flex;flex:none}
   .anuncio-arte i{position:absolute;border-radius:50%;pointer-events:none}
@@ -11313,10 +11361,10 @@ async function carregarRecompensas(){
 
 // Check-in diário: o servidor manda em que dia da sequência a pessoa está (1 a 7), se o de hoje já foi feito e quanto vale cada dia
 const nCubos = n => `<b>${n} ${n === 1 ? "Cubo" : "Cubos"}</b>`;
-function fraseCheckin(k){
-  const hoje = k.cubos[k.dia - 1], total = k.cubos.reduce((s, n) => s + n, 0);
-  if (k.feito) return k.dia === 7 ? `Sequência completa! Você ganhou ${nCubos(total)}. Amanhã começa outra.` : `Você ganhou ${nCubos(hoje)} hoje. Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`;
-  return k.dia === 1 ? `Entre todos os dias e ganhe até ${nCubos(total)} a cada 7 dias.` : `Hoje vale ${nCubos(hoje)}. Continue a sua sequência!`;
+function fraseCheckin(k){   // [a recompensa do dia, em destaque; o andamento da sequência]
+  const hoje = nCubos(k.cubos[k.dia - 1]);
+  if (k.feito) return [`Você ganhou ${hoje} hoje!`, k.dia === 7 ? "Sequência completa! Volte amanhã." : `Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`];
+  return [`Hoje você ganha ${hoje}!`, `Dia ${k.dia} de 7 · ${k.dia === 1 ? "Comece sua sequência!" : k.dia === 7 ? "Complete sua sequência!" : "Continue sua sequência."}`];
 }
 function diasCheckinHTML(k, acendeu){
   return `<ol class="ck-dias">${k.cubos.map((n, i) => {
@@ -11326,11 +11374,13 @@ function diasCheckinHTML(k, acendeu){
 }
 function checkinHTML(k, acendeu){
   if (!k || !Array.isArray(k.cubos)) return "";
+  const [ganho, andamento] = fraseCheckin(k);
   return `
-      <section class="cub-bloco ck" id="ckBloco" aria-labelledby="ckTitulo">
-        <div class="ck-txt"><h2 class="cub-titulo" id="ckTitulo">Check-in diário</h2><p id="ckFrase" tabindex="-1" aria-live="polite">${fraseCheckin(k)}</p><small>Se pular um dia, a sequência volta para o Dia 1. <a href="#duvidas/checkin">Como funciona?</a></small></div>
+      <section class="ck ck-holo${k.feito ? " ck-acertou" : ""}" id="ckBloco" aria-labelledby="ckTitulo">
+        ${CK_LUZES}<span class="ck-alvo" aria-hidden="true">${CK_CENA}</span>
+        <div class="ck-txt"><h2 class="cub-titulo" id="ckTitulo">${k.feito ? "Check-in concluído!" : "Check-in diário"}</h2><p id="ckFrase" class="ck-ganho" tabindex="-1" aria-live="polite">${ganho}</p><p>${andamento}</p><small><a href="#duvidas/checkin">Como funciona?</a></small></div>
         ${diasCheckinHTML(k, acendeu)}
-        <div class="ck-acao">${k.feito ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Check-in feito</span>` : `<button type="button" class="cta" id="ckBotao">Fazer check-in</button>`}</div>
+        <div class="ck-acao">${k.feito ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Dia ${k.dia} de 7</span>` : `<button type="button" class="cta" id="ckBotao">Fazer check-in</button>`}</div>
       </section>`;
 }
 // marca o check-in de hoje no servidor e já atualiza o saldo na tela
@@ -11338,6 +11388,7 @@ async function marcarCheckin(){   // quem chama mostra o saldo no menu: ele sobe
   const r = await apiFetch(API_BASE + "/api/sessao/checkin", { method: "POST" });
   const x = await r.json().catch(() => ({}));
   if (!r.ok || !x.ok) throw new Error(x.erro || "Não deu certo agora. Tente de novo.");
+  checkinHoje = x.checkin;
   if (typeof x.saldo === "number") saldoCubinhos = x.saldo;
   return x;
 }
@@ -11395,12 +11446,15 @@ function ligarCheckin(){
       recDados.checkin = x.checkin;
       if (typeof x.saldo === "number") { recDados.saldo = x.saldo; recDados.livre = x.livre; }
       if (location.hash !== "#recompensas") { mostrarSaldoCubinhos(); return; }
+      const bloco = document.getElementById("ckBloco");
+      if (bloco) await lancarDardo(bloco);
+      if (location.hash !== "#recompensas") { mostrarSaldoCubinhos(); return; }
       const y = scrollY;
       await telaRecompensas(false, true);   // redesenha com o saldo novo, sem sair do lugar
       scrollTo(0, y);
       document.getElementById("ckFrase")?.focus({ preventScroll: true });
       const voo = cubosParaOSaldo(document.querySelector(".ck-dias .agora img"), x.ganhou, x.saldo);
-      if (x.ganhou && x.checkin.dia === 7) setTimeout(() => { if (location.hash === "#recompensas") mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!"); }, voo ? voo + 900 : 0);
+      if (x.ganhou && x.checkin.dia === 7) setTimeout(() => { if (location.hash === "#recompensas") mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!", true); }, voo ? voo + 900 : 0);
     } catch (e) { b.disabled = false; const f = document.getElementById("ckFrase"); if (f) f.textContent = e.message; }
   };
 }
@@ -11408,10 +11462,12 @@ function ligarCheckin(){
 // Pop-up do check-in: ao abrir o site, uma vez por dia, só para quem está logado e ainda não marcou o de hoje.
 // Espera a vez: não abre por cima de outra janela, do aviso de cookies, nem de quem está digitando.
 const CHAVE_CHECKIN_VISTO = "nftse_checkin_visto_v1";
+let checkinHoje = null;   // como está o check-in de hoje (o anúncio do topo abre o pop-up se ainda falta marcar)
 function oferecerCheckin(k, tentativas = 60){
+  if (k && !checkinHoje) checkinHoje = k;
   if (VISITANTE || !k || k.feito || !k.hoje || !Array.isArray(k.cubos) || lerLocal(CHAVE_CHECKIN_VISTO, "") === k.hoje) return;
   // a arte carrega antes: a janela já abre com o alvo no lugar (se a imagem falhar, abre assim mesmo)
-  const arte = Promise.all(["/checkin/alvo.webp", "/checkin/dardo.webp", ...CK_MOEDAS.map(m => "/cubinhos/" + m[0])].map(u => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); }));
+  const arte = Promise.all(["/checkin/alvo.webp?v=2", "/checkin/dardo.webp?v=2", "/cubinhos/virada-64.webp?v=2"].map(u => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); }));
   setTimeout(async () => {
     await Promise.race([arte, new Promise(r => setTimeout(r, 4000))]);
     if (/^#(recompensas|sacola|admin)/.test(location.hash)) return;   // Recompensas já tem o bloco; pagamento e painel não se interrompe
@@ -11422,34 +11478,54 @@ function oferecerCheckin(k, tentativas = 60){
   }, 1500);
 }
 // Arte do kit dela (dezembro/2026): alvo e dardo em duas camadas do mesmo tamanho, com a ponta do dardo no centro do alvo.
-// As moedas são as oficiais, pousadas no pé do alvo, cada uma com a sua sombra: [arte, x, y, tamanho, giro, quanto a sombra desce], em % da cena.
-const CK_MOEDAS = [["pilha-320.webp", 79, 88, 32, 0, 16], ["recompensa/moeda-deitada.webp", 17, 97, 22, -4, 6], ["recompensa/moeda-deitada.webp", 56, 104, 19, 5, 5.3]];
-const CK_CENA = `<i class="ck-chao"></i><img class="ck-alvo-disco" src="/checkin/alvo.webp" alt=""><i class="ck-pulso"></i><img class="ck-dardo" src="/checkin/dardo.webp" alt="">`
-  + CK_MOEDAS.map(([arte, x, y, t, g, d]) => { const onde = `--x:${x}%;--y:${y}%;--t:${t}%;--g:${g}deg;--d:${d}%`; return `<i class="ck-sombra" style="${onde}"></i><img class="ck-moeda" src="/cubinhos/${arte}" style="${onde}" alt="">`; }).join("");
-// o dardo toma distância, voa até o centro e crava; no impacto: o alvo treme, sai um pulso de luz e as moedas pulam
+const CK_CENA = `<i class="ck-chao"></i><img class="ck-alvo-disco" src="/checkin/alvo.webp?v=2" alt=""><i class="ck-onda"></i><i class="ck-pulso"></i><i class="ck-pulso"></i><img class="ck-dardo" src="/checkin/dardo.webp?v=2" alt=""><i class="ck-clarao"></i>`;
+// o dardo toma distância, treme um instante e dispara até o centro; no impacto, alvo e dardo balançam juntos, a luz corre
+// pelos anéis, abre o anel holográfico e saltam faíscas. Só depois de um respiro a janela mostra o prêmio.
 function lancarDardo(janela){
-  const dardo = janela.querySelector(".ck-dardo"), disco = janela.querySelector(".ck-alvo-disco"), pulso = janela.querySelector(".ck-pulso");
+  const q = c => janela.querySelector(c), cena = q(".ck-alvo"), dardo = q(".ck-dardo"), disco = q(".ck-alvo-disco"), painel = q(".ck-painel");
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) { janela.classList.add("ck-acertou"); return Promise.resolve(); }
-  dardo.animate([
-    { transform: "translate(46px,-16px)", easing: "ease-out" },
-    { transform: "translate(98px,-35px) scale(1.1)", offset: .55, easing: "cubic-bezier(.7,0,1,1)" },
+  const rnd = (a, b) => a + Math.random() * (b - a), VOO = 680;
+  const f = (cena.clientWidth || 230) / 230, anda = (x, y) => `translate(${(x * f).toFixed(1)}px,${(y * f).toFixed(1)}px)`;   // a cena muda de tamanho (janela ou faixa de Recompensas)
+  const voo = [
+    { transform: anda(46, -16), easing: "cubic-bezier(.2,.7,.3,1)" },
+    { transform: anda(104, -37) + " scale(1.12)", offset: .52 },
+    { transform: anda(106, -39) + " scale(1.12) rotate(.8deg)", offset: .6 },
+    { transform: anda(104, -36) + " scale(1.12) rotate(-.8deg)", offset: .68, easing: "cubic-bezier(.75,0,1,1)" },
     { transform: "none" }
-  ], { duration: 520 });
+  ];
+  dardo.animate(voo, { duration: VOO });
+  // rastro do arremesso: duas sombras do dardo, um tiquinho atrasadas
+  [28, 56].forEach((atraso, n) => {
+    const s = dardo.cloneNode(); s.style.cssText = "opacity:0;animation:none"; cena.insertBefore(s, dardo);
+    s.animate(voo.map((k, i) => ({ ...k, opacity: i === 3 ? .5 - n * .2 : 0 })), { duration: VOO, delay: atraso }).finished.then(() => s.remove(), () => s.remove());
+  });
   return new Promise(pronto => setTimeout(() => {
     janela.classList.add("ck-acertou");
     if (!janela.isConnected) { pronto(); return; }
-    dardo.animate([0, 3, -2.5, 1.5, -.7, 0].map(g => ({ transform: `rotate(${g}deg)` })), { duration: 420, easing: "ease-out" });
-    disco.animate([{ transform: "scale(1)" }, { transform: "scale(.93)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
-    [0, 140].forEach(atraso => pulso.animate([{ transform: "scale(.25)", opacity: .95 }, { transform: "scale(1.75)", opacity: 0 }], { duration: 720, delay: atraso, easing: "cubic-bezier(.1,.7,.3,1)" }));
-    // as moedas já estão no pé do alvo: com o impacto, cada uma dá um pulinho e assenta
-    janela.querySelectorAll(".ck-moeda").forEach((m, i) => m.animate([
-      { transform: "none", easing: "cubic-bezier(.2,.7,.4,1)" },
-      { transform: `translateY(${-9 - i % 3 * 4}px) rotate(${i % 2 ? 5 : -5}deg)`, offset: .4, easing: "cubic-bezier(.6,0,.8,.5)" },
-      { transform: "none", offset: .78 }, { transform: "translateY(-2px)", offset: .88 }, { transform: "none" }
-    ], { duration: 460, delay: 30 + i * 25 }));
+    // o alvo é empurrado para trás e balança; o dardo vai junto e ainda vibra
+    const tranco = [0, -11, 7, -4, 2, 0].map((g, i) => ({ transform: `perspective(620px) rotateY(${g}deg) rotateX(${-g * .45}deg) scale(${[1, .92, 1.035, .99, 1.006, 1][i]})`, offset: [0, .13, .36, .6, .8, 1][i] }));
+    [disco, dardo].forEach(e => e.animate(tranco, { duration: 720, easing: "ease-out" }));
+    dardo.animate([0, 5, -4, 3, -2, 1.2, -.6, 0].map(g => ({ transform: `rotate(${g}deg)` })), { duration: 520, easing: "ease-out", composite: "add" });
+    painel?.animate([{ translate: "0 0" }, { translate: "-2px 3px" }, { translate: "2px -1px" }, { translate: "0 0" }], { duration: 260, easing: "ease-out" });
+    q(".ck-clarao").animate([{ transform: "scale(.15)", opacity: 1 }, { transform: "scale(1)", opacity: .95, offset: .25 }, { transform: "scale(1.25)", opacity: 0 }], { duration: 420, easing: "ease-out" });
+    q(".ck-onda").animate([{ "--cko": "0%", opacity: 1 }, { opacity: .95, offset: .6 }, { "--cko": "62%", opacity: 0 }], { duration: 760, delay: 40, easing: "cubic-bezier(.2,.6,.4,1)" });
+    janela.querySelectorAll(".ck-pulso").forEach((p, n) => p.animate([{ transform: "scale(.12)", opacity: 1 }, { opacity: .9, offset: .45 }, { transform: `scale(${n ? 1.25 : 1.75})`, opacity: 0 }], { duration: n ? 900 : 760, delay: n * 130, easing: "cubic-bezier(.12,.7,.3,1)" }));
+    // faíscas: saltam do centro para todos os lados, caem um pouquinho e somem
+    const larg = cena.clientWidth, CORES = ["#9ff0ff", "#ff9fe8", "#ffffff", "#c9a8ff", "#ffe3a0"], N = 30;
+    for (let n = 0; n < N; n++) {
+      const f = document.createElement("i"), ang = (n + rnd(-.4, .4)) / N * Math.PI * 2, d = larg * rnd(.26, .66), tam = rnd(2.5, 6) * Math.max(.7, larg / 230), cor = CORES[n % 5];
+      const x = Math.cos(ang) * d, y = Math.sin(ang) * d * .9;
+      f.className = "ck-faisca"; f.style.cssText = `width:${tam}px;height:${tam}px;margin:${-tam / 2}px;opacity:0;box-shadow:0 0 ${tam * 1.6}px ${tam * .5}px ${cor}`;
+      cena.appendChild(f);
+      f.animate([
+        { transform: "translate(0,0) scale(.5)", opacity: 1, easing: "cubic-bezier(.1,.8,.3,1)" },
+        { transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(1)`, opacity: 1, offset: .55, easing: "ease-in" },
+        { transform: `translate(${(x * 1.08).toFixed(1)}px,${(y + rnd(12, 30)).toFixed(1)}px) scale(.1)`, opacity: 0 }
+      ], { duration: rnd(750, 1250) }).finished.then(() => f.remove(), () => f.remove());
+    }
     somDoDardo();
-    pronto();
-  }, 500));
+    setTimeout(pronto, 520);
+  }, VOO - 15));
 }
 // "toc" abafado do dardo cravando, feito na hora (sem arquivo de som), no mesmo volume baixo das moedas
 function somDoDardo(){
@@ -11470,27 +11546,29 @@ function somDoDardo(){
     });
   } catch (e) {}
 }
+// pontinhos de luz do fundo holográfico (janela do check-in e a dos 7 dias completos)
+const CK_LUZES = `<span class="ck-luzes" aria-hidden="true">${[[7, 22], [16, 48], [9, 74], [27, 12], [34, 88], [68, 10], [76, 30], [93, 24], [88, 52], [94, 80], [60, 94]]
+  .map(([x, y], i) => `<i style="left:${x}%;top:${y}%;animation-delay:-${(i * .7).toFixed(1)}s"></i>`).join("")}</span>`;
 function abrirCheckin(k){
   const antes = document.activeElement, fundo = document.createElement("div");
   fundo.className = "convite-fundo"; fundo.id = "ckFundo";
-  fundo.innerHTML = `<div class="ck-janela" role="dialog" aria-modal="true" aria-labelledby="ckJanTitulo" aria-describedby="ckJanFrase">
+  fundo.innerHTML = `<div class="ck-janela" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="ckJanTitulo" aria-describedby="ckJanFrase">
       <span class="ck-alvo" aria-hidden="true">${CK_CENA}</span>
       <div class="ck-painel"></div>
     </div>`;
   const janela = fundo.firstElementChild, caixa = janela.querySelector(".ck-painel"), fechar = () => { fundo.remove(); document.querySelector(".ck-voo")?.remove(); mostrarSaldoCubinhos(); if (antes && antes !== document.body && document.contains(antes)) antes.focus({ preventScroll: true }); };
-  const luzes = [[7, 22], [16, 48], [9, 74], [27, 12], [34, 88], [68, 10], [76, 30], [93, 24], [88, 52], [94, 80], [60, 94]]
-    .map(([x, y], i) => `<i style="left:${x}%;top:${y}%;animation-delay:-${(i * .7).toFixed(1)}s"></i>`).join("");
   const desenhar = acendeu => {
+    janela.classList.toggle("ck-ganhou", k.feito);
     const n = k.cubos[k.dia - 1], unidade = n === 1 ? "Cubo" : "Cubos";
-    const titulo = k.feito ? "Check-in diário" : k.dia === 7 ? "Hoje é o prêmio maior!" : "Acerte o alvo de hoje!";
+    const titulo = k.feito ? "Na mosca!" : k.dia === 7 ? "Hoje é o prêmio maior!" : "Acerte o alvo de hoje!";
     const frase = !k.feito ? (k.dia === 1 ? `Faça o check-in todos os dias e ganhe até ${nCubos(k.cubos.reduce((a, x) => a + x, 0))} em 7 dias.` : k.dia === 7 ? "Falta só este check-in<br>para completar a sequência." : `Este é o Dia ${k.dia} da sua sequência.<br>${k.dia === 6 ? "Falta 1 dia" : `Faltam ${7 - k.dia} dias`} para o prêmio maior!`)
       : `Sua recompensa já está no saldo!<br>${k.dia === 7 ? "Amanhã começa outra sequência." : `Volte amanhã e ganhe mais ${nCubos(k.cubos[k.dia])}.`}`;
     caixa.innerHTML = `
-      <span class="ck-luzes" aria-hidden="true">${luzes}</span>
+      ${CK_LUZES}
       <button type="button" class="convite-fechar" data-ck="fechar" aria-label="Fechar">×</button>
-      ${k.feito ? "" : `<p class="ck-sobre">Check-in diário</p>`}
+      <p class="ck-sobre">Check-in diário</p>
       <h2 class="ck-tit" id="ckJanTitulo">${titulo}</h2>
-      <p class="ck-premio">+${n} ${unidade}<img src="/cubinhos/virada-128.webp?v=2" alt=""></p>
+      <p class="ck-premio"><span class="ck-num">+${n} ${unidade}</span><img src="/cubinhos/virada-128.webp?v=2" alt=""></p>
       <p id="ckJanFrase" class="ck-jan-frase" tabindex="-1">${frase}</p>
       ${diasCheckinHTML(k, acendeu)}
       <div class="ck-jan-acao">${k.feito ? `<a class="cta cta-leve" href="#recompensas" data-ck="fechar">Ver recompensas</a><button type="button" class="cta" data-ck="fechar">Continuar</button>` : `<button type="button" class="cta" data-ck="marcar">Fazer check-in</button>`}</div>
@@ -11508,7 +11586,7 @@ function abrirCheckin(k){
         desenhar(true);
         document.getElementById("ckJanFrase").focus({ preventScroll: true });
         const voo = cubosParaOSaldo(caixa.querySelector(".agora img"), x.ganhou, x.saldo);
-        if (x.ganhou && k.dia === 7) setTimeout(() => { if (fundo.isConnected) { fechar(); mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!"); } }, voo ? voo + 900 : 1700);
+        if (x.ganhou && k.dia === 7) setTimeout(() => { if (fundo.isConnected) { fechar(); mostrarCubosGanhos(x.ganhou, x.saldo, "Sequência de 7 dias completa!", true); } }, voo ? voo + 900 : 1700);
       } catch (e) { b.disabled = false; const f = document.getElementById("ckJanFrase"); if (f) { f.textContent = e.message; f.focus({ preventScroll: true }); } }
     };
   };
@@ -11522,7 +11600,7 @@ function abrirCheckin(k){
     if (e.shiftKey && (a === f[0] || !f.includes(a))) { e.preventDefault(); ultimo.focus(); }
     else if (!e.shiftKey && a === ultimo) { e.preventDefault(); f[0].focus(); }
   });
-  caixa.querySelector('[data-ck="marcar"]').focus({ preventScroll: true });
+  janela.focus({ preventScroll: true });   // o foco entra na janela, não no botão: senão o navegador desenha uma borda nele ao abrir (ela pediu sem); com Tab a marcação aparece
 }
 
 async function telaRecompensas(recarregar = true, acendeu = false){
@@ -11576,12 +11654,12 @@ async function telaRecompensas(recarregar = true, acendeu = false){
         </div>
         ${saldoHTML}
       </header>
-${logado ? checkinHTML(d.checkin, acendeu) : ""}
       <ol class="rec-passos">
         <li><b>1</b><span><strong>Compre com a NFT-SE</strong>Cada R$ 1 vira 1 Cubo.</span></li>
         <li><b>2</b><span><strong>Ganhe bônus</strong>Verifique-se e impulsione nosso Discord.</span></li>
         <li><b>3</b><span><strong>Troque aqui</strong>Bilhetes de sorteio e itens da loja.</span></li>
       </ol>
+${logado ? checkinHTML(d.checkin, acendeu) : ""}
 
 ${caixasRecHTML(d, logado)}
       ${s ? sorteioHTML(s, d, logado) : `<section class="cub-bloco rec-vazio"><h2 class="cub-titulo">Sorteio</h2><p class="dica" style="margin:0">Nenhum sorteio aberto agora. Fique de olho no nosso Discord!</p></section>`}
@@ -17879,12 +17957,24 @@ function fimDoPedidoPago(d){
   carregarSacola().then(() => { if (location.hash === "#sacola") render(); });
   if (d && d.cubos > 0) mostrarCubosGanhos(d.cubos, d.saldoCubos);
 }
-function mostrarCubosGanhos(cubos, saldo, rotulo = "Sua compra rendeu recompensas!"){
+// holo: a da sequência de 7 dias, com o acabamento da janela do check-in (as de compra e de código seguem no azul do site)
+function mostrarCubosGanhos(cubos, saldo, rotulo = "Sua compra rendeu recompensas!", holo = false){
   fecharPix();   // nunca duas janelas uma em cima da outra
   if (typeof saldo === "number") { saldoCubinhos = saldo; mostrarSaldoCubinhos(); }
   const fundo = document.createElement("div");
   fundo.className = "convite-fundo"; fundo.id = "pixFundo";
-  fundo.innerHTML = `
+  fundo.innerHTML = holo ? `
+    <div class="ck-painel ck-sete cubos-ganhos" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="ckSeteTitulo">
+      ${CK_LUZES}
+      <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
+      <div class="recomp" id="recomp" aria-hidden="true"></div>
+      <p class="ck-sobre">Check-in diário</p>
+      <h2 class="ck-tit" id="ckSeteTitulo">${esc(rotulo)}</h2>
+      <p class="ck-premio"><span class="ck-num">+<span id="recompNum">${fmtCub(cubos)}</span> ${cubos === 1 ? "Cubo" : "Cubos"}</span></p>
+      <p class="ck-jan-frase">Parabéns! Você completou sua sequência semanal.</p>
+      ${typeof saldo === "number" ? `<p class="cubos-ganhos-saldo">Seu novo saldo é de <b>${fmtCub(saldo)} ${saldo === 1 ? "Cubo" : "Cubos"}</b>.</p>` : ""}
+      <div class="ck-jan-acao"><a class="cta cta-leve" href="#recompensas" id="cubosVer">Ver recompensas</a><button type="button" class="cta" id="cubosOk">Oba!</button></div>
+    </div>` : `
     <div class="convite-caixa pix-caixa cubos-ganhos" role="dialog" aria-modal="true" aria-label="Cubos ganhos">
       <button type="button" class="convite-fechar" id="pixFechar" aria-label="Fechar">×</button>
       <div class="recomp" id="recomp" aria-hidden="true"></div>
@@ -17896,6 +17986,10 @@ function mostrarCubosGanhos(cubos, saldo, rotulo = "Sua compra rendeu recompensa
     </div>`;
   document.body.appendChild(fundo);
   document.getElementById("pixFechar").onclick = document.getElementById("cubosOk").onclick = document.getElementById("cubosVer").onclick = () => { fecharPix(); setTimeout(atualizarCubos, 400); };   // fechou: sobe o aviso "Cubos ganhos" (fica no sininho)
+  if (holo) {
+    fundo.querySelector(".ck-sete").focus({ preventScroll: true });
+    fundo.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); document.getElementById("cubosOk").click(); } });
+  }
   animarRecompensa(fundo.querySelector("#recomp"), cubos, fundo.querySelector("#recompNum"));
 }
 
@@ -21343,7 +21437,7 @@ function fecharBuscaCompacta(devolverFoco){
   if (!document.documentElement.classList.contains("com-lateral")) return;
   const marca = document.querySelector(".topo .marca"); if (!marca) return;
   const LISTA = [
-    { titulo: "Check-in diário", texto: "Entre todos os dias e ganhe até 20 Cubos a cada 7 dias", href: "#recompensas", convite: "cubinhos", img: "/anuncios/checkin.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
+    { titulo: "Check-in diário", texto: "Colecione até 20 Cubos a cada 7 dias!", href: "#recompensas", convite: "cubinhos", img: "/anuncios/checkin.webp?v=2", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"], holo: true },
     { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
     { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-rara.webp", po: CORES_BRILHO_CAIXA.azul },
     { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp", po: CORES_BRILHO_CAIXA.dourado }
@@ -21351,7 +21445,7 @@ function fecharBuscaCompacta(devolverFoco){
   const caixa = document.createElement("div");
   caixa.className = "anuncios"; caixa.setAttribute("role", "region"); caixa.setAttribute("aria-label", "Novidades da NFT-SE");
   caixa.innerHTML = `<div class="anuncios-janela">${LISTA.map((a, i) => `
-      <a class="anuncio${i ? "" : " atual"}" href="${esc(a.href)}"${a.convite ? ` data-convite-anuncio="${esc(a.convite)}"` : ""}${i ? ` tabindex="-1" aria-hidden="true"` : ""}>
+      <a class="anuncio${a.holo ? " anuncio-holo" : ""}${i ? "" : " atual"}" href="${esc(a.href)}"${a.convite ? ` data-convite-anuncio="${esc(a.convite)}"` : ""}${i ? ` tabindex="-1" aria-hidden="true"` : ""}>
         <span class="anuncio-arte"><img src="${esc(a.img)}" alt="" loading="lazy"></span><span class="anuncio-txt"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></span></a>`).join("")}</div>
     <span class="anuncios-pontos">${LISTA.map((a, i) => `<button type="button" class="anuncios-ponto${i ? "" : " atual"}" aria-label="Mostrar: ${esc(a.titulo)} (para a troca)"${i ? "" : ` aria-current="true"`}><i></i></button>`).join("")}</span>`;
   marca.after(caixa);
@@ -21390,6 +21484,12 @@ function fecharBuscaCompacta(devolverFoco){
   pontos.forEach((p, i) => p.addEventListener("click", () => { pausado = true; mostrar(i); }));
   // visitante: "Cubos" mostra o convite (a página de Cubos pede o login)
   caixa.addEventListener("click", e => { const a = e.target.closest("[data-convite-anuncio]"); if (a && VISITANTE) { e.preventDefault(); mostrarConvite(a.dataset.conviteAnuncio); } });
+  // check-in: se o de hoje ainda falta, o anúncio abre o pop-up na hora; se já foi feito, leva a Recompensas
+  caixa.querySelector(".anuncio-holo").addEventListener("click", e => {
+    if (VISITANTE || !checkinHoje || checkinHoje.feito || !Array.isArray(checkinHoje.cubos) || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); if (checkinHoje.hoje) gravarLocal(CHAVE_CHECKIN_VISTO, checkinHoje.hoje);
+    abrirCheckin(checkinHoje);
+  });
 })();
 
 // ---------- "Voltar" vai para a PÁGINA ANTERIOR + botão "Voltar ao topo" (plano v2, itens 9 e 11) ----------
