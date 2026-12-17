@@ -10,6 +10,7 @@ const exec = ([c, k, ...r]) => {
   if (c === 'SET') { if (r.includes('NX') && dados.has(k)) return null; assert.ok(r.includes('EX'), 'chave nova sem prazo: ' + k); dados.set(k, r[0]); return 'OK'; }
   if (c === 'HMGET') return r.map((f) => (dados.get(k) || {})[f] ?? null);
   if (c === 'HGET') return (dados.get(k) || {})[r[0]] ?? null;
+  if (c === 'HKEYS') return Object.keys(dados.get(k) || {});
   if (c === 'HLEN') return Object.keys(dados.get(k) || {}).length;
   if (c === 'SCARD') return (dados.get(k) || new Set()).size;
   if (c === 'HDEL') { delete h(k)[r[0]]; return 1; }
@@ -27,10 +28,10 @@ const publico = (e) => e.publico === true;
 const PASSEIOS = ['visuais', 'quarto', 'efeitos', 'baloes'];
 const das = async (id, ids) => { const e = await estadoMissoes(id); return ids.map((x) => e.find((m) => m.id === x)); };
 
-test('valores combinados: oito de 5, mais 20, 10 e 10 (80 Cubos no total)', () => {
-  assert.deepEqual(MISSOES.map((m) => [m.id, m.cubos, m.meta]), [...['site', 'servidor', 'verificacao', ...PASSEIOS, 'sacola'].map((x) => [x, 5, 1]),
-    ['carteira', 20, 1], ['visual', 10, 1], ['favoritos', 10, 5]]);
-  assert.equal(MISSOES.reduce((s, m) => s + m.cubos, 0), 80);
+test('valores combinados: 16 missões, 150 Cubos no total', () => {
+  assert.deepEqual(MISSOES.map((m) => [m.id, m.cubos, m.meta]), [...['site', 'servidor', 'checkin1', 'verificacao', ...PASSEIOS, 'sacola'].map((x) => [x, 5, 1]),
+    ['carteira', 20, 1], ['visual', 10, 1], ['favoritos', 10, 5], ['checkin5', 5, 5], ['checkin10', 10, 10], ['checkin20', 20, 20], ['checkin30', 30, 30]]);
+  assert.equal(MISSOES.reduce((s, m) => s + m.cubos, 0), 150);
   assert.deepEqual(MISSOES.filter((m) => m.passeio).map((m) => m.id), PASSEIOS);
 });
 
@@ -44,6 +45,24 @@ test('quem acabou de entrar já tem duas concluídas; verificação e sacola dep
   dados.set('sacola:discord:' + id, new Set(['a']));
   for (const m of ['verificacao', 'sacola']) assert.equal((await receberMissao(id, m)).ganhou, 5);
   assert.equal(cubos(id), 15);
+});
+
+test('check-in: conta os dias no total, mesmo sem ser seguidos, e só os check-ins', async () => {
+  const id = '121212', mov = h('cubinhos:mov:' + id), c = (d) => { mov['ck-2027-01-' + String(d).padStart(2, '0')] = JSON.stringify({ cubinhos: 1 }); };
+  const feitos = async () => (await das(id, ['checkin1', 'checkin5', 'checkin10', 'checkin20', 'checkin30'])).map((m) => m.feito);
+  assert.deepEqual(await feitos(), [0, 0, 0, 0, 0]);
+  Object.assign(mov, { 'ms-checkin5': '{"cubinhos":0}', abc123: '{"cubinhos":0}', 'ck-': '{"cubinhos":0}' });   // outros lançamentos não contam
+  assert.deepEqual(await feitos(), [0, 0, 0, 0, 0]);
+  for (const d of [1, 3, 4, 9]) c(d);
+  assert.deepEqual(await feitos(), [1, 4, 4, 4, 4]);
+  for (const m of ['checkin5', 'checkin10', 'checkin20', 'checkin30']) await assert.rejects(receberMissao(id, m), publico);
+  c(20);
+  assert.equal((await receberMissao(id, 'checkin5')).ganhou, 5);
+  assert.equal((await receberMissao(id, 'checkin5')).ganhou, 0);
+  for (let d = 1; d <= 30; d++) c(d);
+  assert.deepEqual(await feitos(), [1, 5, 10, 20, 30]);
+  assert.equal((await receberMissao(id, 'checkin30')).ganhou, 30);
+  await assert.rejects(marcarPasseio(id, 'checkin20'), publico);
 });
 
 test('passeio: avisar só anota, paga uma vez no Receber', async () => {

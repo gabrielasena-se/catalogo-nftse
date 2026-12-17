@@ -19,7 +19,7 @@
 import { encerrarSessao, exigirSessao, semCache, tokenDaRequisicao, validarSessao } from "../_sessao.js";
 import { contaCubinhos } from "../../lib/cubinhos.js";
 import { estadoCheckin, fazerCheckin } from "../../lib/checkin.js";
-import { marcarPasseio, passeiosQueFaltam, receberMissao } from "../../lib/missoes.js";
+import { estadoMissoes, marcarPasseio, passeiosQueFaltam, receberMissao } from "../../lib/missoes.js";
 import { bonusAutomaticos } from "../../lib/bonus-auto.js";
 import { minhaColecao, salvarCarteira } from "../../lib/colecao.js";
 import { abrirCaixa, comprarBilhetes, escolherCarta, paginaRecompensas, resgatarCodigo, saldoParaGastar, trocarItem, verificarSorteios } from "../../lib/recompensas.js";
@@ -88,7 +88,8 @@ export default async function handler(req, res) {
     try {
       const r = await fazerCheckin(sessao.discordUserId);
       const s = r.ganhou ? await saldoParaGastar(String(sessao.discordUserId)) : null;
-      return res.status(200).json({ ok: true, ...r, ...(s ? { saldo: s.saldo, livre: s.livre } : {}) });
+      const missoes = r.ganhou ? await estadoMissoes(sessao.discordUserId).catch(() => null) : null;   // as missões de check-in andam junto
+      return res.status(200).json({ ok: true, ...r, ...(s ? { saldo: s.saldo, livre: s.livre } : {}), ...(missoes ? { missoes } : {}) });
     } catch (e) {
       if (e.publico) return res.status(400).json({ ok: false, erro: e.message });
       console.error("[checkin]", e);
