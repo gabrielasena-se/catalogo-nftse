@@ -1655,8 +1655,8 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 @media(max-width:360px){.ck-holo{--ck:100px;margin-top:36px;column-gap:6px}}
 @media(prefers-reduced-motion:reduce){.ck-dias .agora .ck-q img{animation:none}}
 /* Missões: tarefas que valem Cubos uma vez só. A insígnia é a única arte do bloco; cada cartão tem só ícone, valor, texto e botão. */
-.ms{position:relative;margin:44px 0 22px;padding:20px;border-radius:20px;border:1.5px solid transparent;   /* azul-noite com contorno de ciano a lilás, as cores da insígnia */
-  background:linear-gradient(112deg,transparent 8%,rgba(226,228,255,.06) 20%,rgba(226,228,255,.01) 31%,transparent 60%,rgba(226,228,255,.04) 78%,transparent 90%) padding-box,linear-gradient(150deg,#10204f,#181546 48%,#271650) padding-box,linear-gradient(120deg,#6fe9ff,#58b4f5 24%,#7d86f0 50%,#dba8ff 78%,#8fe6ff) border-box}
+.ms{position:relative;margin:44px 0 22px;padding:20px;border-radius:20px;border:1.5px solid transparent;   /* só as cores da insígnia: azul-noite, azul vivo, ciano e prata (nada de roxo nem arco-íris) */
+  background:linear-gradient(112deg,transparent 8%,rgba(226,228,255,.06) 20%,rgba(226,228,255,.01) 31%,transparent 60%,rgba(226,228,255,.04) 78%,transparent 90%) padding-box,linear-gradient(150deg,#0f3a6e,#0b2350 45%,#0c2c5c) padding-box,linear-gradient(120deg,#eaf8ff,#58bdf5 24%,#2f78c8 52%,#d6efff 80%,#4fb4f2) border-box}
 .ms-topo{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;margin:0 0 16px}
 .ms-tit{display:flex;align-items:center;gap:14px;min-width:0}
 .ms-arte{position:relative;flex:none;aspect-ratio:410/386;height:118px;margin:-40px -4px -8px -8px;filter:drop-shadow(0 6px 14px rgba(70,170,255,.4))}   /* a insígnia sai um pouco por cima do bloco, como o alvo do check-in */
@@ -1675,8 +1675,8 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ms-passos i{height:7px;border-radius:99px;background:rgba(255,255,255,.14)}
 .ms-passos .ok{background:linear-gradient(90deg,#4db8ff,#e9f8ff);box-shadow:0 0 10px rgba(130,210,255,.55)}
 .ms-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.ms-item{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center;gap:12px;padding:16px;border-radius:18px;border:1.5px solid rgba(165,160,255,.38);background:rgba(22,24,66,.72)}
-.ms-icone{width:46px;height:46px;border-radius:13px;box-sizing:border-box;display:grid;place-items:center;color:#dff6ff;border:1.5px solid transparent;background:linear-gradient(#1b1f52,#1b1f52) padding-box,linear-gradient(135deg,#5fe6ff,#8b8cf5 55%,#d59bff) border-box}
+.ms-item{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center;gap:12px;padding:16px;border-radius:18px;border:1.5px solid rgba(130,195,245,.3);background:rgba(7,20,50,.62)}
+.ms-icone{width:46px;height:46px;border-radius:13px;box-sizing:border-box;display:grid;place-items:center;color:#dff6ff;border:1.5px solid transparent;background:linear-gradient(#0e2c5c,#0e2c5c) padding-box,linear-gradient(135deg,#f2fbff,#4fc3ff 50%,#b9d4ee) border-box}
 .ms-icone svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .ms-vale{justify-self:end;display:inline-flex;align-items:center;gap:5px;font-size:20px;font-weight:800;line-height:1.3;color:#fff;white-space:nowrap}
 .ms-vale img{width:26px;height:26px;object-fit:contain}
@@ -1685,7 +1685,10 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .ms-item p{margin:0;font-size:14px;line-height:1.4;color:#c3cbe8;text-wrap:pretty}
 .ms-pe{grid-column:1/-1}
 .ms-pe .cta,.ms-pe .ck-ok{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:0 14px;white-space:nowrap}
-.ms-item.pronta{border:2px solid transparent;margin:-.5px;background:linear-gradient(#111d48,#111d48) padding-box,linear-gradient(115deg,#4fdcff,#a274ff 28%,#ff6fd2 52%,#ffd27a 74%,#62ecc4) border-box;box-shadow:0 0 22px rgba(205,190,255,.28)}
+.ms-item.pronta{border:2px solid transparent;margin:-.5px;background:linear-gradient(#0b2a59,#0a1f47) padding-box,linear-gradient(115deg,#f4fcff,#45c8ff 30%,#2a86e0 52%,#e3f5ff 76%,#45c8ff) border-box;box-shadow:0 0 20px rgba(80,190,255,.3)}
+.ms-pe .cta.cta-leve{background:#12386b!important;color:#e9f7ff!important}.ms-pe .cta.cta-leve:hover{background:#1a4a89!important}
+.ms-pronta .cta{position:relative;isolation:isolate;overflow:hidden;border:0;background:linear-gradient(90deg,#6fd9ff,#e9f9ff 50%,#6fd9ff)!important;color:#06264a!important;box-shadow:0 0 16px rgba(95,205,255,.4),inset 0 1px 0 #fff}
+.ms-pronta .cta:hover{background:linear-gradient(90deg,#93e4ff,#fff 50%,#93e4ff)!important}
 .ms-item.recebida .ms-icone{color:#fff;background:#0f6fb0;border-color:#7ee9ff}
 .ms-barra{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:13.5px;font-weight:700;color:#fff;white-space:nowrap}
 .ms-barra i{flex:1;height:7px;border-radius:99px;background:linear-gradient(90deg,#3fd2ff,#9cf0ff) 0/var(--ate) 100% no-repeat rgba(255,255,255,.14)}
@@ -11548,7 +11551,7 @@ function missoesHTML(lista, mostrarCompletas){
           <li class="ms-item${m.recebida ? " recebida" : pronta ? " pronta" : ""}" data-missao="${esc(m.id)}">
             <span class="ms-icone" aria-hidden="true"><svg viewBox="0 0 24 24">${m.recebida ? `<path d="M5 12.5 10 17.5 19 7.5"/>` : t.icone}</svg></span><span class="ms-vale" role="img" aria-label="Vale ${m.cubos} Cubos">+${m.cubos}<img src="/cubinhos/virada-64.webp?v=2" alt=""></span>
             <div class="ms-txt"><h3>${t.titulo}</h3><p>${pronta ? "Missão concluída! Receba seus Cubos." : t.texto}</p>${m.meta > 1 && !pronta && !m.recebida ? `<div class="ms-barra"><i aria-hidden="true" style="--ate:${Math.round(m.feito / m.meta * 100)}%"></i>${m.feito} de ${m.meta}</div>` : ""}</div>
-            <div class="ms-pe${pronta ? " ck-acao" : ""}">${
+            <div class="ms-pe${pronta ? " ms-pronta" : ""}">${
               m.recebida ? `<span class="ck-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>Recebido</span>`
               : pronta ? `<button type="button" class="cta" data-ms-receber aria-label="Receber ${m.cubos} Cubos: ${t.titulo}">Receber ${m.cubos} Cubos</button>`
               : `<button type="button" class="cta cta-leve" data-ms-ir>${t.botao}</button>`}</div>
