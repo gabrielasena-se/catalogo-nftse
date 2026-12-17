@@ -11585,12 +11585,17 @@ function missoesHTML(lista, mostrarCompletas){
   ms.sort((a, b) => msOrdem.indexOf(a.id) - msOrdem.indexOf(b.id));
   const prontas = ms.filter(m => m.recebida || m.feito >= m.meta).length;
   if (!ms.length || ms.every(m => m.recebida) && !mostrarCompletas) return "";
-  const faltam = ms.reduce((t, m) => t + (m.recebida ? 0 : m.cubos), 0);
+  // o texto do topo acompanha o momento: começando, com Cubos para receber, no meio do caminho e tudo recebido
+  const soma = l => l.reduce((t, m) => t + m.cubos, 0), disponiveis = ms.filter(m => !m.recebida && m.feito >= m.meta), recebidas = ms.filter(m => m.recebida);
+  const sub = recebidas.length === ms.length ? `Parabéns! Você conquistou ${nCubos(soma(ms))}!` : disponiveis.length ? `Você tem ${nCubos(soma(disponiveis))} para receber!`
+    : !recebidas.length ? `Complete missões e ganhe até ${nCubos(soma(ms))}!` : "Continue completando missões para ganhar Cubos!";
+  const indicador = recebidas.length === ms.length ? "Tudo pronto!" : prontas === ms.length ? (disponiveis.length === 1 ? "1 recompensa disponível" : `${disponiveis.length} recompensas disponíveis`)
+    : ms.length - prontas === 1 ? "Falta 1" : `Faltam ${ms.length - prontas}`;
   return `
       <section class="ms" id="msBloco" aria-labelledby="msTitulo">
         <div class="ms-topo">
-          <div class="ms-tit"><span class="ms-arte" aria-hidden="true"><img src="/missoes/louros.webp" alt=""><span class="ms-luz"></span>${prontas === ms.length ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>` : `<b aria-hidden="true">${prontas}</b>`}</span><div><h2 class="rec-titulo" id="msTitulo">Missões</h2><p class="ms-sub">${faltam ? `Ganhe até ${nCubos(faltam)} extras!` : "Você completou todas as missões!"}</p></div></div>
-          <div class="ms-total"><p><b>${prontas} de ${ms.length}</b> concluídas<span>${prontas === ms.length ? "Tudo pronto!" : ms.length - prontas === 1 ? "Falta 1" : `Faltam ${ms.length - prontas}`}</span></p><i aria-hidden="true" style="--ate:${Math.round(prontas / ms.length * 100)}%"></i></div>
+          <div class="ms-tit"><span class="ms-arte" aria-hidden="true"><img src="/missoes/louros.webp" alt=""><span class="ms-luz"></span>${prontas === ms.length ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>` : `<b aria-hidden="true">${prontas}</b>`}</span><div><h2 class="rec-titulo" id="msTitulo">Missões</h2><p class="ms-sub">${sub}</p></div></div>
+          <div class="ms-total"><p><b>${prontas} de ${ms.length}</b> concluídas<span>${indicador}</span></p><i aria-hidden="true" style="--ate:${Math.round(prontas / ms.length * 100)}%"></i></div>
         </div>
         <ul class="ms-lista" id="msLista">${ms.map((m, i) => {
           const t = TELA_MISSOES[m.id], pronta = !m.recebida && m.feito >= m.meta, feito = m.recebida ? m.meta : Math.min(m.feito, m.meta);
