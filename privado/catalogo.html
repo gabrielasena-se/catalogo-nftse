@@ -10335,35 +10335,36 @@ function vitrineInicioHTML(){
 
 // ---------- Dúvidas (16/12/2026) ----------
 // Mudou uma regra do site (prazo, parcelas, limite, Cubos)? Mude a resposta aqui também.
-// Textos fixos, escritos por nós (podem ter <b> e links). "inicio: n" aparece também na página inicial, na posição n.
+// Textos fixos, escritos por nós (podem ter <b> e links). "inicio: n" aparece também na página inicial, na posição n ("curta" = versão menor só para lá).
+const TUTORIAL_CARTEIRA = "https://discord.gg/A2DhpT2kh";   // por enquanto o convite do servidor; trocar pelo link do tutorial da MetaMask
 const DUVIDAS = [
   { id: "comprar", ico: "sacola", titulo: "Comprar", itens: [
-    { p: "Preciso ter conta para comprar?", r: `Você entra com a sua conta do <b>Discord</b>, sem criar senha nova. Para só olhar o catálogo e os preços, não precisa entrar.` },
-    { p: "Como eu compro?", r: `Abra o item, coloque na sacola, informe a sua carteira e pague com Pix ou cartão. Se preferir conversar antes, use <b>Comprar pelo Discord</b> na sacola.` },
-    { p: "Por que o preço muda?", r: `Os preços acompanham o mercado de NFTs, que sobe e desce o tempo todo. Vale o preço que aparece na hora em que você gera o pagamento.` },
-    { p: "As vendas que aparecem nos avisos são da NFT-SE?", r: `Não. Elas mostram a movimentação do <b>mercado global</b>: vendas de NFTs do Habbo entre colecionadores do mundo todo. Assim você acompanha quais itens estão saindo e quantos ainda restam.` },
-    { p: "O que quer dizer “Consulte”?", r: `É um item raro ou com poucos anúncios à venda. O preço é combinado com você no atendimento, pelo Discord.` }
+    { p: "Preciso criar uma conta para comprar?", r: `Para comprar, basta entrar com sua conta do <b>Discord</b> e fazer parte do nosso servidor. Não é necessário criar um novo cadastro ou senha. Você pode explorar nosso catálogo e ver os preços mesmo sem estar conectado.` },
+    { p: "Como faço uma compra?", r: `Escolha seus itens, adicione-os à sacola, informe o endereço da sua carteira digital e selecione a forma de pagamento. Se preferir um atendimento personalizado, você também pode finalizar sua compra pelo Discord.` },
+    { p: "Por que os preços dos itens variam?", r: `Nossos preços acompanham as movimentações do mercado de NFTs do Habbo e podem sofrer alterações. O valor da sua compra é definido no momento em que o pagamento é gerado.` },
+    { p: "As vendas que aparecem nas notificações são da NFT-SE?", r: `Não. As notificações exibem movimentações do <b>mercado global</b> de NFTs do Habbo, permitindo que você acompanhe as vendas realizadas entre colecionadores de todo o mundo e a disponibilidade dos itens.` },
+    { p: "O que significa “Consulte”?", r: `Alguns itens são raros ou têm poucas unidades à venda. Nesses casos, entre em contato com nossa equipe pelo Discord para consultar o valor e a disponibilidade do item.` }
   ] },
   { id: "pagamento", ico: "cartao", titulo: "Pagamento", itens: [
-    { p: "Quais são as formas de pagamento?", r: `<b>Pix</b> ou <b>cartão de crédito</b>, processados pelo Mercado Pago. Os dados do seu cartão são digitados na página deles e não passam pelo nosso site.` },
-    { p: "Posso parcelar?", inicio: 2, fala: "Em até 12x!", ico: "cartao", r: `Sim, no cartão, em <b>até 12x</b>, com os juros do cartão. O limite é de R$ 500 por compra. No Pix, o pagamento é à vista.` },
-    { p: "Por que no cartão é mais caro?", r: `No cartão o valor é 5% maior por causa da taxa cobrada em cada venda. No Pix você paga o preço que aparece no site.` },
-    { p: "Quanto tempo vale o Pix?", r: `30 minutos. Se o código vencer, é só voltar à sacola e gerar outro.` }
+    { p: "Quais são as formas de pagamento?", r: `Aceitamos <b>Pix</b> e <b>cartão de crédito</b>, com pagamentos processados pelo Mercado Pago. Os dados do seu cartão são informados diretamente na plataforma de pagamento e não passam pelo nosso site.` },
+    { p: "Posso parcelar minhas compras?", inicio: 2, fala: "Em até 12x!", ico: "cartao", r: `Sim! Você pode parcelar em <b>até 12x</b> no cartão de crédito, com juros, respeitando o limite de R$ 500 por compra. Via Pix, o pagamento é realizado à vista.` },
+    { p: "Por que o valor é diferente no cartão de crédito?", r: `Os pagamentos com cartão de crédito possuem um acréscimo de 5% devido às taxas de processamento. No Pix, você paga o valor anunciado em nosso catálogo.` },
+    { p: "Qual é o prazo para realizar o pagamento via Pix?", r: `O código Pix é válido por <b>30 minutos</b>. Caso expire, basta retornar à sacola e gerar um novo pagamento.` }
   ] },
   { id: "entrega", ico: "pacote", titulo: "Entrega", itens: [
-    { p: "Como recebo o meu item?", inicio: 1, fala: "Na sua carteira!", ico: "pacote", r: `Ele vai para a carteira que você informar na sacola. Depois do pagamento, abrimos um ticket no Discord só seu e avisamos por lá quando o item for enviado.` },
-    { p: "Em quanto tempo chega?", r: `Em geral, em <b>até 2 horas</b> depois do pagamento confirmado. Se precisar de mais tempo, avisamos no seu ticket.` },
-    { p: "E se o item esgotar depois que eu pagar?", r: `A gente <b>devolve o seu dinheiro</b>. O mesmo vale se não conseguirmos mais o item pelo preço que você pagou.` },
-    { p: "E se eu errar a carteira?", r: `Chame a gente no ticket o quanto antes: se o item ainda não saiu, dá para corrigir. Depois de enviado, <b>não dá para desfazer</b>. Por isso pedimos que você confirme o endereço nas primeiras compras e sempre que usar uma carteira nova.` }
+    { p: "Como recebo meus itens?", inicio: 1, fala: "Na sua carteira!", ico: "pacote", curta: `Seus itens são enviados direto para a carteira informada na compra. Após o pagamento, abrimos um ticket exclusivo no Discord para acompanhar seu pedido.`, r: `Seus itens serão enviados diretamente para a carteira digital informada durante a compra. Após a confirmação do pagamento, abriremos um ticket exclusivo no Discord para acompanhar seu pedido e notificar você sobre a entrega.` },
+    { p: "Qual é o prazo de entrega?", r: `As entregas geralmente são realizadas em <b>até 2 horas</b> após a confirmação do pagamento. Caso seja necessário um prazo maior, nossa equipe entrará em contato pelo seu ticket no Discord.` },
+    { p: "E se o item ficar indisponível após a compra?", r: `Se o item esgotar ou não estiver mais disponível pelo preço da sua compra, você receberá o <b>reembolso integral</b> do valor pago.` },
+    { p: "O que acontece se eu informar o endereço errado da carteira?", r: `Entre em contato com nossa equipe pelo ticket do seu pedido o quanto antes. Se a transferência ainda não tiver sido realizada, será possível corrigir o endereço.</p><p>Após o envio, a transferência é <b>irreversível</b>. Por isso, é fundamental conferir o endereço da carteira antes de finalizar a compra.` }
   ] },
   { id: "carteira", ico: "cadeado", titulo: "Carteira e segurança", itens: [
-    { p: "O que é a carteira?", r: `É onde os seus NFTs ficam guardados. Cada carteira tem um endereço público, que começa com <b>0x</b>: é ele que você informa para receber o item.` },
-    { p: "Ainda não tenho uma carteira. E agora?", r: `A mais usada é a <b>MetaMask</b>, que é gratuita. Se tiver dificuldade, chame a gente no Discord antes de comprar.` },
-    { p: "Vocês pedem a senha da minha carteira?", inicio: 3, fala: "Nunca!", ico: "cadeado", r: `<b>Nunca.</b> Só precisamos do endereço, que é público. Não passe a senha nem a frase secreta (as 12 ou 24 palavras) para ninguém, nem para quem disser que é da nossa equipe.` }
+    { p: "O que é uma carteira?", r: `É uma ferramenta que permite armazenar e gerenciar seus NFTs. Cada carteira possui um endereço público, que começa com <b>0x</b> na rede utilizada pelos NFTs do Habbo. É esse endereço que você deverá informar para receber seus itens.` },
+    { p: "Ainda não tenho uma carteira. O que devo fazer?", r: `Recomendamos a <b>MetaMask</b>, uma carteira digital gratuita. Se precisar de ajuda para criar ou configurar sua carteira, nossa equipe está à disposição no <a href="${TUTORIAL_CARTEIRA}" target="_blank" rel="noopener">Discord</a>.` },
+    { p: "A NFT-SE precisa da senha da minha carteira?", inicio: 3, fala: "Nunca!", ico: "cadeado", curta: `<b>Nunca!</b> Só precisamos do endereço público. Jamais compartilhe sua senha ou frase de recuperação, nem com alguém que diga ser da nossa equipe.`, r: `<b>Nunca!</b> Para realizar a entrega dos seus itens, precisamos apenas do endereço público da sua carteira.</p><p>Jamais compartilhe sua senha, chave privada ou frase de recuperação (12 ou 24 palavras), mesmo com alguém que se identifique como membro da nossa equipe.` }
   ] },
   { id: "cubos", ico: "cubo", titulo: "Cubos", itens: [
-    { p: "O que são os Cubos?", r: `São os pontos da NFT-SE. A cada <b>R$ 1</b> em compras você ganha <b>1 Cubo</b>, e pode trocar por prêmios, bilhetes de sorteio e caixas em <a href="#recompensas">Recompensas</a>.` },
-    { p: "Quando posso usar os meus Cubos?", r: `Os Cubos de uma compra ficam disponíveis <b>24 horas</b> depois dela.` }
+    { p: "O que são os Cubos?", r: `Cubos são a moeda de fidelidade da NFT-SE! A cada <b>R$ 1</b> em compras, você ganha <b>1 Cubo</b>. Acumule seus Cubos e utilize-os para resgatar <a href="#recompensas">recompensas</a>, abrir Caixas Misteriosas e participar de sorteios.` },
+    { p: "Quando posso utilizar meus Cubos?", r: `Os Cubos conquistados em suas compras ficam disponíveis para utilização <b>24 horas</b> após a compra.` }
   ] }
 ];
 const SETA_DUV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -10402,7 +10403,7 @@ function duvidasInicioHTML(){
       <div class="duv-balcao">
         <div class="duv-at"><img class="cad" src="/duvidas/cadeira-tras.png" alt="" loading="lazy">${POSES_AT.map(u => `<img class="pose" src="${esc(u)}" alt="" loading="lazy">`).join("")}<img class="cad" src="/duvidas/cadeira-frente.png" alt="" loading="lazy"><img class="mesa" src="/duvidas/mesa.png" alt="" loading="lazy"><img class="note" src="/duvidas/notebook.png" alt="" loading="lazy"><button type="button" class="vent" aria-label="Ventilador" aria-pressed="${!matchMedia("(prefers-reduced-motion:reduce)").matches}"></button></div>
         <div class="duv-balao" aria-hidden="true">Posso ajudar?</div>
-        <div class="duv-fala">${lista.map((d, i) => `<div class="duv-resp${i ? "" : " ativa"}" role="tabpanel" id="duvR${i}" aria-labelledby="duvP${i}" style="--n:${i}"><h3>${esc(d.p)}</h3><p>${d.r}</p></div>`).join("")}</div>
+        <div class="duv-fala">${lista.map((d, i) => `<div class="duv-resp${i ? "" : " ativa"}" role="tabpanel" id="duvR${i}" aria-labelledby="duvP${i}" style="--n:${i}"><h3>${esc(d.p)}</h3><p>${d.curta || d.r}</p></div>`).join("")}</div>
       </div>
     </section>`;
 }
@@ -10442,7 +10443,7 @@ function telaDuvidas(){
         <nav class="duv-indice" aria-label="Assuntos">${DUVIDAS.map(g => `<a href="#duvidas" data-duv="${g.id}">${esc(g.titulo)}</a>`).join("")}</nav>
         <div>
           ${DUVIDAS.map(g => `<section class="duv-grupo" id="duv-${g.id}"><h2 tabindex="-1">${icoDuv(g.ico)}${esc(g.titulo)}</h2><div class="duv-lista">${g.itens.map(d => duvidaHTML(d)).join("")}</div></section>`).join("")}
-          <div class="duv-ajuda"><p>Não achou a sua dúvida? Fale com a gente.</p><a class="cta" href="${CONVITE_DISCORD}" target="_blank" rel="noopener">Abrir o Discord</a></div>
+          <div class="duv-ajuda"><p>Ainda ficou com alguma dúvida? Fale com a gente!</p><a class="cta" href="${CONVITE_DISCORD}" target="_blank" rel="noopener">Fale conosco no Discord</a></div>
         </div>
       </div>
     </div>`;
