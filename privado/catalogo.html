@@ -10161,7 +10161,7 @@ function abrirDepoimento(i){
         <p class="depo-form-sub" id="depoMeuSub">Conte pra gente como foi!</p>
         <textarea id="depoMeu" class="figura" maxlength="500" aria-describedby="depoMeuSub depoMeuFalta depoMeuConta depoMeuNota" placeholder="Compartilhe sua experiência..."></textarea>
         <div class="depo-form-linha"><span><span id="depoMeuFalta">Mínimo de ${AVALIACAO_MIN} caracteres</span><span role="alert" id="depoMeuErro"></span></span><span id="depoMeuConta">0/500</span></div>
-        <p class="depo-form-nota" id="depoMeuNota">Todas as avaliações passam pela nossa equipe antes de serem publicadas. Ao enviar, você autoriza a exibição do seu comentário, nick e avatar na página inicial. Caso já tenha uma avaliação, ela será substituída pela nova.</p>
+        <p class="depo-form-nota" id="depoMeuNota">Todas as avaliações passam pela nossa equipe antes de serem publicadas, e a aprovação não depende de a avaliação ser positiva. Ao enviar, você autoriza a exibição do seu comentário, nick e avatar na página inicial. Caso já tenha uma avaliação, ela será substituída pela nova.</p>
         <button type="submit" class="cta">Enviar avaliação</button>
       </form>`;
     const form = conteudo.querySelector("form"), campo = form.querySelector("textarea"), erro = form.querySelector("#depoMeuErro"), botao = form.querySelector(".cta");
@@ -10188,7 +10188,7 @@ function abrirDepoimento(i){
         const r = await apiFetch(API_BASE + "/api/registro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "avaliacao", texto: campo.value }) });
         const x = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(x.erro || "Não consegui enviar agora. Tente de novo em instantes.");
-        conteudo.innerHTML = `<div class="depo-form-ok" role="status"><h2>Obrigada pela avaliação!</h2><p>Ela já chegou para a nossa equipe e aparece na página inicial depois de aprovada.</p><button type="button" class="cta" data-ok>Fechar</button></div>`;
+        conteudo.innerHTML = `<div class="depo-form-ok" role="status"><h2>Obrigada pela avaliação!</h2><p>Seu depoimento está em análise. Ele aparece na página inicial depois de aprovado pela nossa equipe.</p><button type="button" class="cta" data-ok>Fechar</button></div>`;
         conteudo.querySelector("[data-ok]").onclick = fechar;
         conteudo.querySelector("[data-ok]").focus();
       } catch (e2) {
@@ -10584,7 +10584,7 @@ const DUVIDAS = [
     { p: "Como funciona o check-in diário?", r: `No seu primeiro acesso do dia, uma janela de check-in aparecerá para você resgatar seus Cubos gratuitamente. Se preferir fazer isso mais tarde, basta clicar no anúncio de check-in no topo do site ou acessar a seção <a href="#recompensas">Recompensas</a>.</p><p>As recompensas aumentam ao longo da sequência, totalizando <b>20 Cubos</b> em 7 dias consecutivos. Você pode começar em qualquer dia e, ao completar o sétimo dia, uma nova sequência começa no dia seguinte.` },
     { p: "O que acontece se eu perder um dia?", r: `Sua sequência volta ao primeiro dia, mas todos os Cubos que você já ganhou permanecem no seu saldo.` },
     { p: "Quantas vezes posso fazer check-in por dia?", r: `Você pode fazer um check-in por dia. Uma nova recompensa fica disponível à meia-noite, no horário de Brasília.` },
-    { p: "Como funcionam as missões?", r: `As missões ficam na seção <a href="#recompensas">Recompensas</a> e cada uma vale Cubos uma única vez:</p><ul><li><b>Conectar sua carteira:</b> 20 Cubos.</li><li><b>Salvar seu primeiro visual:</b> 10 Cubos.</li><li><b>Favoritar 5 itens:</b> 10 Cubos.</li><li><b>Conhecer o site e o nosso Discord:</b> 5 Cubos em cada uma das 8 missões.</li><li><b>Fazer check-in:</b> 5 Cubos no primeiro, 5 com 5 dias seguidos, 10 com 10, 20 com 20 e 30 com 30. Se você pular um dia, a contagem recomeça.</li></ul><p>Ao concluir uma missão, clique em <b>Receber</b> para adicionar os Cubos ao seu saldo. Cada carteira é válida para apenas uma conta.` }
+    { p: "Como funcionam as missões?", r: `As missões ficam na seção <a href="#recompensas">Recompensas</a> e cada uma vale Cubos uma única vez:</p><ul><li><b>Conectar sua carteira:</b> 20 Cubos.</li><li><b>Salvar seu primeiro visual:</b> 10 Cubos.</li><li><b>Favoritar 5 itens:</b> 10 Cubos.</li><li><b>Fazer sua primeira compra:</b> 30 Cubos.</li><li><b>Deixar um depoimento:</b> 10 Cubos, depois que a nossa equipe aprovar. A aprovação não depende de a avaliação ser positiva.</li><li><b>Comprar um bilhete de sorteio:</b> 5 Cubos.</li><li><b>Abrir uma Caixa Misteriosa:</b> 5 Cubos na Comum, 10 na Rara, 15 na Épica e 20 na Lendária.</li><li><b>Conhecer o site e o nosso Discord:</b> 5 Cubos em cada uma das 8 missões.</li><li><b>Fazer check-in:</b> 5 Cubos no primeiro, 5 com 5 dias seguidos, 10 com 10, 20 com 20 e 30 com 30. Se você pular um dia, a contagem recomeça.</li></ul><p>Ao concluir uma missão, clique em <b>Receber</b> para adicionar os Cubos ao seu saldo. Cada carteira é válida para apenas uma conta.` }
   ] }
 ];
 const SETA_DUV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
@@ -11549,6 +11549,22 @@ const irParaCheckin = () => {
   b.scrollIntoView({ block: "center" });
   (botao || document.getElementById("ckFrase"))?.focus({ preventScroll: true });
 };
+const ICONE_CAIXA = `<path d="M12 3.300 20 7.300v9.400l-8 4-8-4V7.300z"/><path d="M4 7.300l8 4 8-4M12 11.300v9.400"/><path d="m8 5.300 8 4"/>`;
+// Recompensas, já na parte pedida (sorteio, caixas); se ela não estiver na página, fica no começo
+function irParaRecompensas(seletor, vezes = 40){
+  if (location.hash !== "#recompensas") location.hash = "#recompensas";
+  const b = location.hash === "#recompensas" && document.getElementById("msBloco") && document.querySelector(seletor);
+  if (b) setTimeout(() => b.isConnected && b.scrollIntoView({ block: "start" }), 300);
+  else if (vezes) setTimeout(irParaRecompensas, 150, seletor, vezes - 1);
+}
+// Depoimento: abre direto o formulário "Deixar minha avaliação"; sem depoimentos na página, leva até eles no início
+function deixarDepoimento(){
+  abrirDepoimento(0);
+  const b = document.querySelector("#depoFundo [data-minha]");
+  if (b) { b.click(); return; }
+  location.hash = "";
+  setTimeout(() => document.querySelector(".depoimentos")?.scrollIntoView({ block: "center" }), 400);
+}
 const TELA_MISSOES = {
   site: { titulo: "Acesse o site", texto: "Entre com sua conta do Discord.", botao: "Acessar", ir: () => { location.hash = ""; },
     icone: `<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l4 4-4 4"/><path d="M14 12H4"/>` },
@@ -11574,6 +11590,20 @@ const TELA_MISSOES = {
     icone: `<path d="M9.6 6.4a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .9-1 1.6v.8"/><path d="M12 11 3.2 17.1c-.9.6-.5 1.9.6 1.9h16.4c1.1 0 1.5-1.3.6-1.9L12 11z"/>` },
   favoritos: { titulo: "Favorite 5 itens", texto: "Marque com um coração os itens de que mais gosta.", botao: "Explorar catálogo", ir: () => irCatalogo(SEPARA_CATALOGO ? "todos" : ""),
     icone: `<path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>` },
+  depoimento: { titulo: "Deixe um depoimento", texto: "Compartilhe sua experiência com a NFT-SE.", botao: "Deixar depoimento", ir: deixarDepoimento,
+    icone: `<path d="M20.500 11.500c0 4.100-3.800 7.500-8.500 7.500-1.200 0-2.400-.2-3.400-.6L4 20l1.300-3.700c-1.100-1.300-1.800-3-1.800-4.800C3.500 7.400 7.300 4 12 4s8.500 3.400 8.500 7.500z"/><path d="M8.500 10h7M8.500 13.300h4.500"/>` },
+  compra: { titulo: "Faça sua primeira compra", texto: "Escolha um item do catálogo e finalize seu pedido.", botao: "Explorar catálogo", ir: () => irCatalogo(SEPARA_CATALOGO ? "todos" : ""),
+    icone: `<path d="M5.500 8h13l1 12.500h-15zM9 10.500V7a3 3 0 0 1 6 0v3.500"/><path d="m9.300 15 1.900 1.900 3.600-3.700"/>` },
+  bilhete: { titulo: "Compre um bilhete de sorteio", texto: "Use seus Cubos para participar do sorteio.", botao: "Ver sorteio", ir: () => irParaRecompensas(".rec-sorteio,.rec-vazio"),
+    icone: `<path d="M3.500 7.500A1.500 1.500 0 0 1 5 6h14a1.500 1.500 0 0 1 1.500 1.500v2.300a2.300 2.300 0 0 0 0 4.400v2.300A1.500 1.500 0 0 1 19 18H5a1.500 1.500 0 0 1-1.500-1.500v-2.300a2.300 2.300 0 0 0 0-4.400z"/><path d="M14.500 6v12" stroke-dasharray="1.600 1.900"/>` },
+  caixacomum: { titulo: "Abra uma Caixa Comum", texto: "Escolha uma carta e descubra seu prêmio.", botao: "Ver caixas", ir: () => irParaRecompensas(".rec-vitrine"),
+    icone: ICONE_CAIXA },
+  caixarara: { titulo: "Abra uma Caixa Rara", texto: "Escolha uma carta e descubra seu prêmio.", botao: "Ver caixas", ir: () => irParaRecompensas(".rec-vitrine"),
+    icone: ICONE_CAIXA },
+  caixaepica: { titulo: "Abra uma Caixa Épica", texto: "Escolha uma carta e descubra seu prêmio.", botao: "Ver caixas", ir: () => irParaRecompensas(".rec-vitrine"),
+    icone: ICONE_CAIXA },
+  caixalendaria: { titulo: "Abra uma Caixa Lendária", texto: "Escolha uma carta e descubra seu prêmio.", botao: "Ver caixas", ir: () => irParaRecompensas(".rec-vitrine"),
+    icone: ICONE_CAIXA },
   checkin5: { titulo: "Faça check-in por 5 dias seguidos", texto: "Mantenha sua sequência diária.", botao: "Ver check-in", ir: irParaCheckin,
     icone: `<rect x="4" y="5.500" width="16" height="15" rx="2.200"/><path d="M4 10.500h16M8.500 3.500v4M15.500 3.500v4M9 15.500l2.200 2.200 4-4"/>` },
   checkin10: { titulo: "Faça check-in por 10 dias seguidos", texto: "Mantenha sua sequência diária.", botao: "Ver check-in", ir: irParaCheckin,
@@ -21728,7 +21758,7 @@ function fecharBuscaCompacta(devolverFoco){
   const marca = document.querySelector(".topo .marca"); if (!marca) return;
   const LISTA = [
     { titulo: "Check-in diário", texto: "Colecione até 20 Cubos a cada 7 dias!", href: "#recompensas", convite: "cubinhos", img: "/anuncios/checkin.webp?v=2", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"], holo: true },
-    { titulo: "Missões disponíveis", texto: "Complete missões e ganhe até 150 Cubos!", href: "#recompensas", convite: "cubinhos", missoes: true, img: "/missoes/louros.webp", po: ["#7ff0ff", "#bfe9ff", "#4fb4f2", "#ffffff"] },
+    { titulo: "Missões disponíveis", texto: "Complete missões e ganhe até 245 Cubos!", href: "#recompensas", convite: "cubinhos", missoes: true, img: "/missoes/louros.webp", po: ["#7ff0ff", "#bfe9ff", "#4fb4f2", "#ffffff"] },
     { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
     { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-rara.webp", po: CORES_BRILHO_CAIXA.azul },
     { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp", po: CORES_BRILHO_CAIXA.dourado }

@@ -289,6 +289,7 @@ async function acaoDepoimentos(corpo) {
     try { a = await tirarDaEspera(corpo.de, corpo.id); }
     catch (e) { if (e.publico) return { status: 400, json: { erro: e.message } }; throw e; }
     if (corpo.acao === "depoimento-recusar") return { status: 200, json: { ok: true, depoimentos: lista } };
+    await redis("HSETNX", "cubinhos:auto:" + a.de, "depoimento", String(Date.now())).catch(() => {});   // missão "Deixe um depoimento" (lib/missoes.js)
     const dela = lista.find(x => x.de === a.de);
     if (dela) Object.assign(dela, { nick: a.nick, texto: a.texto, data: a.data, ativo: true });
     else lista.unshift({ id: a.id, de: a.de, nick: a.nick, texto: a.texto, item: "", ativo: true, data: a.data });

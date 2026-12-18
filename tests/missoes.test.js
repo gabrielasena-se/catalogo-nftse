@@ -11,6 +11,8 @@ const exec = ([c, k, ...r]) => {
   if (c === 'HMGET') return r.map((f) => (dados.get(k) || {})[f] ?? null);
   if (c === 'HGET') return (dados.get(k) || {})[r[0]] ?? null;
   if (c === 'HKEYS') return Object.keys(dados.get(k) || {});
+  if (c === 'HVALS') return Object.values(dados.get(k) || {});
+  if (c === 'HGETALL') return Object.entries(dados.get(k) || {}).flat();
   if (c === 'HLEN') return Object.keys(dados.get(k) || {}).length;
   if (c === 'SCARD') return (dados.get(k) || new Set()).size;
   if (c === 'HDEL') { delete h(k)[r[0]]; return 1; }
@@ -28,10 +30,12 @@ const publico = (e) => e.publico === true;
 const PASSEIOS = ['visuais', 'quarto', 'efeitos', 'baloes'];
 const das = async (id, ids) => { const e = await estadoMissoes(id); return ids.map((x) => e.find((m) => m.id === x)); };
 
-test('valores combinados: 16 missões, 150 Cubos no total', () => {
+test('valores combinados: 23 missões, 245 Cubos no total', () => {
   assert.deepEqual(MISSOES.map((m) => [m.id, m.cubos, m.meta]), [...['site', 'servidor', 'checkin1', 'verificacao', ...PASSEIOS, 'sacola'].map((x) => [x, 5, 1]),
-    ['carteira', 20, 1], ['visual', 10, 1], ['favoritos', 10, 5], ['checkin5', 5, 5], ['checkin10', 10, 10], ['checkin20', 20, 20], ['checkin30', 30, 30]]);
-  assert.equal(MISSOES.reduce((s, m) => s + m.cubos, 0), 150);
+    ['carteira', 20, 1], ['visual', 10, 1], ['favoritos', 10, 5],
+    ['depoimento', 10, 1], ['compra', 30, 1], ['bilhete', 5, 1], ['caixacomum', 5, 1], ['caixarara', 10, 1], ['caixaepica', 15, 1], ['caixalendaria', 20, 1],
+    ['checkin5', 5, 5], ['checkin10', 10, 10], ['checkin20', 20, 20], ['checkin30', 30, 30]]);
+  assert.equal(MISSOES.reduce((s, m) => s + m.cubos, 0), 245);
   assert.deepEqual(MISSOES.filter((m) => m.passeio).map((m) => m.id), PASSEIOS);
 });
 
@@ -156,4 +160,52 @@ test('se o banco falhar ao lançar os Cubos, a missão continua por receber', as
   quebrarMov = false;
   assert.equal((await receberMissao(id, 'visual')).ganhou, 10);
   assert.equal(cubos(id), 10);
+});
+
+const mov = (id, m) => { h('cubinhos:mov:' + id)[m.id] = JSON.stringify({ t: Date.now(), dourados: 0, ...m }); };
+const feitas = async (id, ids) => (await das(id, ids)).map((m) => m.feito >= m.meta);
+
+test('depoimento: só conta depois de aprovado (marca do admin ou lista da página)', async () => {
+  const id = '818181', antigo = '828282';
+  await assert.rejects(receberMissao(id, 'depoimento'), publico);
+  h('cubinhos:auto:' + id).depoimento = '1';   // o que o admin grava ao aprovar
+  assert.equal((await receberMissao(id, 'depoimento')).ganhou, 10);
+  dados.set('site:depoimentos', JSON.stringify([{ id: 'x', de: antigo, nick: 'A', texto: 't' }, { id: 'y', nick: 'Sem conta', texto: 't' }]));
+  assert.equal((await receberMissao(antigo, 'depoimento')).ganhou, 10);
+  await assert.rejects(receberMissao('838383', 'depoimento'), publico);   // depoimento sem "de" não vale para ninguém
+});
+
+test('primeira compra: pelo Discord da venda paga no site ou pelo nome ligado no Finanças', async () => {
+  const id = '848484', outro = '858585';
+  await assert.rejects(receberMissao(id, 'compra'), publico);
+  h('financas:registros').v1 = JSON.stringify({ tipo: 'venda', discordId: id, valor: 10 });
+  h('financas:registros').v2 = JSON.stringify({ tipo: 'despesa', discordId: outro, valor: 10 });   // despesa não é compra
+  assert.equal((await receberMissao(id, 'compra')).ganhou, 30);
+  await assert.rejects(receberMissao(outro, 'compra'), publico);
+  h('financas:registros').v3 = JSON.stringify({ tipo: 'venda', comprador: '  Fulano ', valor: 5 });
+  h('cubinhos:vinculos').fulano = JSON.stringify({ id: outro, nick: 'Fulano' });
+  assert.equal((await receberMissao(outro, 'compra')).ganhou, 30);
+});
+
+test('bilhete e caixas: só a compra conta, e a raridade vem da cor da caixa', async () => {
+  const id = '868686';
+  const CX = ['caixacomum', 'caixarara', 'caixaepica', 'caixalendaria'];
+  assert.deepEqual(await feitas(id, ['bilhete', ...CX]), [false, false, false, false, false]);
+  // prêmio e reembolso entram com sinal positivo: não contam como abrir nem como comprar bilhete
+  mov(id, { id: 'p1', cubinhos: 800, tipo: 'premio', caixa: 'lendaria' });
+  mov(id, { id: 'r1', cubinhos: 2400, tipo: 'reembolso', caixa: 'lendaria', cor: 'dourado' });
+  mov(id, { id: 'b0', cubinhos: 300, tipo: 'bilhete' });
+  assert.deepEqual(await feitas(id, ['bilhete', ...CX]), [false, false, false, false, false]);
+  mov(id, { id: 'b1', cubinhos: -100, tipo: 'bilhete', sorteio: 's1', qtd: 1 });
+  mov(id, { id: 'c1', cubinhos: -1200, tipo: 'caixa', caixa: 'qualquer', cor: 'rosa' });
+  h('recompensas:caixas').velha = JSON.stringify({ id: 'velha', cor: 'azul' });   // abertura antiga, sem a cor guardada
+  mov(id, { id: 'c2', cubinhos: -600, tipo: 'caixa', caixa: 'velha' });
+  assert.deepEqual(await feitas(id, ['bilhete', ...CX]), [true, false, true, true, false]);
+  mov(id, { id: 'c3', cubinhos: -600, tipo: 'caixa', caixa: 'sumiu' });   // caixa apagada do cadastro: conta como Comum
+  mov(id, { id: 'c4', cubinhos: -2400, tipo: 'caixa', caixa: 'x', cor: '__proto__' });
+  assert.deepEqual(await feitas(id, CX), [true, true, true, false]);
+  const antes = cubos(id);
+  for (const m of ['bilhete', 'caixacomum', 'caixarara', 'caixaepica']) await receberMissao(id, m);
+  await assert.rejects(receberMissao(id, 'caixalendaria'), publico);
+  assert.equal(cubos(id) - antes, 5 + 5 + 10 + 15);
 });
