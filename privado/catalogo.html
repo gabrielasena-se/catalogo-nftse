@@ -11576,7 +11576,7 @@ const TELA_MISSOES = {
     icone: `<path d="M12 3 19.500 6v5.500c0 4.600-3.100 8-7.500 9.500-4.400-1.500-7.500-4.900-7.500-9.500V6z"/><path d="m8.800 12 2.300 2.300 4.200-4.500"/>` },
   visuais: { titulo: "Explore os Visuais", texto: "Conheça as roupas e os acessórios do catálogo.", botao: "Ver Visuais", ir: () => irCatalogo("roupa"),
     icone: `<path d="M8.500 4 4 6.300 2.800 11l3.200.8V20h12v-8.200l3.200-.8L20 6.300 15.500 4a3.500 3.500 0 0 1-7 0z"/>` },
-  quarto: { titulo: "Experimente o Simulador de Quarto", texto: "Veja como os mobis ficam dentro de um quarto.", botao: "Abrir simulador", ir: () => abrirSimulador("furni", "quartoMobi"),
+  quarto: { titulo: "Experimente o Simulador de Quarto", texto: "Veja como os mobis ficam dentro de um quarto.", botao: "Abrir simulador", ir: () => abrirSimulador("furni", "quartoMobi", "sofa-almofadas"),
     icone: `<path d="M12 3.500 20.500 8v8.500L12 21l-8.500-4.500V8z"/><path d="M3.500 8 12 12.300 20.500 8M12 12.300V21"/>` },
   efeitos: { titulo: "Teste um efeito", texto: "Veja como ele fica no seu avatar.", botao: "Testar efeito", ir: () => abrirSimulador("efeito", "quartoEfeito"),
     icone: `<path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900z"/><path d="M18.500 15.500v5M16 18h5M18.500 3.500v3M17 5h3"/>` },
@@ -11757,11 +11757,13 @@ function irParaMissoes(vezes = 40){
   else if (vezes) setTimeout(irParaMissoes, 150, vezes - 1);
 }
 // Abre um item que tenha o simulador (quarto, efeito ou balão) e desce até ele
-function abrirSimulador(tipo, idCaixa){
+// (preferido: um item escolhido; se ele sair do catálogo, sorteia entre os outros)
+function abrirSimulador(tipo, idCaixa, preferido){
   const tem = { furni: i => MEDIDAS_MOBIS[i.slug], efeito: i => EFEITOS_QUARTO[i.slug], balao: i => ESTILOS_BALAO[i.slug] }[tipo];
   const opcoes = CATALOGO.filter(i => i.tipo === tipo && tem(i));
   if (!opcoes.length) { irCatalogo(tipo); return; }
-  location.hash = "#item/" + opcoes[Math.floor(Math.random() * opcoes.length)].slug;
+  const escolhido = opcoes.find(i => i.slug === preferido) || opcoes[Math.floor(Math.random() * opcoes.length)];
+  location.hash = "#item/" + escolhido.slug;
   let mexeu = false;
   const parar = () => { mexeu = true; };
   ["wheel", "touchstart", "keydown"].forEach(e => addEventListener(e, parar, { once: true, passive: true }));
