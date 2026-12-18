@@ -57,6 +57,8 @@ export default async function handler(req, res) {
     conta.extrato = conta.extrato.map(({ id, ...x }) => x);   // o id interno do bônus fica só no admin
     conta.checkin = await estadoCheckin(sessao.discordUserId).catch(() => null);   // pop-up do dia, ao abrir o site
     conta.passeios = await passeiosQueFaltam(sessao.discordUserId).catch(() => null);   // missões de passeio ainda por fazer
+    // missões concluídas e ainda não recebidas: o site avisa no sininho (uma vez por missão)
+    conta.missoesProntas = await estadoMissoes(sessao.discordUserId).then(l => (l || []).filter(m => !m.recebida && m.feito >= m.meta).map(({ id, cubos }) => ({ id, cubos }))).catch(() => null);
     return res.status(200).json({ ok: true, ...conta });
   }
 

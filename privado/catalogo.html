@@ -1291,6 +1291,10 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .avisos-pilha{position:fixed;right:16px;top:16px;transition:top .2s;z-index:90;display:flex;flex-direction:column;gap:10px;max-width:min(340px,calc(100vw - 32px))}
 .aviso-venda{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(20,28,58,.96);border:1px solid rgba(181,108,255,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 14px rgba(181,108,255,.25);cursor:pointer;animation:avisoEntra .35s ease-out}
 .aviso-venda img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.notif-louros{position:relative;flex:none;display:grid;place-items:center;width:46px;height:40px;margin:0 1px;filter:drop-shadow(0 2px 6px rgba(70,170,255,.35))}
+.notif-louros img{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;object-fit:contain;background:none!important;border-radius:0!important}
+.sino-lista .notif-louros{align-self:center}
+.notif-louros b{position:relative;margin-top:-3px;color:#fff;font-size:15px;font-weight:800;line-height:1}
 .notif-cubos img{object-fit:contain;background:none!important;border-radius:0;filter:drop-shadow(0 0 6px rgba(95,230,255,.55))}
 /* aviso de Cubos ganhos: destaque ciano (a cor dos Cubos), com um brilho que passa uma vez ao entrar */
 .aviso-venda.notif-cubos{position:relative;overflow:hidden;border:1.5px solid rgba(95,230,255,.75);background:linear-gradient(135deg,rgba(14,52,78,.97),rgba(28,18,64,.97));box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 20px rgba(95,230,255,.35)}
@@ -11671,7 +11675,7 @@ async function contarPasseio(id){
     const r = await apiFetch(API_BASE + "/api/sessao/missao", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ passeio: id }) });
     const x = await r.json().catch(() => ({}));
     if (!r.ok || !x.ok) throw new Error();
-    if (x.concluida) mostrarAviso({ tipo: "missao", missao: id, cubos: x.cubos });
+    if (x.concluida) avisarMissoesProntas([{ id, cubos: x.cubos }]);
   } catch (e) { passeios.add(id); }   // não deu: tenta de novo na próxima vez que a pessoa passar ali
 }
 function vigiarPasseio(id, el){
@@ -11684,11 +11688,24 @@ function vigiarPasseio(id, el){
   }, { rootMargin: "-25% 0px -25% 0px" });   // precisa chegar ao meio da tela
   olho.observe(el);
 }
+// Missão concluída vira notificação no sininho (e aparece na tela), uma vez por missão neste navegador.
+// Várias de uma vez viram um aviso só. A lista vem do servidor ao abrir o site e a cada 10 min (missoesProntas).
+const CHAVE_MISSOES_AVISADAS = "nftse_missoes_avisadas_v1";
+function avisarMissoesProntas(lista){
+  if (!Array.isArray(lista)) return;
+  const avisadas = lerLocal(CHAVE_MISSOES_AVISADAS, []), ja = new Set(Array.isArray(avisadas) ? avisadas : []);
+  const novas = lista.filter(m => m && Object.hasOwn(TELA_MISSOES, m.id) && !ja.has(m.id) && m.cubos > 0);
+  if (!novas.length) return;
+  gravarLocal(CHAVE_MISSOES_AVISADAS, [...ja, ...novas.map(m => m.id)].slice(-40));
+  const cubos = novas.reduce((t, m) => t + m.cubos, 0);
+  adicionarNotif([novas.length === 1 ? { id: "ms" + novas[0].id, tipo: "missao", missao: novas[0].id, cubos, quando: Date.now() }
+    : { id: "ms" + novas.map(m => m.id).join("."), tipo: "missao", qtd: novas.length, cubos, quando: Date.now() }], true);
+}
 // O aviso espera as janelas fecharem, para não ficar atrás do fundo escuro
 function avisarMissao(id, cubos, vezes = 240){
   setTimeout(() => {
     if (document.querySelector(".convite-fundo,.ck-voo") && vezes) avisarMissao(id, cubos, vezes - 1);
-    else mostrarAviso({ tipo: "missao", missao: id, cubos });
+    else avisarMissoesProntas([{ id, cubos }]);
   }, 1000);
 }
 // Recompensas, já nas Missões (espera a página carregar)
@@ -18638,7 +18655,7 @@ async function buscarSaldoCubinhos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); receberPasseios(c.passeios); oferecerCheckin(c.checkin); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); receberPasseios(c.passeios); avisarMissoesProntas(c.missoesProntas); oferecerCheckin(c.checkin); }
   } catch (e) {}
   buscandoCubinhos = false;
 }
@@ -18710,7 +18727,8 @@ let notificacoes = lerLocal(CHAVE_NOTIF, []);
 const itemPorSlug = slug => CATALOGO.find(i => i.slug === slug);
 
 function textoNotif(n){
-  if (n.tipo === "missao") return `${TELA_MISSOES[n.missao].titulo}: receba <b>${fmtCub(n.cubos)} Cubos</b> em Recompensas.`;
+  if (n.tipo === "missao") return n.qtd > 1 ? `Você concluiu ${n.qtd} missões: receba <b>${fmtCub(n.cubos)} Cubos</b> em Recompensas.`
+    : `${esc(Object.hasOwn(TELA_MISSOES, n.missao) ? TELA_MISSOES[n.missao].titulo : "Missão")}: receba <b>${fmtCub(n.cubos)} Cubos</b> em Recompensas.`;
   const it = itemPorSlug(n.slug), nome = `<b>${esc(it ? it.pt : n.slug)}</b>`;
   if (n.tipo === "venda") return `${nome} foi vendido${n.vezes > 1 ? ` ${n.vezes} vezes` : ""}. ${n.restam ? `Restam ${n.restam} ${n.restam === 1 ? "oferta" : "ofertas"}!` : "Não restam ofertas à venda."}`;
   if (n.tipo === "baixou") return `O preço de ${nome} baixou: <s class="preco-antigo">${fmtPreco(n.de)}</s> → <b class="preco-novo">${fmtPreco(n.para)}</b>`;
@@ -18746,6 +18764,7 @@ const CHAVE_SILENCIO = "nftse_notif_silencio_v1";
 const GRUPOS_NOTIF = [
   ["venda", "Produtos vendidos", "Quando um item é vendido no mercado global de NFTs."],
   ["cubos", "Cubos", "Compras, bônus, prêmios e Cubos perto de expirar."],
+  ["missao", "Missões", "Quando você conclui uma missão e tem Cubos para receber."],
   ["favoritos", "Preço baixou nos favoritos", "Também quando um favorito volta a ter ofertas ou está acabando."],
   ["precos", "Atualização de preços", "O aviso amarelo de preços atualizados."],
   ["novidade", "Novidades no catálogo", "Itens que acabaram de entrar."],
@@ -18758,8 +18777,10 @@ let silenciadas = new Set((Array.isArray(lerLocal(CHAVE_SILENCIO, [])) ? lerLoca
 const notifSilenciada = n => silenciadas.has(grupoNotif(n.tipo));
 const URL_SEGURA = u => typeof u === "string" && /^(https:\/\/|\/)[^\s"'<>]+$/.test(u);
 // imagem de cada notificação (a do item, quando tem; senão uma arte do tipo)
+// Missão: a coroa de louros com os Cubos a receber no meio (como no bloco de Missões)
+const louroNotif = n => `<span class="notif-louros" aria-hidden="true"><img src="/missoes/louros.webp" alt=""><b>${Math.max(0, Math.floor(Number(n.cubos) || 0))}</b></span>`;
 function arteNotif(n){
-  if (n.tipo === "cubos" || n.tipo === "missao" || n.tipo === "nivel" || n.tipo === "vencendo") return ARTE_CUBO;
+  if (n.tipo === "cubos" || n.tipo === "nivel" || n.tipo === "vencendo") return ARTE_CUBO;
   const it = itemPorSlug(n.slug);
   if (it) return arteDoItem(it);
   if (URL_SEGURA(n.imagem)) return n.imagem;
@@ -18800,9 +18821,9 @@ function mostrarAviso(n){
   const dias = Math.floor((Date.now() - n.quando) / 864e5);
   const hora = n.tipo === "venda" && n.quando ? ` · <span class="aviso-hora">${dias >= 1 ? `há ${dias} ${dias === 1 ? "dia" : "dias"}` : quandoNotif(n.quando)}</span>` : "";
   const el = document.createElement("div");
-  el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : n.tipo === "cubos" ? " notif-cubos" : "");
+  el.className = "aviso-venda" + (n.tipo === "baixou" ? " aviso-destaque" : n.tipo === "precos" ? " aviso-precos" : n.tipo === "cubos" ? " notif-cubos" : n.tipo === "missao" ? " notif-missao" : "");
   if (n.tipo === "precos") el.innerHTML = `<span class="aviso-icone" aria-hidden="true">↻</span><p>Preços do mercado atualizados <span class="aviso-hora">às <b>${esc(n.hora)}</b></span></p><button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
-  else el.innerHTML = `${arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${hora}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
+  else el.innerHTML = `${n.tipo === "missao" ? louroNotif(n) : arte ? `<img src="${esc(arte)}" alt="">` : n.tipo === "precos" ? `<span class="aviso-icone" aria-hidden="true">↻</span>` : ""}<div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""}${hora}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
     <button type="button" class="aviso-fechar" aria-label="Fechar">✕</button>`;
   const sair = () => { el.classList.add("saindo"); setTimeout(() => el.remove(), 300); };
   el.querySelector(".aviso-fechar").onclick = e => { e.stopPropagation(); sair(); };
@@ -18845,7 +18866,7 @@ async function atualizarCubos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); avisarMissoesProntas(c.missoesProntas); }
   } catch (e) {}
 }
 
@@ -18865,8 +18886,8 @@ function desenharSino(){
   painel.innerHTML = `<div class="sino-topo"><b>Notificações</b><span class="sino-acoes">${notificacoes.length ? `<button type="button" class="sino-limpar" id="sinoLimpar">Limpar todas</button>` : ""}<button type="button" class="sino-limpar sino-silenciar" id="sinoSilenciar" aria-label="Silenciar notificações${silenciadas.size ? ` (${silenciadas.size} silenciadas)` : ""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 9.6-4.8M18 10.5v6l1.5 2h-12"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0M4 4l16 16"/></svg>Silenciar${silenciadas.size ? ` (${silenciadas.size})` : ""}</button></span></div>
     ${notificacoes.length ? `<ul class="sino-lista">${notificacoes.map(n => {
       const arte = arteNotif(n);
-      return `<li class="${n.lida ? "" : "nao-lida"}${n.tipo === "baixou" ? " sino-destaque" : n.tipo === "cubos" ? " notif-cubos" : ""}" data-notif="${esc(n.id)}">
-        ${arte ? `<img src="${esc(arte)}" alt="" loading="lazy">` : `<span class="sino-sem-img"></span>`}
+      return `<li class="${n.lida ? "" : "nao-lida"}${n.tipo === "baixou" ? " sino-destaque" : n.tipo === "cubos" ? " notif-cubos" : n.tipo === "missao" ? " notif-missao" : ""}" data-notif="${esc(n.id)}">
+        ${n.tipo === "missao" ? louroNotif(n) : arte ? `<img src="${esc(arte)}" alt="" loading="lazy">` : `<span class="sino-sem-img"></span>`}
         <div><span class="aviso-rot">${ROTULO_NOTIF[n.tipo] || ""} · ${quandoNotif(n.quando)}${pctBaixou(n)}</span><p>${textoNotif(n)}</p></div>
         <button type="button" class="sino-apagar" data-apagar="${esc(n.id)}" aria-label="Apagar notificação">✕</button></li>`;
     }).join("")}</ul>` : `<p class="sino-vazio">Nenhuma notificação por aqui. Quando um item for vendido, chegar novidade, um favorito mudar de preço, abrir um sorteio ou você ganhar Cubos, avisamos aqui.</p>`}`;
@@ -21694,6 +21715,7 @@ function fecharBuscaCompacta(devolverFoco){
   const marca = document.querySelector(".topo .marca"); if (!marca) return;
   const LISTA = [
     { titulo: "Check-in diário", texto: "Colecione até 20 Cubos a cada 7 dias!", href: "#recompensas", convite: "cubinhos", img: "/anuncios/checkin.webp?v=2", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"], holo: true },
+    { titulo: "Missões disponíveis", texto: "Complete missões e ganhe até 150 Cubos!", href: "#recompensas", convite: "cubinhos", missoes: true, img: "/missoes/louros.webp", po: ["#7ff0ff", "#bfe9ff", "#4fb4f2", "#ffffff"] },
     { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
     { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-rara.webp", po: CORES_BRILHO_CAIXA.azul },
     { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp", po: CORES_BRILHO_CAIXA.dourado }
@@ -21701,7 +21723,7 @@ function fecharBuscaCompacta(devolverFoco){
   const caixa = document.createElement("div");
   caixa.className = "anuncios"; caixa.setAttribute("role", "region"); caixa.setAttribute("aria-label", "Novidades da NFT-SE");
   caixa.innerHTML = `<div class="anuncios-janela">${LISTA.map((a, i) => `
-      <a class="anuncio${a.holo ? " anuncio-holo" : ""}${i ? "" : " atual"}" href="${esc(a.href)}"${a.convite ? ` data-convite-anuncio="${esc(a.convite)}"` : ""}${i ? ` tabindex="-1" aria-hidden="true"` : ""}>
+      <a class="anuncio${a.holo ? " anuncio-holo" : ""}${i ? "" : " atual"}" href="${esc(a.href)}"${a.convite ? ` data-convite-anuncio="${esc(a.convite)}"` : ""}${a.missoes ? " data-anuncio-missoes" : ""}${i ? ` tabindex="-1" aria-hidden="true"` : ""}>
         <span class="anuncio-arte"><img src="${esc(a.img)}" alt="" loading="lazy"></span><span class="anuncio-txt"><b>${esc(a.titulo)}</b><span>${esc(a.texto)}</span></span></a>`).join("")}</div>
     <span class="anuncios-pontos">${LISTA.map((a, i) => `<button type="button" class="anuncios-ponto${i ? "" : " atual"}" aria-label="Mostrar: ${esc(a.titulo)} (para a troca)"${i ? "" : ` aria-current="true"`}><i></i></button>`).join("")}</span>`;
   marca.after(caixa);
@@ -21740,6 +21762,11 @@ function fecharBuscaCompacta(devolverFoco){
   pontos.forEach((p, i) => p.addEventListener("click", () => { pausado = true; mostrar(i); }));
   // visitante: "Cubos" mostra o convite (a página de Cubos pede o login)
   caixa.addEventListener("click", e => { const a = e.target.closest("[data-convite-anuncio]"); if (a && VISITANTE) { e.preventDefault(); mostrarConvite(a.dataset.conviteAnuncio); } });
+  // Missões: leva direto ao bloco, em Recompensas
+  caixa.querySelector("[data-anuncio-missoes]")?.addEventListener("click", e => {
+    if (VISITANTE || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); location.hash = "#recompensas"; irParaMissoes();
+  });
   // check-in: se o de hoje ainda falta, o anúncio abre o pop-up na hora; se já foi feito, leva a Recompensas
   caixa.querySelector(".anuncio-holo").addEventListener("click", e => {
     if (VISITANTE || !checkinHoje || checkinHoje.feito || !Array.isArray(checkinHoje.cubos) || e.ctrlKey || e.metaKey || e.shiftKey) return;
