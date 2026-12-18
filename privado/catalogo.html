@@ -1294,6 +1294,7 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .notif-louros{position:relative;flex:none;display:grid;place-items:center;width:46px;height:40px;margin:0 1px;filter:drop-shadow(0 2px 6px rgba(70,170,255,.35))}
 .notif-louros img{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0!important;object-fit:contain;background:none!important;border-radius:0!important}
 .sino-lista .notif-louros{align-self:center}
+.notif-louros svg{position:relative;margin-top:-3px;width:18px;height:18px;fill:none;stroke:#e9f9ff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .notif-louros b{position:relative;margin-top:-3px;color:#fff;font-size:15px;font-weight:800;line-height:1}
 .notif-cubos img{object-fit:contain;background:none!important;border-radius:0;filter:drop-shadow(0 0 6px rgba(95,230,255,.55))}
 /* aviso de Cubos ganhos: destaque ciano (a cor dos Cubos), com um brilho que passa uma vez ao entrar */
@@ -11588,6 +11589,7 @@ function missoesHTML(lista, mostrarCompletas){
   if (!mostrarCompletas || !msOrdem.length) { msAbertas = false; msOrdem = [...ms].sort((a, b) => grupo(a) - grupo(b)).map(m => m.id); }
   ms.sort((a, b) => msOrdem.indexOf(a.id) - msOrdem.indexOf(b.id));
   const prontas = ms.filter(m => m.recebida || m.feito >= m.meta).length;
+  anotarConcluidas(ms.filter(m => m.recebida || m.feito >= m.meta).map(m => m.id));
   if (!ms.length || ms.every(m => m.recebida) && !mostrarCompletas) return "";
   // o texto do topo acompanha o momento: começando, com Cubos para receber, no meio do caminho e tudo recebido
   const soma = l => l.reduce((t, m) => t + m.cubos, 0), disponiveis = ms.filter(m => !m.recebida && m.feito >= m.meta), recebidas = ms.filter(m => m.recebida);
@@ -11691,15 +11693,24 @@ function vigiarPasseio(id, el){
 // Missão concluída vira notificação no sininho (e aparece na tela), uma vez por missão neste navegador.
 // Várias de uma vez viram um aviso só. A lista vem do servidor ao abrir o site e a cada 10 min (missoesProntas).
 const CHAVE_MISSOES_AVISADAS = "nftse_missoes_avisadas_v1";
-function avisarMissoesProntas(lista){
+// missões já concluídas (recebidas ou não): o total é o número da coroa, igual ao do bloco de Missões
+let missoesConcluidas = null;
+function anotarConcluidas(ids){
+  if (!Array.isArray(ids)) return;
+  missoesConcluidas = missoesConcluidas || new Set();
+  ids.forEach(id => { if (Object.hasOwn(TELA_MISSOES, id)) missoesConcluidas.add(id); });
+}
+function avisarMissoesProntas(lista, concluidas){
   if (!Array.isArray(lista)) return;
+  anotarConcluidas(concluidas);
+  anotarConcluidas(lista.map(m => m && m.id));
   const avisadas = lerLocal(CHAVE_MISSOES_AVISADAS, []), ja = new Set(Array.isArray(avisadas) ? avisadas : []);
   const novas = lista.filter(m => m && Object.hasOwn(TELA_MISSOES, m.id) && !ja.has(m.id) && m.cubos > 0);
   if (!novas.length) return;
   gravarLocal(CHAVE_MISSOES_AVISADAS, [...ja, ...novas.map(m => m.id)].slice(-40));
-  const cubos = novas.reduce((t, m) => t + m.cubos, 0);
-  adicionarNotif([novas.length === 1 ? { id: "ms" + novas[0].id, tipo: "missao", missao: novas[0].id, cubos, quando: Date.now() }
-    : { id: "ms" + novas.map(m => m.id).join("."), tipo: "missao", qtd: novas.length, cubos, quando: Date.now() }], true);
+  const cubos = novas.reduce((t, m) => t + m.cubos, 0), nivel = missoesConcluidas.size;
+  adicionarNotif([novas.length === 1 ? { id: "ms" + novas[0].id, tipo: "missao", missao: novas[0].id, cubos, nivel, quando: Date.now() }
+    : { id: "ms" + novas.map(m => m.id).join("."), tipo: "missao", qtd: novas.length, cubos, nivel, quando: Date.now() }], true);
 }
 // O aviso espera as janelas fecharem, para não ficar atrás do fundo escuro
 function avisarMissao(id, cubos, vezes = 240){
@@ -18655,7 +18666,7 @@ async function buscarSaldoCubinhos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); receberPasseios(c.passeios); avisarMissoesProntas(c.missoesProntas); oferecerCheckin(c.checkin); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); receberPasseios(c.passeios); avisarMissoesProntas(c.missoesProntas, c.missoesConcluidas); oferecerCheckin(c.checkin); }
   } catch (e) {}
   buscandoCubinhos = false;
 }
@@ -18777,8 +18788,9 @@ let silenciadas = new Set((Array.isArray(lerLocal(CHAVE_SILENCIO, [])) ? lerLoca
 const notifSilenciada = n => silenciadas.has(grupoNotif(n.tipo));
 const URL_SEGURA = u => typeof u === "string" && /^(https:\/\/|\/)[^\s"'<>]+$/.test(u);
 // imagem de cada notificação (a do item, quando tem; senão uma arte do tipo)
-// Missão: a coroa de louros com os Cubos a receber no meio (como no bloco de Missões)
-const louroNotif = n => `<span class="notif-louros" aria-hidden="true"><img src="/missoes/louros.webp" alt=""><b>${Math.max(0, Math.floor(Number(n.cubos) || 0))}</b></span>`;
+// Missão: a coroa de louros com o total de missões concluídas no meio (como no bloco de Missões)
+// (avisos antigos, sem o total guardado, mostram o ✓)
+const louroNotif = n => `<span class="notif-louros" aria-hidden="true"><img src="/missoes/louros.webp" alt="">${Number.isInteger(n.nivel) && n.nivel > 0 ? `<b>${Math.min(n.nivel, 99)}</b>` : `<svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7.5"/></svg>`}</span>`;
 function arteNotif(n){
   if (n.tipo === "cubos" || n.tipo === "nivel" || n.tipo === "vencendo") return ARTE_CUBO;
   const it = itemPorSlug(n.slug);
@@ -18866,7 +18878,7 @@ async function atualizarCubos(){
   try {
     const r = await apiFetch(API_BASE + "/api/sessao/cubinhos", { method: "POST" });
     const c = await r.json();
-    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); avisarMissoesProntas(c.missoesProntas); }
+    if (r.ok && c.ok) { saldoCubinhos = c.saldo; mostrarSaldoCubinhos(); checarCubosNovos(c); checarNivel(c); avisarMissoesProntas(c.missoesProntas, c.missoesConcluidas); }
   } catch (e) {}
 }
 
