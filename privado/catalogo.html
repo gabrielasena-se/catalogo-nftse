@@ -2968,10 +2968,12 @@ html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone[aria-pressed
   .anuncio:hover{background:rgba(255,255,255,.06)}
   .anuncio:focus-visible{outline:2px solid #3fd8ff;outline-offset:-2px}
   .anuncio img{width:34px;height:34px;object-fit:contain;flex:none}
+  .anuncio img[src^="/anuncios/checkin.webp"]{position:relative;left:4px}   /* o dardo puxa a imagem para a direita: o alvo fica no centro, como os outros */
   .anuncio-txt{display:flex;flex-direction:column;min-width:0;line-height:1.25}
   .anuncio-txt b{color:#fff;font:800 13.5px var(--corpo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .anuncio-txt span{font-size:12.5px;color:#a9b8d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .anuncio img{width:40px}
+  .anuncio img[src="/missoes/louros.webp"]{padding:2px 3px}   /* os louros enchem o quadro todo: menores, no tamanho dos outros */
   .anuncios-pontos{display:flex;flex:none}
   .anuncios-ponto{display:grid;place-items:center;width:18px;height:32px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
   .anuncios-ponto i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);transition:background-color .3s}
