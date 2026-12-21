@@ -12140,7 +12140,7 @@ function urnaHTML(s){
   recUrna.id = s.id; recUrna.faixa = faixa;
   // urna em camadas (kit V3 do GPT, 14/12), todas no mesmo quadro 380×410 e sem mexer na transparência:
   // base, vidro de trás, pilha de bilhetes da faixa (nenhuma quando vazia) e o vidro da frente por cima
-  const pilha = f => f ? `/urna/v3/pilha-${URNA_ARTES[f]}.webp?v=2` : "";
+  const pilha = f => f ? `/urna/v3/pilha-${URNA_ARTES[f]}.webp?v=3` : "";
   return `
         <div class="rec-urna-arte" data-rec-urna>
           ${ambienteUrna()}
@@ -12162,7 +12162,7 @@ function ambienteUrna(){
 function animarUrna(qtd){
   const caixa = app.querySelector("[data-rec-urna]");
   if (!caixa || !qtd || !caixa.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const cores = ["azul", "roxo", "rosa", "amarelo"];
+  const cores = ["azul", "roxo", "prata", "ciano", "amarelo"];
   const k = caixa.clientWidth / 118;   // os deslocamentos abaixo foram medidos numa urna de 118 px de largura
   // 14/12: o bilhete desce EM PÉ pela fenda da tampa. Duas partes:
   //  1) por fora: um bilhete do tamanho da fenda numa "janela" que termina na linha da fenda (.rec-urna-entra,
@@ -12172,7 +12172,7 @@ function animarUrna(qtd){
   if (!janela) { janela = document.createElement("div"); janela.className = "rec-urna-entra"; janela.setAttribute("aria-hidden", "true"); caixa.appendChild(janela); }
   const tempo = { duration: 1900, easing: "cubic-bezier(.45,.05,.55,1)", fill: "both" };
   for (let i = 0; i < Math.min(qtd, 5); i++) {
-    const src = `/urna/bilhete-${cores[i % cores.length]}.webp`, delay = i * 320;
+    const src = `/urna/bilhete-${cores[i % cores.length]}.webp?v=2`, delay = i * 320;
     const fora = document.createElement("img");
     fora.className = "rec-urna-bilhete-fora"; fora.alt = ""; fora.src = src;
     janela.appendChild(fora);
@@ -12351,7 +12351,7 @@ function ligarRecompensas(){
         const m = document.getElementById("recSortMsg");
         if (m) {
           // o nosso bilhete (o mesmo da urna) no lugar do emoji
-          const ic = document.createElement("img"); ic.src = "/urna/bilhete-azul.webp"; ic.alt = ""; ic.className = "rec-msg-ic";
+          const ic = document.createElement("img"); ic.src = "/urna/bilhete-azul.webp?v=2"; ic.alt = ""; ic.className = "rec-msg-ic";
           m.textContent = `Pronto! ${plural(comprou, "Seu bilhete está", `Seus ${comprou} bilhetes estão`)} no sorteio. Boa sorte!`;
           m.prepend(ic); m.classList.add("ok", "rec-msg-bilhete");
         }
