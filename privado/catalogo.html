@@ -2974,6 +2974,7 @@ html.com-lateral .categorias-fixas .subcategorias-editor .opt-icone[aria-pressed
   .anuncio-txt span{font-size:12.5px;color:#a9b8d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .anuncio img{width:40px}
   .anuncio img[src="/missoes/louros.webp"]{padding:2px 3px}   /* os louros enchem o quadro todo: menores, no tamanho dos outros */
+  .anuncio img[src^="/anuncios/bilhetes.webp"]{padding:2px}   /* os bilhetes iam de ponta a ponta: menores, no tamanho dos outros */
   .anuncios-pontos{display:flex;flex:none}
   .anuncios-ponto{display:grid;place-items:center;width:18px;height:32px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
   .anuncios-ponto i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.22);transition:background-color .3s}
@@ -18852,7 +18853,7 @@ function arteNotif(n){
   const it = itemPorSlug(n.slug);
   if (it) return arteDoItem(it);
   if (URL_SEGURA(n.imagem)) return n.imagem;
-  return n.tipo === "sorteio" ? "/anuncios/bilhetes.webp" : n.tipo === "loja" ? ARTE_CUBO : "";
+  return n.tipo === "sorteio" ? "/anuncios/bilhetes.webp?v=2" : n.tipo === "loja" ? ARTE_CUBO : "";
 }
 // para onde leva o clique na notificação
 function abrirNotif(n){
@@ -21786,7 +21787,7 @@ function fecharBuscaCompacta(devolverFoco){
     { titulo: "Missões disponíveis", texto: "Complete missões e ganhe até 245 Cubos!", href: "#recompensas", convite: "cubinhos", missoes: true, img: "/missoes/louros.webp", po: ["#7ff0ff", "#bfe9ff", "#4fb4f2", "#ffffff"] },
     { titulo: "Ganhe Cubos em toda compra", texto: "Junte Cubos, suba de nível e troque por prêmios", href: "#cubos", convite: "cubinhos", img: "/cubinhos/pilha-320.webp", po: ["#7ff0ff", "#ff8fe6", "#c79bff", "#ffffff"] },
     { titulo: "Caixas Misteriosas", texto: "Abra uma caixa com seus Cubos e leve Cubos ou itens NFT", href: "#recompensas", img: "/anuncios/caixa-rara.webp", po: CORES_BRILHO_CAIXA.azul },
-    { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp", po: CORES_BRILHO_CAIXA.dourado }
+    { titulo: "Sorteio do mês", texto: "Troque Cubos por bilhetes e concorra a um item NFT", href: "#recompensas", img: "/anuncios/bilhetes.webp?v=2", po: ["#7fc4ff", "#bff3ff", "#d3c2ff", "#ffffff"] }
   ];
   const caixa = document.createElement("div");
   caixa.className = "anuncios"; caixa.setAttribute("role", "region"); caixa.setAttribute("aria-label", "Novidades da NFT-SE");
