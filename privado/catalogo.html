@@ -1829,9 +1829,14 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .rec-loja-topo{position:relative;display:flex;align-items:center;gap:18px;min-height:92px;box-sizing:border-box;margin:0 0 14px;padding:10px 24px 10px 140px;border-radius:12px;background:linear-gradient(90deg,rgba(92,60,190,.42),rgba(40,70,170,.24) 55%,rgba(40,70,170,.06))}
 .rec-loja-topo img{position:absolute;left:14px;top:50%;width:112px;height:auto;transform:translateY(-50%)}
 .rec-loja-topo .rec-titulo{margin:0 0 2px}
-.rec-loja-topo p,.rec-loja-qtd{margin:0;font-size:14px;color:#c9d0ee}
+.rec-loja-topo p,.rec-loja-qtd{margin:0;font-size:14px;color:#cdd3f2}
 .rec-loja-qtd{margin-left:auto;white-space:nowrap}.rec-loja-qtd b{color:#fff}
-@media(max-width:700px){.rec-loja-topo{min-height:84px;padding:10px 14px 10px 108px}.rec-loja-topo img{left:8px;width:90px}.rec-loja-topo p{font-size:13px}.rec-loja-qtd{display:none}}
+.rec-loja-topo p{font-size:14.4px}   /* no computador a frase termina junto com "recompensas" (no celular os 13px já batem) */
+/* contagem até as novas ofertas: na faixa, no mesmo estilo (menor) da do sorteio */
+.rec-loja-topo .rec-renova{margin-left:auto;flex:none}
+.rec-loja-qtd + .rec-renova{margin-left:0;padding-left:18px;border-left:1px solid var(--linha)}
+.rec-loja-topo .rec-contagem{margin-top:4px}.rec-loja-topo .rec-contagem span{padding:3px 7px}.rec-loja-topo .rec-contagem b{font-size:17px}
+@media(max-width:700px){.rec-loja-topo{min-height:84px;padding:10px 14px 10px 108px}.rec-loja-topo img{left:8px;width:90px}.rec-loja-topo p{font-size:13px}.rec-loja-qtd{display:none}.rec-loja-topo{flex-wrap:wrap;row-gap:8px}.rec-loja-topo .rec-renova{flex:1 0 100%;margin:0;padding:0;border:0}}
 .rec-loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .rec-item{--cor:#7d86a8;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-radius:16px;padding:14px 12px 12px;
   border:2px solid color-mix(in srgb,var(--cor) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 16%,rgba(14,22,48,.85)),rgba(14,22,48,.85) 62%);
@@ -1845,6 +1850,16 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .rec-da{display:block;font-size:12px;font-weight:800;color:#ffd76a;margin-bottom:5px}
 .rec-item .rec-barra{height:5px;margin-bottom:5px}
 .rec-item.esgotado{opacity:.55}
+/* esgotados da leva: um subtítulo da Loja, separado por uma linha, com a contagem das novas ofertas no mesmo estilo da do sorteio */
+.rec-esg{margin-top:26px;padding-top:18px;border-top:1px solid var(--linha)}
+.rec-esg-topo .cub-titulo{margin:0 0 2px}.rec-esg-topo .dica{margin:0}
+.rec-esg .rec-ver-todos{margin-top:12px}
+.rec-loja-esg{margin-top:14px}
+.rec-loja-esg[hidden]{display:none}
+.rec-loja-esg .rec-item:hover{top:0;box-shadow:none;border-color:var(--cor)}
+.rec-item.esgotado .rec-estoque{color:#ffc2d3;background:rgba(150,30,70,.55);border-color:rgba(255,120,160,.45)}
+.rec-item.esgotado .rec-item-pe{justify-content:center;min-height:36px}
+@media(max-width:700px){.rec-loja-esg{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-18px;padding:0 18px 6px;scroll-padding-inline:18px}.rec-loja-esg .rec-item{flex:0 0 46%;scroll-snap-align:start}.rec-loja-esg .rec-item{padding:12px 8px 10px}.rec-loja-esg .rec-item-arte{width:100px;height:86px;margin-top:22px}.rec-loja-esg .rec-item h3{font-size:14px}.rec-loja-esg .rec-raro{font-size:8px}}
 .rec-estoque{position:absolute;top:8px;left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--linha);color:var(--mudo)}
 .rec-item-arte{position:relative;width:130px;height:112px;display:grid;place-items:center;margin:16px auto 4px;background:radial-gradient(circle at 50% 54%,color-mix(in srgb,var(--cor,#b56cff) 40%,transparent),transparent 68%)}
 img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;image-rendering:pixelated}
@@ -1936,6 +1951,7 @@ img.so-peca{max-width:none!important;max-height:none!important;object-fit:fill;i
 .rec-adm-botoes{display:flex;gap:8px;align-items:center}
 .rec-adm-botoes .cta{margin:0}
 .rec-adm-msg{grid-column:1/-1;margin:0}
+.rec-adm-renova{display:flex;flex-wrap:wrap;gap:8px 12px;padding-bottom:12px;border-bottom:1px solid var(--linha)}.rec-adm-renova .admin-campo{flex:0 1 240px}.rec-adm-renova .rec-adm-botoes button{white-space:nowrap}.rec-adm-renova .rec-adm-msg{flex:1 0 100%}
 .rec-adm-lista{display:flex;flex-direction:column;gap:6px}
 .rec-adm-linha{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--linha);border-radius:10px;background:rgba(255,255,255,.03)}
 .rec-adm-linha > img{width:40px;height:40px;object-fit:contain;flex:none}
@@ -11334,7 +11350,7 @@ async function telaCubinhos(){
 /* ----- 🎁 Recompensas: onde os Cubos são gastos (lib/recompensas.js) -----
    Sorteio da semana (bilhetes com Cubos), loja de itens e resgate de códigos de campanha.
    Visitante vê tudo; para trocar, comprar bilhete ou resgatar, pede o login. */
-let recDados = null, recVerTodos = false, recQtd = 1, recRelogio = null, recUrna = { id: "", faixa: null, cair: 0 };
+let recDados = null, recVerTodos = false, recVerEsgotados = false, recQtd = 1, recRelogio = null, recUrna = { id: "", faixa: null, cair: 0 };
 const ARTE_PILHA = "/cubinhos/pilha-chao-336.webp";
 const moedaRec = (n, cls = "") => `<span class="rec-cubos ${cls}"><b>${fmtCub(n)}</b><img src="/cubinhos/virada-64.webp?v=2" alt="Cubos"></span>`;
 const plural = (n, um, varios) => n === 1 ? um : varios;
@@ -11428,6 +11444,11 @@ function arteRecompensa(x){
 function quandoRec(ms){
   const d = new Date(ms);
   return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+// valor do campo datetime-local (hora do aparelho) a partir de ms
+function dataLocalInput(ms){
+  const d = new Date(ms), z = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
 }
 function contagemHTML(ms, longo){
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -11945,7 +11966,8 @@ async function telaRecompensas(recarregar = true, acendeu = false, missaoRecebid
   }
   const d = recDados, logado = !VISITANTE, s = d.sorteio;
   // topo: saldo grande + o prêmio da loja mais perto de dar para trocar
-  const abertos = d.loja.filter(x => x.restam > 0);
+  const abertos = d.loja.filter(x => x.restam > 0), esgotados = d.loja.filter(x => x.restam <= 0);
+  const renova = Number(d.lojaRenova) > d.agora ? Number(d.lojaRenova) : 0;   // quando a loja troca as ofertas (o admin marca)
   const jaDa = logado ? abertos.filter(x => x.preco <= d.saldo).length : 0;
   const alvo = logado ? abertos.filter(x => x.preco > d.saldo).sort((a, b) => a.preco - b.preco)[0] : null;
   const proxHTML = alvo ? `
@@ -11995,11 +12017,18 @@ ${logado ? missoesHTML(d.missoes, missaoRecebida) : ""}
       <section class="rec-secao">
         <div class="rec-loja-topo">
           <img src="/loja/caixa.webp?v=2" alt="" width="400" height="321">
-          <div><h2 class="rec-titulo">Loja de recompensas</h2><p>Troque seus Cubos por itens NFT.</p></div>
+          <div><h2 class="rec-titulo">Loja de recompensas</h2><p>Troque seus Cubos por itens NFT</p></div>
           ${jaDa ? `<span class="rec-loja-qtd"><b>${jaDa} ${plural(jaDa, "prêmio", "prêmios")}</b> ${plural(jaDa, "disponível", "disponíveis")} para você</span>` : ""}
+          ${renova ? `<div class="rec-renova"><span class="rec-rot">Novas ofertas em</span><div class="rec-contagem" data-renova="${renova}">${contagemHTML(renova - (Date.now() + d.diferenca))}</div></div>` : ""}
         </div>
-        ${d.loja.length ? `<div class="rec-loja">${d.loja.map(x => itemRecHTML(x, d, logado)).join("")}</div>`
-          : `<p class="dica">Os primeiros prêmios chegam em breve. 👀</p>`}
+        ${abertos.length ? `<div class="rec-loja">${abertos.map(x => itemRecHTML(x, d, logado)).join("")}</div>`
+          : d.loja.length ? `<p class="dica">Tudo foi resgatado! Fique de olho nas próximas ofertas.</p>` : `<p class="dica">Os primeiros prêmios chegam em breve. 👀</p>`}
+        ${esgotados.length ? `
+        <div class="rec-esg">
+          <div class="rec-esg-topo"><h3 class="cub-titulo">Esgotados desta leva</h3><p class="dica">${esgotados.length === 1 ? "1 item já foi resgatado" : `${esgotados.length} itens já foram resgatados`}</p></div>
+          <div class="rec-loja rec-loja-esg" id="recEsgotados"${recVerEsgotados ? "" : " hidden"}>${esgotados.map(x => itemRecHTML(x, d, logado)).join("")}</div>
+          <button type="button" class="rec-ver-todos" data-rec-esgotados aria-expanded="${recVerEsgotados}" aria-controls="recEsgotados">${recVerEsgotados ? "Esconder esgotados" : `Ver ${esgotados.length === 1 ? "o esgotado" : `os ${esgotados.length} esgotados`}`}</button>
+        </div>` : ""}
       </section>
 
       <section class="cub-bloco rec-codigo">
@@ -12308,13 +12337,13 @@ function itemRecHTML(x, d, logado){
       <div class="rec-item-arte"><img src="${esc(arteRecompensa(x))}"${attrSoPeca(x)} alt="" loading="lazy"></div>
       <h3>${esc(x.nome)}</h3>
       ${x.descricao ? `<p class="dica">${esc(x.descricao)}</p>` : ""}
-      ${x.limite ? `<small class="rec-limite">${x.limite === 1 ? "1 por pessoa" : `Até ${x.limite} por pessoa`}</small>` : ""}
+      ${x.limite && !esgotado ? `<small class="rec-limite">${x.limite === 1 ? "1 por pessoa" : `Até ${x.limite} por pessoa`}</small>` : ""}
       <div class="rec-item-fim">
         ${!esgotado && falta ? `<i class="rec-barra"><u style="width:${Math.max(3, Math.min(100, d.saldo / x.preco * 100))}%"></u></i><small class="rec-falta">Faltam ${fmtCub(falta)} Cubos</small>` : ""}
         ${pode ? `<small class="rec-da">✦ Disponível para resgate</small>` : ""}
         <div class="rec-item-pe">
           ${moedaRec(x.preco)}
-          <button type="button" class="cta" data-rec-trocar="${esc(x.id)}" ${esgotado ? "disabled" : ""}>${esgotado ? "Esgotado" : "Resgatar"}</button>
+          ${esgotado ? "" : `<button type="button" class="cta" data-rec-trocar="${esc(x.id)}">Resgatar</button>`}
         </div>
       </div>
     </article>`;
@@ -12334,6 +12363,25 @@ function ligarRecompensas(){
     el.innerHTML = contagemHTML(falta, el.dataset.longo);
     if (falta <= 0) { clearInterval(recRelogio); setTimeout(() => { if (location.hash === "#recompensas") telaRecompensas(); }, 2500); }
   }, 1000);
+
+  // loja: contagem até as novas ofertas e o botão dos esgotados
+  const elRenova = app.querySelector("[data-renova]");
+  if (elRenova) {
+    const tic = setInterval(() => {
+      if (!elRenova.isConnected) { clearInterval(tic); return; }
+      const falta = Number(elRenova.dataset.renova) - (Date.now() + d.diferenca);
+      elRenova.innerHTML = contagemHTML(falta);
+      if (falta <= 0) { clearInterval(tic); setTimeout(() => { if (location.hash === "#recompensas") telaRecompensas(); }, 2500); }
+    }, 1000);
+  }
+  const btEsg = app.querySelector("[data-rec-esgotados]");
+  if (btEsg) btEsg.onclick = () => {
+    recVerEsgotados = !recVerEsgotados;
+    btEsg.setAttribute("aria-expanded", recVerEsgotados);
+    const n = app.querySelectorAll("#recEsgotados .rec-item").length;
+    btEsg.textContent = recVerEsgotados ? "Esconder esgotados" : `Ver ${n === 1 ? "o esgotado" : `os ${n} esgotados`}`;
+    document.getElementById("recEsgotados").hidden = !recVerEsgotados;
+  };
 
   // participantes: ver todos / mostrar menos (mantém o foco no botão depois de redesenhar)
   const btTodos = app.querySelector("[data-rec-todos]");
@@ -19702,6 +19750,11 @@ async function adminRecompensas(alvo){
 
     <section class="admin-bloco rec-adm">
       <h3>🛍️ Itens da loja</h3>
+      <div class="rec-adm-form rec-adm-renova">
+        <label class="admin-campo">Novas ofertas em<input class="figura" type="datetime-local" data-renova-data value="${d.renova ? dataLocalInput(d.renova) : ""}"></label>
+        <div class="rec-adm-botoes"><button type="button" class="cta" data-renova-salvar>Salvar data</button>${d.renova ? `<button type="button" class="opt" data-renova-tirar>Tirar contagem</button>` : ""}</div>
+        <p class="dica rec-adm-msg" data-renova-msg>${d.renova ? `A Loja mostra "Novas ofertas em…" até ${quandoRec(d.renova)}. Ela não troca os itens sozinha.` : `Sem data marcada, a contagem não aparece na Loja. Ela não troca os itens sozinha.`}</p>
+      </div>
       <div class="rec-adm-form" id="recItemForm">
         <label class="admin-campo">Item do catálogo<input class="figura" data-i="item" list="recCatalogo" placeholder="Digite o nome" value="${esc(i0 ? nomeDoSlug(i0.slug) : "")}"></label>
         <label class="admin-campo">Nome na loja<input class="figura" data-i="nome" maxlength="80" value="${esc(i0 ? i0.nome : "")}"></label>
@@ -19793,6 +19846,16 @@ async function adminRecompensas(alvo){
     const x = await enviar({ acao: "recompensas-sorteio-cancelar", id: b.dataset.sCancelar });
     if (x) { alert(x.devolvidos ? `Sorteio cancelado. Cubos devolvidos para ${x.devolvidos} ${plural(x.devolvidos, "pessoa", "pessoas")}.` : "Sorteio cancelado."); recarregar(); }
   });
+
+  // data das novas ofertas (só a contagem na Loja)
+  q("[data-renova-salvar]").onclick = async () => {
+    const v = q("[data-renova-data]").value, ms = v ? new Date(v).getTime() : 0;
+    if (!ms) { q("[data-renova-msg]").textContent = "Escolha o dia e a hora."; return; }
+    if (await enviar({ acao: "recompensas-renova", quando: ms }, "[data-renova-msg]")) recarregar();
+  };
+  if (q("[data-renova-tirar]")) q("[data-renova-tirar]").onclick = async () => {
+    if (await enviar({ acao: "recompensas-renova", quando: 0 }, "[data-renova-msg]")) recarregar();
+  };
 
   // itens
   const sugerir = () => { const c = Number(q('[data-i="custo"]').value) || 0; q("[data-i-sug]").textContent = c ? `Sugestão: ${fmtCub(Math.ceil(c / VALOR_CUBO))} Cubos` : ""; };
