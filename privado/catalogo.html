@@ -1825,7 +1825,13 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .rec-entrar{margin:0;font:800 14px var(--corpo)}
 .rec-aviso{margin:0;color:#7dffb3}
 .rec-letra{margin:0;font-size:12px}
-/* loja */
+/* loja: faixa discreta com a caixa de envio no lugar do título solto (21/12), sem borda e sem brilho para não competir com o Sorteio e as Missões */
+.rec-loja-topo{position:relative;display:flex;align-items:center;gap:18px;min-height:92px;box-sizing:border-box;margin:0 0 14px;padding:10px 24px 10px 140px;border-radius:12px;background:linear-gradient(90deg,rgba(92,60,190,.42),rgba(40,70,170,.24) 55%,rgba(40,70,170,.06))}
+.rec-loja-topo img{position:absolute;left:14px;top:50%;width:112px;height:auto;transform:translateY(-50%)}
+.rec-loja-topo .rec-titulo{margin:0 0 2px}
+.rec-loja-topo p,.rec-loja-qtd{margin:0;font-size:14px;color:#c9d0ee}
+.rec-loja-qtd{margin-left:auto;white-space:nowrap}.rec-loja-qtd b{color:#fff}
+@media(max-width:700px){.rec-loja-topo{min-height:84px;padding:10px 14px 10px 108px}.rec-loja-topo img{left:8px;width:90px}.rec-loja-topo p{font-size:13px}.rec-loja-qtd{display:none}}
 .rec-loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .rec-item{--cor:#7d86a8;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-radius:16px;padding:14px 12px 12px;
   border:2px solid color-mix(in srgb,var(--cor) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 16%,rgba(14,22,48,.85)),rgba(14,22,48,.85) 62%);
@@ -11987,7 +11993,11 @@ ${caixasRecHTML(d, logado)}
       ${s ? sorteioHTML(s, d, logado) : `<section class="cub-bloco rec-vazio"><h2 class="cub-titulo">Sorteio</h2><p class="dica" style="margin:0">Nenhum sorteio aberto agora. Fique de olho no nosso Discord!</p></section>`}
 ${logado ? missoesHTML(d.missoes, missaoRecebida) : ""}
       <section class="rec-secao">
-        <h2 class="rec-titulo">Loja de recompensas</h2>
+        <div class="rec-loja-topo">
+          <img src="/loja/caixa.webp" alt="" width="400" height="336">
+          <div><h2 class="rec-titulo">Loja de recompensas</h2><p>Troque seus Cubos por itens NFT.</p></div>
+          ${jaDa ? `<span class="rec-loja-qtd"><b>${jaDa} ${plural(jaDa, "prêmio", "prêmios")}</b> ${plural(jaDa, "disponível", "disponíveis")} para você</span>` : ""}
+        </div>
         ${d.loja.length ? `<div class="rec-loja">${d.loja.map(x => itemRecHTML(x, d, logado)).join("")}</div>`
           : `<p class="dica">Os primeiros prêmios chegam em breve. 👀</p>`}
       </section>
