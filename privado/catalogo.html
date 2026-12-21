@@ -1826,17 +1826,18 @@ html.com-lateral .convite-secundario:hover{color:#fff}
 .rec-aviso{margin:0;color:#7dffb3}
 .rec-letra{margin:0;font-size:12px}
 /* loja: faixa discreta com a caixa de envio no lugar do título solto (21/12), sem borda e sem brilho para não competir com o Sorteio e as Missões */
-.rec-loja-topo{position:relative;display:flex;align-items:center;gap:18px;min-height:92px;box-sizing:border-box;margin:0 0 14px;padding:10px 24px 10px 154px;border-radius:12px;background:linear-gradient(90deg,rgba(92,60,190,.42),rgba(40,70,170,.24) 55%,rgba(40,70,170,.06))}
+.rec-loja-topo{position:relative;display:flex;align-items:center;gap:18px;min-height:92px;box-sizing:border-box;margin:0 0 14px;padding:10px 24px 10px 140px;border-radius:12px;background:linear-gradient(90deg,rgba(92,60,190,.42),rgba(40,70,170,.24) 55%,rgba(40,70,170,.06))}
 .rec-loja-topo img{position:absolute;left:14px;top:50%;width:112px;height:auto;transform:translateY(-50%)}
 .rec-loja-topo .rec-titulo{margin:0 0 2px}
 .rec-loja-topo p,.rec-loja-qtd{margin:0;font-size:14px;color:#cdd3f2}
 .rec-loja-qtd{margin-left:auto;white-space:nowrap}.rec-loja-qtd b{color:#fff}
 .rec-loja-topo p{font-size:14.4px}   /* no computador a frase termina junto com "recompensas" (no celular os 13px já batem) */
 /* contagem até as novas ofertas: na faixa, no mesmo estilo (menor) da do sorteio */
-.rec-loja-topo .rec-renova{margin-left:auto;flex:none;display:flex;align-items:center;gap:10px}.rec-loja-topo .rec-renova .rec-rot{font-size:10.5px;line-height:1.25;text-align:right}
+.rec-loja-topo .rec-renova{margin-left:auto;flex:none;display:grid;justify-content:end;gap:5px}
+.rec-loja-topo .rec-renova .rec-rot{line-height:1.2;text-align:left}
 .rec-loja-qtd + .rec-renova{margin-left:0;padding-left:18px;border-left:1px solid var(--linha)}
 .rec-loja-topo .rec-contagem{margin:0;gap:4px}.rec-loja-topo .rec-contagem span{padding:2px 6px;border-radius:8px;font-size:11px}.rec-loja-topo .rec-contagem b{font-size:14px}
-@media(max-width:700px){.rec-loja-topo{min-height:84px;padding:10px 14px 10px 116px}.rec-loja-topo img{left:8px;width:90px}.rec-loja-topo p{font-size:13px}.rec-loja-qtd{display:none}.rec-loja-topo{flex-wrap:wrap;row-gap:8px}.rec-loja-topo .rec-renova{flex:1 0 100%;margin:0;padding:0;border:0}.rec-loja-topo .rec-renova{flex-direction:column;align-items:flex-start;gap:5px}.rec-loja-topo .rec-renova .rec-rot{text-align:left}.rec-loja-topo .rec-renova .rec-rot br{display:none}}
+@media(max-width:700px){.rec-loja-topo{min-height:84px;padding:10px 14px 10px 108px}.rec-loja-topo img{left:8px;width:90px}.rec-loja-topo p{font-size:13px}.rec-loja-qtd{display:none}.rec-loja-topo{flex-wrap:wrap;row-gap:8px}.rec-loja-topo .rec-renova{flex:1 0 100%;margin:0;padding:0;border:0}.rec-loja-topo .rec-renova{justify-content:start}}
 .rec-loja{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .rec-item{--cor:#7d86a8;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-radius:16px;padding:14px 12px 12px;
   border:2px solid color-mix(in srgb,var(--cor) 70%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--cor) 16%,rgba(14,22,48,.85)),rgba(14,22,48,.85) 62%);
@@ -12019,7 +12020,7 @@ ${logado ? missoesHTML(d.missoes, missaoRecebida) : ""}
           <img src="/loja/caixa.webp?v=2" alt="" width="400" height="321">
           <div><h2 class="rec-titulo">Loja de recompensas</h2><p>Troque seus Cubos por itens NFT</p></div>
           ${jaDa ? `<span class="rec-loja-qtd"><b>${jaDa} ${plural(jaDa, "prêmio", "prêmios")}</b> ${plural(jaDa, "disponível", "disponíveis")} para você</span>` : ""}
-          ${renova ? `<div class="rec-renova"><span class="rec-rot">Novas <br>ofertas em</span><div class="rec-contagem" data-renova="${renova}">${contagemHTML(renova - (Date.now() + d.diferenca))}</div></div>` : ""}
+          ${renova ? `<div class="rec-renova"><span class="rec-rot">Novas ofertas em</span><div class="rec-contagem" data-renova="${renova}">${contagemHTML(renova - (Date.now() + d.diferenca))}</div></div>` : ""}
         </div>
         ${abertos.length ? `<div class="rec-loja">${abertos.map(x => itemRecHTML(x, d, logado)).join("")}</div>`
           : d.loja.length ? `<p class="dica">Tudo foi resgatado! Fique de olho nas próximas ofertas.</p>` : `<p class="dica">Os primeiros prêmios chegam em breve. 👀</p>`}
