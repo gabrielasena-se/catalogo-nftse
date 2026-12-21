@@ -160,6 +160,8 @@ for (const [col, set] of Object.entries(faltam)) {
     if (i % 3000 === 0) salvar();
   }
 }
+// a Immutable registrou parte das almofadas vermelhas como "A Snow Drift" (Monte de Neve): vale o código
+for (const t of Object.values(estado.tokens)) if (t[1] === "nft_a4_pillow") t[0] = "Festive Red Pillow";
 salvar();
 
 // 4) Cotações: ETH e IMX em dólar (CoinGecko) e o dólar em reais (AwesomeAPI; se não responder, open.er-api.com)

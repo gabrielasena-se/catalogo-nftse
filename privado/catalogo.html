@@ -3635,6 +3635,7 @@ const BASE_POR_GENERO = {
 // slug: [largura, profundidade, altura, usos] — usos: s = pode sentar, d = pode deitar,
 // a = pode andar em cima, p = vai na parede. Altura 0 = não informada.
 const MEDIDAS_MOBIS = {
+  "almofada-gigante-vermelha":[1,1,0.9,"s"],
   "suporte-para-patins-de-gelo":[1,2,1],"esquina-ouro-puro":[1,1,1.6],"arvore-de-cubo-ouro-puro":[1,1,1],"chafariz-dourado":[1,1,1],"lareira-aconchegante":[2,1,0],"cavalinho-azul-de-carrossel":[1,1,2.57,"s"],"cavalinho-de-carrossel-cor-de-rosa":[1,1,2.57,"s"],"cavalinho-amarelo-de-carrossel":[1,1,2.57,"s"],"cavalete-ceu-estrelado":[1,1,1],"fundo-aurora-boreal":[1,1,0.45,"a"],"narval-sorvete":[1,1,1],"topiaria-de-cervo":[1,1,0],"topiaria-de-urso":[1,1,0],"topiaria-de-coelho":[1,1,0],"topiaria-de-esquilo":[1,1,0],"topiaria-de-foca":[1,1,0],"topiaria-de-pinguim":[1,1,0],"almofada-de-gelo":[1,1,0.9,"s"],
   "bengala-doces-natalinos":[1,1,0,"a"],"tigela-de-nozes-festiva":[1,1,0.4],"vela-de-bengala-doce":[1,1,1],"coracao-de-bengala-doce":[0,0,0,"p"],"maquina-acerte-o-pinguim":[1,2,1],"frank-quebra-nozes":[1,1,4.5],"luminaria-de-dragao-bengala-doce":[1,1,1],"arvore-de-natal-bronze":[1,1,1],"arvore-de-natal-prata":[1,1,1],"arvore-de-natal-de-ouro":[1,1,1],"arvore-de-natal-trippy":[1,1,1],"balde-de-pipoca-natalino":[1,1,1],"barraquinha-de-festa":[2,1,1],"vitrine-de-parede-de-festa":[1,2,4.1],"mercadorias-natalinas":[1,1,0.3],
   "equipamento-de-sobrevivencia":[1,1,1],"abrigo-na-arvore":[2,2,4.7,"s"],
@@ -4097,6 +4098,7 @@ const MEDIDAS_MOBIS = {
 // do Habbo, que cresce conforme os itens entram no jogo (balões: número do estilo do balão).
 // Itens sem número ficam no fim; itens cadastrados pelo painel de admin contam como os mais novos.
 const ORDEM_LANCAMENTO = {
+  "almofada-gigante-vermelha":14858,"bandana-de-pinguim":18921,
   "suporte-para-patins-de-gelo":19417,"esquina-ouro-puro":19548,"arvore-de-cubo-ouro-puro":19549,"chafariz-dourado":19550,"lareira-aconchegante":19547,"cavalinho-azul-de-carrossel":19551,"cavalinho-de-carrossel-cor-de-rosa":19552,"cavalinho-amarelo-de-carrossel":19553,"cavalete-ceu-estrelado":19554,"fundo-aurora-boreal":19555,"narval-sorvete":19556,"topiaria-de-cervo":19557,"topiaria-de-urso":19558,"topiaria-de-coelho":19559,"topiaria-de-esquilo":19560,"topiaria-de-foca":19561,"topiaria-de-pinguim":19562,"almofada-de-gelo":19563,"lentes-de-visao-noturna":19208,
   "bengala-doces-natalinos":19580,"tigela-de-nozes-festiva":19477,"vela-de-bengala-doce":19476,"coracao-de-bengala-doce":4938,"maquina-acerte-o-pinguim":19420,"frank-quebra-nozes":19418,"luminaria-de-dragao-bengala-doce":19416,"arvore-de-natal-bronze":19421,"arvore-de-natal-prata":19423,"arvore-de-natal-de-ouro":19422,"arvore-de-natal-trippy":19424,"balde-de-pipoca-natalino":19479,"barraquinha-de-festa":19481,"vitrine-de-parede-de-festa":19482,"mercadorias-natalinas":19480,"rosto-de-quebra-nozes":19467,"cabelo-bengala-doce":19462,"gorro-de-urso-polar":19470,"bengala-doce":19461,"chapeu-de-quebra-nozes":19468,
   "equipamento-de-sobrevivencia":19216,"abrigo-na-arvore":19217,
@@ -4610,6 +4612,7 @@ const ORDEM_LANCAMENTO = {
 // Dia em que o item chegou ao catálogo (AAAAMMDD). "Mais recentes" usa primeiro esta data e,
 // no mesmo dia (ou para os itens de antes de 28/09, que não têm data), a ORDEM_LANCAMENTO.
 const DATA_ENTRADA = {
+  "almofada-gigante-vermelha":20261221,"bandana-de-pinguim":20261221,
   "suporte-para-patins-de-gelo":20261215,"esquina-ouro-puro":20261215,"arvore-de-cubo-ouro-puro":20261215,"chafariz-dourado":20261215,"lareira-aconchegante":20261215,"cavalinho-azul-de-carrossel":20261215,"cavalinho-de-carrossel-cor-de-rosa":20261215,"cavalinho-amarelo-de-carrossel":20261215,"cavalete-ceu-estrelado":20261215,"fundo-aurora-boreal":20261215,"narval-sorvete":20261215,"topiaria-de-cervo":20261215,"topiaria-de-urso":20261215,"topiaria-de-coelho":20261215,"topiaria-de-esquilo":20261215,"topiaria-de-foca":20261215,"topiaria-de-pinguim":20261215,"almofada-de-gelo":20261215,"lentes-de-visao-noturna":20261215,
   "bengala-doces-natalinos":20261203,"tigela-de-nozes-festiva":20261203,"vela-de-bengala-doce":20261203,"coracao-de-bengala-doce":20261203,"maquina-acerte-o-pinguim":20261203,"frank-quebra-nozes":20261203,"luminaria-de-dragao-bengala-doce":20261203,"arvore-de-natal-bronze":20261203,"arvore-de-natal-prata":20261203,"arvore-de-natal-de-ouro":20261203,"arvore-de-natal-trippy":20261203,"balde-de-pipoca-natalino":20261203,"barraquinha-de-festa":20261203,"vitrine-de-parede-de-festa":20261203,"mercadorias-natalinas":20261203,"rosto-de-quebra-nozes":20261203,"cabelo-bengala-doce":20261203,"gorro-de-urso-polar":20261203,"bengala-doce":20261203,"chapeu-de-quebra-nozes":20261203,
   "equipamento-de-sobrevivencia":20261201,"abrigo-na-arvore":20261201,
@@ -8454,6 +8457,8 @@ const CATALOGO = [
     img:"https://nft-tokens.habbo.com/collectibles/furni/images/crafted/nft_xmas_c15_bushy6.png", desc:"" },
   { slug:"almofada-de-gelo", tipo:"furni", pt:"Almofada de Gelo", en:"Ice Pillow",
     img:"https://nft-tokens.habbo.com/collectibles/furni/images/crafted/nft_xmas_r25_icepillow.png", desc:"" },
+  { slug:"almofada-gigante-vermelha", tipo:"furni", pt:"Almofada Gigante Vermelha", en:"Festive Red Pillow",
+    img:"https://nft-tokens.habbo.com/collectibles/furni/images/crafted/nft_a4_pillow.png", desc:"" },
   { slug:"capa-chuva-translucida-amarela", tipo:"roupa", pt:"Moletom Translúcido Amarelo", ptAntigo:"Capa de Chuva Translúcida Amarela", en:"Yellow Translucent Anorak",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/raincoats/clothing_nftyellowraincoat.png", peca:"cc-5322-1408.ha-5325-1408", desc:"" },
   { slug:"barba-roqueira-grande", tipo:"roupa", pt:"Barba de Roqueiro Grande", ptAntigo:"Barba Roqueira Grande", en:"Big Rocker Beard",
@@ -8704,6 +8709,8 @@ const CATALOGO = [
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_nutcrackerhat.png", peca:"ha-6640-1408", desc:"" },
   { slug:"lentes-de-visao-noturna", tipo:"roupa", pt:"Lentes de Visão Noturna", en:"Night-Vision Goggles",
     img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_nightgoggles.gif", peca:"ea-6599-102", desc:"" },
+  { slug:"bandana-de-pinguim", tipo:"roupa", pt:"Bandana de Pinguim", en:"Penguin Headband",
+    img:"https://nft-tokens.habbo.com/collectibles/clothes/images/clothing_nft26_penguinheadband.png", peca:"ha-6637-1408", desc:"" },
 
   // --- Balões de chat (da aba "Add Ons" da TokenTrove) ---
   { slug:"dinheiro",         tipo:"balao", pt:"Dinheiro Vivo", ptAntigo:"Dinheiro", en:"Cash Money Speech Bubble",
@@ -12905,7 +12912,7 @@ let editorSelecionados = {};       // tipo -> { id, colors:[cor1, cor2?] } | nul
    Peça que não estiver lá (nova, por exemplo) continua aparecendo no avatar. */
 let PECAS_DESENHO = null, pecasDesenhoPedido = null;
 const FOLHAS_PECAS = {};
-const VERSAO_PECAS = "20261216";
+const VERSAO_PECAS = "20261221";
 function carregarPecasDesenho(){
   if (!pecasDesenhoPedido) pecasDesenhoPedido = fetch("/pecas/pecas.json?v=" + VERSAO_PECAS).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(d => { PECAS_DESENHO = d; });
   return pecasDesenhoPedido;
@@ -13600,6 +13607,7 @@ const INFO_ITENS_EDITOR = {
     { id:"6629", nome:"Penteado de Princesa do Inverno", origem:"CA" },
     { id:"6630", nome:"Penteado de Princesa do Inverno", origem:"CA" },
     { id:"6638", nome:"Corte Repicado Curto", origem:"CA" },
+    { id:"6678", nome:"clothing_nft27_nordicbun name", origem:"nft" },
   ],
   ch: [
     { id:"4950", nome:"Camiseta Habbo 2022", origem:"nft" },
@@ -14114,6 +14122,8 @@ const INFO_ITENS_EDITOR = {
     { id:"6626", nome:"Vestido Biscoito Natalino", origem:"CA" },
     { id:"6660", nome:"ducket_cloth_d27_stripeshirt name", origem:"CAZ" },
     { id:"6661", nome:"ducket_cloth_d27_stripeshirt name", origem:"CAZ" },
+    { id:"6666", nome:"hygge_cloth_r27_designerfrock name", origem:"CV" },
+    { id:"6667", nome:"hygge_cloth_r27_designerfrock name", origem:"CV" },
   ],
   cc: [
     { id:"4952", nome:"Moletom Habbo 2022", origem:"nft" },
@@ -14369,6 +14379,8 @@ const INFO_ITENS_EDITOR = {
     { id:"6628", nome:"Vestido Biscoito Natalino", origem:"CA" },
     { id:"6669", nome:"clothing_nftmxmas26 name", origem:"nft" },
     { id:"6670", nome:"clothing_nftmxmas26 name", origem:"nft" },
+    { id:"6675", nome:"hygge_cloth_c27_knithoodie name", origem:"CA" },
+    { id:"6676", nome:"hygge_cloth_c27_knithoodie name", origem:"CA" },
   ],
   lg: [
     { id:"5106", nome:"Traje Fogos de Artifício 2023", origem:"nft" },
@@ -15030,6 +15042,9 @@ const INFO_ITENS_EDITOR = {
     { id:"6537", nome:"Macacão de Vaquinha", origem:"CA" },
     ...["1001","1002","1003","1004","1005","1006","1007","1008","1009","1010","1011","1012","1013","1014","1015","1016","1017","1018","1019","1020","1021","1022","1023","1024","1025","1026","1027","3026","3054","3086","3117","3118","3129","3130","3139","3140","3144","3145","3150","3156","3171","3173","3179","3209","3220","3231","3236","3238","3240","3241","3242","3243","3253","3254","3259","3261","3265","3268","3272","3291","3298","3300","3303","3305"].map(id => ({ id })),
     { id:"6620", nome:"Cartola Natalina", origem:"CA" },
+    { id:"6664", nome:"hygge_cloth_c27_boxhead name", origem:"CA" },
+    { id:"6677", nome:"hygge_cloth_c27_knitearflapcap name", origem:"CA" },
+    { id:"6680", nome:"hygge_cloth_c27_saunahat name", origem:"CA" },
   ],
   he: [
     { id:"4969", nome:"Fones de Ouvido MVHQ", origem:"parceria", parceria:"MVHQ" },
@@ -15244,6 +15259,7 @@ const INFO_ITENS_EDITOR = {
     ...["1601","1602","1603","1604","1605","1606","1607","1608","1609","1610","3069","3070","3071","3079","3081","3082","3146","3149","3155","3164","3181","3188","3189","3218","3227","3228","3229","3239","3258","3274","3295","3297"].map(id => ({ id })),
     { id:"6619", nome:"Bandana de Parque Temático", origem:"CA" },
     { id:"6631", nome:"Penteado de Princesa do Inverno", origem:"CA" },
+    { id:"6663", nome:"hygge_cloth_c27_woodearrings name", origem:"CA" },
   ],
   ea: [
     { id:"4968", nome:"Óculos VR MVHQ", origem:"parceria", parceria:"MVHQ" },
@@ -15329,6 +15345,7 @@ const INFO_ITENS_EDITOR = {
     { id:"5910", nome:"Tapa-olhos Coelhinho Fashion", origem:"CA" },
     { id:"6357", nome:"Olho de Flor", origem:"CA" },
     { id:"6460", nome:"Óculos de Sol Blackout", origem:"CA" },
+    { id:"6679", nome:"clothing_nft27_geometricglasses name", origem:"nft" },
     ...["1401","1402","1403","1404","1405","1406","3083","3107","3108","3141","3148","3168","3169","3170","3196","3224","3226","3262","3270"].map(id => ({ id }))
   ],
   fa: [
@@ -15730,6 +15747,7 @@ const INFO_ITENS_EDITOR = {
     { id:"6636", nome:"Mochila Biscoito de Natal", origem:"CA" },
     { id:"6671", nome:"clothing_r26_popbottle name", origem:"CV" },
     { id:"6672", nome:"clothing_r26_popbottlegold name", origem:"CV" },
+    { id:"6668", nome:"hygge_cloth_c27_woodnecklace name", origem:"CA" },
   ],
   cp: [
     { id:"5338", nome:"Estampa Habbo X", origem:"nft" },
@@ -15904,6 +15922,8 @@ const INFO_ITENS_EDITOR = {
     { id:"6633", nome:"Cachecol de Pelúcia de Rena", origem:"CA" },
     { id:"6646", nome:"Laço de Presente Gigante", origem:"CA" },
     { id:"6665", nome:"ducket_cloth_d27_bouquet name", origem:"CAZ" },
+    { id:"6562", nome:"Aura de Escuridão", origem:"CV" },
+    { id:"6674", nome:"hygge_cloth_r27_patternumbrella name", origem:"CV" },
   ],
   pt: [
     { id:"5609", nome:"Shiba Inu Fiel", origem:"nft" },
@@ -15946,6 +15966,7 @@ const INFO_ITENS_EDITOR = {
     { id:"6539", nome:"Missing", origem:"CA" },
     { id:"6635", nome:"Biscoito de Natal Companheiro", origem:"CA" },
     { id:"6645", nome:"Filhote de Urso Polar", origem:"CA" },
+    { id:"6662", nome:"hygge_cloth_c27_boxkitty name", origem:"CA" },
   ]
 };
 
