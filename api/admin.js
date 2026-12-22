@@ -13,6 +13,7 @@
 //   POST /api/admin { acao:"sala-padrao" }               -> apaga o quarto salvo (volta ao padrão do catálogo)
 //   POST /api/admin { acao:"depoimentos" }               -> { depoimentos } da página inicial (aba 💬 Depoimentos)
 //   POST /api/admin { acao:"vitrine-salvar", slugs:[a,b,c] } -> os 3 itens de "Toda a coleção" na página inicial ("" = automático)
+//   POST /api/admin { acao:"destaques-salvar", slugs:[8] } -> os 8 "Destaques da loja" da página inicial ("" = automático)
 //   POST /api/admin { acao:"depoimento-salvar", depoimento } -> grava (novo ou editado)
 //   POST /api/admin { acao:"depoimento-apagar", id }     -> apaga
 //   POST /api/admin { acao:"depoimento-aprovar" | "depoimento-recusar", de, id } -> avaliação enviada por uma pessoa (lib/avaliacoes.js)
@@ -267,6 +268,16 @@ const CHAVE_SALA = "site:sala", CHAVE_SALA_IMG = "sala:img";
 
 // site:vitrine = JSON [slug, slug, slug] — os 3 itens de "Toda a coleção" na página inicial ("" = o mais curtido daquele lugar)
 const CHAVE_VITRINE = "site:vitrine";
+// site:destaques = JSON [8 slugs] — os "Destaques da loja" da página inicial ("" = o site completa sozinho). Vale 400 dias sem mexer.
+const CHAVE_DESTAQUES = "site:destaques", QTD_DESTAQUES = 8, PRAZO_DESTAQUES = 400 * 86400;
+async function salvarDestaques(corpo) {
+  const slugs = Array.isArray(corpo.slugs) ? corpo.slugs : [];
+  if (slugs.length !== QTD_DESTAQUES || !slugs.every(s => s === "" || (typeof s === "string" && /^[a-z0-9-]{1,80}$/.test(s)))) return { status: 400, json: { erro: "Confira os oito itens." } };
+  const escolhidos = slugs.filter(Boolean);
+  if (new Set(escolhidos).size !== escolhidos.length) return { status: 400, json: { erro: "O mesmo item está em dois lugares." } };
+  await redis("SET", CHAVE_DESTAQUES, JSON.stringify(slugs), "EX", String(PRAZO_DESTAQUES));
+  return { status: 200, json: { ok: true, slugs } };
+}
 async function salvarVitrine(corpo) {
   const slugs = Array.isArray(corpo.slugs) ? corpo.slugs : [];
   if (slugs.length !== 3 || !slugs.every(s => s === "" || (typeof s === "string" && /^[a-z0-9-]{1,80}$/.test(s)))) return { status: 400, json: { erro: "Confira os três itens." } };
@@ -386,6 +397,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, manutencao: !!corpo.ligar });
   }
   if (corpo.acao === "sala-salvar") { const r = await salvarSala(corpo); return res.status(r.status).json(r.json); }
+  if (corpo.acao === "destaques-salvar") { const r = await salvarDestaques(corpo); return res.status(r.status).json(r.json); }
   if (corpo.acao === "vitrine-salvar") { const r = await salvarVitrine(corpo); return res.status(r.status).json(r.json); }
   if (/^depoimento/.test(corpo.acao || "")) { const r = await acaoDepoimentos(corpo); return res.status(r.status).json(r.json); }
   if (corpo.acao === "sala-padrao") { await redis("DEL", CHAVE_SALA); return res.status(200).json({ ok: true }); }

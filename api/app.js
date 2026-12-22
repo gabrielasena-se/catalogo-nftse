@@ -23,6 +23,8 @@ const MARCA_SESSAO = "/*SESSAO*/null";
 const MARCA_SALA = "/*SALA*/null";
 // Os 3 itens de "Toda a coleção" na página inicial, escolhidos em #admin > 📦 Itens (site:vitrine)
 const MARCA_VITRINE = "/*VITRINE*/null";
+// Os "Destaques da loja" da página inicial, escolhidos na mesma tela (site:destaques)
+const MARCA_DESTAQUES = "/*DESTAQUES*/null";
 // Depoimentos da página inicial (cadastrados em #admin > 💬 Depoimentos; só os visíveis vêm para a página)
 const MARCA_DEPOIMENTOS = "/*DEPOIMENTOS*/null";
 // Quantos visuais as pessoas salvaram no editor (soma de todas as contas). Guardado 10 min na memória.
@@ -80,6 +82,9 @@ async function comSala(html) {
   let vitrine = null;
   try { vitrine = JSON.parse((await redis("GET", "site:vitrine")) || "null"); } catch (erro) { console.error("[api/app] vitrine:", erro); }
   html = html.replace(MARCA_VITRINE, () => JSON.stringify(Array.isArray(vitrine) ? vitrine : null).replace(/</g, "\\u003c"));
+  let destaques = null;
+  try { destaques = JSON.parse((await redis("GET", "site:destaques")) || "null"); } catch (erro) { console.error("[api/app] destaques:", erro); }
+  html = html.replace(MARCA_DESTAQUES, () => JSON.stringify(Array.isArray(destaques) ? destaques : null).replace(/</g, "\\u003c"));
   let depoimentos = [];
   try {
     depoimentos = (JSON.parse((await redis("GET", "site:depoimentos")) || "[]") || [])
