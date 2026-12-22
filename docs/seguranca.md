@@ -135,7 +135,7 @@ Confira a lista na documentação do Mercado Pago na época.
 6. **Pagador no Mercado Pago:** em produção vai `cliente-<ID do Discord>@nft-se.com`. Para antifraude
    e para o comprovante, o Mercado Pago recomenda o e-mail real. Se for coletado, atualizar a política.
 7. **Google Fonts:** baixar as fontes para `/public` elimina o envio do IP ao Google e simplifica a CSP.
-8. **Menores de idade:** a política diz que comprar exige 18 anos ou autorização do responsável. Avalie
+8. **Menores de idade:** a política (v8, 22/12/2026) diz que o site e as compras são só para maiores de 18 anos. Avalie
    uma caixa de confirmação no checkout.
 9. **Senha antiga de admin (`ADMIN_SECRET`):** apagar a variável quando todos usarem o cargo do Discord.
 
